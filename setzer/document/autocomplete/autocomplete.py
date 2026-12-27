@@ -77,6 +77,9 @@ _DYNAMIC_ARG_REGEX = re.compile(
             key=len, reverse=True))
     + r')(?:\[[^\]\n]*\])?\{[^\s{}%\[\]\\]*\Z')
 
+# Rest of a key up to the closing brace, see Autocomplete._open_key_list.
+_KEY_TAIL_REGEX = re.compile(r'[^\s{}%,\\]*\}')
+
 # math mode 回退检测：仅在 GtkSource 语法类不可用（无 language/旧绑定）时使用，
 # 数光标前奇数个未转义 $。主路径见 Autocomplete._cursor_in_math_mode。
 def _is_in_math_mode(text_before_cursor):
@@ -116,6 +119,9 @@ def _cmd_base(command):
 
 
 class Autocomplete(object):
+
+    # Set while the key list opened by _open_key_list is showing.
+    _inserted_closing_brace = False
 
     def __init__(self, document):
         self.document = document
@@ -415,6 +421,7 @@ class Autocomplete(object):
         self._manual_completion = False
         self.items = []
         self.last_tabbed_item = None
+        self._inserted_closing_brace = False
         self.first_item_index = None
         self.selected_item_index = None
         self.db_error = False
@@ -642,9 +649,14 @@ class Autocomplete(object):
                         self.replace_current_word_in_buffer(command)
                     self.deactivate()
                 else:
+                    takes_key = self._takes_key(command)
+                    if takes_key and lcp == command[:-2]:
+                        lcp = command
                     self.replace_current_word_in_buffer(lcp)
                     if lcp == command:
                         self.deactivate()
+                        if takes_key:
+                            self._open_key_list()
 
     def submit(self):
         # If the selected item matches with the beginning of the end
@@ -677,8 +689,28 @@ class Autocomplete(object):
                 self._complete_begin_environment(*environment)
             else:
                 self.replace_current_word_in_buffer(command)
+                if self._takes_key(command):
+                    self.deactivate()
+                    self._open_key_list()
+                    return
 
         self.deactivate()
+
+    @staticmethod
+    def _takes_key(command):
+        r'''Whether command is a plain \cite{•} or \ref{•} with known keys.'''
+        return (command.endswith('{•}') and
+                command[1:-3].rstrip('*').isalpha() and
+                len(LaTeXDB.get_dynamic_proposals(command[:-2])) > 0)
+
+    def _open_key_list(self):
+        '''Offer the keys right after a plain command was accepted.
+
+        The cursor is between the braces that were just inserted, so accepting
+        a key has to replace the closing brace instead of adding another one.
+        '''
+        self.activate_if_possible(manual=True)
+        self._inserted_closing_brace = self.is_active
 
     def _selected_begin_environment(self):
         r'''返回当前选中项的环境补全规格，否则 None。
@@ -861,6 +893,9 @@ class Autocomplete(object):
                 self.document.get_line_after_offset(cursor_offset))
         else:
             tail_match = None
+        if self._inserted_closing_brace and full_text.endswith('}'):
+            tail_match = _KEY_TAIL_REGEX.match(
+                self.document.get_line_after_offset(cursor_offset))
         if tail_match is not None:
             self.move_cursor_to_offset(cursor_offset + tail_match.end())
             self.document.insert_template_text(full_text, start_offset=word_offset)
