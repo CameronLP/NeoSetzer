@@ -123,6 +123,40 @@ class TestCiteDynamicProposals(unittest.TestCase):
         commands = [p['command'] for p in LaTeXDB.get_dynamic_proposals(r'\autocite[34]{')]
         self.assertEqual(len(commands), len(set(commands)))
 
+    def _commands_with_plain_forms(self, word, top_item=None):
+        saved = LaTeXDB.static_proposals
+        plain = {}
+        for name in ('\\cite', '\\citep', '\\ref'):
+            item = {'command': name + '{•}', 'lowpriority': False}
+            for end in range(2, len(item['command']) + 1):
+                plain.setdefault(item['command'][:end], []).append(item)
+        LaTeXDB.static_proposals = plain
+        try:
+            return [item['command'] for item in LaTeXDB.get_items(word, top_item)]
+        finally:
+            LaTeXDB.static_proposals = saved
+
+    def test_bare_command_offers_plain_form_first(self):
+        keys = {'key%d' % number for number in range(9)}
+        LaTeXDB.files = {'a.tex': {'bibitems': keys, 'labels': keys}}
+        for word in ('\\cite', '\\citep', '\\ref'):
+            commands = self._commands_with_plain_forms(word)
+            self.assertEqual(commands[0], word + '{•}')
+            for command in commands[1:6]:
+                self.assertIn(command[len(word) + 1:-1], keys)
+            self.assertEqual(len(commands), len(set(commands)))
+
+    def test_plain_form_first_with_few_keys(self):
+        self.assertEqual(self._commands_with_plain_forms('\\cite')[0], '\\cite{•}')
+
+    def test_keys_stay_first_once_the_brace_is_typed(self):
+        for word in ('\\cite{', '\\cite{smi'):
+            self.assertNotEqual(self._commands_with_plain_forms(word)[0], '\\cite{•}')
+
+    def test_recently_completed_item_still_wins(self):
+        commands = self._commands_with_plain_forms('\\cite', '\\cite{smith2020}')
+        self.assertEqual(commands[:2], ['\\cite{smith2020}', '\\cite{•}'])
+
     def test_multi_key_reference_keeps_typed_keys(self):
         r"""\cref{fig:a,se 只补当前键，已输入的键原样保留。"""
         commands = [p['command'] for p in

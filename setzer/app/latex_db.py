@@ -229,6 +229,12 @@ class LaTeXDB():
         else:
             items = dynamic_items + static_items
 
+        # With only the bare command typed (\cite, \ref), nothing says which key
+        # is wanted yet: offer the plain command before the keys.
+        if dynamic_items:
+            plain_command = search_word + '{•}'
+            items.sort(key=lambda item: item['command'] != plain_command)
+
         if top_item == None: return items
         result = []
         for item in items:
