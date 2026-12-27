@@ -46,6 +46,26 @@ def page_render_size(page_width, page_height, hidpi_factor, divisor=1):
     return None if fit is None else fit[:3]
 
 
+_TEXTURE_COPY_CHUNK = 1 << 20
+
+
+def surface_to_texture(surface):
+    '''ARGB32 ImageSurface → GdkTexture，供 GPU 预览路径在渲染线程调用。
+
+    4K 屏上一页约 50MB，拷贝要几十毫秒：放主线程会卡住整个窗口；在渲染
+    线程里一次 bytes(...) 也不行，它全程持有 GIL。改为按 1MB 分块拷贝
+    （块间可让出 GIL），再用 join 合并——大块 join 期间 CPython 释放 GIL。'''
+    surface.flush()
+    data = memoryview(surface.get_data()).cast('B')
+    pixels = b''.join([
+        bytes(data[start:start + _TEXTURE_COPY_CHUNK])
+        for start in range(0, len(data), _TEXTURE_COPY_CHUNK)])
+    return Gdk.MemoryTexture.new(
+        surface.get_width(), surface.get_height(),
+        Gdk.MemoryFormat.B8G8R8A8_PREMULTIPLIED,
+        GLib.Bytes.new(pixels), surface.get_stride())
+
+
 def bounded_page_width(page_width, page_height, hidpi_factor):
     '''整页纹理在当前缩放下应达到的像素宽，已按单张栅格预算封顶。'''
     size = page_render_size(page_width, page_height, hidpi_factor)
@@ -100,6 +120,8 @@ class PreviewPageRenderer(Observable):
         Observable.__init__(self)
         self.preview = preview
         self.maximum_rendered_pixels = 20000000
+        # GPU 预览路径启用时由 presenter 置 True：渲染线程顺带备好纹理。
+        self.build_textures = False
 
         self.visible_pages_lock = threading.Lock()
         self.visible_pages = list()
@@ -462,7 +484,15 @@ class PreviewPageRenderer(Observable):
                         # 的 B/G/R 加权和，最终视觉结果与旧 PIL 路径一致。
                         surface = self._apply_theme_recolor(surface, colors)
 
-                    self._queue_rendered_page({'page_number': todo['page_number'], 'render_count': todo['render_count'], 'item': [surface, todo['page_width'], todo['page_height'], todo['pdf_version'], colors, todo.get('content_hash')]})
+                    item = [surface, todo['page_width'], todo['page_height'], todo['pdf_version'], colors, todo.get('content_hash')]
+                    if getattr(self, 'build_textures', False):
+                        try:
+                            item.append(surface_to_texture(surface))
+                        except Exception:
+                            # 纹理只是加速：失败时由 presenter 现场生成，
+                            # 不能连带丢掉已经渲染好的页面。
+                            pass
+                    self._queue_rendered_page({'page_number': todo['page_number'], 'render_count': todo['render_count'], 'item': item})
                 except Exception:
                     # 释放失败的精修请求，后续布局/滚动通知可重试；draft
                     # 失败不释放，因为同一请求的全分辨率任务仍在队列里。

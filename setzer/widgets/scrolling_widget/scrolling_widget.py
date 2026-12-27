@@ -26,6 +26,28 @@ from setzer.helpers import animation_prefs
 from setzer.helpers.observable import Observable
 
 
+class SnapshotDrawingArea(Gtk.DrawingArea):
+    '''DrawingArea that can emit render nodes instead of a cairo node.
+
+    ``snapshot_func(snapshot)`` returns True when it drew the whole canvas.
+    Otherwise the regular cairo draw func runs, so callers can support only
+    the common case and leave everything else to the existing drawing code.
+    '''
+
+    def __init__(self):
+        Gtk.DrawingArea.__init__(self)
+        self._snapshot_func = None
+
+    def set_snapshot_func(self, snapshot_func):
+        self._snapshot_func = snapshot_func
+        self.queue_draw()
+
+    def do_snapshot(self, snapshot):
+        if self._snapshot_func is not None and self._snapshot_func(snapshot):
+            return
+        Gtk.DrawingArea.do_snapshot(self, snapshot)
+
+
 class ScrollingWidget(Observable):
     '''Scrollable canvas backed by a standard ``Gtk.ScrolledWindow``.
 
@@ -48,7 +70,7 @@ class ScrollingWidget(Observable):
     of the canvas-sized overlay.
     '''
 
-    def __init__(self):
+    def __init__(self, content=None):
         Observable.__init__(self)
 
         self.scrolling_offset_x, self.scrolling_offset_y = 0, 0
@@ -74,7 +96,7 @@ class ScrollingWidget(Observable):
         # Overlay 大小 = 主子（drawing area）大小，所以 ScrolledWindow 的可滚动
         # 区域与原来一致。
         self.canvas = Gtk.Overlay()
-        self.content = Gtk.DrawingArea()
+        self.content = Gtk.DrawingArea() if content is None else content
         self.canvas.set_child(self.content)
         # 画布坐标定位层：Gtk margin 是 gint16（上限 32767px），长 PDF 高缩放
         # 下画布高度轻松超过该上限（触发 Gtk-CRITICAL: margin <= G_MAXINT16

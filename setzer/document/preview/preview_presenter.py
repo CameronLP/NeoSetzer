@@ -18,7 +18,7 @@
 
 import gi
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gdk, Gtk, GLib
+from gi.repository import Gdk, Graphene, Gtk, GLib
 import cairo
 
 import os
@@ -131,7 +131,11 @@ class PreviewPresenter(object):
         self._last_build_result = None
 
         self.view.drawing_area.set_draw_func(self.draw)
-
+        # 实验性 GPU 路径（NEOSETZER_GPU_PREVIEW=1）：page → (surface, texture)。
+        self._page_textures = dict()
+        if hasattr(self.view.drawing_area, 'set_snapshot_func'):
+            self.view.drawing_area.set_snapshot_func(self.snapshot_pages)
+            self.page_renderer.build_textures = True
 
         self.preview.connect('pdf_changed', self.on_pdf_changed)
         self.preview.connect('layout_changed', self.on_layout_changed)
@@ -356,6 +360,7 @@ class PreviewPresenter(object):
             self._area_overlay_cache = dict()
             self._diff_overlay_cache = dict()
             self._page_box_cache = dict()
+            self._page_textures = dict()
             return
         # 缩放/侧栏动画期间 layout_changed 每帧触发。各叠层与页框缓存的键
         # 已包含几何、尺寸、颜色等全部依赖；保留缓存可复用同尺寸 surface
@@ -746,6 +751,98 @@ class PreviewPresenter(object):
                 ctx.set_source_rgba(0, 0.25, 1, 0.95)
                 ctx.rectangle(inp[0] - 4, inp[1] - 4, 8, 8)
                 ctx.fill()
+
+    def _needs_cairo_drawing(self):
+        '''GPU 路径只画页面本身；旋转与任何高亮都交回 draw()。'''
+        preview = self.preview
+        return bool(
+            preview.rotation != 0
+            or (preview.visible_synctex_rectangles
+                and self._current_time_factor > 0)
+            or getattr(preview, 'search_rectangles', None)
+            or getattr(preview, 'search_current_rectangle', None)
+            or preview.text_selection_regions
+            or preview.block_selection
+            or preview.get_area_draw_data() is not None
+            or (preview.showing_diff_pdf and preview.diff_result is not None)
+            or getattr(preview.controller, '_magnifier_debug_pos', None)
+            is not None)
+
+    def _get_page_texture(self, page_number):
+        '''页面 surface 对应的 GdkTexture；surface 不变时复用，只上传一次。'''
+        rendered = self.page_renderer.rendered_pages.get(page_number)
+        surface = rendered[0] if rendered is not None else None
+        if not isinstance(surface, cairo.ImageSurface):
+            return None
+        if len(rendered) > 6:
+            # 渲染线程已备好（见 surface_to_texture），主线程零拷贝。
+            return rendered[6]
+        cached = self._page_textures.get(page_number)
+        if cached is not None and cached[0] is surface:
+            return cached[1]
+        surface.flush()
+        texture = Gdk.MemoryTexture.new(
+            surface.get_width(), surface.get_height(),
+            Gdk.MemoryFormat.B8G8R8A8_PREMULTIPLIED,
+            GLib.Bytes.new(bytes(surface.get_data())), surface.get_stride())
+        self._page_textures[page_number] = (surface, texture)
+        return texture
+
+    def snapshot_pages(self, snapshot):
+        '''draw() 的 GPU 版本：返回 True 表示整张画布已画完。
+
+        页面几何与页范围（含 _overscan_height 超扫）必须与 draw() 保持一致，
+        否则两条路径切换时页面会跳动。'''
+        layout = self.preview.layout
+        if layout is None or self._needs_cairo_drawing():
+            return False
+
+        content = self.view.content
+        visible_width = content.adjustment_x.get_page_size()
+        visible_height = content.adjustment_y.get_page_size()
+        offset_y = content.scrolling_offset_y
+        n_pages = self.preview.poppler_document.get_n_pages()
+        overscan = self._overscan_height(visible_height, offset_y)
+        first_page = max(0, layout.get_page_by_offset(
+            max(offset_y - overscan, 0)) - 1)
+        last_page = max(first_page, min(layout.get_page_by_offset(
+            offset_y + visible_height + overscan) - 1, n_pages - 1))
+        if layout.get_page_top(first_page) is None:
+            return False
+
+        area_width = self.view.drawing_area.get_width()
+        area_height = self.view.drawing_area.get_height()
+        margin = layout.get_horizontal_margin(max(visible_width, area_width))
+        border_color = ColorManager.get_ui_color('borders')
+        canvas_color = ColorManager.get_ui_color('view_bg_color')
+        if self.preview.recolor_pdf:
+            page_color = canvas_color
+        else:
+            page_color = Gdk.RGBA(red=1, green=1, blue=1, alpha=1)
+
+        def rect(x, y, width, height):
+            return Graphene.Rect().init(x, y, width, height)
+
+        snapshot.append_color(canvas_color, rect(0, 0, area_width, area_height))
+        border = layout.border_width
+        for page_number in range(first_page, last_page + 1):
+            top = layout.get_page_top(page_number)
+            width, height = layout.get_page_original_size(page_number)
+            width, height = int(width), int(height)
+            snapshot.append_color(border_color, rect(
+                margin - border, top - border,
+                width + 2 * border, height + 2 * border))
+            page_rect = rect(margin, top, width, height)
+            snapshot.append_color(page_color, page_rect)
+            texture = self._get_page_texture(page_number)
+            if texture is not None:
+                snapshot.append_texture(texture, page_rect)
+
+        for page_number in list(self._page_textures):
+            if page_number not in self.page_renderer.rendered_pages:
+                del self._page_textures[page_number]
+        self._drawn_page_range = (first_page, last_page, layout)
+        return True
 
     def draw_background(self, ctx, drawing_area, bg_color):
         # 画布（"桌面"）背景始终跟随视图背景色（view_bg_color），与页面
