@@ -21,6 +21,7 @@ gi.require_version('Adw', '1')
 from gi.repository import GLib, Adw
 import os
 import os.path
+import re
 import sys
 import threading
 import time
@@ -604,6 +605,11 @@ class Workspace(Observable):
         filename = document.get_filename()
         if filename is not None:
             self.update_recently_opened_document(filename)
+        # 关闭的不是活跃文档、却是它正沿用的主文档：移除后要换目标。
+        was_borrowed_target = (
+            self.active_document is not None
+            and self.active_document is not document
+            and self.get_preview_target_document() is document)
         self._unwatch_document_state(document)
         if document.is_latex_document() or getattr(
                 document, 'is_typst_document', lambda: False)():
@@ -655,6 +661,13 @@ class Workspace(Observable):
                 self.set_active_document(None)
             else:
                 self.set_active_document(candidate)
+        elif (was_borrowed_target
+              and not self.active_document.is_typst_document()):
+            # 正在看 .bib / 片段时关掉了它沿用的 .tex：换到下一个，没有则收起。
+            self._attach_companion_toolchain(self.active_document)
+            self.update_preview_visibility()
+            self.add_change_code('root_state_change', 'document_removed')
+            self.set_build_log()
         # 清理未命名文档的临时内容文件
         self._cleanup_untitled_content(document)
         # 确认标记只服务于 document_removed 的同步观察者：presenter 据此
@@ -897,6 +910,8 @@ class Workspace(Observable):
                     document._load_content_if_pending()
                 finally:
                     self._loading_finish()
+            if not document.is_typst_document():
+                self._attach_companion_toolchain(document)
 
         if self.active_document != None:
             self.add_change_code('new_inactive_document', self.active_document)
@@ -914,7 +929,7 @@ class Workspace(Observable):
             self.set_build_log()
 
         if self.show_symbols and not document_capabilities.can_show_symbols(
-                self.active_document):
+                self.get_sidebar_document()):
             self.set_show_symbols_or_document_structure(False, True)
 
         if self.active_document != None:
@@ -2490,8 +2505,122 @@ class Workspace(Observable):
         if root_document is not None:
             return root_document
         if source_document.is_latex_document():
-            return source_document
+            return (self._get_including_main_document(source_document)
+                    or source_document)
+        if source_document is self.get_active_document():
+            return self._get_companion_latex_document(source_document)
         return None
+
+    @staticmethod
+    def _has_documentclass(document):
+        '''文件开头是否声明 \\documentclass（即能单独编译）。
+
+        滚动/光标移动时会高频调用，只取前几百行，不扫全文。'''
+        buffer = document.source_buffer
+        end_line = min(300, buffer.get_line_count())
+        head = buffer.get_text(buffer.get_start_iter(),
+                               buffer.get_iter_at_line(end_line)[1], True)
+        return re.search(r'^[^%\n]*\\document(class|style)\b',
+                         head, re.MULTILINE) is not None
+
+    def _get_including_main_document(self, document):
+        '''未声明 Root 的片段文件（无 \\documentclass）所属的主文档，或 None。
+
+        片段不能单独编译，也没有自己的 PDF：切过去时预览、侧栏与构建应
+        停在主文档上。只认已打开、有 PDF 的主文档——优先直接 \\input 了它
+        的，其次是所在目录包含它的，同级取最近激活的。用 magic comment /
+        build.json 声明过 Root 的文件按声明走，不在这里猜。'''
+        filename = document.get_filename()
+        if filename is None or getattr(document, '_content_pending', False):
+            return None
+        candidates = [
+            candidate for candidate in getattr(self, 'open_latex_documents', ())
+            if candidate is not document
+            and candidate.get_filename() is not None
+            and getattr(getattr(candidate, 'preview', None),
+                        'pdf_filename', None) is not None]
+        if not candidates or self._has_documentclass(document):
+            return None
+        if self._resolve_preview_root_filename(document) is not None:
+            return None
+
+        def rank(candidate):
+            dirname = os.path.dirname(candidate.get_filename())
+            parser = getattr(candidate, 'parser', None)
+            symbols = getattr(parser, 'symbols', None) or {}
+            included = any(
+                path_helpers.get_abspath(item[0], dirname) == filename
+                for item in symbols.get('included_latex_files', ()))
+            contains = path_helpers.location_contains(
+                dirname, os.path.dirname(filename))
+            return (included, contains, candidate.last_activated)
+
+        candidates = [candidate for candidate in candidates
+                      if any(rank(candidate)[:2])
+                      and self._has_documentclass(candidate)]
+        return max(candidates, key=rank) if candidates else None
+
+    def _get_companion_latex_document(self, document, attached_only=True):
+        '''活跃文档是 .bib 等非构建文件时，侧栏/预览/构建沿用的 LaTeX 文档。
+
+        取最近激活过的 .tex（它所属工程设了 Root 则取 Root），这样切到参考
+        文献时预览与侧栏保持原样，不必先手动设 Root。Typst 有自己的目标，
+        不参与。默认只认已挂工具链的文档：观察者会直接访问 build_widget /
+        preview；_attach_companion_toolchain 在激活/关闭文档时负责补挂。'''
+        if (document.is_latex_document()
+                or getattr(document, 'is_typst_document', lambda: False)()):
+            return None
+        candidates = [
+            candidate for candidate in getattr(self, 'open_latex_documents', ())
+            if not attached_only
+            or getattr(candidate, 'preview', None) is not None]
+        if not candidates:
+            return None
+        companion = max(candidates, key=lambda val: val.last_activated)
+        root_resolver = getattr(self, '_explicit_root_for_document', None)
+        root = (root_resolver(companion, typst=False)
+                if root_resolver is not None else None)
+        if (root is not None and attached_only
+                and getattr(root, 'preview', None) is None):
+            root = None
+        return (root or self._get_including_main_document(companion)
+                or companion)
+
+    def _attach_companion_toolchain(self, document):
+        '''会话恢复的非活跃文档没有工具链：补挂 document 要沿用的那一个。'''
+        if document.is_latex_document():
+            source = document
+        else:
+            source = self._get_companion_latex_document(
+                document, attached_only=False)
+            if source is None:
+                return
+            source._load_content_if_pending()
+            self._attach_latex_toolchain(source)
+        if (source.get_filename() is None or self._has_documentclass(source)
+                or self._get_including_main_document(source) is not None):
+            return
+        # 片段文件的主文档可能还没挂：状态文件里记着 PDF 的才值得试。
+        for candidate in sorted(self.open_latex_documents,
+                                key=lambda val: -val.last_activated):
+            pending = getattr(candidate, '_pending_document_data', None)
+            if (getattr(candidate, 'preview', None) is not None
+                    or not isinstance(pending, dict)
+                    or not pending.get('pdf_filename')):
+                continue
+            candidate._load_content_if_pending()
+            self._attach_latex_toolchain(candidate)
+            if self._get_including_main_document(source) is not None:
+                return
+
+    def get_sidebar_document(self):
+        '''决定左侧栏能否显示、有哪些页的文档。
+
+        活跃文档可构建时就是它自己；否则（.bib 等）沿用预览/构建的目标。'''
+        document = self.get_active_document()
+        if document is None or document.is_buildable_document():
+            return document
+        return self.get_root_or_active_buildable_document() or document
 
     def get_annotation_entries(self):
         '''[(document, annotation), ...]：跨所有打开文档，按 AI 页的显示顺序。
@@ -2621,6 +2750,9 @@ class Workspace(Observable):
         document = self.get_root_or_active_latex_document(active)
         if active is not None and getattr(active, 'is_typst_document', lambda: False)():
             return self.get_root_or_active_typst_document(active)
+        if document is not None and not active.is_latex_document():
+            # 活跃文档是 .bib 等：按它沿用的 .tex 继续解析 magic root。
+            active = document
         root_getter = getattr(self, 'get_root_for_document', None)
         has_explicit_root = (
             root_getter(active) is not None if root_getter is not None
@@ -2715,6 +2847,8 @@ class Workspace(Observable):
         """
         active_document = source_document or self.active_document
         document = self.get_root_or_active_latex_document(active_document)
+        if document is not None and not active_document.is_latex_document():
+            active_document = document
         root_getter = getattr(self, 'get_root_for_document', None)
         has_explicit_root = (
             root_getter(active_document) is not None
@@ -2729,6 +2863,8 @@ class Workspace(Observable):
 
         magic = parse_magic_comments(active_document.get_all_text())
         root_filename = resolve_root_filename(active_document.get_filename(), magic.root)
+        if root_filename is None:
+            return document
         return self._open_build_root_if_needed(root_filename, active_document)
 
     def update_preview_visibility(self, document=None):
@@ -3553,7 +3689,7 @@ class Workspace(Observable):
                 # 值之一，这样将来新增面板时不会静默落到某一页。
                 if (self.sidebar_page == 'symbols'
                         and document_capabilities.can_show_symbols(
-                            self.get_active_document())):
+                            self.get_sidebar_document())):
                     self.set_show_symbols_or_document_structure(True, False)
                 elif (self.sidebar_page == 'ai_agent'
                       and is_ai_agent_enabled(self.settings)):

@@ -223,7 +223,7 @@ class HeaderBar(object):
 
     def update_toggles(self):
         if document_capabilities.can_toggle_left_sidebar(
-                self.workspace.get_active_document()):
+                self.workspace.get_sidebar_document()):
             self.show_sidebar_toggles()
         else:
             self.hide_sidebar_toggles()

@@ -299,6 +299,9 @@ class TestLeftDrawerStateMachine(unittest.TestCase):
         def get_active_document(self):
             return self._document
 
+        def get_sidebar_document(self):
+            return self._document
+
         def set_show_sidebar(self, show):
             self.sidebar_calls.append(bool(show))
             self.show_symbols = bool(show)

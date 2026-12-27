@@ -25,6 +25,7 @@ Workspace 导入完整 GTK 应用图，这里沿用 test_workspace_realtime_pers
 import ast
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -45,6 +46,7 @@ except (ImportError, ValueError) as error:  # 缺 PyGObject / GTK typelib
     Gtk = None
     _IMPORT_ERROR = error
 
+from setzer.helpers import path as path_helpers
 from setzer.document.magic_comments import (
     MAX_MAGIC_COMMENT_LINES,
     parse_magic_comments,
@@ -75,6 +77,9 @@ def _workspace_methods(*names):
         'MAX_MAGIC_COMMENT_LINES': MAX_MAGIC_COMMENT_LINES,
         'parse_magic_comments': parse_magic_comments,
         'resolve_root_filename': resolve_root_filename,
+        'os': os,
+        're': re,
+        'path_helpers': path_helpers,
     }
     exec(compile(ast.fix_missing_locations(module), str(WORKSPACE_SOURCE), 'exec'),
          namespace)
@@ -84,6 +89,11 @@ def _workspace_methods(*names):
 _METHODS = _workspace_methods(
     'get_active_document',
     'get_root_or_active_latex_document',
+    '_get_companion_latex_document',
+    '_get_including_main_document',
+    '_has_documentclass',
+    'get_magic_root_or_active_latex_document',
+    'get_sidebar_document',
     'get_preview_target_document',
     '_resolve_preview_root_filename',
     'update_preview_visibility',
@@ -107,6 +117,8 @@ class FakePreview:
 
 
 class FakeDocument:
+    last_activated = 0
+
     def __init__(self, filename, text=''):
         self.filename = filename
         self.source_buffer = Gtk.TextBuffer()
@@ -119,16 +131,42 @@ class FakeDocument:
     def is_latex_document(self):
         return True
 
+    def is_buildable_document(self):
+        return self.is_latex_document()
+
+    def is_typst_document(self):
+        return False
+
+    def get_all_text(self):
+        buffer = self.source_buffer
+        return buffer.get_text(*buffer.get_bounds(), True)
+
+    def _load_content_if_pending(self):
+        pass
+
+
+class FakeBibDocument(FakeDocument):
+    def __init__(self, filename):
+        super().__init__(filename)
+        self.preview = None
+
+    def is_latex_document(self):
+        return False
+
 
 class Harness:
     def __init__(self):
         self.active_document = None
         self.root_document = None
         self.open_latex_documents = []
+        self.typst_root_document = None
         self.project_root_filename = None  # _get_project_root_filename 桩
 
     def _get_project_root_filename(self, document):
         return self.project_root_filename
+
+    def get_root_or_active_buildable_document(self):
+        return self.get_root_or_active_latex_document()
 
 
 for _name, _method in _METHODS.items():
@@ -198,6 +236,156 @@ class PreviewTargetTest(_ProjectFixture):
         self.child.source_buffer.set_text(
             '% !TEX root = ' + str(self.project / 'main.tex') + '\n', -1)
         self.assertIs(self.ws.get_preview_target_document(), self.child)
+
+
+class BibliographyActiveTest(_ProjectFixture):
+    '''切到 .bib 时沿用最近使用的 .tex，侧栏与预览不收起。'''
+
+    def setUp(self):
+        super().setUp()
+        self.plain = FakeDocument(str(self.project / 'plain.tex'))
+        self.ws.open_latex_documents = [self.root, self.plain]
+        self.root.last_activated = 1
+        self.plain.last_activated = 2
+        self.bib = FakeBibDocument(str(self.project / 'refs.bib'))
+        self.ws.active_document = self.bib
+
+    def test_last_used_tex_stays_the_target(self):
+        self.assertIs(self.ws.get_preview_target_document(), self.plain)
+        self.assertIs(self.ws.get_sidebar_document(), self.plain)
+        self.root.last_activated = 3
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+
+    def test_magic_root_of_last_used_chapter_is_followed(self):
+        self.child.last_activated = 4
+        self.ws.open_latex_documents.append(self.child)
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+
+    def test_document_without_toolchain_is_skipped(self):
+        self.plain.preview = None
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+        self.assertIs(self.ws._get_companion_latex_document(
+            self.bib, attached_only=False), self.plain)
+
+    def test_bib_after_fragment_keeps_main_document(self):
+        self.root.preview.pdf_filename = str(self.project / 'main.pdf')
+        fragment = FakeDocument(str(self.project / 'acronyms.tex'), 'x')
+        fragment.last_activated = 5
+        self.ws.open_latex_documents = [self.root, fragment]
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+
+    def test_no_tex_open_has_no_target(self):
+        self.ws.open_latex_documents = []
+        self.assertIsNone(self.ws.get_preview_target_document())
+        self.assertIs(self.ws.get_sidebar_document(), self.bib)
+
+    def test_background_bib_does_not_borrow_a_document(self):
+        self.ws.active_document = self.root
+        self.assertIsNone(
+            self.ws.get_root_or_active_latex_document(self.bib))
+
+
+class FragmentActiveTest(_ProjectFixture):
+    '''无 documentclass、未声明 Root 的 \\input 片段沿用主文档。'''
+
+    def setUp(self):
+        super().setUp()
+        self.root.preview.pdf_filename = str(self.project / 'main.pdf')
+        self.child.source_buffer.set_text('\\section{One}\n', -1)
+
+    def test_preview_sidebar_and_build_stay_on_main(self):
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+        self.assertIs(self.ws.get_root_or_active_buildable_document(), self.root)
+        self.assertIs(
+            self.ws.get_magic_root_or_active_latex_document(), self.root)
+
+    def test_document_that_compiles_alone_is_its_own_target(self):
+        self.child.source_buffer.set_text(
+            '% note\n\\documentclass{article}\n', -1)
+        self.assertIs(self.ws.get_preview_target_document(), self.child)
+
+    def test_commented_documentclass_does_not_count(self):
+        self.child.source_buffer.set_text('% \\documentclass{article}\n', -1)
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+
+    def test_main_from_unrelated_folder_is_not_used(self):
+        self.root.filename = str(self.project / 'other' / 'main.tex')
+        self.assertIs(self.ws.get_preview_target_document(), self.child)
+
+    def test_including_document_beats_recent_neighbour(self):
+        self.root.parser = mock.Mock(symbols={
+            'included_latex_files': [(self.child.get_filename(), 0)]})
+        other = FakeDocument(str(self.project / 'supplement.tex'),
+                             '\\documentclass{article}\n')
+        other.preview.pdf_filename = str(self.project / 'supplement.pdf')
+        other.last_activated = 9
+        self.ws.open_latex_documents.append(other)
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+
+    def test_declared_root_is_not_overridden(self):
+        self.ws.project_root_filename = str(self.project / 'plain.tex')
+        self.assertIs(self.ws.get_preview_target_document(), self.child)
+
+    def test_restored_main_document_gets_its_toolchain(self):
+        self.root.preview = None
+        self.root._pending_document_data = {'pdf_filename': 'main.pdf'}
+
+        def attach(document):
+            document.preview = FakePreview()
+            document.preview.pdf_filename = 'main.pdf'
+        self.ws._attach_latex_toolchain = attach
+        _workspace_methods('_attach_companion_toolchain')[
+            '_attach_companion_toolchain'](self.ws, self.child)
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+
+
+class CloseCompanionTest(_ProjectFixture):
+    '''正在看 .bib 时关掉它沿用的 .tex：目标换到下一个并通知观察者。'''
+
+    def close(self, document):
+        ws = self.ws
+        methods = _workspace_methods('remove_document',
+                                     '_attach_companion_toolchain')
+        methods['remove_document'].__globals__.update(
+            DocumentSettings=mock.Mock(), LaTeXDB=mock.Mock(), sys=sys)
+        ws.events = []
+        for name in ('update_recently_opened_document', '_unwatch_document_state',
+                     '_remove_root_document', '_cleanup_untitled_content',
+                     'set_build_log', 'schedule_persistence',
+                     '_attach_latex_toolchain', 'set_active_document'):
+            setattr(ws, name, mock.Mock())
+        ws.add_change_code = lambda code, *args: ws.events.append(code)
+        ws._document_mru = []
+        ws._confirmed_closes = set()
+        ws.preview_popped_out = False
+        document.controller = mock.Mock()
+        document.shutdown = mock.Mock()
+        document.preview.page_renderer.shutdown = mock.Mock()
+        ws._attach_companion_toolchain = (
+            methods['_attach_companion_toolchain'].__get__(ws))
+        methods['remove_document'].__get__(ws)(document)
+
+    def test_target_moves_to_remaining_tex(self):
+        plain = FakeDocument(str(self.project / 'plain.tex'))
+        bib = FakeBibDocument(str(self.project / 'refs.bib'))
+        plain.last_activated = 2
+        self.ws.open_latex_documents = [self.root, plain]
+        self.ws.open_documents = [self.root, plain, bib]
+        self.ws.active_document = bib
+        self.close(plain)
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+        self.assertIn('root_state_change', self.ws.events)
+        self.ws._attach_latex_toolchain.assert_called_once_with(self.root)
+        self.ws.set_active_document.assert_not_called()
+
+    def test_closing_last_tex_clears_target(self):
+        bib = FakeBibDocument(str(self.project / 'refs.bib'))
+        self.ws.open_latex_documents = [self.root]
+        self.ws.open_documents = [self.root, bib]
+        self.ws.active_document = bib
+        self.close(self.root)
+        self.assertIsNone(self.ws.get_preview_target_document())
+        self.assertIn('root_state_change', self.ws.events)
 
 
 class PreviewRootCacheTest(_ProjectFixture):

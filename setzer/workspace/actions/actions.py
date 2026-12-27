@@ -632,14 +632,15 @@ class Actions(object):
         # lookup_action 取；尚未注册时（Actions 早于 ShortcutAccels 初始化）
         # 跳过，由 ShortcutAccels 创建完成后的首次刷新补齐。
         buildable_target = self.workspace.get_root_or_active_buildable_document()
+        sidebar_document = self.workspace.get_sidebar_document()
         git_panel_enabled = (can_build
                              and self.settings.get_value('preferences', 'git_sidebar_panel')
                              and git_available())
         view_toggle_states = {
             'toggle-preview': document_capabilities.can_show_preview(buildable_target),
-            'toggle-left-sidebar': document_capabilities.can_toggle_left_sidebar(document),
-            'show-document-structure': document_capabilities.can_show_document_structure(document),
-            'show-symbols': document_capabilities.can_show_symbols(document),
+            'toggle-left-sidebar': document_capabilities.can_toggle_left_sidebar(sidebar_document),
+            'show-document-structure': document_capabilities.can_show_document_structure(sidebar_document),
+            'show-symbols': document_capabilities.can_show_symbols(sidebar_document),
             'toggle-build-log': can_build,
             'toggle-ai-panel': can_build and is_ai_agent_enabled(self.settings),
             'toggle-git-panel': git_panel_enabled,

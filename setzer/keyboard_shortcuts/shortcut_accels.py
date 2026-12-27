@@ -342,7 +342,7 @@ class ShortcutAccels(object):
 
     def show_document_structure(self, action, parameter):
         if not document_capabilities.can_show_document_structure(
-                self.workspace.get_active_document()):
+                self.workspace.get_sidebar_document()):
             return
         split = self.main_window.sidebar_split
         if split.get_collapsed():
@@ -366,7 +366,7 @@ class ShortcutAccels(object):
 
     def show_symbols(self, action, parameter):
         if not document_capabilities.can_show_symbols(
-                self.workspace.get_active_document()):
+                self.workspace.get_sidebar_document()):
             return
         split = self.main_window.sidebar_split
         if split.get_collapsed():
@@ -388,7 +388,7 @@ class ShortcutAccels(object):
     def toggle_left_sidebar(self, action, parameter):
         '''F9：左侧栏整体开关（与 headerbar 左侧按钮同一路径）。'''
         if not document_capabilities.can_toggle_left_sidebar(
-                self.workspace.get_active_document()):
+                self.workspace.get_sidebar_document()):
             return
         toggle = self.main_window.headerbar.sidebar_toggle
         toggle.set_active(not toggle.get_active())

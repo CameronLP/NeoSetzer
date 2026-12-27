@@ -420,6 +420,7 @@ class WorkspacePresenter(object):
             if target is None or not target.is_latex_document():
                 self.workspace.set_preview_presentation(False)
         self.apply_build_log_state()
+        self.update_sidebar_visibility(False)
         self.update_preview_visibility(False)
 
     def on_new_inactive_document(self, workspace, document):
@@ -471,9 +472,10 @@ class WorkspacePresenter(object):
     def update_sidebar_visibility(self, animate=True, allow_collapsed=False):
         sidebar_visible_for_latex_docs = (self.workspace.show_symbols or self.workspace.show_document_structure
                                           or self.workspace.show_ai_agent or self.workspace.show_git)
-        active_document = self.workspace.get_active_document()
-        show_sidebar = (active_document is not None
-                        and active_document.is_buildable_document()
+        # .bib 等非构建文档沿用最近的 .tex，切过去时侧栏不收起。
+        sidebar_document = self.workspace.get_sidebar_document()
+        show_sidebar = (sidebar_document is not None
+                        and sidebar_document.is_buildable_document()
                         and sidebar_visible_for_latex_docs)
         # 左侧栏折叠成覆盖抽屉时，切换文档等自动路径不应把抽屉重新弹到
         # 编辑器上；只有显式“打开侧栏/某页”的路径（allow_collapsed=True）
@@ -954,9 +956,10 @@ class WorkspacePresenter(object):
     def setup_paneds(self):
         sidebar_visible_for_latex_docs = (self.workspace.show_symbols or self.workspace.show_document_structure
                                           or self.workspace.show_ai_agent or self.workspace.show_git)
-        active_document = self.workspace.get_active_document()
-        show_sidebar = (active_document is not None
-                        and active_document.is_buildable_document()
+        # .bib 等非构建文档沿用最近的 .tex，切过去时侧栏不收起。
+        sidebar_document = self.workspace.get_sidebar_document()
+        show_sidebar = (sidebar_document is not None
+                        and sidebar_document.is_buildable_document()
                         and sidebar_visible_for_latex_docs)
         # 右栏只有预览：有没有 buildable 文档决定它能否显示。
         show_preview_panel = (self.workspace.get_root_or_active_buildable_document()

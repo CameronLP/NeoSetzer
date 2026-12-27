@@ -85,11 +85,11 @@ class TypstEntryPointSourceTests(unittest.TestCase):
         对应的窗口动作恒为 disabled、application accel 永不触发。
         '''
         actions = source('setzer/workspace/actions/actions.py')
-        for call in ('can_toggle_left_sidebar(document)',
-                     'can_show_document_structure(document)',
-                     'can_show_symbols(document)'):
+        for call in ('can_toggle_left_sidebar(sidebar_document)',
+                     'can_show_document_structure(sidebar_document)',
+                     'can_show_symbols(sidebar_document)'):
             self.assertIn(call, actions)
-            self.assertNotIn(call.replace('(document)', '(document_active)'),
+            self.assertNotIn(call.replace('(sidebar_document)', '(document_active)'),
                              actions)
 
     def test_typst_help_page_and_entries_exist(self):
