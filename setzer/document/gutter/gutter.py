@@ -1188,7 +1188,7 @@ class Gutter(object):
                     tctx = cairo.Context(tmp)  # 物理坐标系（不 scale）
                     # 1) 平移旧内容到新位置（保留已画且行号正确的内容）。
                     #    旧 surface 是物理像素，故偏移用 delta*scale（物理）。
-                    tctx.set_source_surface(cache[3], 0, delta * scale)
+                    tctx.set_source_surface(cache[3], 0, -delta * scale)
                     tctx.paint()
                     # 2) 补绘露出带（物理矩形）。无论向上(delta<0)还是向下
                     #    (delta>0)，旧内容平移后填满整高，露出带必须重绘以刷新

@@ -15,6 +15,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
+import cairo
+
 
 ROOT = Path(__file__).resolve().parents[2]
 GUTTER = 'setzer/document/gutter/gutter.py'
@@ -260,6 +262,52 @@ class TestPublishAfterPaint(unittest.TestCase):
         self.assertEqual(h.gutter._paint_line_region.call_args[0][0],
                          h.cairo.contexts[0])
         h.ctx.paint.assert_called_once_with()
+
+
+class TestIncrementalScrollPixels(unittest.TestCase):
+    '''跨出缓冲带的增量补绘必须与直接绘制逐像素一致（使用真实 cairo）。'''
+
+    def _render(self, paint):
+        surface = cairo.ImageSurface(
+            cairo.Format.ARGB32, GUTTER_WIDTH, VIEWPORT_HEIGHT)
+        paint(cairo.Context(surface))
+        surface.flush()
+        return bytes(surface.get_data())
+
+    def _harness(self):
+        h = GutterHarness(scroll_top=0)
+        methods = type(h.gutter)
+        methods._draw_cached_gutter.__globals__['cairo'] = cairo
+        h.gutter.source_view.get_line_at_y = lambda y: (
+            SimpleNamespace(get_line=lambda: max(int(y // LINE_HEIGHT), 0)),
+            True)
+        h.gutter.source_view.get_line_yrange = lambda it: SimpleNamespace(
+            y=it.get_line() * LINE_HEIGHT, height=LINE_HEIGHT)
+
+        def paint_lines(ctx, width, start_line, surface_top, height, hint):
+            # 每行一种颜色，错位与空白都能从像素上区分。
+            first = int(surface_top // LINE_HEIGHT)
+            last = int((surface_top + height) // LINE_HEIGHT)
+            for line in range(first, last + 1):
+                ctx.set_source_rgb((line % 16) / 15, (line // 16) / 40, 0.5)
+                ctx.rectangle(0, line * LINE_HEIGHT - surface_top,
+                              width, LINE_HEIGHT)
+                ctx.fill()
+
+        h.gutter._paint_line_region = Mock(side_effect=paint_lines)
+        return h, paint_lines
+
+    def test_scrolling_past_band_matches_direct_paint(self):
+        h, paint_lines = self._harness()
+        for scroll_top in (0, 400, 900, 1407, 1900, 1500, 1003, 400, 0):
+            with self.subTest(scroll_top=scroll_top):
+                h.scroll_top = scroll_top
+                cached = self._render(lambda ctx: h.gutter._draw_cached_gutter(
+                    ctx, GUTTER_WIDTH, VIEWPORT_HEIGHT, scroll_top))
+                direct = self._render(lambda ctx: paint_lines(
+                    ctx, GUTTER_WIDTH, None, scroll_top, VIEWPORT_HEIGHT,
+                    scroll_top))
+                self.assertTrue(cached == direct, 'gutter pixels differ')
 
 
 class TestGeometrySignalRedraw(unittest.TestCase):
