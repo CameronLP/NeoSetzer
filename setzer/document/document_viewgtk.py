@@ -16,6 +16,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>
 
+import os
+import time
+
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
@@ -70,6 +73,69 @@ class _EditorBoxLayout(Gtk.BoxLayout):
             Gtk.BoxLayout.do_allocate(self, widget, width, height, baseline)
         finally:
             widget._after_editor_allocate(width)
+
+
+# Set to 1 to re-wrap the text on every frame while resizing, as before.
+_LIVE_REWRAP = os.environ.get('NEOSETZER_LIVE_REWRAP') == '1'
+
+
+class ResizeWidthHold(object):
+    '''Picks the width for the text while a window edge or divider is dragged.
+
+    Every width change makes GtkTextView lay out the whole document again,
+    even with line wrapping off, which saturates the main thread for long
+    documents. A single change (maximize, tiling) applies immediately. Changes
+    in quick succession count as a drag: the text then keeps its old width and
+    is laid out once, after the drag pauses.
+    '''
+
+    BURST_SECONDS = 0.15
+    SETTLE_SECONDS = 0.12
+
+    def __init__(self):
+        self.applied_width = None
+        self.held = False
+        self._last_width = None
+        self._last_change = None
+
+    def width_for(self, width, now, allowed=True):
+        changed = self._last_width is not None and width != self._last_width
+        if changed:
+            in_burst = (self._last_change is not None
+                        and now - self._last_change < self.BURST_SECONDS)
+            self._last_change = now
+            if in_burst:
+                self.held = True
+        self._last_width = width
+        if not allowed:
+            self.held = False
+        if not self.held:
+            self.applied_width = width
+        return self.applied_width
+
+    def release_if_settled(self, now):
+        '''Stop holding once the width has settled; return whether it has.'''
+        if self.held and now - self._last_change < self.SETTLE_SECONDS:
+            return False
+        self.held = False
+        return True
+
+
+class _EditorContentLayout(Gtk.BoxLayout):
+    '''Layout of the text row that keeps its old width during a drag.
+
+    With an unchanged width GTK reuses the existing text layout. Overflow is
+    clipped by .editor-card. The real editor stays in place, so focus, typing
+    and scrolling keep working.
+    '''
+
+    def __init__(self, view):
+        Gtk.BoxLayout.__init__(self)
+        self._view = view
+
+    def do_allocate(self, widget, width, height, baseline):
+        Gtk.BoxLayout.do_allocate(
+            self, widget, self._view._held_content_width(width), height, baseline)
 
 
 class DocumentView(Gtk.Box):
@@ -155,6 +221,9 @@ class DocumentView(Gtk.Box):
         self.hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.hbox.append(self.margin)
         self.hbox.append(self.scrolled_window)
+        self._resize_hold = ResizeWidthHold()
+        self._resize_hold_id = None
+        self.hbox.set_layout_manager(_EditorContentLayout(self))
 
         self.overlay = Gtk.Overlay()
         self.overlay.set_vexpand(True)
@@ -301,6 +370,29 @@ class DocumentView(Gtk.Box):
         if (width_changed and wraps and self._scroll_anchor is None
                 and self._source_width_before > 0):
             self._anchor_candidate = self._capture_scroll_anchor()
+
+    def _held_content_width(self, width):
+        # Sidebar animations have their own freeze logic; leave them alone.
+        allowed = (not _LIVE_REWRAP
+                   and self._wrap_freeze_width is None
+                   and not animation_prefs.is_sidebar_animating())
+        content_width = self._resize_hold.width_for(
+            width, time.monotonic(), allowed)
+        if self._resize_hold.held and self._resize_hold_id is None:
+            self._resize_hold_id = GLib.timeout_add(30, self._poll_resize_hold)
+        return content_width
+
+    def _poll_resize_hold(self):
+        if not self._resize_hold.release_if_settled(time.monotonic()):
+            return True
+        self._resize_hold_id = None
+        # The outer width no longer changes at this point, so
+        # _before_editor_allocate would skip the scroll anchor. Mark the width
+        # as changed so that the final layout keeps the reading position.
+        self._allocation_last_width = -1
+        self.queue_allocate()
+        self.hbox.queue_allocate()
+        return False
 
     def begin_sidebar_opening_freeze(self):
         '''打开左侧栏（编辑器变窄）前冻结编辑器画面，避免逐帧折行掉帧。
