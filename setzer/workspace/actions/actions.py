@@ -23,6 +23,8 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import GLib, Gio, Gtk, Gdk, Adw
 
+from setzer.document.bibtex.entry_store import BibTeXEntryStore
+from setzer.document.bibtex.sort_entries import sort_entries
 from setzer.ai_fix.availability import is_ai_agent_enabled
 from setzer.app.service_locator import ServiceLocator
 from setzer.dialogs.dialog_locator import DialogLocator
@@ -167,6 +169,9 @@ class Actions(object):
         self.add_action('add-packages', self.add_packages, GLib.VariantType('as'))
         self.add_action('include-bibtex-file', self.start_include_bibtex_file_dialog, None)
         self.add_action('manage-bibliography', self.start_bibliography_manager, None)
+        self.add_action('new-bibtex-entry', self.start_new_bibtex_entry, None)
+        self.add_action('sort-bibtex-entries', self.sort_bibtex_entries, GLib.VariantType('s'))
+        self.add_action('format-bibtex-entries', self.format_bibtex_entries, None)
         self.add_action('include-latex-file', self.start_include_latex_file_dialog, None)
         self.add_action('add-remove-packages-dialog', self.start_add_remove_packages_dialog, None)
         self.add_action('show-preamble-assistant', self.show_preamble_assistant, None)
@@ -595,6 +600,8 @@ class Actions(object):
         self.actions['save-document-as-template'].set_enabled(document_active_is_latex)
         self.actions['include-bibtex-file'].set_enabled(document_active_is_latex)
         self.actions['manage-bibliography'].set_enabled(document_active_is_latex or document_active_is_bibtex)
+        for name in ('new-bibtex-entry', 'sort-bibtex-entries', 'format-bibtex-entries'):
+            self.actions[name].set_enabled(document_active_is_bibtex)
         self.actions['include-latex-file'].set_enabled(document_active_is_latex)
         self.actions['add-remove-packages-dialog'].set_enabled(document_active_is_latex)
         # 菜单对任意文档都显示「切换注释」（LaTeX/BibTeX 用 %，Typst 用 //），
@@ -2379,6 +2386,41 @@ Start writing here.
             return
         DialogLocator.get_dialog('bibliography_manager').run(document)
 
+
+    def start_new_bibtex_entry(self, action=None, parameter=None):
+        document = self.workspace.get_active_document()
+        if document is not None and document.is_bibtex_document():
+            DialogLocator.get_dialog('bibliography_manager').run(
+                document, new_entry=True)
+
+    def sort_bibtex_entries(self, action=None, parameter=None):
+        sort_by = parameter.get_string()
+        self._rewrite_bibtex_document(
+            lambda text, cursor: sort_entries(text, sort_by, cursor),
+            _('The entries are already in this order'))
+
+    def format_bibtex_entries(self, action=None, parameter=None):
+        self._rewrite_bibtex_document(
+            lambda text, cursor: (
+                BibTeXEntryStore(text).format_bibliography(), cursor),
+            _('The bibliography already uses the canonical entry style'))
+
+    def _rewrite_bibtex_document(self, rewrite, unchanged_message):
+        '''Replace the text of the open .bib file, as one step to undo.'''
+        document = self.workspace.get_active_document()
+        if document is None or not document.is_bibtex_document():
+            return
+        buffer = document.source_buffer
+        text = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), True)
+        cursor = buffer.get_iter_at_mark(buffer.get_insert()).get_offset()
+        new_text, new_cursor = rewrite(text, cursor)
+        if new_text == text:
+            toast.show(unchanged_message)
+            return
+        with document.user_action_group():
+            buffer.set_text(new_text)
+            buffer.place_cursor(buffer.get_iter_at_offset(new_cursor))
+        document.scroll_cursor_onscreen()
 
     def start_include_latex_file_dialog(self, action=None, parameter=None):
         if self.workspace.get_active_document() == None: return

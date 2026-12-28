@@ -28,6 +28,7 @@ from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.popovers.shortcutsbar.document_menu import DocumentMenu
 from setzer.popovers.shortcutsbar.beamer_menu import BeamerMenu
 from setzer.popovers.shortcutsbar.bibliography_menu import BibliographyMenu
+from setzer.popovers.shortcutsbar.bibtex_sort_menu import BibTeXSortMenu
 from setzer.popovers.shortcutsbar.cross_reference_menu import CrossReferenceMenu
 from setzer.popovers.shortcutsbar.text_menu import TextMenu
 from setzer.popovers.shortcutsbar.quotes_menu import QuotesMenu
@@ -202,6 +203,8 @@ class ShortcutsBar(Gtk.Box):
         self.insert_crossref_button()      # 5
         self.insert_bibliography_button()  # 6
         self.insert_object_button()        # 7 (最右)
+
+        self.insert_bibtex_buttons()
 
         # 创建所有 right button（2 个）
         # 顺序：search | build_log（都靠弹簧推到最右端）
@@ -480,6 +483,25 @@ class ShortcutsBar(Gtk.Box):
         shortcut_tooltips.set_tooltip(button, label)
         a11y.label_widget(button, label)
         return button
+
+    def insert_bibtex_buttons(self):
+        '''The buttons for .bib files, in place of those for LaTeX.
+
+        They are few and always fit, so they are not part of the overflow.'''
+        self.bibtex_box = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL,
+            spacing=UIZoomManager.scale_px(6))
+        self.bibtex_box.set_visible(False)
+        self.bibtex_new_button = self._create_action_button(
+            'list-add-symbolic', _('New Entry'), 'win.new-bibtex-entry')
+        self.bibtex_manage_button = self._create_action_button(
+            'library-symbolic', _('Manage Bibliography'), 'win.manage-bibliography')
+        self.bibtex_sort_button = self._create_menu_button(
+            'view-sort-ascending-symbolic', _('Sort and Format'), BibTeXSortMenu())
+        for button in (self.bibtex_new_button, self.bibtex_manage_button,
+                       self.bibtex_sort_button):
+            self.bibtex_box.append(button)
+        self.left_box.append(self.bibtex_box)
 
     def insert_bold_button(self):
         self.bold_button = self._create_action_button(

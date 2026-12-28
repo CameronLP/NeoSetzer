@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:52+0100\n"
 "PO-Revision-Date: 2026-09-26 22:17+0800\n"
 "Last-Translator: NeoSetzer French translation contributors\n"
 "Language-Team: French <https://github.com/Sam-Fic/NeoSetzer>\n"
@@ -456,9 +456,9 @@ msgstr "Outil Agent modifié"
 #: setzer/collab/discuss_window.py:307 setzer/collab/ui.py:384
 #: setzer/collab/ui.py:385
 #: setzer/dialogs/autosave_recovery/autosave_recovery.py:92
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1597
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1629
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2236
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1601
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1633
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2240
 #: setzer/dialogs/build_save/build_save.py:38
 #: setzer/dialogs/building_failed/building_failed.py:59
 #: setzer/dialogs/close_confirmation/close_confirmation.py:59
@@ -498,10 +498,10 @@ msgstr "Outil Agent modifié"
 #: setzer/document/preview/diff_change_dialog.py:81
 #: setzer/document/preview/preview_controller.py:1934
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:177
-#: setzer/workspace/actions/actions.py:766
-#: setzer/workspace/actions/actions.py:867
-#: setzer/workspace/actions/actions.py:1004
-#: setzer/workspace/actions/actions.py:1142
+#: setzer/workspace/actions/actions.py:773
+#: setzer/workspace/actions/actions.py:874
+#: setzer/workspace/actions/actions.py:1011
+#: setzer/workspace/actions/actions.py:1149
 #: setzer/workspace/sidebar/document_structure_page/structure.py:509
 #: setzer/workspace/sidebar/document_structure_page/structure.py:676
 #: setzer/workspace/sidebar/git/git_section.py:963
@@ -590,7 +590,7 @@ msgstr "Le processus de l'agent va s'arrêter et la conversation sera perdue."
 #: setzer/dialogs/document_wizard/document_wizard.py:350
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:597
 #: setzer/dialogs/preferences/pages/page_snippets.py:164
-#: setzer/workspace/actions/actions.py:797
+#: setzer/workspace/actions/actions.py:804
 msgid "Close"
 msgstr "Fermer"
 
@@ -613,9 +613,9 @@ msgid "No active document"
 msgstr "Aucun document actif"
 
 #: setzer/ai_fix/annotation_sender.py:136
-#: setzer/workspace/actions/actions.py:2471
-#: setzer/workspace/actions/actions.py:2804
-#: setzer/workspace/actions/actions.py:3175
+#: setzer/workspace/actions/actions.py:2513
+#: setzer/workspace/actions/actions.py:2846
+#: setzer/workspace/actions/actions.py:3217
 msgid "Select some text first"
 msgstr "Sélectionnez d'abord du texte"
 
@@ -1115,9 +1115,9 @@ msgid "“{name}” will be removed for everyone in this project."
 msgstr "« {name} » sera supprimé pour tous les membres de ce projet."
 
 #: setzer/collab/comment_prompt_dialog.py:365
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1598
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2170
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2171
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1602
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2174
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2175
 #: setzer/dialogs/preferences/pages/page_appearance.py:921
 #: setzer/dialogs/preferences/pages/page_snippets.py:421
 #: setzer/dialogs/project_build_configuration_viewgtk.py:201
@@ -1210,7 +1210,7 @@ msgstr "Tout"
 #: setzer/dialogs/open_document/open_document.py:46
 #: setzer/dialogs/preferences/pages/page_appearance.py:1512
 #: setzer/document/preview/preview_controller.py:1935
-#: setzer/workspace/actions/actions.py:1005
+#: setzer/workspace/actions/actions.py:1012
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:155
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:379
 msgid "Open"
@@ -1798,7 +1798,7 @@ msgstr "Ouvrir un document"
 
 #: setzer/command_palette/catalog.py:106
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:665
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2039
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2043
 #: setzer/dialogs/close_confirmation/close_confirmation.py:61
 #: setzer/dialogs/document_wizard/document_wizard.py:293
 #: setzer/dialogs/preferences/pages/page_appearance.py:1720
@@ -1807,7 +1807,7 @@ msgstr "Ouvrir un document"
 #: setzer/dialogs/preferences/pages/page_snippets.py:694
 #: setzer/dialogs/project_build_configuration_viewgtk.py:166
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:97
-#: setzer/workspace/actions/actions.py:868
+#: setzer/workspace/actions/actions.py:875
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -1902,7 +1902,7 @@ msgstr "Afficher le journal de compilation"
 #: setzer/workspace/build_log/build_log_presenter.py:541
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:134
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:136
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:674
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:696
 msgid "Build Log"
 msgstr "Journal de compilation"
 
@@ -1991,7 +1991,7 @@ msgstr "Rechercher"
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:114
 #: setzer/dialogs/preferences/pages/page_editor.py:1066
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:305
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:639
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:661
 msgid "Find and Replace"
 msgstr "Rechercher et remplacer"
 
@@ -2051,7 +2051,7 @@ msgstr "Désindenter"
 #: setzer/command_palette/catalog.py:147
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:333
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:329
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:515
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:537
 msgid "Toggle Comment"
 msgstr "Basculer le commentaire"
 
@@ -2088,9 +2088,9 @@ msgstr "Assistant de document"
 
 #: setzer/command_palette/catalog.py:154 setzer/command_palette/catalog.py:155
 #: setzer/command_palette/catalog.py:156 setzer/command_palette/catalog.py:157
-#: setzer/command_palette/catalog.py:158 setzer/command_palette/catalog.py:159
-#: setzer/command_palette/catalog.py:160 setzer/command_palette/catalog.py:161
+#: setzer/command_palette/catalog.py:158 setzer/command_palette/catalog.py:161
 #: setzer/command_palette/catalog.py:162 setzer/command_palette/catalog.py:163
+#: setzer/command_palette/catalog.py:164 setzer/command_palette/catalog.py:165
 #: setzer/document/build_widget/build_widget.py:219
 #: setzer/project/build_configuration.py:50
 msgid "LaTeX"
@@ -2117,59 +2117,76 @@ msgstr "Inclure un fichier BibTeX"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:205
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:309
 #: setzer/popovers/shortcutsbar/bibliography_menu.py:32
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:498
 msgid "Manage Bibliography"
 msgstr "Gérer la bibliographie"
 
+#: setzer/command_palette/catalog.py:159 setzer/command_palette/catalog.py:160
+#: setzer/document/build_widget/build_widget.py:221
+#: setzer/project/build_configuration.py:51
+msgid "BibTeX"
+msgstr "BibTeX"
+
 #: setzer/command_palette/catalog.py:159
+msgid "New Bibliography Entry"
+msgstr ""
+
+#: setzer/command_palette/catalog.py:160
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:269
+#: setzer/popovers/shortcutsbar/bibtex_sort_menu.py:28
+msgid "Format Bibliography"
+msgstr "Formater la bibliographie"
+
+#: setzer/command_palette/catalog.py:161
 #: setzer/dialogs/include_latex_file/include_latex_file_viewgtk.py:43
 #: setzer/popovers/shortcutsbar/document_menu.py:49
 msgid "Include LaTeX File"
 msgstr "Inclure un fichier LaTeX"
 
-#: setzer/command_palette/catalog.py:160
+#: setzer/command_palette/catalog.py:162
 #: setzer/dialogs/insert_image/insert_image_viewgtk.py:58
 msgid "Insert Image"
 msgstr "Insérer une image"
 
-#: setzer/command_palette/catalog.py:161
+#: setzer/command_palette/catalog.py:163
 #: setzer/dialogs/insert_table/insert_table_viewgtk.py:88
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:358
 msgid "Insert Table"
 msgstr "Insérer un tableau"
 
-#: setzer/command_palette/catalog.py:162
+#: setzer/command_palette/catalog.py:164
 #: setzer/dialogs/insert_snippet/insert_snippet.py:58
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:360
 msgid "Insert Snippet"
 msgstr "Insérer un snippet"
 
-#: setzer/command_palette/catalog.py:163
+#: setzer/command_palette/catalog.py:165
 #: setzer/dialogs/insert_matrix/insert_matrix_viewgtk.py:64
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:359
 msgid "Insert Matrix"
 msgstr "Insérer une matrice"
 
-#: setzer/command_palette/catalog.py:164
+#: setzer/command_palette/catalog.py:166
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:157
 msgid "Fold All"
 msgstr "Tout replier"
 
-#: setzer/command_palette/catalog.py:164 setzer/command_palette/catalog.py:165
 #: setzer/command_palette/catalog.py:166 setzer/command_palette/catalog.py:167
-#: setzer/command_palette/catalog.py:168 setzer/command_palette/catalog.py:172
-#: setzer/command_palette/catalog.py:173 setzer/command_palette/catalog.py:174
+#: setzer/command_palette/catalog.py:168 setzer/command_palette/catalog.py:169
+#: setzer/command_palette/catalog.py:170 setzer/command_palette/catalog.py:174
 #: setzer/command_palette/catalog.py:175 setzer/command_palette/catalog.py:176
-#: setzer/command_palette/catalog.py:177
+#: setzer/command_palette/catalog.py:177 setzer/command_palette/catalog.py:178
+#: setzer/command_palette/catalog.py:179
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:136
 msgid "View"
 msgstr "Affichage"
 
-#: setzer/command_palette/catalog.py:165
+#: setzer/command_palette/catalog.py:167
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:158
 msgid "Unfold All"
 msgstr "Tout déplier"
 
-#: setzer/command_palette/catalog.py:166
+#: setzer/command_palette/catalog.py:168
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:301
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:250
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:251
@@ -2180,7 +2197,7 @@ msgstr "Tout déplier"
 msgid "Zoom In"
 msgstr "Agrandir"
 
-#: setzer/command_palette/catalog.py:167
+#: setzer/command_palette/catalog.py:169
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:302
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:235
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:236
@@ -2191,7 +2208,7 @@ msgstr "Agrandir"
 msgid "Zoom Out"
 msgstr "Réduire"
 
-#: setzer/command_palette/catalog.py:168
+#: setzer/command_palette/catalog.py:170
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:303
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:242
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:243
@@ -2200,43 +2217,43 @@ msgstr "Réduire"
 msgid "Reset Zoom"
 msgstr "Réinitialiser le zoom"
 
-#: setzer/command_palette/catalog.py:172
+#: setzer/command_palette/catalog.py:174
 msgid "Toggle Left Sidebar"
 msgstr "Afficher/masquer la barre latérale gauche"
 
-#: setzer/command_palette/catalog.py:173
+#: setzer/command_palette/catalog.py:175
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:312
 #: setzer/workspace/sidebar/sidebar.py:144
 msgid "Document Structure"
 msgstr "Structure du document"
 
-#: setzer/command_palette/catalog.py:174
+#: setzer/command_palette/catalog.py:176
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:313
 msgid "Symbols"
 msgstr "Symboles"
 
-#: setzer/command_palette/catalog.py:175
+#: setzer/command_palette/catalog.py:177
 msgid "Git"
 msgstr "Git"
 
-#: setzer/command_palette/catalog.py:176
+#: setzer/command_palette/catalog.py:178
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:322
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:174
 msgid "Refresh Git Status"
 msgstr "Actualiser l'état de Git"
 
-#: setzer/command_palette/catalog.py:177
+#: setzer/command_palette/catalog.py:179
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:208
 #: setzer/workspace/sidebar/ai_page/ai_page.py:66
 msgid "AI Agent"
 msgstr "Agent IA"
 
-#: setzer/command_palette/catalog.py:178 setzer/command_palette/catalog.py:179
 #: setzer/command_palette/catalog.py:180 setzer/command_palette/catalog.py:181
 #: setzer/command_palette/catalog.py:182 setzer/command_palette/catalog.py:183
 #: setzer/command_palette/catalog.py:184 setzer/command_palette/catalog.py:185
 #: setzer/command_palette/catalog.py:186 setzer/command_palette/catalog.py:187
-#: setzer/command_palette/catalog.py:188
+#: setzer/command_palette/catalog.py:188 setzer/command_palette/catalog.py:189
+#: setzer/command_palette/catalog.py:190
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:631
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:351
 #: setzer/dialogs/preferences/pages/page_appearance.py:1334
@@ -2244,40 +2261,40 @@ msgstr "Agent IA"
 msgid "Preview"
 msgstr "Aperçu"
 
-#: setzer/command_palette/catalog.py:178
+#: setzer/command_palette/catalog.py:180
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:124
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:126
 msgid "Toggle PDF Preview"
 msgstr "Afficher/masquer l’aperçu PDF"
 
-#: setzer/command_palette/catalog.py:179
+#: setzer/command_palette/catalog.py:181
 #: setzer/document/preview/context_menu/context_menu.py:187
 #: setzer/document/preview/context_menu/context_menu.py:255
 msgid "Search in PDF"
 msgstr "Rechercher dans le PDF"
 
-#: setzer/command_palette/catalog.py:180
+#: setzer/command_palette/catalog.py:182
 msgid "Show Source from PDF"
 msgstr "Afficher la source depuis le PDF"
 
-#: setzer/command_palette/catalog.py:181
+#: setzer/command_palette/catalog.py:183
 msgid "Zoom In PDF"
 msgstr "Zoom avant sur le PDF"
 
-#: setzer/command_palette/catalog.py:182
+#: setzer/command_palette/catalog.py:184
 msgid "Zoom Out PDF"
 msgstr "Zoom arrière sur le PDF"
 
-#: setzer/command_palette/catalog.py:183
+#: setzer/command_palette/catalog.py:185
 msgid "TikZ Preview"
 msgstr "Aperçu TikZ"
 
-#: setzer/command_palette/catalog.py:184
+#: setzer/command_palette/catalog.py:186
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:321
 msgid "Diff View"
 msgstr "Vue Diff"
 
-#: setzer/command_palette/catalog.py:185
+#: setzer/command_palette/catalog.py:187
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:135
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1917
@@ -2286,7 +2303,7 @@ msgstr "Vue Diff"
 msgid "Fullscreen PDF Preview"
 msgstr "Aperçu PDF en plein écran"
 
-#: setzer/command_palette/catalog.py:186
+#: setzer/command_palette/catalog.py:188
 #: setzer/document/preview/context_menu/context_menu.py:235
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:387
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:389
@@ -2294,41 +2311,41 @@ msgstr "Aperçu PDF en plein écran"
 msgid "Refresh Diff"
 msgstr "Actualiser le Diff"
 
-#: setzer/command_palette/catalog.py:187
+#: setzer/command_palette/catalog.py:189
 msgid "Set Diff Baseline"
 msgstr "Définir la base du Diff"
 
-#: setzer/command_palette/catalog.py:188
+#: setzer/command_palette/catalog.py:190
 msgid "Clear Diff Baseline"
 msgstr "Effacer la base du Diff"
 
-#: setzer/command_palette/catalog.py:189 setzer/command_palette/catalog.py:190
-#: setzer/command_palette/catalog.py:191 setzer/command_palette/catalog.py:199
-#: setzer/command_palette/catalog.py:200 setzer/command_palette/catalog.py:201
+#: setzer/command_palette/catalog.py:191 setzer/command_palette/catalog.py:192
+#: setzer/command_palette/catalog.py:193 setzer/command_palette/catalog.py:201
+#: setzer/command_palette/catalog.py:202 setzer/command_palette/catalog.py:203
 msgid "Application"
 msgstr "Application"
 
-#: setzer/command_palette/catalog.py:189
+#: setzer/command_palette/catalog.py:191
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:356
 #: setzer/dialogs/preferences/preferences_viewgtk.py:34
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:164
 msgid "Preferences"
 msgstr "Préférences"
 
-#: setzer/command_palette/catalog.py:190
+#: setzer/command_palette/catalog.py:192
 #: setzer/dialogs/document_properties/document_properties_viewgtk.py:48
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:217
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:147
 msgid "Document Properties"
 msgstr "Propriétés du document"
 
-#: setzer/command_palette/catalog.py:191
+#: setzer/command_palette/catalog.py:193
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:167
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: setzer/command_palette/catalog.py:194 setzer/command_palette/catalog.py:195
-#: setzer/command_palette/catalog.py:198
+#: setzer/command_palette/catalog.py:196 setzer/command_palette/catalog.py:197
+#: setzer/command_palette/catalog.py:200
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:308
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:173
 #: setzer/workspace/help_panel/help_panel_viewgtk.py:193
@@ -2337,50 +2354,50 @@ msgstr "Raccourcis clavier"
 msgid "Help"
 msgstr "Aide"
 
-#: setzer/command_palette/catalog.py:194
+#: setzer/command_palette/catalog.py:196
 msgid "Open Help"
 msgstr "Ouvrir l'aide"
 
-#: setzer/command_palette/catalog.py:195
+#: setzer/command_palette/catalog.py:197
 msgid "Typst in NeoSetzer"
 msgstr "Typst dans NeoSetzer"
 
-#: setzer/command_palette/catalog.py:196 setzer/command_palette/catalog.py:197
+#: setzer/command_palette/catalog.py:198 setzer/command_palette/catalog.py:199
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:367
 #: setzer/document/preview/preview_presenter.py:1682
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:151
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:569
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:591
 msgid "Document"
 msgstr "Document"
 
-#: setzer/command_palette/catalog.py:196
+#: setzer/command_palette/catalog.py:198
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:149
 msgid "Set Root Document…"
 msgstr "Définir le document racine…"
 
-#: setzer/command_palette/catalog.py:197
+#: setzer/command_palette/catalog.py:199
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:214
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:150
 #: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:254
 msgid "Unset Root Document"
 msgstr "Annuler le document racine"
 
-#: setzer/command_palette/catalog.py:198
+#: setzer/command_palette/catalog.py:200
 msgid "Help for the Command at the Cursor"
 msgstr "Aide sur la commande au curseur"
 
-#: setzer/command_palette/catalog.py:199
+#: setzer/command_palette/catalog.py:201
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:177
 msgid "Check for Updates…"
 msgstr "Rechercher des mises à jour…"
 
-#: setzer/command_palette/catalog.py:200
+#: setzer/command_palette/catalog.py:202
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:357
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:184
 msgid "About NeoSetzer"
 msgstr "À propos de NeoSetzer"
 
-#: setzer/command_palette/catalog.py:201
+#: setzer/command_palette/catalog.py:203
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:373
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:132
 msgid "Toggle Fullscreen"
@@ -2619,36 +2636,36 @@ msgid "Keywords"
 msgstr "Mots-clés"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:115
+#: setzer/popovers/shortcutsbar/bibtex_sort_menu.py:20
 msgid "Sort by Citation Key"
 msgstr "Trier par clé de citation"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:116
+#: setzer/popovers/shortcutsbar/bibtex_sort_menu.py:22
 msgid "Sort by Title"
 msgstr "Trier par titre"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:117
+#: setzer/popovers/shortcutsbar/bibtex_sort_menu.py:21
 msgid "Sort by Author"
 msgstr "Trier par auteur"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:118
+#: setzer/popovers/shortcutsbar/bibtex_sort_menu.py:23
 msgid "Sort by Year"
 msgstr "Trier par année"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:199
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:981
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:985
 #: setzer/dialogs/include_bibtex_file/include_bibtex_file_viewgtk.py:97
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:535
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:557
 msgid "Bibliography"
 msgstr "Bibliographie"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:266
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1123
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1127
 msgid "Open BibTeX File…"
 msgstr "Ouvrir un fichier BibTeX…"
-
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:269
-msgid "Format Bibliography"
-msgstr "Formater la bibliographie"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:270
 msgid "Strings"
@@ -2660,7 +2677,7 @@ msgid "Bibliography Actions"
 msgstr "Actions de la bibliographie"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:315
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1173
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1177
 msgid "Add Entry"
 msgstr "Ajouter une entrée"
 
@@ -2674,7 +2691,7 @@ msgid "Search citation key, title, author, or year"
 msgstr "Rechercher une clé de citation, un titre, un auteur ou une année"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:368
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1829
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1833
 msgid "Reload"
 msgstr "Recharger"
 
@@ -2683,13 +2700,13 @@ msgid "Entries"
 msgstr "Entrées"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:421
-#: setzer/workspace/actions/actions.py:1143
+#: setzer/workspace/actions/actions.py:1150
 msgid "Clear"
 msgstr "Effacer"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:424
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:483
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1295
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1299
 msgid "Insert Citation…"
 msgstr "Insérer une citation…"
 
@@ -2707,7 +2724,7 @@ msgid "Back to Bibliography"
 msgstr "Retour à la bibliographie"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:467
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1429
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1433
 msgid "Edit Entry"
 msgstr "Modifier l'entrée"
 
@@ -2739,7 +2756,7 @@ msgid "BibTeX Source"
 msgstr "Source BibTeX"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:553
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1344
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1348
 msgid "Insert Citations"
 msgstr "Insérer des citations"
 
@@ -2789,7 +2806,8 @@ msgid "Go back and select bibliography entries to cite."
 msgstr "Revenez en arrière et sélectionnez des entrées de la bibliographie à citer."
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:655
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1414
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1418
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:496
 msgid "New Entry"
 msgstr "Nouvelle entrée"
 
@@ -2821,283 +2839,284 @@ msgstr "Champs supplémentaires"
 msgid "One field per line: name = value"
 msgstr "Un champ par ligne : nom = valeur"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:975
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:977
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:979
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:981
 msgid "Switch Bibliography"
 msgstr "Changer de bibliographie"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1047
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1051
 msgid "Untitled BibTeX File"
 msgstr "Fichier BibTeX sans titre"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1099
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1103
 msgid "Could Not Load Bibliography"
 msgstr "Impossible de charger la bibliographie"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1101
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1105
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Réessayer"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1121
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1125
 msgid "No Bibliography"
 msgstr "Aucune bibliographie"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1122
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1126
 msgid "Open a BibTeX file to browse and cite its entries."
 msgstr "Ouvrez un fichier BibTeX pour parcourir et citer ses entrées."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1171
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1175
 msgid "No Entries"
 msgstr "Aucune entrée"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1172
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1176
 msgid "Add an entry to this bibliography."
 msgstr "Ajoutez une entrée à cette bibliographie."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1179
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1183
 msgid "No Matching Entries"
 msgstr "Aucune entrée correspondante"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1180
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1184
 msgid "No entries match the current search. Adjust or clear it."
 msgstr "Aucune entrée ne correspond à la recherche actuelle. Modifiez-la ou effacez-la."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1181
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1185
 msgid "Clear Search"
 msgstr "Effacer la recherche"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1205
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1209
 #, python-brace-format
 msgid "Add {key} to the citation list"
 msgstr "Ajouter {key} à la liste des citations"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1289
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1293
 msgid "1 entry selected for citation"
 msgstr "1 entrée sélectionnée pour la citation"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1292
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1296
 #, python-brace-format
 msgid "{count} entries selected for citation"
 msgstr "{count} entrées sélectionnées pour la citation"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1295
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1299
 msgid "Insert Citations…"
 msgstr "Insérer des citations…"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1328
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1332
 #, python-brace-format
 msgid "Remove “{key}” from the citation"
 msgstr "Retirer « {key} » de la citation"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1342
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1346
 msgid "Insert Citation"
 msgstr "Insérer une citation"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1506
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2234
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1510
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2238
 msgid "Discard Unsaved Changes?"
 msgstr "Annuler les modifications non enregistrées ?"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1507
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1511
 msgid "Changes to this entry have not been saved yet"
 msgstr "Les modifications apportées à cette entrée n’ont pas encore été enregistrées"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1509
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1513
 #: setzer/dialogs/preferences/pages/page_snippets.py:820
 msgid "Keep Editing"
 msgstr "Continuer la modification"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1510
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2237
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1514
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2241
 #: setzer/dialogs/close_confirmation/close_confirmation.py:60
 #: setzer/dialogs/preferences/pages/page_snippets.py:821
 #: setzer/workspace/sidebar/git/git_section.py:1684
 msgid "Discard"
 msgstr "Ignorer"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1578
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1582
 msgid "Additional fields must use “name = value”"
 msgstr "Les champs supplémentaires doivent utiliser la forme « nom = valeur »"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1582
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1586
 #: setzer/document/bibtex/entry_store.py:620
 #, python-brace-format
 msgid "The field “{field}” occurs more than once"
 msgstr "Le champ « {field} » apparaît plus d'une fois"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1594
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1598
 msgid "Delete BibTeX Entry?"
 msgstr "Supprimer l'entrée BibTeX ?"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1595
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1599
 #, python-brace-format
 msgid "Delete “{key}” from this bibliography? This can be undone when the file is open in NeoSetzer."
 msgstr "Supprimer « {key} » de cette bibliographie ? Cette action peut être annulée lorsque le fichier est ouvert dans NeoSetzer."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1626
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1630
 msgid "Format Bibliography?"
 msgstr "Formater la bibliographie ?"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1627
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1631
 msgid "Rewrite every entry with fields in a consistent order and aligned values. Comments and everything outside entries stay unchanged. This can be undone when the file is open in NeoSetzer."
 msgstr "Réécrire chaque entrée avec des champs dans un ordre cohérent et des valeurs alignées. Les commentaires et tout ce qui se trouve en dehors des entrées restent inchangés. Cela peut être annulé lorsque le fichier est ouvert dans NeoSetzer."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1630
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1634
 msgid "Format"
 msgstr "Formater"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1644
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1648
+#: setzer/workspace/actions/actions.py:2406
 msgid "The bibliography already uses the canonical entry style"
 msgstr "La bibliographie utilise déjà le style d'entrée canonique"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1649
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1653
 msgid "Bibliography formatted"
 msgstr "Bibliographie formatée"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1721
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1725
 msgid "Citations can only be inserted into a LaTeX document"
 msgstr "Les citations ne peuvent être insérées que dans un document LaTeX"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1725
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1729
 msgid "Select at least one entry to cite"
 msgstr "Sélectionnez au moins une entrée à citer"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1729
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1733
 msgid "Could not build the citation text"
 msgstr "Impossible de construire le texte de citation"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1733
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1737
 msgid "Inserted citation with 1 key"
 msgstr "Citation insérée avec 1 clé"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1735
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1739
 #, python-brace-format
 msgid "Inserted citation with {count} keys"
 msgstr "Citation insérée avec {count} clés"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1747
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1751
 msgid "The open BibTeX document changed. Reload before saving."
 msgstr "Le document BibTeX ouvert a changé. Rechargez-le avant d'enregistrer."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1757
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1761
 msgid "No BibTeX file is selected"
 msgstr "Aucun fichier BibTeX sélectionné"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1778
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1782
 msgid "Open BibTeX File"
 msgstr "Ouvrir un fichier BibTeX"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1780
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2304
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1784
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2308
 #: setzer/dialogs/include_bibtex_file/include_bibtex_file.py:106
 msgid "BibTeX Files"
 msgstr "Fichiers BibTeX"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1862
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1866
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:392
 msgid "Protect Upper-Case"
 msgstr "Protéger les majuscules"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1863
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1867
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:395
 msgid "Unicode → LaTeX"
 msgstr "Unicode → LaTeX"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1864
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:1868
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:398
 msgid "LaTeX → Unicode"
 msgstr "LaTeX → Unicode"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2024
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2028
 msgid "Manage @string Macros"
 msgstr "Gérer les macros @string"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2034
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2038
 #: setzer/dialogs/preamble_assistant.py:73
 msgid "_Close"
 msgstr "_Fermer"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2051
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2053
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2055
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2057
 msgid "Import @string macros from a .bib file"
 msgstr "Importer des macros @string depuis un fichier .bib"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2074
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2078
 msgid "Search string name or value"
 msgstr "Rechercher un nom ou une valeur de chaîne"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2087
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2091
 msgid "@string Macros"
 msgstr "Macros @string"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2091
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2092
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2095
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2096
 msgid "New String"
 msgstr "Nouvelle chaîne"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2142
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2146
 msgid "No @string Macros"
 msgstr "Aucune macro @string"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2143
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2147
 msgid "Use the + button to add one"
 msgstr "Utilisez le bouton + pour en ajouter une."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2155
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2159
 #: setzer/dialogs/document_wizard/pages/page_letter_settings.py:237
 #: setzer/dialogs/document_wizard/pages/page_letter_settings.py:287
 #: setzer/dialogs/preferences/pages/page_snippets.py:710
 msgid "Name"
 msgstr "Nom"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2161
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2165
 msgid "Value"
 msgstr "Valeur"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2184
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2188
 msgid "(untitled)"
 msgstr "(sans titre)"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2186
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2190
 msgid "No value"
 msgstr "Aucune valeur"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2235
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2239
 msgid "Changes to @string macros have not been saved yet"
 msgstr "Les modifications apportées aux macros @string n'ont pas encore été enregistrées."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2260
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2264
 msgid "Enter a macro name first"
 msgstr "Saisissez d'abord un nom de macro."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2264
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2268
 #, python-brace-format
 msgid "Enter a value for the macro “{name}”"
 msgstr "Saisissez une valeur pour la macro « {name} »."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2299
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2303
 msgid "Save or discard your changes before importing"
 msgstr "Enregistrez ou annulez vos modifications avant d'importer."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2302
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2306
 msgid "Choose a BibTeX File to Import"
 msgstr "Choisir un fichier BibTeX à importer"
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2353
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2357
 #, python-brace-format
 msgid "Imported {count} new @string macros"
 msgstr "{count} nouvelles macros @string importées."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2356
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2360
 #, python-brace-format
 msgid "Skipped {count} duplicate names: {names}"
 msgstr "{count} noms en double ignorés : {names}."
 
-#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2361
+#: setzer/dialogs/bibliography_manager/bibliography_manager.py:2365
 #, python-brace-format
 msgid "Errors: {messages}"
 msgstr "Erreurs : {messages}"
@@ -3383,7 +3402,7 @@ msgid "CR (classic Mac)"
 msgstr "CR (Mac classique)"
 
 #: setzer/dialogs/document_wizard/document_wizard.py:285
-#: setzer/workspace/actions/actions.py:860
+#: setzer/workspace/actions/actions.py:867
 msgid "Save as Template"
 msgstr "Enregistrer comme modèle"
 
@@ -3728,7 +3747,7 @@ msgid "Letter"
 msgstr "Letter"
 
 #: setzer/dialogs/document_wizard/pages/page_document_class.py:133
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:575
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:597
 msgid "Beamer"
 msgstr "Beamer"
 
@@ -3932,7 +3951,7 @@ msgid "AMS math packages"
 msgstr "Paquets mathématiques AMS"
 
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:285
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:578
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:600
 msgid "Math"
 msgstr "Maths"
 
@@ -3941,7 +3960,7 @@ msgid "Graphics"
 msgstr "Graphiques"
 
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:295
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:577
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:599
 msgid "Text"
 msgstr "Texte"
 
@@ -4227,7 +4246,7 @@ msgid "Step 2: Standard Document Settings"
 msgstr "Étape 2 : Réglages standards du document"
 
 #: setzer/dialogs/document_wizard/pages/page_standard_settings.py:144
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:521
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:543
 msgid "Sectioning"
 msgstr "Sectionnement"
 
@@ -7686,7 +7705,7 @@ msgid "Right Sidebar"
 msgstr "Barre latérale droite"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:314
-#: setzer/workspace/actions/actions.py:1371
+#: setzer/workspace/actions/actions.py:1378
 msgid "Save and Build"
 msgstr "Enregistrer et compiler"
 
@@ -7710,14 +7729,14 @@ msgstr "Nouvelle ligne"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:340
 #: setzer/popovers/shortcutsbar/math_menu.py:76
 #: setzer/popovers/shortcutsbar/text_menu.py:50
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:486
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:508
 msgid "Bold"
 msgstr "Gras"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:341
 #: setzer/popovers/shortcutsbar/math_menu.py:77
 #: setzer/popovers/shortcutsbar/text_menu.py:51
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:492
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:514
 msgid "Italic"
 msgstr "Italique"
 
@@ -9130,7 +9149,7 @@ msgstr "La bibliographie a changé en dehors de NeoSetzer"
 
 #: setzer/document/build_system/build_system.py:471
 #: setzer/document/preview/preview.py:3627
-#: setzer/workspace/actions/actions.py:2824
+#: setzer/workspace/actions/actions.py:2866
 msgid "Sync data is being updated in the background. Try again in a moment."
 msgstr "Les données de synchronisation sont en cours de mise à jour en arrière-plan. Réessayez dans un instant."
 
@@ -9165,11 +9184,6 @@ msgstr "Typst est introuvable. Installez Typst ou définissez son chemin dans le
 #: setzer/document/build_system/typst/typst_build_system.py:189
 msgid "Typst could not be started"
 msgstr "Impossible de démarrer Typst."
-
-#: setzer/document/build_widget/build_widget.py:221
-#: setzer/project/build_configuration.py:51
-msgid "BibTeX"
-msgstr "BibTeX"
 
 #: setzer/document/build_widget/build_widget.py:222
 #: setzer/project/build_configuration.py:52
@@ -9776,8 +9790,8 @@ msgstr "Mot entier"
 #: setzer/document/search/search_viewgtk.py:234
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:495
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:496
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:660
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:661
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:682
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:683
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
 msgid "More Options"
 msgstr "Plus d'options"
@@ -10522,7 +10536,7 @@ msgid "Include AMS Packages"
 msgstr "Inclure les paquets AMS"
 
 #: setzer/popovers/shortcutsbar/math_menu.py:37
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:505
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:527
 msgid "Inline Math Section"
 msgstr "Section mathématique en ligne"
 
@@ -11083,121 +11097,125 @@ msgstr "Choisir un fichier"
 msgid "Sidebar width"
 msgstr "Largeur de la barre latérale"
 
-#: setzer/workspace/actions/actions.py:763
-#: setzer/workspace/actions/actions.py:814
+#: setzer/workspace/actions/actions.py:770
+#: setzer/workspace/actions/actions.py:821
 msgid "Create Document From Template"
 msgstr "Créer un document depuis un modèle"
 
-#: setzer/workspace/actions/actions.py:764
+#: setzer/workspace/actions/actions.py:771
 msgid "Pick a template from your Templates folder, then choose where to save the new copy"
 msgstr "Choisissez un modèle dans votre dossier Modèles, puis l’emplacement de la nouvelle copie"
 
-#: setzer/workspace/actions/actions.py:767
+#: setzer/workspace/actions/actions.py:774
 msgid "Choose Location"
 msgstr "Choisir l'emplacement"
 
-#: setzer/workspace/actions/actions.py:792
+#: setzer/workspace/actions/actions.py:799
 msgid "No Templates Yet"
 msgstr "Aucun modèle pour l’instant"
 
-#: setzer/workspace/actions/actions.py:794
+#: setzer/workspace/actions/actions.py:801
 msgid "Templates are ordinary LaTeX files in “{}”. Add a .tex file there — or save one from this app — and it will show up here."
 msgstr "Les modèles sont des fichiers LaTeX ordinaires dans « {} ». Ajoutez-y un fichier .tex — ou enregistrez-en un depuis cette application — et il apparaîtra ici."
 
-#: setzer/workspace/actions/actions.py:798
+#: setzer/workspace/actions/actions.py:805
 msgid "Open Templates Folder"
 msgstr "Ouvrir le dossier Modèles"
 
-#: setzer/workspace/actions/actions.py:835
+#: setzer/workspace/actions/actions.py:842
 msgid "The selected destination is not a local file"
 msgstr "La destination sélectionnée n'est pas un fichier local."
 
-#: setzer/workspace/actions/actions.py:861
+#: setzer/workspace/actions/actions.py:868
 msgid "The active document is saved as a .tex file in your Templates folder"
 msgstr "Le document actif est enregistré comme fichier .tex dans votre dossier Modèles"
 
-#: setzer/workspace/actions/actions.py:883
+#: setzer/workspace/actions/actions.py:890
 msgid "Template saved to {}"
 msgstr "Modèle enregistré dans {}"
 
-#: setzer/workspace/actions/actions.py:948
+#: setzer/workspace/actions/actions.py:955
 msgid "Open a Folder"
 msgstr "Ouvrir un dossier"
 
-#: setzer/workspace/actions/actions.py:963
+#: setzer/workspace/actions/actions.py:970
 msgid "This folder is not a local directory"
 msgstr "Ce dossier n’est pas un répertoire local."
 
-#: setzer/workspace/actions/actions.py:967
+#: setzer/workspace/actions/actions.py:974
 msgid "No LaTeX or Typst document was found in this folder"
 msgstr "Aucun document LaTeX ou Typst n’a été trouvé dans ce dossier"
 
-#: setzer/workspace/actions/actions.py:998
+#: setzer/workspace/actions/actions.py:1005
 msgid "Main document"
 msgstr "Document principal"
 
-#: setzer/workspace/actions/actions.py:1000
+#: setzer/workspace/actions/actions.py:1007
 msgid "Choose the Main Document"
 msgstr "Choisir le document principal"
 
-#: setzer/workspace/actions/actions.py:1001
+#: setzer/workspace/actions/actions.py:1008
 msgid "This folder contains more than one main document. Choose the document to build and preview."
 msgstr "Ce dossier contient plusieurs documents principaux. Choisissez le document à compiler et à prévisualiser."
 
-#: setzer/workspace/actions/actions.py:1140
+#: setzer/workspace/actions/actions.py:1147
 msgid "Clear Recent List?"
 msgstr "Effacer la liste des récents ?"
 
-#: setzer/workspace/actions/actions.py:1141
+#: setzer/workspace/actions/actions.py:1148
 msgid "This does not delete the files themselves"
 msgstr "Les fichiers eux-mêmes ne sont pas supprimés."
 
-#: setzer/workspace/actions/actions.py:1367
+#: setzer/workspace/actions/actions.py:1374
 msgid "Building the last saved version. Unsaved changes are not included."
 msgstr "Compilation de la dernière version enregistrée. Les modifications non enregistrées ne sont pas incluses."
 
-#: setzer/workspace/actions/actions.py:1395
+#: setzer/workspace/actions/actions.py:1402
 msgid "No PDF yet. Build the document first (F5)."
 msgstr "Pas encore de PDF. Compilez d’abord le document (F5)."
 
-#: setzer/workspace/actions/actions.py:1975
+#: setzer/workspace/actions/actions.py:1982
 #, python-brace-format
 msgid "Closed {closed}, {pinned} pinned tab kept"
 msgid_plural "Closed {closed}, {pinned} pinned tabs kept"
 msgstr[0] "{closed} fermé(s), {pinned} onglet(s) épinglé(s) conservé(s)"
 msgstr[1] "{closed} fermé(s), {pinned} onglet(s) épinglé(s) conservé(s)"
 
-#: setzer/workspace/actions/actions.py:1980
+#: setzer/workspace/actions/actions.py:1987
 #, python-brace-format
 msgid "Closed {closed} tab"
 msgid_plural "Closed {closed} tabs"
 msgstr[0] "{closed} onglet fermé"
 msgstr[1] "{closed} onglets fermés"
 
-#: setzer/workspace/actions/actions.py:2855
+#: setzer/workspace/actions/actions.py:2400
+msgid "The entries are already in this order"
+msgstr ""
+
+#: setzer/workspace/actions/actions.py:2897
 msgid "Select text or an image inside the page area"
 msgstr "Sélectionner du texte ou une image dans la zone de la page"
 
-#: setzer/workspace/actions/actions.py:2857
-#: setzer/workspace/actions/actions.py:2864
-#: setzer/workspace/actions/actions.py:2872
-#: setzer/workspace/actions/actions.py:2896
+#: setzer/workspace/actions/actions.py:2899
+#: setzer/workspace/actions/actions.py:2906
+#: setzer/workspace/actions/actions.py:2914
+#: setzer/workspace/actions/actions.py:2938
 msgid "Could not map the PDF selection to source. Build the document first."
 msgstr "Impossible d'associer la sélection PDF au code source. Compilez d'abord le document."
 
-#: setzer/workspace/actions/actions.py:4071
+#: setzer/workspace/actions/actions.py:4113
 msgid "Could not find “{}” in the PDF"
 msgstr "« {} » est introuvable dans le PDF"
 
-#: setzer/workspace/actions/actions.py:4117
+#: setzer/workspace/actions/actions.py:4159
 msgid "Could not render “{}” as an image"
 msgstr "Impossible de convertir « {} » en image"
 
-#: setzer/workspace/actions/actions.py:4123
+#: setzer/workspace/actions/actions.py:4165
 msgid "“{}” copied as an image"
 msgstr "« {} » copié en image"
 
-#: setzer/workspace/actions/actions.py:4125
+#: setzer/workspace/actions/actions.py:4167
 msgid "Could not copy “{}” as an image"
 msgstr "Impossible de copier « {} » en image"
 
@@ -11765,15 +11783,19 @@ msgid_plural "{} changes"
 msgstr[0] "{} modification"
 msgstr[1] "{} modifications"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:529
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:500
+msgid "Sort and Format"
+msgstr ""
+
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:551
 msgid "Cross References"
 msgstr "Références croisées"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:540
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:562
 msgid "Objects"
 msgstr "Objets"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:579
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:601
 msgid "Quotes"
 msgstr "Guillemets"
 
@@ -12520,34 +12542,34 @@ msgstr "Examiner…"
 msgid "Documents you open will appear here for quick access"
 msgstr "Les documents que vous ouvrez apparaîtront ici pour un accès rapide."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} est déjà ouvert"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Document sans titre {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "L’espace de travail n’a pas été ouvert : {count} document est introuvable."
 msgstr[1] "L’espace de travail n’a pas été ouvert : {count} documents sont introuvables."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’espace de travail n’a pas été ouvert : aucun de ses documents n’a pu être chargé (les fichiers ont peut-être été déplacés ou supprimés) : {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossible d'ouvrir l'espace de travail : {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossible d'enregistrer l'état de l'espace de travail : {error}"

@@ -156,6 +156,8 @@ COMMANDS: tuple[CommandDescriptor, ...] = (
     CommandDescriptor('preamble-assistant', _('Preamble Assistant'), _('LaTeX'), 'show-preamble-assistant', ('package', 'preamble', 'suggestions', 'dependencies')),
     CommandDescriptor('include-bibtex', _('Include BibTeX File'), _('LaTeX'), 'include-bibtex-file', ('bibliography', 'bib')),
     CommandDescriptor('manage-bibliography', _('Manage Bibliography'), _('LaTeX'), 'manage-bibliography', ('bibliography', 'bib', 'citation', 'reference')),
+    CommandDescriptor('new-bibtex-entry', _('New Bibliography Entry'), _('BibTeX'), 'new-bibtex-entry', ('bibliography', 'bib', 'reference', 'add')),
+    CommandDescriptor('format-bibtex-entries', _('Format Bibliography'), _('BibTeX'), 'format-bibtex-entries', ('bibliography', 'bib', 'tidy', 'align')),
     CommandDescriptor('include-latex', _('Include LaTeX File'), _('LaTeX'), 'include-latex-file', ('input', 'include', 'tex')),
     CommandDescriptor('insert-image', _('Insert Image'), _('LaTeX'), 'insert-image-dialog', ('figure', 'graphic', 'image')),
     CommandDescriptor('insert-table', _('Insert Table'), _('LaTeX'), 'insert-table-dialog', ('table', 'tabular', 'booktabs')),

@@ -151,6 +151,7 @@ class ShortcutsBar(object):
                     self.view.bold_button, self.view.italic_button]:
             btn._base_visible = is_latex
             btn.set_visible(is_latex)
+        self.view.bibtex_box.set_visible(self.document.is_bibtex_document())
 
         root_or_active_buildable = self.workspace.get_root_or_active_buildable_document()
         self.view.button_build_log.set_active(self.workspace.get_show_build_log())
