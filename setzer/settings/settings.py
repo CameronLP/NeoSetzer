@@ -362,6 +362,8 @@ class Settings(Observable):
         # 有错/警告时用户能立即看到计数并展开，成功构建后自动消失。
         self.defaults['preferences']['autoshow_build_log'] = 'errors_warnings'
         self.defaults['preferences']['auto_build_autoshow_log'] = 'errors_warnings'
+        # Also close a log the user opened, when a build has nothing to report.
+        self.defaults['preferences']['close_build_log_when_clean'] = False
         self.defaults['preferences']['latex_interpreter'] = 'xelatex'
         # Typst：空字符串表示从 PATH 探测 `typst`；可填绝对路径。
         # typst_arguments 追加到 `typst compile` 前（shell 风格分词）；

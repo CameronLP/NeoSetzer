@@ -221,6 +221,11 @@ class PageBuildSystem(object):
         self.view.option_auto_build_autoshow_log.connect(
             'notify::selected', self.on_auto_build_autoshow_selected)
 
+        self.view.option_close_build_log_when_clean.set_active(
+            self.settings.get_value('preferences', 'close_build_log_when_clean'))
+        self.view.option_close_build_log_when_clean.connect(
+            'notify::active', self.on_switch_toggled, 'close_build_log_when_clean')
+
         # PhiTeX live 开关切换会进入/退出强制接管态，四行状态随之重算
         # （on_switch_toggled 只负责写偏好）。
         self.view.option_phitex_live_build.connect(
@@ -797,6 +802,8 @@ class PageBuildSystem(object):
             self.view.option_auto_build_delay.set_property('value', defaults['auto_build_delay'])
             self.view.option_auto_build_autoshow_log.set_selected(
                 self.autoshow_values.index(defaults['auto_build_autoshow_log']))
+            self.view.option_close_build_log_when_clean.set_active(
+                defaults['close_build_log_when_clean'])
             if self.latexmk_available:
                 self.view.option_use_latexmk.set_active(defaults['use_latexmk'])
             self.view.option_output_chain.set_selected(
@@ -1743,6 +1750,11 @@ Projects outside Documents, Downloads or Desktop: open them with Main Menu ▸ O
         self.option_auto_build_autoshow_log.set_title(_('Show build log during auto-build'))
         self.option_auto_build_autoshow_log.set_model(self._autoshow_model())
         group_build_log.add(self.option_auto_build_autoshow_log)
+
+        self.option_close_build_log_when_clean = Adw.SwitchRow()
+        self.option_close_build_log_when_clean.set_title(_('Close After Builds Without Problems'))
+        self.option_close_build_log_when_clean.set_subtitle(_('Also closes a build log you opened yourself'))
+        group_build_log.add(self.option_close_build_log_when_clean)
 
         group_shell_escape = Adw.PreferencesGroup()
         group_shell_escape.set_title(_('Embedded System Commands'))

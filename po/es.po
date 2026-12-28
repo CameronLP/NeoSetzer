@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 21:38+0100\n"
 "PO-Revision-Date: 2023-06-28 06:49+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/setzer/application/es/>\n"
@@ -481,9 +481,9 @@ msgstr "Herramienta de agente cambiada"
 #: setzer/dialogs/preferences/pages/page_appearance.py:1208
 #: setzer/dialogs/preferences/pages/page_appearance.py:1718
 #: setzer/dialogs/preferences/pages/page_appearance.py:1836
-#: setzer/dialogs/preferences/pages/page_build_system.py:758
-#: setzer/dialogs/preferences/pages/page_build_system.py:778
-#: setzer/dialogs/preferences/pages/page_build_system.py:1195
+#: setzer/dialogs/preferences/pages/page_build_system.py:763
+#: setzer/dialogs/preferences/pages/page_build_system.py:783
+#: setzer/dialogs/preferences/pages/page_build_system.py:1202
 #: setzer/dialogs/preferences/pages/page_editor.py:766
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:556
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:714
@@ -1538,12 +1538,12 @@ msgid "Auto: NeoSetzer Compiles"
 msgstr "Automático: NeoSetzer compila"
 
 #: setzer/collab/ui.py:587
-#: setzer/dialogs/preferences/pages/page_build_system.py:1606
+#: setzer/dialogs/preferences/pages/page_build_system.py:1613
 msgid "Ask Me Before Compiling"
 msgstr "Preguntarme antes de compilar"
 
 #: setzer/collab/ui.py:588
-#: setzer/dialogs/preferences/pages/page_build_system.py:1607
+#: setzer/dialogs/preferences/pages/page_build_system.py:1614
 msgid "Disabled: Host NeoSetzer Only"
 msgstr "Desactivado: solo el NeoSetzer anfitrión"
 
@@ -1557,7 +1557,7 @@ msgid "Fork ready for PhiTeX host compilation · Node {version}"
 msgstr "Fork listo para la compilación anfitriona con PhiTeX · Node {version}"
 
 #: setzer/collab/ui.py:624
-#: setzer/dialogs/preferences/pages/page_build_system.py:1560
+#: setzer/dialogs/preferences/pages/page_build_system.py:1567
 msgid "TeXWerk Not Ready"
 msgstr "TeXWerk no está listo"
 
@@ -1787,8 +1787,8 @@ msgid "Recent Documents"
 msgstr "Documentos recientes"
 
 #: setzer/command_palette/catalog.py:103
-#: setzer/dialogs/preferences/pages/page_build_system.py:759
-#: setzer/dialogs/preferences/pages/page_build_system.py:1807
+#: setzer/dialogs/preferences/pages/page_build_system.py:764
+#: setzer/dialogs/preferences/pages/page_build_system.py:1819
 #: setzer/dialogs/spellchecking_words/spellchecking_words_viewgtk.py:78
 #: setzer/dialogs/spellchecking_words/spellchecking_words_viewgtk.py:79
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:191
@@ -1877,7 +1877,7 @@ msgstr "Fijar pestaña"
 #: setzer/command_palette/catalog.py:123 setzer/command_palette/catalog.py:124
 #: setzer/command_palette/catalog.py:125 setzer/command_palette/catalog.py:126
 #: setzer/command_palette/catalog.py:127
-#: setzer/dialogs/preferences/pages/page_build_system.py:1315
+#: setzer/dialogs/preferences/pages/page_build_system.py:1322
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:315
 msgid "Build"
 msgstr "Compilar"
@@ -2846,7 +2846,7 @@ msgstr "No se pudo cargar la bibliografía"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -3314,7 +3314,7 @@ msgid "Build System"
 msgstr "Sistema de compilación"
 
 #: setzer/dialogs/document_properties/document_properties_viewgtk.py:75
-#: setzer/dialogs/preferences/pages/page_build_system.py:1319
+#: setzer/dialogs/preferences/pages/page_build_system.py:1326
 msgid "LaTeX Interpreter"
 msgstr "Intérprete de LaTeX"
 
@@ -3323,12 +3323,12 @@ msgid "Override Build Options"
 msgstr "Sobrescribir opciones de compilación"
 
 #: setzer/dialogs/document_properties/document_properties_viewgtk.py:93
-#: setzer/dialogs/preferences/pages/page_build_system.py:1704
+#: setzer/dialogs/preferences/pages/page_build_system.py:1711
 msgid "Auto Build"
 msgstr "Compilación automática"
 
 #: setzer/dialogs/document_properties/document_properties_viewgtk.py:99
-#: setzer/dialogs/preferences/pages/page_build_system.py:1665
+#: setzer/dialogs/preferences/pages/page_build_system.py:1672
 msgid "Use latexmk"
 msgstr "Usar latexmk"
 
@@ -3687,7 +3687,7 @@ msgstr "Ningún tema coincide con esta búsqueda."
 #: setzer/dialogs/document_wizard/pages/page_beamer_settings.py:179
 #: setzer/dialogs/document_wizard/pages/page_letter_settings.py:354
 #: setzer/dialogs/document_wizard/pages/page_standard_settings.py:166
-#: setzer/dialogs/preferences/pages/page_build_system.py:1654
+#: setzer/dialogs/preferences/pages/page_build_system.py:1661
 msgid "Options"
 msgstr "Opciones"
 
@@ -3841,7 +3841,7 @@ msgstr "<b>Paquetes AMS:</b> proporcionan símbolos matemáticos, entornos relac
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:212
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:264
 #: setzer/dialogs/include_latex_file/include_latex_file_viewgtk.py:108
-#: setzer/dialogs/preferences/pages/page_build_system.py:1777
+#: setzer/dialogs/preferences/pages/page_build_system.py:1789
 msgid "recommended"
 msgstr "recomendado"
 
@@ -4392,15 +4392,15 @@ msgid "A fast incremental compiler with live preview. Install it natively on you
 msgstr "Un compilador incremental rápido con vista previa en directo. Instálalo de forma nativa en el host para que phitex esté en PATH (otras apps de Flatpak no son visibles para la sandbox) y establece Menú principal ▸ Preferencias ▸ Sistema de compilación ▸ Intérprete en PhiTeX"
 
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:232
-#: setzer/dialogs/preferences/pages/page_build_system.py:1357
-#: setzer/dialogs/preferences/pages/page_build_system.py:1361
-#: setzer/dialogs/preferences/pages/page_build_system.py:1496
-#: setzer/dialogs/preferences/pages/page_build_system.py:1516
+#: setzer/dialogs/preferences/pages/page_build_system.py:1364
+#: setzer/dialogs/preferences/pages/page_build_system.py:1368
+#: setzer/dialogs/preferences/pages/page_build_system.py:1503
+#: setzer/dialogs/preferences/pages/page_build_system.py:1523
 msgid "Copy the installation instructions to the clipboard"
 msgstr "Copiar las instrucciones de instalación al portapapeles"
 
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:233
-#: setzer/dialogs/preferences/pages/page_build_system.py:1366
+#: setzer/dialogs/preferences/pages/page_build_system.py:1373
 msgid "Get PhiTeX"
 msgstr "Obtener PhiTeX"
 
@@ -4413,7 +4413,7 @@ msgid "The TeX Live extension is read-only, so tlmgr cannot install into it. Put
 msgstr "La extensión TeX Live es de solo lectura, por lo que tlmgr no puede instalar en ella. Coloque los paquetes adicionales en ~/texmf."
 
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:248
-#: setzer/dialogs/preferences/pages/page_build_system.py:1799
+#: setzer/dialogs/preferences/pages/page_build_system.py:1811
 msgid "Project Folders"
 msgstr "Carpetas de proyecto"
 
@@ -5927,7 +5927,7 @@ msgstr "Los atajos y la disposición de la ventana se conservan."
 #: setzer/dialogs/preferences/pages/page_appearance.py:591
 #: setzer/dialogs/preferences/pages/page_appearance.py:1209
 #: setzer/dialogs/preferences/pages/page_appearance.py:1542
-#: setzer/dialogs/preferences/pages/page_build_system.py:779
+#: setzer/dialogs/preferences/pages/page_build_system.py:784
 #: setzer/dialogs/preferences/pages/page_editor.py:767
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:894
 msgid "Reset"
@@ -6054,7 +6054,7 @@ msgid "Add Trusted Project Location"
 msgstr "Añadir ubicación de proyecto de confianza"
 
 #: setzer/dialogs/preferences/pages/page_appearance.py:1129
-#: setzer/dialogs/preferences/pages/page_build_system.py:520
+#: setzer/dialogs/preferences/pages/page_build_system.py:525
 msgid "The selected location is not a local folder"
 msgstr "La ubicación seleccionada no es una carpeta local."
 
@@ -6438,12 +6438,12 @@ msgstr "Plantilla del mensaje de commit"
 msgid "{field} contains an invalid quoted argument"
 msgstr "{field} contiene un argumento entrecomillado no válido"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:394
+#: setzer/dialogs/preferences/pages/page_build_system.py:399
 #, python-brace-format
 msgid "Checking whether {command} is available…"
 msgstr "Comprobando si {command} está disponible…"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:399
+#: setzer/dialogs/preferences/pages/page_build_system.py:404
 #, python-brace-format
 msgid ""
 "{version}\n"
@@ -6452,246 +6452,246 @@ msgstr ""
 "{version}\n"
 "Ruta: {path}"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:401
+#: setzer/dialogs/preferences/pages/page_build_system.py:406
 #, python-brace-format
 msgid "Found: {path}"
 msgstr "Encontrado: {path}"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:405
+#: setzer/dialogs/preferences/pages/page_build_system.py:410
 #, python-brace-format
 msgid "{command} was found at {path}, but its version check timed out"
 msgstr "{command} se encontró en {path}, pero la comprobación de versión agotó el tiempo."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:412
+#: setzer/dialogs/preferences/pages/page_build_system.py:417
 #, python-brace-format
 msgid "The selected {command} file cannot be started. Check the file and its permissions."
 msgstr "No se puede iniciar el archivo {command} seleccionado. Comprueba el archivo y sus permisos de ejecución."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:414
+#: setzer/dialogs/preferences/pages/page_build_system.py:419
 #, python-brace-format
 msgid "{name} Cannot Be Started"
 msgstr "{name} no se puede iniciar"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:415
+#: setzer/dialogs/preferences/pages/page_build_system.py:420
 msgid "Choose another executable or clear the custom path to use PATH again"
 msgstr "Elige otro ejecutable o borra la ruta personalizada para volver a usar PATH."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:417
+#: setzer/dialogs/preferences/pages/page_build_system.py:422
 #, python-brace-format
 msgid "The selected {command} file was not found. Choose another file or clear the custom path."
 msgstr "No se encontró el archivo {command} seleccionado. Elige otro archivo o borra la ruta personalizada."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:419
+#: setzer/dialogs/preferences/pages/page_build_system.py:424
 #, python-brace-format
 msgid "Custom {name} Path Not Found"
 msgstr "No se encontró la ruta personalizada de {name}"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:420
+#: setzer/dialogs/preferences/pages/page_build_system.py:425
 msgid "Choose the executable, or clear the path to search PATH again"
 msgstr "Elige el ejecutable o borra la ruta para volver a buscar en PATH."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:422
+#: setzer/dialogs/preferences/pages/page_build_system.py:427
 #, python-brace-format
 msgid "{command} was not found on PATH"
 msgstr "No se encontró {command} en PATH."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:423
+#: setzer/dialogs/preferences/pages/page_build_system.py:428
 #, python-brace-format
 msgid "{name} Not Found"
 msgstr "{name} no encontrado"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:424
-#: setzer/dialogs/preferences/pages/page_build_system.py:1494
+#: setzer/dialogs/preferences/pages/page_build_system.py:429
+#: setzer/dialogs/preferences/pages/page_build_system.py:1501
 msgid "Install it, choose its executable, or add its directory to PATH"
 msgstr "Instálalo, elige su ejecutable o añade su directorio a PATH."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:464
+#: setzer/dialogs/preferences/pages/page_build_system.py:469
 msgid "Choose the Typst executable"
 msgstr "Elegir ejecutable de Typst"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:465
+#: setzer/dialogs/preferences/pages/page_build_system.py:470
 msgid "Choose the Tinymist executable"
 msgstr "Elegir ejecutable de Tinymist"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:491
+#: setzer/dialogs/preferences/pages/page_build_system.py:496
 msgid "The selected location is not a local file"
 msgstr "La ubicación seleccionada no es un archivo local."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:498
+#: setzer/dialogs/preferences/pages/page_build_system.py:503
 msgid "Add a Font Directory"
 msgstr "Añadir directorio de fuentes"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:549
+#: setzer/dialogs/preferences/pages/page_build_system.py:554
 msgid "PhiTeX rebuilds as you type, which needs each edit written to disk first — auto build is always on for it"
 msgstr "PhiTeX reconstruye mientras escribes, lo que requiere que cada cambio se escriba antes en el disco: la compilación automática está siempre activada."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:551
+#: setzer/dialogs/preferences/pages/page_build_system.py:556
 msgid "PhiTeX uses a short fixed delay: an incremental rebuild takes about 20 ms, so a longer wait only delays the preview"
 msgstr "PhiTeX usa un retardo corto fijo: una reconstrucción incremental tarda unos 20 ms, así que esperar más solo retrasa la vista previa."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:554
+#: setzer/dialogs/preferences/pages/page_build_system.py:559
 msgid "A running PhiTeX session needs the helper files it writes (.aux, .toc, .bbl) to know what an edit affects, so they are kept"
 msgstr "Una sesión de PhiTeX en ejecución necesita los archivos auxiliares que escribe (.aux, .toc, .bbl) para saber qué afecta una edición, por eso se conservan."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:560
+#: setzer/dialogs/preferences/pages/page_build_system.py:565
 msgid "Auto build is turned off"
 msgstr "La compilación automática está desactivada."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:698
+#: setzer/dialogs/preferences/pages/page_build_system.py:703
 msgid "Only applies while PhiTeX keeps a session running"
 msgstr "Solo se aplica mientras PhiTeX mantiene una sesión en ejecución."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:707
+#: setzer/dialogs/preferences/pages/page_build_system.py:712
 msgid "Output chain only applies when latexmk builds the document"
 msgstr "La cadena de salida solo se aplica cuando latexmk compila el documento."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:724
+#: setzer/dialogs/preferences/pages/page_build_system.py:729
 msgid "Folder no longer exists"
 msgstr "La carpeta ya no existe"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:725
+#: setzer/dialogs/preferences/pages/page_build_system.py:730
 #, python-brace-format
 msgid "Remove {path} from project folders"
 msgstr "Quitar {path} de las carpetas de proyecto"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:731
+#: setzer/dialogs/preferences/pages/page_build_system.py:736
 msgid "Remove Project Folder"
 msgstr "Quitar carpeta de proyecto"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:740
+#: setzer/dialogs/preferences/pages/page_build_system.py:745
 msgid "No project folders"
 msgstr "No hay carpetas de proyecto"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:754
+#: setzer/dialogs/preferences/pages/page_build_system.py:759
 msgid "Clear Project Folders?"
 msgstr "¿Vaciar las carpetas de proyecto?"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:755
+#: setzer/dialogs/preferences/pages/page_build_system.py:760
 msgid "All folders recorded by Open a Folder… will be forgotten as project boundaries. Open documents stay open and no files are deleted."
 msgstr "Todas las carpetas registradas con Abrir una carpeta… se olvidarán como límites de proyecto. Los documentos abiertos permanecen abiertos y no se elimina ningún archivo."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:775
+#: setzer/dialogs/preferences/pages/page_build_system.py:780
 msgid "Reset Build Settings?"
 msgstr "¿Restablecer los ajustes de compilación?"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:776
+#: setzer/dialogs/preferences/pages/page_build_system.py:781
 msgid "This restores global build defaults. Project-specific build profiles and their overrides are not changed."
 msgstr "Esto restablece los valores de compilación predeterminados globales. Los perfiles de compilación específicos del proyecto y sus anulaciones no se modifican."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:999
+#: setzer/dialogs/preferences/pages/page_build_system.py:1006
 msgid "Changing this ends the running PhiTeX session; the next build starts a new one with the new setting"
 msgstr "Cambiar esto finaliza la sesión de PhiTeX en ejecución; la siguiente compilación inicia una nueva con la nueva opción."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1061
-#: setzer/dialogs/preferences/pages/page_build_system.py:1556
+#: setzer/dialogs/preferences/pages/page_build_system.py:1068
+#: setzer/dialogs/preferences/pages/page_build_system.py:1563
 msgid "Choose TeXWerk Folder"
 msgstr "Elegir carpeta de TeXWerk"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1114
+#: setzer/dialogs/preferences/pages/page_build_system.py:1121
 msgid "Ready: TeXWerk checkout and Node.js found"
 msgstr "Listo: se encontraron el checkout de TeXWerk y Node.js"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1119
+#: setzer/dialogs/preferences/pages/page_build_system.py:1126
 msgid "Choose the folder where you cloned and built TeXWerk"
 msgstr "Elige la carpeta donde clonaste y compilaste TeXWerk"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1120
+#: setzer/dialogs/preferences/pages/page_build_system.py:1127
 msgid "Folder not found"
 msgstr "Carpeta no encontrada"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1121
+#: setzer/dialogs/preferences/pages/page_build_system.py:1128
 msgid "This does not look like a TeXWerk checkout"
 msgstr "Esto no parece un checkout de TeXWerk"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1122
+#: setzer/dialogs/preferences/pages/page_build_system.py:1129
 msgid "TeXWerk server entry (src/server/main.ts) is missing"
 msgstr "Falta el punto de entrada del servidor TeXWerk (src/server/main.ts)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1123
+#: setzer/dialogs/preferences/pages/page_build_system.py:1130
 msgid "TeXWerk web client is not built yet (run its build step, not npm run serve)"
 msgstr "El cliente web de TeXWerk aún no está compilado (ejecuta su paso de compilación, no npm run serve)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1124
+#: setzer/dialogs/preferences/pages/page_build_system.py:1131
 msgid "TeXWerk npm dependencies are not installed yet"
 msgstr "Las dependencias npm de TeXWerk aún no están instaladas"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1125
+#: setzer/dialogs/preferences/pages/page_build_system.py:1132
 msgid "bubblewrap (bwrap) is required to isolate the shared project directory"
 msgstr "Se necesita bubblewrap (bwrap) para aislar la carpeta del proyecto compartido"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1126
+#: setzer/dialogs/preferences/pages/page_build_system.py:1133
 msgid "Node.js >= 22.18 was not found"
 msgstr "No se encontró Node.js >= 22.18"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1127
+#: setzer/dialogs/preferences/pages/page_build_system.py:1134
 msgid "The Node.js executable could not run"
 msgstr "No se pudo ejecutar el binario de Node.js"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1128
+#: setzer/dialogs/preferences/pages/page_build_system.py:1135
 msgid "Node.js 22.18 or newer is required"
 msgstr "Se requiere Node.js 22.18 o posterior"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1130
+#: setzer/dialogs/preferences/pages/page_build_system.py:1137
 msgid "TeXWerk is not ready yet"
 msgstr "TeXWerk aún no está listo"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1154
+#: setzer/dialogs/preferences/pages/page_build_system.py:1161
 msgid "Not found"
 msgstr "No encontrado"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1181
+#: setzer/dialogs/preferences/pages/page_build_system.py:1188
 msgid "Could not change PhiTeX’s update check setting"
 msgstr "No se pudo cambiar la comprobación de actualizaciones de PhiTeX."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1193
+#: setzer/dialogs/preferences/pages/page_build_system.py:1200
 msgid "Upgrade PhiTeX?"
 msgstr "¿Actualizar PhiTeX?"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1194
+#: setzer/dialogs/preferences/pages/page_build_system.py:1201
 msgid "PhiTeX will download its latest release, verify it and replace its own binary. NeoSetzer does not download anything. Running sessions are ended so the next build uses the new version."
 msgstr "PhiTeX descargará su última versión, la verificará y reemplazará su propio binario. NeoSetzer no descarga nada. Se cierran las sesiones activas para que la próxima compilación use la nueva versión."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1196
-#: setzer/dialogs/preferences/pages/page_build_system.py:1443
+#: setzer/dialogs/preferences/pages/page_build_system.py:1203
+#: setzer/dialogs/preferences/pages/page_build_system.py:1450
 msgid "Upgrade"
 msgstr "Actualizar"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1219
+#: setzer/dialogs/preferences/pages/page_build_system.py:1226
 #, python-brace-format
 msgid "PhiTeX upgraded: {message}"
 msgstr "PhiTeX actualizado: {message}"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1220
+#: setzer/dialogs/preferences/pages/page_build_system.py:1227
 msgid "PhiTeX upgraded"
 msgstr "PhiTeX se actualizó."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1222
+#: setzer/dialogs/preferences/pages/page_build_system.py:1229
 msgid "PhiTeX could not be upgraded: the command did not run"
 msgstr "No se pudo actualizar PhiTeX: el comando no llegó a ejecutarse."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1224
+#: setzer/dialogs/preferences/pages/page_build_system.py:1231
 #, python-brace-format
 msgid "PhiTeX could not be upgraded: {message}"
 msgstr "No se pudo actualizar PhiTeX: {message}"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1284
+#: setzer/dialogs/preferences/pages/page_build_system.py:1291
 msgid "Only when errors occur"
 msgstr "Solo cuando hay errores"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1285
+#: setzer/dialogs/preferences/pages/page_build_system.py:1292
 msgid "On errors and warnings"
 msgstr "Con errores y advertencias"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1286
+#: setzer/dialogs/preferences/pages/page_build_system.py:1293
 msgid "On errors, warnings and badboxes"
 msgstr "Con errores, advertencias y badboxes"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1287
+#: setzer/dialogs/preferences/pages/page_build_system.py:1294
 #: setzer/dialogs/preferences/pages/page_editor.py:1075
 msgid "Never"
 msgstr "Nunca"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1332
+#: setzer/dialogs/preferences/pages/page_build_system.py:1339
 msgid ""
 "No LaTeX interpreter found. To install interpreters in Flatpak, open a terminal and run the following command:\n"
 "flatpak install org.freedesktop.Sdk.Extension.texlive//26.08\n"
@@ -6703,429 +6703,437 @@ msgstr ""
 "\n"
 "Proyectos fuera de Documentos, Descargas o Escritorio: ábralos con Menú principal ▸ Abrir una carpeta… para que el sandbox pueda acceder a todo el árbol del proyecto."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1338
+#: setzer/dialogs/preferences/pages/page_build_system.py:1345
 msgid "Please note: the Tectonic backend uses only the V1 command-line interface. Tectonic.toml configuration files are ignored. For custom build configuration, switch to another interpreter (see the <a href=\"https://tectonic-typesetting.github.io/tectonic/\">Tectonic documentation</a>)."
 msgstr "Nota: el backend Tectonic utiliza únicamente la interfaz de línea de comandos V1. Se ignoran los archivos de configuración Tectonic.toml. Para una configuración de compilación personalizada, cambie a otro intérprete (consulte la <a href=\"https://tectonic-typesetting.github.io/tectonic/\">documentación de Tectonic</a>)."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1342
+#: setzer/dialogs/preferences/pages/page_build_system.py:1349
 msgid "PhiTeX builds once to a fixpoint (BibTeX, biber and makeindex included), so the latexmk options below do not apply. Its PDF is byte-identical to pdfLaTeX’s, but LuaLaTeX is not supported yet. By default PhiTeX picks the engine from the document; the Engine option below overrides that."
 msgstr "PhiTeX compila una sola vez hasta alcanzar un punto fijo (incluidos BibTeX, biber y makeindex), por lo que las opciones de latexmk de abajo no se aplican. Su PDF es byte a byte idéntico al de pdfLaTeX, pero aún no se admite LuaLaTeX. Por defecto, PhiTeX elige el motor a partir del documento; la opción Motor de abajo lo anula."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1345
+#: setzer/dialogs/preferences/pages/page_build_system.py:1352
 #: setzer/dialogs/project_build_configuration_viewgtk.py:250
 msgid "Interpreter"
 msgstr "Intérprete"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1352
+#: setzer/dialogs/preferences/pages/page_build_system.py:1359
 msgid "Install PhiTeX"
 msgstr "Instalar PhiTeX"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1353
+#: setzer/dialogs/preferences/pages/page_build_system.py:1360
 msgid "Not found on this machine. Copy the instructions and hand them to an AI agent, or open the project page to install it yourself."
 msgstr "No se encontró en esta máquina. Copie las instrucciones y entréguelas a un agente de IA, o abra la página del proyecto para instalarlo usted mismo."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1377
+#: setzer/dialogs/preferences/pages/page_build_system.py:1384
 msgid "PhiTeX"
 msgstr "PhiTeX"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1384
+#: setzer/dialogs/preferences/pages/page_build_system.py:1391
 msgid "Version"
 msgstr "Versión"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1390
+#: setzer/dialogs/preferences/pages/page_build_system.py:1397
 msgid "Engine"
 msgstr "Motor"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1391
+#: setzer/dialogs/preferences/pages/page_build_system.py:1398
 msgid "Automatic follows the document: its packages (fontspec, unicode-math, polyglossia), a % !TEX program comment, or phitex.toml. Choosing an engine here overrides those."
 msgstr "«Automático» sigue al documento: sus paquetes (fontspec, unicode-math, polyglossia), un comentario % !TEX program o phitex.toml. Elegir un motor aquí anula esos ajustes."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1394
+#: setzer/dialogs/preferences/pages/page_build_system.py:1401
 #: setzer/dialogs/project_build_configuration.py:137
 #: setzer/dialogs/project_build_configuration_viewgtk.py:255
 msgid "Automatic (from document)"
 msgstr "Automático (del documento)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1401
+#: setzer/dialogs/preferences/pages/page_build_system.py:1408
 msgid "Keep a PhiTeX Session Running"
 msgstr "Mantener activa una sesión de PhiTeX"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1402
+#: setzer/dialogs/preferences/pages/page_build_system.py:1409
 msgid "Rebuild only what the edit affects by reusing one running PhiTeX process per document. Turning this off re-starts PhiTeX for every build, which recompiles the whole document each time."
 msgstr "Reconstruye solo lo que afecta la edición mediante un proceso de PhiTeX en ejecución por documento. Al desactivarlo se reinicia PhiTeX en cada compilación y se recompila el documento completo cada vez."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1412
+#: setzer/dialogs/preferences/pages/page_build_system.py:1419
 msgid "Precise SyncTeX in the Background"
 msgstr "SyncTeX preciso en segundo plano"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1413
+#: setzer/dialogs/preferences/pages/page_build_system.py:1420
 msgid "Only when the PhiTeX session is off: rebuild SyncTeX with the native TeX engine in the background for accurate PDF-selection mapping. Jumping uses PhiTeX's own source map while the session runs."
 msgstr "Solo cuando la sesión de PhiTeX está desactivada: regenerar SyncTeX en segundo plano con el motor TeX nativo para asignar con precisión las selecciones del PDF al código fuente. Al saltar con la sesión activa, PhiTeX usa su propia asignación de código fuente."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1421
+#: setzer/dialogs/preferences/pages/page_build_system.py:1428
 msgid "PhiTeX sessions after quitting"
 msgstr "Sesiones de PhiTeX al salir"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1422
+#: setzer/dialogs/preferences/pages/page_build_system.py:1429
 msgid "A running session makes the next build start instantly. A kept session stays in the background until you close the document."
 msgstr "Una sesión en ejecución hace que la próxima compilación empiece al instante. Una sesión conservada sigue en segundo plano hasta que cierras el documento."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1425
+#: setzer/dialogs/preferences/pages/page_build_system.py:1432
 msgid "Keep only the preview document"
 msgstr "Conservar solo el documento de vista previa"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1426
+#: setzer/dialogs/preferences/pages/page_build_system.py:1433
 msgid "Keep every open document"
 msgstr "Conservar todos los documentos abiertos"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1427
+#: setzer/dialogs/preferences/pages/page_build_system.py:1434
 msgid "Stop all sessions"
 msgstr "Detener todas las sesiones"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1434
+#: setzer/dialogs/preferences/pages/page_build_system.py:1441
 msgid "Let PhiTeX Check for Updates"
 msgstr "Permitir que PhiTeX busque actualizaciones"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1435
+#: setzer/dialogs/preferences/pages/page_build_system.py:1442
 msgid "PhiTeX checks at most once a day, on its own, from its own binary. NeoSetzer never downloads or queries anything for it."
 msgstr "PhiTeX comprueba como mucho una vez al día, por su cuenta, desde su propio binario. NeoSetzer nunca descarga ni consulta nada para ello."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1439
+#: setzer/dialogs/preferences/pages/page_build_system.py:1446
 msgid "Upgrade to the Latest Release"
 msgstr "Actualizar a la última versión"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1442
+#: setzer/dialogs/preferences/pages/page_build_system.py:1449
 msgid "PhiTeX downloads and verifies its own release. NeoSetzer only runs the command."
 msgstr "PhiTeX descarga y verifica su propia versión. NeoSetzer solo ejecuta el comando."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1452
+#: setzer/dialogs/preferences/pages/page_build_system.py:1459
 msgid "Release Notes and Downloads"
 msgstr "Notas de la versión y descargas"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1453
+#: setzer/dialogs/preferences/pages/page_build_system.py:1460
 msgid "Read what changed in each version, or download an installer yourself"
 msgstr "Lea qué cambió en cada versión o descargue usted mismo un instalador."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1455
+#: setzer/dialogs/preferences/pages/page_build_system.py:1462
 #: setzer/dialogs/update_page/update_page.py:186
 #: setzer/dialogs/update_page/update_page.py:208
 msgid "Open Releases Page"
 msgstr "Abrir la página de versiones"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1460
+#: setzer/dialogs/preferences/pages/page_build_system.py:1467
 msgid "Running PhiTeX sessions are ended after an upgrade, so the next build starts on the new version"
 msgstr "Las sesiones de PhiTeX activas se cierran tras actualizar, para que la próxima compilación use la nueva versión."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1465
+#: setzer/dialogs/preferences/pages/page_build_system.py:1472
 #: setzer/document/build_widget/build_widget.py:220
 msgid "Typst"
 msgstr "Typst"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1467
+#: setzer/dialogs/preferences/pages/page_build_system.py:1474
 msgid "No configuration is needed when typst and tinymist are on PATH. Leave an executable field empty to find it automatically."
 msgstr "No hace falta configuración cuando typst y tinymist están en PATH. Deja vacío un campo de ejecutable para encontrarlo automáticamente."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1473
+#: setzer/dialogs/preferences/pages/page_build_system.py:1480
 msgid "Typst executable"
 msgstr "Ejecutable de Typst"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1475
+#: setzer/dialogs/preferences/pages/page_build_system.py:1482
 msgid "Leave empty to search PATH for typst"
 msgstr "Deja vacío para buscar typst en PATH."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1484
-#: setzer/dialogs/preferences/pages/page_build_system.py:1626
+#: setzer/dialogs/preferences/pages/page_build_system.py:1491
+#: setzer/dialogs/preferences/pages/page_build_system.py:1633
 msgid "Clear Custom Path and Search PATH"
 msgstr "Borrar ruta personalizada y buscar en PATH"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1488
-#: setzer/dialogs/preferences/pages/page_build_system.py:1630
+#: setzer/dialogs/preferences/pages/page_build_system.py:1495
+#: setzer/dialogs/preferences/pages/page_build_system.py:1637
 msgid "Choose Executable"
 msgstr "Elegir ejecutable"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1492
+#: setzer/dialogs/preferences/pages/page_build_system.py:1499
 msgid "Typst Not Found"
 msgstr "Typst no encontrado"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1499
+#: setzer/dialogs/preferences/pages/page_build_system.py:1506
 msgid "Get Typst"
 msgstr "Obtener Typst"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1506
+#: setzer/dialogs/preferences/pages/page_build_system.py:1513
 msgid "Use Tinymist Language Server"
 msgstr "Usar el servidor de lenguaje Tinymist"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1508
+#: setzer/dialogs/preferences/pages/page_build_system.py:1515
 msgid "Adds completion, hover, go-to-definition, live diagnostics and live preview for Typst documents"
 msgstr "Añade autocompletado, información al pasar el cursor, ir a la definición, diagnósticos en vivo y vista previa en vivo para documentos Typst."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1512
+#: setzer/dialogs/preferences/pages/page_build_system.py:1519
 msgid "Tinymist Not Found"
 msgstr "Tinymist no encontrado"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1514
+#: setzer/dialogs/preferences/pages/page_build_system.py:1521
 msgid "Typst builds still work without Tinymist. Install it for language features and live preview."
 msgstr "Las compilaciones de Typst siguen funcionando sin Tinymist. Instálalo para obtener funciones de lenguaje y vista previa en vivo."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1519
+#: setzer/dialogs/preferences/pages/page_build_system.py:1526
 msgid "Get Tinymist"
 msgstr "Obtener Tinymist"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1526
+#: setzer/dialogs/preferences/pages/page_build_system.py:1533
 msgid "Advanced Typst Options"
 msgstr "Opciones avanzadas de Typst"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1528
+#: setzer/dialogs/preferences/pages/page_build_system.py:1535
 msgid "Additional compile arguments, font directories and Tinymist path"
 msgstr "Argumentos de compilación adicionales, directorios de fuentes y ruta de Tinymist"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1532
+#: setzer/dialogs/preferences/pages/page_build_system.py:1539
 msgid "Tinymist executable"
 msgstr "Ejecutable de Tinymist"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1534
+#: setzer/dialogs/preferences/pages/page_build_system.py:1541
 msgid "Leave empty to search PATH for tinymist. Changes apply to newly started language server sessions."
 msgstr "Deja vacío para buscar tinymist en PATH. Los cambios se aplican a las sesiones del servidor de lenguaje iniciadas de nuevo."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1537
+#: setzer/dialogs/preferences/pages/page_build_system.py:1544
 msgid "TeXWerk Live Collaboration"
 msgstr "Colaboración en vivo con TeXWerk"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1539
+#: setzer/dialogs/preferences/pages/page_build_system.py:1546
 msgid "Share your current project folder for real-time browser editing via TeXWerk. Your folder stays in place. Install TeXWerk yourself; NeoSetzer only starts it."
 msgstr "Comparte la carpeta actual de tu proyecto para editarla en tiempo real desde el navegador mediante TeXWerk. Tu carpeta no se mueve. Instala TeXWerk por tu cuenta; NeoSetzer solo lo inicia."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1545
+#: setzer/dialogs/preferences/pages/page_build_system.py:1552
 msgid "TeXWerk Checkout Folder"
 msgstr "Carpeta de checkout de TeXWerk"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1547
+#: setzer/dialogs/preferences/pages/page_build_system.py:1554
 msgid "Folder containing the built TeXWerk source tree"
 msgstr "Carpeta que contiene el árbol de fuentes de TeXWerk compilado"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1562
+#: setzer/dialogs/preferences/pages/page_build_system.py:1569
 msgid "Point to a built checkout, or install it with your AI Agent"
 msgstr "Apunta a un checkout compilado o instálalo con tu agente de IA"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1564
+#: setzer/dialogs/preferences/pages/page_build_system.py:1571
 msgid "Copy the installation prompt for your AI Agent"
 msgstr "Copiar el prompt de instalación para tu agente de IA"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1567
+#: setzer/dialogs/preferences/pages/page_build_system.py:1574
 msgid "Get TeXWerk"
 msgstr "Obtener TeXWerk"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1573
+#: setzer/dialogs/preferences/pages/page_build_system.py:1580
 msgid "Collaboration Display Name"
 msgstr "Nombre visible de colaboración"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1575
+#: setzer/dialogs/preferences/pages/page_build_system.py:1582
 msgid "Name shown next to your cursor in TeXWerk. Leave empty to use your account name."
 msgstr "Nombre que se muestra junto a tu cursor en TeXWerk. Déjalo vacío para usar el nombre de tu cuenta."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1579
+#: setzer/dialogs/preferences/pages/page_build_system.py:1586
 msgid "Share Link Reachability"
 msgstr "Alcance del enlace para compartir"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1581
+#: setzer/dialogs/preferences/pages/page_build_system.py:1588
 msgid "Anyone with the link can edit without a password. LAN for Wi-Fi/Ethernet sharing."
 msgstr "Cualquiera con el enlace puede editar sin contraseña. LAN para compartir por Wi-Fi/Ethernet."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1583
+#: setzer/dialogs/preferences/pages/page_build_system.py:1590
 msgid "LAN / Same Network (local-only if no LAN IP is found)"
 msgstr "LAN / misma red (solo local si no se encuentra una IP de LAN)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1584
+#: setzer/dialogs/preferences/pages/page_build_system.py:1591
 msgid "Tailscale Network (falls back to LAN if Tailscale is unavailable)"
 msgstr "Red Tailscale (vuelve a LAN si Tailscale no está disponible)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1585
+#: setzer/dialogs/preferences/pages/page_build_system.py:1592
 msgid "This Computer Only (127.0.0.1)"
 msgstr "Solo este equipo (127.0.0.1)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1590
+#: setzer/dialogs/preferences/pages/page_build_system.py:1597
 msgid "Fixed Share Port"
 msgstr "Puerto fijo de compartición"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1592
+#: setzer/dialogs/preferences/pages/page_build_system.py:1599
 msgid "0 = auto (starts at 5810); set 1024-65535 so bookmarks never break. Applies next start."
 msgstr "0 = automático (empieza en 5810); establece 1024-65535 para que los marcadores nunca fallen. Se aplica en el próximo inicio."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1601
+#: setzer/dialogs/preferences/pages/page_build_system.py:1608
 msgid "Web Compile Requests (Fork)"
 msgstr "Solicitudes de compilación web (fork)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1603
+#: setzer/dialogs/preferences/pages/page_build_system.py:1610
 msgid "Only NeoSetzer on this computer compiles; choose how browser compile clicks are handled"
 msgstr "Solo compila el NeoSetzer de este equipo; elige cómo se tratan los clics de compilación del navegador"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1605
+#: setzer/dialogs/preferences/pages/page_build_system.py:1612
 msgid "Auto: NeoSetzer Compiles on Request"
 msgstr "Automático: NeoSetzer compila a petición"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1613
+#: setzer/dialogs/preferences/pages/page_build_system.py:1620
 msgid "Show Share Button in Header Bar"
 msgstr "Mostrar el botón de compartir en la barra de título"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1615
+#: setzer/dialogs/preferences/pages/page_build_system.py:1622
 msgid "Add a share shortcut to the main title bar; sharing is always available from the main menu"
 msgstr "Añade un acceso a compartir en la barra de título principal; compartir siempre está disponible en el menú principal"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1634
+#: setzer/dialogs/preferences/pages/page_build_system.py:1641
 msgid "Additional compile arguments"
 msgstr "Argumentos adicionales"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1636
+#: setzer/dialogs/preferences/pages/page_build_system.py:1643
 msgid "Shell-style arguments appended to typst compile, for example: --input stage=final"
 msgstr "Argumentos divididos al estilo shell que se añaden a typst compile, por ejemplo: --input stage=final"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1640
+#: setzer/dialogs/preferences/pages/page_build_system.py:1647
 msgid "Font directories"
 msgstr "Directorios de tipografías"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1642
+#: setzer/dialogs/preferences/pages/page_build_system.py:1649
 msgid "Directories to search for fonts, separated by the system path separator. Use the folder button to add one."
 msgstr "Directorios donde buscar fuentes, separados por el separador de rutas del sistema. Usa el botón de carpeta para añadirlos."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1646
+#: setzer/dialogs/preferences/pages/page_build_system.py:1653
 msgid "Clear Font Directories"
 msgstr "Borrar directorios de fuentes"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1650
+#: setzer/dialogs/preferences/pages/page_build_system.py:1657
 msgid "Add Font Directory"
 msgstr "Añadir directorio de fuentes"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1659
+#: setzer/dialogs/preferences/pages/page_build_system.py:1666
 msgid "Remove Helper Files After Building"
 msgstr "Eliminar los archivos auxiliares después de compilar"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1661
+#: setzer/dialogs/preferences/pages/page_build_system.py:1668
 msgid "The .log, .dvi and similar helper files are deleted once the PDF is built"
 msgstr "Los archivos auxiliares (.log, .dvi y similares) se eliminan una vez compilado el PDF."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1672
+#: setzer/dialogs/preferences/pages/page_build_system.py:1679
 msgid "Output chain"
 msgstr "Cadena de salida"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1675
+#: setzer/dialogs/preferences/pages/page_build_system.py:1682
 msgid "Needed by PSTricks and psfrag; the interpreter choice is bypassed on this route"
 msgstr "Necesario para PSTricks y psfrag; en esta vía se ignora el intérprete elegido."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1678
+#: setzer/dialogs/preferences/pages/page_build_system.py:1685
 msgid "Direct PDF"
 msgstr "PDF directo"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1679
+#: setzer/dialogs/preferences/pages/page_build_system.py:1686
 msgid "PDF via PostScript (DVI → dvips → ps2pdf)"
 msgstr "PDF via PostScript (DVI → dvips → ps2pdf)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1685
+#: setzer/dialogs/preferences/pages/page_build_system.py:1692
 msgid "Generate SyncTeX for Preview Sync"
 msgstr "Generar SyncTeX para sincronizar la vista previa"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1686
+#: setzer/dialogs/preferences/pages/page_build_system.py:1693
 msgid "Enables forward/reverse sync between editor and PDF preview. Disabling makes builds slightly faster."
 msgstr "Activa la sincronizacion directa/inversa entre el editor y la vista previa del PDF. Desactivarlo hace que las compilaciones sean algo mas rapidas."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1690
+#: setzer/dialogs/preferences/pages/page_build_system.py:1697
 msgid "Elapsed-time counter on the build button"
 msgstr "Contador de tiempo en el botón de compilación"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1693
+#: setzer/dialogs/preferences/pages/page_build_system.py:1700
 msgid "Shown automatically for slower interpreters; hidden with PhiTeX live builds"
 msgstr "Se muestra automáticamente con los intérpretes más lentos; se oculta con las compilaciones en vivo de PhiTeX."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1696
+#: setzer/dialogs/preferences/pages/page_build_system.py:1703
 msgid "Show once the build passes a second"
 msgstr "Mostrar cuando la compilación supera un segundo"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1697
+#: setzer/dialogs/preferences/pages/page_build_system.py:1704
 msgid "Always show"
 msgstr "Mostrar siempre"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1698
+#: setzer/dialogs/preferences/pages/page_build_system.py:1705
 msgid "Never show"
 msgstr "Nunca mostrar"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1708
+#: setzer/dialogs/preferences/pages/page_build_system.py:1715
 msgid "Automatically Build and Save After Changes"
 msgstr "Compilar y guardar automáticamente tras los cambios"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1709
+#: setzer/dialogs/preferences/pages/page_build_system.py:1716
 msgid "When you stop typing, the document is saved and rebuilt after a short delay"
 msgstr "Cuando deja de escribir, el documento se guarda y recompila tras una breve espera."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1713
+#: setzer/dialogs/preferences/pages/page_build_system.py:1720
 msgid "Delay (seconds)"
 msgstr "Retardo (segundos)"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1715
+#: setzer/dialogs/preferences/pages/page_build_system.py:1722
 msgid "Shorter delays update the preview faster but use more CPU while typing"
 msgstr "Retrasos más cortos actualizan la vista previa más rápido pero usan más CPU mientras escribes."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1727
+#: setzer/dialogs/preferences/pages/page_build_system.py:1734
 msgid "Build Log Pop-Ups"
 msgstr "Ventanas del registro de compilación"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1738
+#: setzer/dialogs/preferences/pages/page_build_system.py:1745
 msgid "Show build log after manual builds"
 msgstr "Mostrar el registro de compilación tras compilaciones manuales"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1743
+#: setzer/dialogs/preferences/pages/page_build_system.py:1750
 msgid "Show build log during auto-build"
 msgstr "Mostrar el registro de compilación durante la compilación automática"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1748
+#: setzer/dialogs/preferences/pages/page_build_system.py:1755
+msgid "Close After Builds Without Problems"
+msgstr "Cerrar tras compilaciones sin problemas"
+
+#: setzer/dialogs/preferences/pages/page_build_system.py:1756
+msgid "Also closes a build log you opened yourself"
+msgstr "También cierra un registro de compilación que haya abierto usted"
+
+#: setzer/dialogs/preferences/pages/page_build_system.py:1760
 msgid "Embedded System Commands"
 msgstr "Comandos del sistema integrados"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1767
+#: setzer/dialogs/preferences/pages/page_build_system.py:1779
 msgid "Warning: enable this only if you have to. It can cause security problems when building files from untrusted sources."
 msgstr "Advertencia: active esta opción sólo si es necesario. Puede causar problemas de seguridad al construir archivos desde fuentes no confiables."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1775
+#: setzer/dialogs/preferences/pages/page_build_system.py:1787
 msgid "System commands"
 msgstr "Comandos del sistema"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1777
+#: setzer/dialogs/preferences/pages/page_build_system.py:1789
 #: setzer/dialogs/project_build_configuration.py:145
 #: setzer/dialogs/project_build_configuration_viewgtk.py:288
 msgid "Disable"
 msgstr "Desactivar"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1778
+#: setzer/dialogs/preferences/pages/page_build_system.py:1790
 msgid "Enable restricted \\write18{SHELL COMMAND}"
 msgstr "Activar restringido \\write18{SHELL COMMAND}"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1779
+#: setzer/dialogs/preferences/pages/page_build_system.py:1791
 msgid "Fully enable \\write18{SHELL COMMAND}"
 msgstr "Activar completamente \\write18{SHELL COMMAND}"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1786
+#: setzer/dialogs/preferences/pages/page_build_system.py:1798
 msgid "Personal TeX Tree"
 msgstr "Arbol TeX personal"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1787
+#: setzer/dialogs/preferences/pages/page_build_system.py:1799
 msgid "Directory with your own packages, classes and bibliography styles (kpathsea TEXMFHOME). Applied to every build; leave empty to use your environment or the TeX Live default (~/texmf)."
 msgstr "Directorio con sus propios paquetes, clases y estilos de bibliografia (kpathsea TEXMFHOME). Se aplica a cada compilacion; dejelo vacio para usar su entorno o el valor predeterminado de TeX Live (~/texmf)."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1789
+#: setzer/dialogs/preferences/pages/page_build_system.py:1801
 msgid "The Flatpak build reads ~/texmf and the standard document folders directly. A custom path outside them needs Flatseal or a flatpak override; the first-run guide has a copyable command."
 msgstr "La versión Flatpak lee ~/texmf y las carpetas de documentos estándar directamente. Una ruta personalizada fuera de ellas necesita Flatseal o un override de flatpak; la guía del primer inicio incluye un comando que puede copiar."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1794
+#: setzer/dialogs/preferences/pages/page_build_system.py:1806
 msgid "TEXMFHOME directory"
 msgstr "Directorio TEXMFHOME"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1795
+#: setzer/dialogs/preferences/pages/page_build_system.py:1807
 msgid "A leading \"~\" is expanded to your home folder. Example: ~/.texmf"
 msgstr "Un \"~\" inicial se expande a su carpeta personal. Ejemplo: ~/.texmf"
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1801
+#: setzer/dialogs/preferences/pages/page_build_system.py:1813
 msgid "Folders opened with Main Menu ▸ Open a Folder…. They mark where a project and its build boundaries begin. Removing a folder does not close its documents or delete files."
 msgstr "Carpetas abiertas con Menú principal ▸ Abrir una carpeta…. Marcan dónde comienza un proyecto y sus límites de compilación. Quitar una carpeta no cierra sus documentos ni elimina archivos."
 
-#: setzer/dialogs/preferences/pages/page_build_system.py:1815
+#: setzer/dialogs/preferences/pages/page_build_system.py:1827
 msgid "Reset Build Settings"
 msgstr "Restablecer los ajustes de compilación"
 
@@ -11220,7 +11228,7 @@ msgstr "Terminal del agente"
 msgid "Keep This Window on Top"
 msgstr "Mantener esta ventana en primer plano"
 
-#: setzer/workspace/auto_build/auto_build.py:184
+#: setzer/workspace/auto_build/auto_build.py:192
 msgid "Auto-build is not available for unsaved documents. Save the document to enable it."
 msgstr "La compilación automática no está disponible para documentos sin guardar. Guarde el documento para activarla."
 
@@ -12528,34 +12536,34 @@ msgstr "Revisar…"
 msgid "Documents you open will appear here for quick access"
 msgstr "Los documentos que abra aparecerán aquí para un acceso rápido."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} ya está abierto"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Documento sin título {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "No se abrió el espacio de trabajo: no se encontró {count} documento."
 msgstr[1] "No se abrió el espacio de trabajo: no se encontraron {count} documentos."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "No se abrió el espacio de trabajo: no se pudo cargar ninguno de sus documentos (los archivos pueden haberse movido o eliminado): {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "No se pudo abrir el espacio de trabajo: {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "No se pudo guardar el estado del área de trabajo: {error}"

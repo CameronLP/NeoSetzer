@@ -105,6 +105,8 @@ class BuildLog(Observable):
             is_auto=is_auto,
             counts=counts,
             mode=mode,
+            close_when_clean=self.settings.get_value(
+                'preferences', 'close_build_log_when_clean'),
         )
         if decision is not None:
             self.workspace.request_build_log_state(decision, origin='build')

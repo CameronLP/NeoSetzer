@@ -39,7 +39,8 @@ def threshold_met(counts, mode):
     return False
 
 
-def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
+def decide_state_after_build(state, auto_shown, is_auto, counts, mode,
+                             close_when_clean=False):
     '''一次构建结束后决定面板的新状态；返回 None 表示保持现状。
 
     state       当前 visible 状态（hidden / peek / expanded）
@@ -47,6 +48,7 @@ def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
     is_auto     本次是否自动构建（打字停顿触发，含 PhiTeX 常驻增量）
     counts      {'errors': n, 'warnings': n, 'badboxes': n}
     mode        autoshow_build_log / auto_build_autoshow_log 的四档值
+    close_when_clean  also close a log the user opened
     '''
     # 自动打开的面板，在后续构建不再命中自动弹出阈值时完全消失。收起判据
     # 必须与弹出判据同用 threshold_met，不能只看硬错误数：warnings/badboxes
@@ -54,6 +56,12 @@ def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
     # 表现为「每点一次编译弹一次、再点一次关一次」的状态翻转。用户手动打开
     # 的面板不受影响（auto_shown=False）。
     if auto_shown and not threshold_met(counts, mode):
+        return 'hidden'
+
+    # A log never closes on errors, not even when it never opens by itself.
+    if (close_when_clean and state != 'hidden'
+            and not counts.get('errors', 0)
+            and not threshold_met(counts, mode)):
         return 'hidden'
 
     if is_auto:

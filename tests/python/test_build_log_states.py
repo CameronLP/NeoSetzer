@@ -47,6 +47,35 @@ class DecideStateTest(unittest.TestCase):
         defaults.update(kw)
         return S.decide_state_after_build(**defaults)
 
+    def test_user_opened_log_stays_open_by_default(self):
+        for state in ('peek', 'expanded'):
+            for is_auto in (False, True):
+                self.assertIsNone(self.decide(
+                    state=state, is_auto=is_auto, counts=counts()))
+
+    def test_user_opened_log_closes_when_clean(self):
+        for state in ('peek', 'expanded'):
+            for is_auto in (False, True):
+                for mode in ('errors', 'errors_warnings', 'all', 'never'):
+                    self.assertEqual(self.decide(
+                        state=state, is_auto=is_auto, mode=mode,
+                        counts=counts(), close_when_clean=True), 'hidden')
+
+    def test_close_when_clean_follows_the_threshold(self):
+        warning = dict(state='expanded', counts=counts(warnings=1),
+                       close_when_clean=True)
+        self.assertEqual(self.decide(mode='errors', **warning), 'hidden')
+        self.assertIsNone(self.decide(mode='errors_warnings', **warning))
+
+    def test_close_when_clean_never_closes_on_errors(self):
+        for mode in ('errors', 'errors_warnings', 'all', 'never'):
+            self.assertIsNone(self.decide(
+                state='expanded', mode=mode, close_when_clean=True))
+
+    def test_close_when_clean_leaves_a_hidden_log_alone(self):
+        self.assertIsNone(self.decide(
+            counts=counts(), close_when_clean=True))
+
     def test_auto_build_peeks_on_threshold(self):
         self.assertEqual(self.decide(is_auto=True), 'peek')
 

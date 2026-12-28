@@ -94,8 +94,10 @@ class BuildLogPopupTest(unittest.TestCase):
             {'update_items'}, {'build_log_states': build_log_states})
         build_log = mock.Mock()
         build_log.settings = SimpleNamespace(
-            get_value=lambda section, key: (
-                auto_build_log if key == 'auto_build_autoshow_log' else 'errors'))
+            get_value=lambda section, key: {
+                'autoshow_build_log': 'errors',
+                'auto_build_autoshow_log': auto_build_log,
+                'close_build_log_when_clean': False}[key])
         build_system = SimpleNamespace(
             build_log_data={'items': []},
             document_has_been_built=True,
