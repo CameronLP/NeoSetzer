@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import os.path
+from collections import Counter
 
 import setzer.workspace.sidebar.document_structure_page.bibliography_viewgtk as bibliography_section_view
 from setzer.document.bibtex import citations
@@ -88,6 +89,7 @@ class BibliographySection(object):
             entries.append({
                 'key': entry.key,
                 'title': title or entry.key,
+                'label': ' '.join((names or title or entry.key, year)).strip(),
                 'subtitle': ' · '.join(
                     part for part in (' '.join((names, year)).strip(), entry.key)
                     if part),
@@ -97,6 +99,11 @@ class BibliographySection(object):
                 'sort': (names.casefold(), year, title.casefold()),
             })
         entries.sort(key=lambda entry: entry['sort'])
+        # Author and year are enough, unless there are several such entries.
+        labels = Counter(entry['label'] for entry in entries)
+        for entry in entries:
+            if labels[entry['label']] > 1:
+                entry['label'] += ' · ' + entry['title']
         return entries
 
     @staticmethod

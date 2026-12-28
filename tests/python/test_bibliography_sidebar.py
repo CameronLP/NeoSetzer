@@ -111,6 +111,11 @@ class BibliographySectionTest(unittest.TestCase):
         items = self.section.view.sidebar.get_items()
         return [items.get_item(i).get_title() for i in range(items.get_n_items())]
 
+    def sections(self):
+        sections = self.section.view.sidebar.get_sections()
+        return [sections.get_item(i).get_title() or ''
+                for i in range(sections.get_n_items())]
+
     def test_entries(self):
         entries = self.section.files[0]['entries']
         self.assertEqual([entry['key'] for entry in entries],
@@ -120,11 +125,24 @@ class BibliographySectionTest(unittest.TestCase):
         self.assertEqual(entries[1]['subtitle'],
                          'World Health Organization 1999 · adams1999')
         self.assertEqual(entries[1]['line'], 7)
-        self.assertEqual(self.titles(), ['HYPERNETS: Water & Land', 'Oceans'])
-        subtitles = [item.get_subtitle() for item in self.section.view._items]
-        self.assertEqual(subtitles, [
-            'Ruddick et al. 2024 · ruddick2024',
-            'Unused · World Health Organization 1999 · adams1999'])
+        self.assertEqual(self.titles(), [
+            'Ruddick et al. 2024', 'World Health Organization 1999'])
+        # The list only has author and year, the rest is in the tooltip.
+        self.assertEqual(
+            self.section.view._items[0].get_tooltip(),
+            'HYPERNETS: Water & Land\nRuddick et al. 2024 · ruddick2024')
+
+    def test_cited_and_unused_groups(self):
+        self.assertEqual(self.sections(), ['Cited', 'Unused'])
+        self.write('part.tex', r'\nocite{*}')
+        self.section.update_items()
+        self.assertEqual(self.sections(), [''])
+
+    def test_same_author_and_year_also_show_the_title(self):
+        self.write('refs.bib', BIB + '@misc{r, author={Ruddick, K and A, B and C, D}, year=2024, title={Other}}')
+        self.section.update_items()
+        self.assertIn('Ruddick et al. 2024 · Other', self.titles())
+        self.assertIn('Ruddick et al. 2024 · HYPERNETS: Water & Land', self.titles())
 
     def test_unused_entries_in_all_files_of_the_project(self):
         cited, unused = self.section.files[0]['entries']

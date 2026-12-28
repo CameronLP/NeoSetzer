@@ -4,8 +4,6 @@
 # Copyright (C) 2026-present Sam-Fic
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import os.path
-
 import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gdk, Gio, Gtk
@@ -49,35 +47,40 @@ class BibliographySectionView(sidebar_list_view.SidebarListView):
         return sum(self._matches(item) for item in self._items)
 
     def populate(self):
+        cited = list()
+        unused = list()
+        for file in self.model.files:
+            for entry in file['entries']:
+                group = cited if self.model.is_cited(entry) else unused
+                group.append((file['filename'], entry))
         signature = tuple(
-            (file['filename'], tuple(
-                (entry['title'], entry['subtitle'], entry['line'],
-                 self.model.is_cited(entry)) for entry in file['entries']))
-            for file in self.model.files)
+            tuple((filename, entry['label'], entry['title'], entry['subtitle'],
+                   entry['line']) for filename, entry in group)
+            for group in (cited, unused))
         if not self.populate_if_changed(signature):
             return
         self.clear_items()
         self._last_signature = signature
-        for file in self.model.files:
-            filename = file['filename']
-            self.add_section(filename, os.path.basename(filename))
-            for entry in file['entries']:
+        # Without a second group there is nothing to tell apart.
+        for name, title, group in (
+                ('cited', _('Cited') if unused else '', cited),
+                ('unused', _('Unused'), unused)):
+            if not group:
+                continue
+            self.add_section(name, title)
+            for filename, entry in group:
                 item = self.make_item(
-                    entry['title'], subtitle=self._get_subtitle(entry),
+                    entry['label'],
                     tooltip=entry['title'] + '\n' + entry['subtitle'],
                     suffix=self._make_insert_button(entry))
                 item.item_data = (filename, entry)
-                self.append_item(filename, item)
-
-    def _get_subtitle(self, entry):
-        # In front: the row is narrow, and the end is what gets cut off.
-        if self.model.is_cited(entry):
-            return entry['subtitle']
-        return _('Unused') + ' · ' + entry['subtitle']
+                self.append_item(name, item)
 
     def _make_insert_button(self, entry):
         button = Gtk.Button(icon_name='list-add-symbolic')
         button.add_css_class('flat')
+        # Only visible on the row in use, see style_gtk.css.
+        button.add_css_class('row-hover-button')
         button.set_valign(Gtk.Align.CENTER)
         button.set_tooltip_text(_('Insert Citation'))
         a11y.label_widget(button, _('Insert Citation'))

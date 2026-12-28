@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 13:44+0100\n"
+"POT-Creation-Date: 2026-12-28 13:54+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/setzer/application/de/>\n"
@@ -2851,7 +2851,7 @@ msgid "Retry"
 msgstr "Erneut versuchen"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1121
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:27
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:25
 msgid "No Bibliography"
 msgstr "Keine Bibliographie"
 
@@ -2903,9 +2903,9 @@ msgid "Remove “{key}” from the citation"
 msgstr "„{key}“ aus dem Zitat entfernen"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1342
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:82
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:83
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:90
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:85
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:86
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:93
 msgid "Insert Citation"
 msgstr "Zitat einfügen"
 
@@ -2971,7 +2971,7 @@ msgid "Bibliography formatted"
 msgstr "Bibliographie formatiert"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1721
-#: setzer/workspace/sidebar/document_structure_page/bibliography.py:156
+#: setzer/workspace/sidebar/document_structure_page/bibliography.py:163
 msgid "Citations can only be inserted into a LaTeX document"
 msgstr "Zitate können nur in ein LaTeX-Dokument eingefügt werden"
 
@@ -11920,20 +11920,24 @@ msgstr "Auswahl: <b>{words}</b> Wörter, <b>{chars}</b> Zeichen (<b>{chars_no_sp
 msgid "Word counts require <tt>texcount</tt> (part of TeX Live), which was not found. Character and line counts remain available above. See <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">installation guide</a>."
 msgstr "Wortzählungen benötigen <tt>texcount</tt> (Bestandteil von TeX Live), das nicht gefunden wurde. Zeichen- und Zeilenzählungen stehen weiter oben zur Verfügung. Siehe <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">Installationsanleitung</a>."
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:28
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:26
 msgid "Add \\bibliography{...} or \\addbibresource{...} to see your sources here"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:76
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:66
+msgid "Cited"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:67
 #: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
 msgid "Unused"
 msgstr "Unbenutzt"
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:91
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:94
 msgid "Copy Citation Key"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:92
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:95
 msgid "Show in BibTeX File"
 msgstr ""
 
