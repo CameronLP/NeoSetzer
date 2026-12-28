@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 11:11+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/setzer/application/it/>\n"
@@ -2844,7 +2844,7 @@ msgstr "Impossibile caricare la bibliografia"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Riprova"
 
@@ -5575,6 +5575,7 @@ msgid "Redo previous text edit"
 msgstr "Ripeti precedente modifica del testo "
 
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:143
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:199
 msgid "Selection"
 msgstr "Selezione"
 
@@ -11279,7 +11280,7 @@ msgid "No visible log items to send"
 msgstr "Nessun elemento del log visibile da inviare"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:112
-#: setzer/workspace/sidebar/document_stats/document_stats.py:481
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:195
 msgid "Lines"
 msgstr "Righe"
 
@@ -11871,45 +11872,36 @@ msgstr "Le annotazioni inviate appariranno qui"
 msgid "Annotations"
 msgstr "Annotazioni"
 
-#: setzer/workspace/sidebar/document_stats/document_stats.py:478
-#, python-brace-format
-msgid "Characters (without spaces: {n})"
-msgstr "Caratteri (senza spazi: {n})"
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:182
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:199
+msgid "Words"
+msgstr ""
 
-#: setzer/workspace/sidebar/document_stats/document_stats.py:479
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:183
+msgid "In headers"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:184
+msgid "In captions etc."
+msgstr ""
+
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:187
 msgid "Characters"
 msgstr "Caratteri"
 
-#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:39
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:188
+msgid "Without spaces"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:191
+msgid "Whole Document"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:208
 msgid "These counts are updated after the document is saved"
 msgstr "Questi conteggi vengono aggiornati dopo il salvataggio del documento."
 
-#: setzer/workspace/sidebar/document_stats/stats_text.py:51
-#, python-brace-format
-msgid "The whole document has <b>{text_words}</b> words in text, <b>{header_words}</b> words in headers and <b>{outside_words}</b> words outside text (captions, …)"
-msgstr "L'intero documento contiene <b>{text_words}</b> parole nel testo, <b>{header_words}</b> parole nelle intestazioni e <b>{outside_words}</b> parole fuori dal testo (didascalie, …)."
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:60
-#, python-brace-format
-msgid "{file} has <b>{text_words}</b> words in text, <b>{header_words}</b> words in headers and <b>{outside_words}</b> words outside text (captions, …)"
-msgstr "{file} contiene <b>{text_words}</b> parole nel testo, <b>{header_words}</b> parole nelle intestazioni e <b>{outside_words}</b> parole fuori dal testo (didascalie, …)."
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:75
-#, python-brace-format
-msgid "The whole document has <b>{chars}</b> characters (<b>{chars_no_spaces}</b> excluding whitespace) and <b>{lines}</b> lines"
-msgstr "L'intero documento contiene <b>{chars}</b> caratteri (<b>{chars_no_spaces}</b> esclusi gli spazi) e <b>{lines}</b> righe."
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:84
-#, python-brace-format
-msgid "{file} has <b>{chars}</b> characters (<b>{chars_no_spaces}</b> excluding whitespace) and <b>{lines}</b> lines"
-msgstr "{file} contiene <b>{chars}</b> caratteri (<b>{chars_no_spaces}</b> esclusi gli spazi) e <b>{lines}</b> righe."
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:98
-#, python-brace-format
-msgid "Selection: <b>{words}</b> words, <b>{chars}</b> characters (<b>{chars_no_spaces}</b> excluding whitespace)"
-msgstr "Selezione: <b>{words}</b> parole, <b>{chars}</b> caratteri (<b>{chars_no_spaces}</b> esclusi gli spazi)."
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:111
+#: setzer/workspace/sidebar/document_stats/stats_text.py:78
 msgid "Word counts require <tt>texcount</tt> (part of TeX Live), which was not found. Character and line counts remain available above. See <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">installation guide</a>."
 msgstr "Il conteggio delle parole richiede <tt>texcount</tt> (parte di TeX Live), che non è stato trovato. Il conteggio di caratteri e righe rimane disponibile sopra. Vedi la <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">guida all'installazione</a>."
 
@@ -12526,34 +12518,34 @@ msgstr "Esamina…"
 msgid "Documents you open will appear here for quick access"
 msgstr "I documenti che apri appariranno qui per un accesso rapido."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} è già aperto"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Documento senza nome {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "Area di lavoro non aperta: {count} documento non è stato trovato."
 msgstr[1] "Area di lavoro non aperta: {count} documenti non sono stati trovati."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’area di lavoro non è stata aperta: nessuno dei suoi documenti è stato caricato (i file potrebbero essere stati spostati o eliminati): {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossibile aprire l'area di lavoro: {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossibile salvare lo stato dell'area di lavoro: {error}"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 11:11+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -2844,7 +2844,7 @@ msgstr "無法載入參考文獻"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重試"
 
@@ -5572,6 +5572,7 @@ msgid "Redo previous text edit"
 msgstr "重做上一次文字編輯"
 
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:143
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:199
 msgid "Selection"
 msgstr "選取"
 
@@ -11260,7 +11261,7 @@ msgid "No visible log items to send"
 msgstr "沒有可傳送的可見記錄項目"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:112
-#: setzer/workspace/sidebar/document_stats/document_stats.py:481
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:195
 msgid "Lines"
 msgstr "行數"
 
@@ -11846,45 +11847,36 @@ msgstr "已傳送的批註會顯示在這裡"
 msgid "Annotations"
 msgstr "批註"
 
-#: setzer/workspace/sidebar/document_stats/document_stats.py:478
-#, python-brace-format
-msgid "Characters (without spaces: {n})"
-msgstr "字元（不含空格：{n}）"
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:182
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:199
+msgid "Words"
+msgstr ""
 
-#: setzer/workspace/sidebar/document_stats/document_stats.py:479
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:183
+msgid "In headers"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:184
+msgid "In captions etc."
+msgstr ""
+
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:187
 msgid "Characters"
 msgstr "字元"
 
-#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:39
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:188
+msgid "Without spaces"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:191
+msgid "Whole Document"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:208
 msgid "These counts are updated after the document is saved"
 msgstr "這些計數會在文件儲存後更新"
 
-#: setzer/workspace/sidebar/document_stats/stats_text.py:51
-#, python-brace-format
-msgid "The whole document has <b>{text_words}</b> words in text, <b>{header_words}</b> words in headers and <b>{outside_words}</b> words outside text (captions, …)"
-msgstr "整份文件共有內文 <b>{text_words}</b> 字、標題 <b>{header_words}</b> 字，以及正文外 <b>{outside_words}</b> 字（圖說等）"
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:60
-#, python-brace-format
-msgid "{file} has <b>{text_words}</b> words in text, <b>{header_words}</b> words in headers and <b>{outside_words}</b> words outside text (captions, …)"
-msgstr "{file} 共有內文 <b>{text_words}</b> 字、標題 <b>{header_words}</b> 字，以及正文外 <b>{outside_words}</b> 字（圖說等）"
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:75
-#, python-brace-format
-msgid "The whole document has <b>{chars}</b> characters (<b>{chars_no_spaces}</b> excluding whitespace) and <b>{lines}</b> lines"
-msgstr "整份文件共有 <b>{chars}</b> 個字元（不含空白 <b>{chars_no_spaces}</b> 個）以及 <b>{lines}</b> 行"
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:84
-#, python-brace-format
-msgid "{file} has <b>{chars}</b> characters (<b>{chars_no_spaces}</b> excluding whitespace) and <b>{lines}</b> lines"
-msgstr "{file} 共有 <b>{chars}</b> 個字元（不含空白 <b>{chars_no_spaces}</b> 個）以及 <b>{lines}</b> 行"
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:98
-#, python-brace-format
-msgid "Selection: <b>{words}</b> words, <b>{chars}</b> characters (<b>{chars_no_spaces}</b> excluding whitespace)"
-msgstr "選取範圍：<b>{words}</b> 字、<b>{chars}</b> 個字元（不含空白 <b>{chars_no_spaces}</b> 個）"
-
-#: setzer/workspace/sidebar/document_stats/stats_text.py:111
+#: setzer/workspace/sidebar/document_stats/stats_text.py:78
 msgid "Word counts require <tt>texcount</tt> (part of TeX Live), which was not found. Character and line counts remain available above. See <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">installation guide</a>."
 msgstr "字數統計需要 <tt>texcount</tt>（TeX Live 的一部分），但系統中找不到。上方的字元與行數統計仍可使用。請參閱 <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">安裝指南</a>。"
 
@@ -12501,33 +12493,33 @@ msgstr "檢視…"
 msgid "Documents you open will appear here for quick access"
 msgstr "您開啟的文件會顯示在此處以便快速存取"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已經開啟"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文件 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未開啟工作區：{count} 個文件找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未開啟工作區：其文件皆無法載入（檔案可能已被移動或刪除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "無法開啟工作區：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "無法儲存工作區狀態：{error}"

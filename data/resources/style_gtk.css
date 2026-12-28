@@ -71,6 +71,8 @@ window {
 @define-color setzer_accent_subtle alpha(@theme_selected_bg_color, 0.12);
 @define-color setzer_accent_selected alpha(@theme_selected_bg_color, 0.25);
 @define-color setzer_focus_ring alpha(@theme_selected_bg_color, 0.60);
+@define-color setzer_share_neutral alpha(@window_fg_color, 0.50);
+@define-color setzer_share_accent alpha(@accent_bg_color, 0.45);
 @define-color setzer_shadow_soft alpha(black, 0.03);
 @define-color setzer_shadow_medium alpha(black, 0.07);
 @define-color setzer_shadow_edge alpha(black, 0.12);
@@ -302,6 +304,22 @@ textview gutter {
 }
 .compact-rows row image {
     -gtk-icon-size: 16px;
+}
+
+/* Document stats: parts of the word bar and the matching dots in the rows.
+   Shades of one theme color, because the rows name every part as text. */
+.stats-share {
+    border-radius: 3px;
+    background-color: @accent_bg_color;
+}
+.stats-share.dot {
+    border-radius: 9999px;
+}
+.stats-share.header_words {
+    background-color: @setzer_share_neutral;
+}
+.stats-share.outside_words {
+    background-color: @setzer_share_accent;
 }
 
 /*
