@@ -219,6 +219,7 @@ foreach t : [
   ['test_scrolling_widget_animation', 'test_scrolling_widget_animation.py'],
   ['test_pdf_preview_window_reparent', 'test_pdf_preview_window_reparent.py'],
   ['test_preview_pdf_bootstrap', 'test_preview_pdf_bootstrap.py'],
+  ['test_preview_controls_fade', 'test_preview_controls_fade.py'],
   ['test_preview_presentation', 'test_preview_presentation.py'],
   ['test_preview_state_persistence', 'test_preview_state_persistence.py'],
   ['test_preview_resize_drawing', 'test_preview_resize_drawing.py'],

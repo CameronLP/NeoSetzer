@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:13+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/setzer/application/de/>\n"
@@ -2178,8 +2178,8 @@ msgstr "Alles ausklappen"
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:251
 #: setzer/workspace/context_menu/context_menu.py:166
 #: setzer/workspace/context_menu/context_menu.py:167
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:334
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:336
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:335
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:337
 msgid "Zoom In"
 msgstr "Vergrößern"
 
@@ -2189,8 +2189,8 @@ msgstr "Vergrößern"
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:236
 #: setzer/workspace/context_menu/context_menu.py:150
 #: setzer/workspace/context_menu/context_menu.py:151
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:302
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:304
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:303
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:305
 msgid "Zoom Out"
 msgstr "Verkleinern"
 
@@ -2284,16 +2284,16 @@ msgstr "Diff-Ansicht"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:135
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1917
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:369
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1121
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:370
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1128
 msgid "Fullscreen PDF Preview"
 msgstr "PDF-Vorschau im Vollbild"
 
 #: setzer/command_palette/catalog.py:186
 #: setzer/document/preview/context_menu/context_menu.py:235
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:387
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:389
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1109
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:388
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:390
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1116
 msgid "Refresh Diff"
 msgstr "Diff aktualisieren"
 
@@ -2845,7 +2845,7 @@ msgstr "Bibliographie konnte nicht geladen werden"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Erneut versuchen"
 
@@ -4569,7 +4569,7 @@ msgid "Enter a page number (1–{pages})"
 msgstr "Geben Sie eine Seitennummer ein (1–{pages})."
 
 #: setzer/dialogs/go_to_page/go_to_page.py:51
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:216
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:217
 msgid "Page number"
 msgstr "Seitennummer"
 
@@ -9352,14 +9352,14 @@ msgid "Revert This Change…"
 msgstr "Diese Änderung zurücksetzen…"
 
 #: setzer/document/preview/context_menu/context_menu.py:229
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:422
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:424
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:423
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:425
 msgid "Previous Change"
 msgstr "Vorherige Änderung"
 
 #: setzer/document/preview/context_menu/context_menu.py:231
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:438
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:440
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:439
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:441
 msgid "Next Change"
 msgstr "Nächste Änderung"
 
@@ -9616,7 +9616,7 @@ msgid "Building…"
 msgstr "Erstellen …"
 
 #: setzer/document/preview/preview_viewgtk.py:1004
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:537
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:538
 msgid "No Preview Available"
 msgstr "Keine Vorschau verfügbar"
 
@@ -9781,8 +9781,8 @@ msgstr "Ganzes Wort suchen"
 
 #: setzer/document/search/search_viewgtk.py:232
 #: setzer/document/search/search_viewgtk.py:234
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:495
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:496
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:497
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:660
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:661
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
@@ -10364,8 +10364,8 @@ msgid "Main Menu"
 msgstr "Hauptmenü"
 
 #: setzer/popovers/preview_zoom_level/preview_zoom_level_viewgtk.py:50
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:311
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:313
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:312
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:314
 msgid "Fit to Width"
 msgstr "An Breite anpassen"
 
@@ -11629,7 +11629,7 @@ msgid "Accept all pending changes except those marked as undecided"
 msgstr "Alle ausstehenden Änderungen übernehmen, außer den als unentschieden markierten"
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1193
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1352
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1359
 msgid "Accept All"
 msgstr "Alle übernehmen"
 
@@ -11681,92 +11681,92 @@ msgid "No Preview"
 msgstr "Keine Vorschau"
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1916
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1120
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1127
 msgid "Exit Fullscreen PDF Preview"
 msgstr "PDF-Vollbildvorschau verlassen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:183
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:184
 msgid "Full PDF Preview"
 msgstr "Gesamte PDF-Vorschau"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:186
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:543
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:187
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:544
 #: setzer/workspace/preview_panel/snippet_preview_view.py:116
 msgid "TikZ Snippet Preview"
 msgstr "TikZ-Ausschnittvorschau"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:192
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1289
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:193
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1296
 msgid "Review Changes Since the Baseline"
 msgstr "Änderungen seit der Basislinie ansehen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:262
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:263
 msgid "Pending"
 msgstr "Ausstehend"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:263
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:264
 msgid "Show changes awaiting review"
 msgstr "Änderungen anzeigen, die noch geprüft werden müssen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:265
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:266
 msgid "Accepted"
 msgstr "Akzeptiert"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:266
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:267
 msgid "Show accepted changes (click one to restore it)"
 msgstr "Angenommene Änderungen anzeigen (eine anklicken, um sie wiederherzustellen)"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:327
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:329
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:328
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:330
 msgid "Set Zoom Level"
 msgstr "Skalierung"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:344
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:347
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1106
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:345
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:348
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1113
 msgid "Magnifier: hold left mouse button on the PDF to zoom"
 msgstr "Lupe: linke Maustaste auf dem PDF gedrückt halten zum Zoomen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:355
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1107
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:356
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1114
 msgid "Select an Area for AI Annotation"
 msgstr "Bereich für die KI-Anmerkung auswählen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:379
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:381
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1108
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:380
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:382
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1115
 msgid "Detach Preview to Separate Window"
 msgstr "Vorschau in ein separates Fenster auslagern"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:431
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:432
 msgid "Accept This Change (Stop Marking It)"
 msgstr "Diese Änderung übernehmen (nicht mehr markieren)"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:434
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:435
 msgid "Accept this change"
 msgstr "Diese Änderung übernehmen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:545
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:546
 #: setzer/workspace/preview_panel/snippet_preview_view.py:118
 #: setzer/workspace/preview_panel/snippet_preview_view.py:169
 #: setzer/workspace/preview_panel/snippet_preview_view.py:196
 msgid "Put the cursor inside a tikzpicture to preview it here"
 msgstr "Platzieren Sie den Cursor innerhalb einer tikzpicture, um sie hier zu sehen."
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:971
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:978
 msgid "Updating…"
 msgstr "Wird aktualisiert…"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1291
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1298
 #, python-brace-format
 msgid "{base} — new changes"
 msgstr "{base} — neue Änderungen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1326
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1333
 msgid "{} accepted"
 msgstr "{} übernommen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1329
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1336
 msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] "{} Änderung"
@@ -12527,34 +12527,34 @@ msgstr "Prüfen…"
 msgid "Documents you open will appear here for quick access"
 msgstr "Dokumente, die Sie öffnen, erscheinen hier für den schnellen Zugriff."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} ist bereits geöffnet"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Unbenanntes Dokument {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "Workspace wurde nicht geöffnet: {count} Dokument wurde nicht gefunden."
 msgstr[1] "Workspace wurde nicht geöffnet: {count} Dokumente wurden nicht gefunden."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "Arbeitsbereich wurde nicht geöffnet: Keines seiner Dokumente konnte geladen werden (Dateien wurden möglicherweise verschoben oder gelöscht): {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Arbeitsbereich konnte nicht geöffnet werden: {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Arbeitsbereichszustand konnte nicht gespeichert werden: {error}"

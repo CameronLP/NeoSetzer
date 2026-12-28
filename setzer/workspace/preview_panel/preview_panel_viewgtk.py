@@ -27,6 +27,7 @@ from setzer.document.ime_preedit import ImePreeditTracker
 from setzer.helpers import a11y
 from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.popovers.popover_manager import PopoverManager
+from setzer.workspace.preview_panel.controls_fader import ControlsFader
 
 # ngettext 在生产环境由启动脚本注入 builtins；这里取 builtins 上的那份，
 # 缺失（测试/未注入）时退回 gettext 的同名函数，保证模块可独立导入。
@@ -595,6 +596,12 @@ class PreviewPanelView(Gtk.Box):
         # 页码胶囊与右下缩放胶囊对称，贴内容区左下角。放在同一 overlay 层，
         # 同样不参与工具栏宽度分配。
         self.stack_overlay.add_overlay(self.page_indicator)
+        # Both are out of the way while reading.
+        self.controls_fader = ControlsFader(
+            self.stack_overlay, (self.zoom_controls, self.page_indicator))
+        # Also show the page number when it changes without the pointer.
+        self.page_spin.connect(
+            'value-changed', lambda spin: self.controls_fader.show())
 
         # Build Log 底部宿主放进预览内容区：BottomSheet 的覆盖范围就是
         # 圆角卡片内部（而不是整个右栏），面板使用库默认外观。外框卡片
