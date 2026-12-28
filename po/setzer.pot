@@ -9,7 +9,7 @@ msgstr ""
 "#-#-#-#-#  sources.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 12:57+0100\n"
+"POT-Creation-Date: 2026-12-28 15:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -635,7 +635,7 @@ msgstr ""
 #: setzer/workspace/build_log/build_log_controller.py:190
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:534
 #: setzer/workspace/sidebar/ai_page/ai_page.py:637
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:608
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:642
 msgid "Copied to clipboard"
 msgstr ""
 
@@ -2822,8 +2822,8 @@ msgstr ""
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:561
 #: setzer/workspace/sidebar/symbols_page/symbol_preview.py:226
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:466
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:224
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:489
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:228
 msgid "Insert"
 msgstr ""
 
@@ -12865,8 +12865,8 @@ msgid "Document Stats"
 msgstr ""
 
 #: setzer/workspace/sidebar/symbols_page/symbol_preview.py:125
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:455
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:208
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:478
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:212
 msgid "Package"
 msgstr ""
 
@@ -12882,7 +12882,7 @@ msgstr ""
 msgid "Copy LaTeX Command"
 msgstr ""
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:665
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:699
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:111
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:141
 msgid "Recent"

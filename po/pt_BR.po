@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer 70\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 12:57+0100\n"
+"POT-Creation-Date: 2026-12-28 15:43+0100\n"
 "PO-Revision-Date: 2026-07-27 00:00+0000\n"
 "Last-Translator: Carlos <carlos157oliveira@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/setzer/application/pt_BR/>\n"
@@ -632,7 +632,7 @@ msgstr "A tarefa selecionada não está mais disponível. Escolha outra tarefa e
 #: setzer/workspace/build_log/build_log_controller.py:190
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:534
 #: setzer/workspace/sidebar/ai_page/ai_page.py:637
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:608
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:642
 msgid "Copied to clipboard"
 msgstr "Copiado para a área de transferência"
 
@@ -2759,8 +2759,8 @@ msgstr "Voltar"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:561
 #: setzer/workspace/sidebar/symbols_page/symbol_preview.py:226
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:466
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:224
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:489
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:228
 msgid "Insert"
 msgstr "Inserir"
 
@@ -12428,8 +12428,8 @@ msgid "Document Stats"
 msgstr "Estatísticas do Documento"
 
 #: setzer/workspace/sidebar/symbols_page/symbol_preview.py:125
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:455
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:208
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:478
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:212
 msgid "Package"
 msgstr "Pacote"
 
@@ -12445,7 +12445,7 @@ msgstr "Adicionar aos favoritos"
 msgid "Copy LaTeX Command"
 msgstr "Copiar comando LaTeX"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:665
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:699
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:111
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:141
 msgid "Recent"

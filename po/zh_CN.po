@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 12:57+0100\n"
+"POT-Creation-Date: 2026-12-28 15:43+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -632,7 +632,7 @@ msgstr "所选任务已不可用。请选择其他任务后重试。"
 #: setzer/workspace/build_log/build_log_controller.py:190
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:534
 #: setzer/workspace/sidebar/ai_page/ai_page.py:637
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:608
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:642
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
 
@@ -2757,8 +2757,8 @@ msgstr "返回"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:561
 #: setzer/workspace/sidebar/symbols_page/symbol_preview.py:226
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:466
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:224
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:489
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:228
 msgid "Insert"
 msgstr "插入"
 
@@ -12401,8 +12401,8 @@ msgid "Document Stats"
 msgstr "文档统计"
 
 #: setzer/workspace/sidebar/symbols_page/symbol_preview.py:125
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:455
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:208
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:478
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:212
 msgid "Package"
 msgstr "宏包"
 
@@ -12418,7 +12418,7 @@ msgstr "☆ 添加到收藏"
 msgid "Copy LaTeX Command"
 msgstr "复制 LaTeX 命令"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:665
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:699
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:111
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:141
 msgid "Recent"

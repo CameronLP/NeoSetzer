@@ -110,6 +110,42 @@ class SymbolsPopoverTest(unittest.TestCase):
         self.symbols.page.filter_sections()
         self.assertEqual(popover.measure(Gtk.Orientation.VERTICAL, -1)[1], height)
 
+    def test_the_other_symbols_follow_after_opening(self):
+        self.open()
+        page = self.symbols.page
+        first, *others = page.view.symbols_views
+        self.assertEqual(first.unbuilt, [])
+        self.assertTrue(all(view.unbuilt for view in others))
+        _pump(lambda: page._build_idle_id is None)
+        for view in page.view.symbols_views:
+            self.assertEqual(view.unbuilt, [])
+            self.assertEqual(len(view.visible_symbols), len(view.symbols))
+            self.assertIsNotNone(view.get_child_at_index(len(view.symbols) - 1))
+            self.assertIsNone(view.get_child_at_index(len(view.symbols)))
+
+    def test_search_does_not_miss_symbols_that_were_not_there_yet(self):
+        self.open()
+        page = self.symbols.page
+        page.view.search_entry.set_text('leftarrow')
+        page.filter_sections()
+        self.assertTrue(page.view.symbols_views[1].visible_symbols)
+        self.assertFalse(any(view.unbuilt for view in page.view.symbols_views))
+        page.reset_search()
+        self.assertEqual(len(page.view.symbols_views[1].visible_symbols),
+                         len(page.view.symbols_views[1].symbols))
+
+    def test_recent_symbols_change_when_it_closes(self):
+        self.open()
+        page = self.symbols.page
+        child = page.view.symbols_views[0].get_first_child()
+        child.get_child().emit('clicked')
+        _pump()
+        self.assertEqual(page.recent_details, [])
+        self.symbols.toggle()
+        _pump(lambda: page.recent_details)
+        self.assertEqual([symbol[1] for symbol in page.recent_details],
+                         [page_tests.GREEK_ALPHA])
+
     def test_clicking_a_symbol_keeps_it_open(self):
         popover = self.open()
         child = self.symbols.page.view.symbols_views[0].get_first_child()

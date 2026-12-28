@@ -49,6 +49,7 @@ class SymbolsPopover(object):
             return
         self.point_to_button()
         self.page.reset_search()
+        self.page.set_recent_on_hold(True)
         self.popover.popup()
         self.page.view.search_entry.grab_focus()
 
@@ -73,10 +74,11 @@ class SymbolsPopover(object):
         self.popover.set_pointing_to(None)
 
     def build(self):
-        # Several hundred buttons: only made when they are first needed.
+        # Several hundred buttons: only made when they are first needed, and
+        # then in steps, so that the popover shows up right away.
         if self.popover is not None:
             return
-        self.page = SymbolsPage(self.workspace)
+        self.page = SymbolsPage(self.workspace, build_in_steps=True)
         width = UIZoomManager.scale_px(self.WIDTH)
         height = UIZoomManager.scale_px(self.HEIGHT)
         self.page.view.set_size_request(width, height)
@@ -103,6 +105,7 @@ class SymbolsPopover(object):
 
     def on_closed(self, popover):
         self.closed_at = time.monotonic()
+        self.page.set_recent_on_hold(False)
         document = self.workspace.get_active_document()
         if document is not None and document.source_view.get_mapped():
             document.source_view.grab_focus()

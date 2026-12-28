@@ -37,7 +37,12 @@ import time
 
 class SymbolsPage(ScrollAnimatorMixin):
 
-    def __init__(self, workspace):
+    # Time for making buttons before the next frame gets its turn, in seconds.
+    BUILD_TIME = 0.006
+
+    def __init__(self, workspace, build_in_steps=False):
+        '''``build_in_steps``: only the first list is there right away, the
+        others follow while the page is already on screen.'''
         self.view = symbols_page_view.SymbolsPageView()
         self.workspace = workspace
 
@@ -57,6 +62,11 @@ class SymbolsPage(ScrollAnimatorMixin):
         # 搜索 idle 去抖 id：on_search_changed 原每次按键全量过滤，连续输入一个词
         # 的每个字符都触发 10 个 FlowBox 的可见性切换。150ms 停顿后合并为一次。
         self._search_idle_id = None
+        self._build_idle_id = None
+        # Words that the lists are filtered by at the moment.
+        self._filter_words = list()
+        # While set, used symbols are kept back from the Recent list.
+        self._recent_on_hold = False
         # 跟踪 section 导航滚动动画的 timeout id。原实现不跟踪，连续点击
         # 下一/上一段时多个 timeout 同时写 adjustment 造成抖动；widget 销毁
         # 时（duration 0.2s 内）timeout 仍访问已释放的 scrolled_window。
@@ -101,7 +111,13 @@ class SymbolsPage(ScrollAnimatorMixin):
 
         # 主列表符号的 hover 预览需要在页面初始化完成后挂载（才能拿到
         # favorites 回调），故在此统一补挂。
-        self.wire_main_list_widgets()
+        if build_in_steps:
+            first = self.view.symbols_views[0]
+            self._build_symbols_of(first, len(first.unbuilt))
+            self._build_idle_id = GLib.idle_add(
+                self._build_next_symbols, priority=GLib.PRIORITY_LOW)
+        else:
+            self.build_symbols()
 
         self.view.scrolled_window.get_hadjustment().connect('changed', self.on_symbols_view_size_allocate)
         self.view.scrolled_window.get_vadjustment().connect('changed', self.on_scroll_or_resize)
@@ -118,7 +134,7 @@ class SymbolsPage(ScrollAnimatorMixin):
 
     def _on_destroy(self, widget=None):
         self._cancel_scroll_animation()
-        for attribute in ('_search_idle_id', '_recent_idle_id'):
+        for attribute in ('_search_idle_id', '_recent_idle_id', '_build_idle_id'):
             source_id = getattr(self, attribute, None)
             if source_id is not None:
                 try:
@@ -304,8 +320,15 @@ class SymbolsPage(ScrollAnimatorMixin):
         符号整体推移，指针位置下的目标就换人了）。
         '''
         self._pending_recent.append((folder, command))
-        if self._recent_idle_id is None:
+        if self._recent_idle_id is None and not self._recent_on_hold:
             self._recent_idle_id = GLib.idle_add(self._flush_recent_queue)
+
+    def set_recent_on_hold(self, on_hold):
+        '''Keep the Recent list as it is, so that the symbols below it do not
+        move under the pointer while several are inserted in a row.'''
+        self._recent_on_hold = on_hold
+        if not on_hold:
+            self._flush_recent_queue()
 
     def _flush_recent_queue(self):
         self._recent_idle_id = None
@@ -567,31 +590,42 @@ class SymbolsPage(ScrollAnimatorMixin):
                 item, self.view.symbols_view_favorites, self.favorites_details) is None:
             self.remove_favorite_symbol(item)
 
-    def wire_main_list_widgets(self):
-        '''为主列表（SidebarSymbolsList）的每个符号按钮挂载点击、hover 预览与右键菜单。
+    def build_symbols(self):
+        '''Make all buttons that are still missing.'''
+        if self._build_idle_id is not None:
+            GLib.source_remove(self._build_idle_id)
+            self._build_idle_id = None
+        for symbols_view in self.view.symbols_views:
+            self._build_symbols_of(symbols_view, len(symbols_view.unbuilt))
 
-        主列表按钮在 SymbolsPageView 构造时创建，早于本页面实例，故无法在
-        构造期拿到 favorites 回调；统一在此（self 已就绪）补挂点击入口与右键
-        上下文菜单（hover 预览只负责展示、不带收藏，收藏统一走右键菜单）。
+    def _build_next_symbols(self):
+        end = time.monotonic() + self.BUILD_TIME
+        for symbols_view in self.view.symbols_views:
+            while symbols_view.unbuilt:
+                self._build_symbols_of(symbols_view, 5)
+                if time.monotonic() >= end:
+                    return GLib.SOURCE_CONTINUE
+        self._build_idle_id = None
+        return GLib.SOURCE_REMOVE
+
+    def _build_symbols_of(self, symbols_view, count):
+        '''主列表符号按钮：创建后立即挂载点击、hover 预览与右键菜单。
+
         Recent / Favorites 列表的按钮在 _append_symbol_to_flowbox 中创建，已直接
         挂载，无需重复。
         '''
-        for symbols_view in self.view.symbols_views:
-            folder = symbols_view.symbol_folder
-            child = symbols_view.get_first_child()
-            while child is not None:
-                button = child.get_child()
-                symbol = child.symbol_data
-                if button is not None and symbol is not None:
-                    self._wire_symbol_button(button, (folder, symbol[1]))
-                    attach_symbol_hover_preview(button, symbol)
-                    attach_symbol_context_menu(
-                        button, symbol, folder=folder,
-                        insert_func=self._context_insert_symbol,
-                        copy_func=self._context_copy_symbol,
-                        favorite_state_func=self.is_favorite_symbol,
-                        favorite_toggle_func=self.toggle_favorite_symbol)
-                child = child.get_next_sibling()
+        folder = symbols_view.symbol_folder
+        for child in symbols_view.build_symbols(count):
+            button = child.get_child()
+            symbol = child.symbol_data
+            self._wire_symbol_button(button, (folder, symbol[1]))
+            attach_symbol_hover_preview(button, symbol)
+            attach_symbol_context_menu(
+                button, symbol, folder=folder,
+                insert_func=self._context_insert_symbol,
+                copy_func=self._context_copy_symbol,
+                favorite_state_func=self.is_favorite_symbol,
+                favorite_toggle_func=self.toggle_favorite_symbol)
 
     def _context_insert_symbol(self, folder, command):
         '''右键菜单「Insert」：与左键一致——插入符号并把本次使用记为最近符号。'''
@@ -723,7 +757,11 @@ class SymbolsPage(ScrollAnimatorMixin):
 
     def reset_search(self):
         self.view.search_entry.set_text('')
-        self.filter_sections()
+        if self._search_idle_id is not None:
+            GLib.source_remove(self._search_idle_id)
+            self._search_idle_id = None
+        if self._filter_words:
+            self.filter_sections()
 
     def get_best_match(self, text):
         '''The symbol to insert for a search text, as (folder, command).
@@ -769,6 +807,8 @@ class SymbolsPage(ScrollAnimatorMixin):
         search_active = self.view.search_entry.get_text().strip() != ''
 
         search_words = self.view.search_entry.get_text().lower().split()
+        self._filter_words = search_words
+        self.build_symbols()
         # labels / placeholders 除主分类外还含 Favorites、Recent 两个分组，
         # 故主分类 i 对应的 group 索引需跳过它们。原实现直接用 labels[i]，会
         # 错位把 Favorites/Recent 的可见性误判为主分类，且漏掉最后一个主分类。
