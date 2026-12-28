@@ -46,7 +46,8 @@ class OverviewMapTest(unittest.TestCase):
             overview_map_font_size=1.0)
         self.document_view = Mock()
         self.document = SimpleNamespace(
-            view=self.document_view, settings=self.settings)
+            view=self.document_view, settings=self.settings,
+            connect=Mock(), disconnect=Mock())
 
     def create_shown(self):
         self.settings.values['show_overview_map'] = True
@@ -96,6 +97,34 @@ class OverviewMapTest(unittest.TestCase):
         self.assertEqual(size(-20, 58, 1.0), overview_map.MINIMUM_FONT_SIZE)
         self.assertEqual(size(5000, 58, 1.0), overview_map.MAXIMUM_FONT_SIZE)
         self.assertEqual(size(100, 0, 1.5), 1.5)
+
+    def test_marks_are_followed_while_shown(self):
+        overview = self.create_shown()
+        view = overview.view
+        codes = ['build_diagnostics_changed', 'git_marks_changed']
+        self.assertEqual(
+            [call.args[0] for call in self.document.connect.mock_calls], codes)
+        overview.on_marks_changed(self.document)
+        view.queue_draw_marks.assert_called_once_with()
+        overview.shutdown()
+        self.assertEqual(self.document.disconnect.mock_calls,
+                         self.document.connect.mock_calls)
+        view.shutdown.assert_called_once_with()
+
+    def test_line_marks(self):
+        git = {'added': {1, 2, 3}, 'modified': {5}, 'deleted_after': {7},
+               'degraded': False}
+        self.assertEqual(
+            overview_map.get_line_marks(git, {2, 9}, {2, 3}, 2, 8),
+            [(2, 'error'), (3, 'warning'), (5, 'modified'), (7, 'deleted')])
+
+    def test_line_marks_without_git(self):
+        self.assertEqual(
+            overview_map.get_line_marks(None, {1}, set(), 1, 3),
+            [(1, 'error')])
+        self.assertEqual(
+            overview_map.get_line_marks('untracked', {1}, set(), 1, 2),
+            [(1, 'error'), (2, 'added')])
 
     def test_shutdown_lets_go_of_settings_and_map(self):
         overview = self.create_shown()

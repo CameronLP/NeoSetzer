@@ -29,6 +29,12 @@ from setzer.widgets.split_resize_handle import (
 # Narrower than the other handles, because it covers a part of the map.
 HANDLE_WIDTH = 6
 
+# The colored marks, as wide as the ones next to the line numbers.
+MARK_WIDTH = 3
+# Lines in the map can be lower than a pixel, their marks should still show.
+MINIMUM_MARK_HEIGHT = 2
+DELETED_MARK_SIZE = 5
+
 
 class OverviewMapView(Gtk.Overlay):
     '''The map, with a transparent drag handle on its inner edge.'''
@@ -40,6 +46,9 @@ class OverviewMapView(Gtk.Overlay):
         self.on_resize = None
         self.on_resize_done = None
         self.on_reset = None
+        # get_marks(first_line, last_line) and get_mark_color(kind) as well.
+        self.get_marks = None
+        self.get_mark_color = None
         self._font_size = 0
 
         self.map = GtkSource.Map()
@@ -53,8 +62,69 @@ class OverviewMapView(Gtk.Overlay):
             self._font_provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
         self.set_child(self.map)
 
+        # Keep the text clear of the marks.
+        self.map.set_left_margin(UIZoomManager.scale_px(MARK_WIDTH + 2))
+        self.marks = Gtk.DrawingArea()
+        self.marks.set_halign(Gtk.Align.START)
+        self.marks.set_can_target(False)
+        self.marks.set_content_width(UIZoomManager.scale_px(DELETED_MARK_SIZE))
+        self.marks.set_draw_func(self._draw_marks)
+        self.add_overlay(self.marks)
+        # The map scrolls by itself in a long file.
+        adjustment = self.map.get_vadjustment()
+        adjustment.connect('value-changed', self.queue_draw_marks)
+        adjustment.connect('changed', self.queue_draw_marks)
+        self._buffer = source_view.get_buffer()
+        self._buffer_handler = self._buffer.connect_after(
+            'changed', self.queue_draw_marks)
+
         self.handle = OverviewMapResizeHandle(self)
         self.add_overlay(self.handle)
+
+    def shutdown(self):
+        # The buffer lives longer than the map.
+        if self._buffer_handler is not None:
+            self._buffer.disconnect(self._buffer_handler)
+            self._buffer_handler = None
+
+    def queue_draw_marks(self, *args):
+        self.marks.queue_draw()
+
+    def _draw_marks(self, area, ctx, width, height):
+        if self.get_marks is None:
+            return
+        _x, top = self.map.window_to_buffer_coords(
+            Gtk.TextWindowType.WIDGET, 0, 0)
+        first = self.map.get_line_at_y(top)[0].get_line() + 1
+        last = self.map.get_line_at_y(top + height)[0].get_line() + 1
+        mark_width = UIZoomManager.scale_px(MARK_WIDTH)
+        right_to_left = area.get_direction() == Gtk.TextDirection.RTL
+        if right_to_left:
+            ctx.translate(width, 0)
+            ctx.scale(-1, 1)
+        marks = self.get_marks(first, last)
+        # Marks can overlap, so the important ones come last.
+        for kinds in (('added', 'modified'), ('deleted',), ('warning',),
+                      ('error',)):
+            for line, kind in marks:
+                if kind not in kinds:
+                    continue
+                found, line_iter = self._buffer.get_iter_at_line(line - 1)
+                y, line_height = self.map.get_line_yrange(line_iter)
+                if line_height <= 0:
+                    # Folded
+                    continue
+                Gdk.cairo_set_source_rgba(ctx, self.get_mark_color(kind))
+                if kind == 'deleted':
+                    size = UIZoomManager.scale_px(DELETED_MARK_SIZE)
+                    ctx.move_to(0, y - top - size / 2)
+                    ctx.line_to(size, y - top)
+                    ctx.line_to(0, y - top + size / 2)
+                    ctx.close_path()
+                else:
+                    ctx.rectangle(0, y - top, mark_width,
+                                  max(MINIMUM_MARK_HEIGHT, line_height))
+                ctx.fill()
 
     def set_wrap(self, wrap):
         # Not taken over. Without it a long paragraph is one line in the map.
