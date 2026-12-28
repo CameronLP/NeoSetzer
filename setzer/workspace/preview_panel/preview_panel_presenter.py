@@ -1850,8 +1850,11 @@ class PreviewPanelPresenter(object):
         # poppler_document 是否已加载（构建刚完成时两者可能差一拍）。
         presentable = (has_pdf or
                        getattr(doc_preview, 'pdf_filename', None) is not None)
+        # The separate window has a maximize button instead.
         self._set_tool_item_visible(
-            self.view.presentation_button, not snippet_mode or presenting)
+            self.view.presentation_button,
+            (not snippet_mode or presenting)
+            and not self.workspace.is_preview_popped_out())
         self.view.presentation_button.set_sensitive(presentable or presenting)
         self._sync_diff_navigator()
 
@@ -1887,16 +1890,8 @@ class PreviewPanelPresenter(object):
         self._sync_presentation_state(presenting)
 
     def _is_presentation_active(self):
-        '''主窗口演示或独立窗口系统全屏。
-
-        两种形态共用同一个按钮，但状态来源不同：弹出后若仍读主窗口的
-        preview_presentation，按钮就无法反映 PDF 窗口自身的全屏。
-        getattr 兜底，兼容只实现部分接口的测试 fake。'''
-        popped_checker = getattr(self.workspace, 'is_preview_popped_out', None)
-        popped_out = bool(popped_checker()) if callable(popped_checker) else False
-        state_method = ('is_preview_fullscreen' if popped_out
-                        else 'is_preview_presentation')
-        checker = getattr(self.workspace, state_method, None)
+        '''主窗口演示是否激活。getattr 兜底，兼容只实现部分接口的测试 fake。'''
+        checker = getattr(self.workspace, 'is_preview_presentation', None)
         return bool(checker()) if callable(checker) else False
 
     def _sync_presentation_state(self, presenting):
@@ -1918,7 +1913,6 @@ class PreviewPanelPresenter(object):
         shortcut_tooltips.set_tooltip(button, label, 'preview_presentation')
         button.update_property([Gtk.AccessibleProperty.LABEL], [label])
         # 只有主窗口演示需要收起模式切换：那时 Help/侧栏被演示层遮住。
-        # 独立窗口的系统全屏仍保留 PDF / 片段 / Diff 等可用模式。
         main_checker = getattr(self.workspace, 'is_preview_presentation', None)
         main_presenting = bool(main_checker()) if callable(main_checker) else False
         # 主窗口演示中只剩 PDF：切到片段/Diff 的档位没有意义。

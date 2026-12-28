@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:13+0100\n"
 "PO-Revision-Date: 2026-09-26 22:17+0800\n"
 "Last-Translator: NeoSetzer French translation contributors\n"
 "Language-Team: French <https://github.com/Sam-Fic/NeoSetzer>\n"
@@ -2280,7 +2280,7 @@ msgstr "Vue Diff"
 #: setzer/command_palette/catalog.py:185
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:135
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1917
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1912
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:369
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1121
 msgid "Fullscreen PDF Preview"
@@ -2838,7 +2838,7 @@ msgstr "Impossible de charger la bibliographie"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -11528,11 +11528,19 @@ msgstr "Les pages d'aide sont rendues avec JavaScript désactivé pour des raiso
 
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:78
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:93
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:605
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:607
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:646
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:624
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:626
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:665
 msgid "PDF Preview"
 msgstr "Aperçu PDF"
+
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:236
+msgid "Maximize Window"
+msgstr ""
+
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:236
+msgid "Restore Window"
+msgstr ""
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:644
 msgid "Click Refresh to typeset the diff"
@@ -11673,7 +11681,7 @@ msgstr "Compilation échouée — affichage du PDF précédent"
 msgid "No Preview"
 msgstr "Aucun aperçu"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1916
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1911
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1120
 msgid "Exit Fullscreen PDF Preview"
 msgstr "Quitter l’aperçu PDF en plein écran"
@@ -12520,34 +12528,34 @@ msgstr "Examiner…"
 msgid "Documents you open will appear here for quick access"
 msgstr "Les documents que vous ouvrez apparaîtront ici pour un accès rapide."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} est déjà ouvert"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Document sans titre {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "L’espace de travail n’a pas été ouvert : {count} document est introuvable."
 msgstr[1] "L’espace de travail n’a pas été ouvert : {count} documents sont introuvables."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’espace de travail n’a pas été ouvert : aucun de ses documents n’a pu être chargé (les fichiers ont peut-être été déplacés ou supprimés) : {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossible d'ouvrir l'espace de travail : {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossible d'enregistrer l'état de l'espace de travail : {error}"

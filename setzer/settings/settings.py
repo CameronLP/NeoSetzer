@@ -313,7 +313,7 @@ class Settings(Observable):
         # 预览布局：是否弹出独立窗口、独立窗口是否系统全屏、是否全窗口预览演示。
         # 只记状态（v1 不记独立窗口几何）；三者互斥。
         self.defaults['window_state']['preview_popped_out'] = False
-        self.defaults['window_state']['preview_fullscreen'] = False
+        self.defaults['window_state']['preview_maximized'] = False
         self.defaults['window_state']['preview_presentation'] = False
         self.defaults['window_state']['show_build_log'] = False
         # 构建日志底部面板三态：hidden / peek / expanded。旧布尔

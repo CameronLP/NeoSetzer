@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:13+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -2285,7 +2285,7 @@ msgstr "Diff 視圖"
 #: setzer/command_palette/catalog.py:185
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:135
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1917
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1912
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:369
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1121
 msgid "Fullscreen PDF Preview"
@@ -2844,7 +2844,7 @@ msgstr "無法載入參考文獻"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重試"
 
@@ -11511,11 +11511,19 @@ msgstr "說明頁面為了安全性會停用 JavaScript 進行渲染。靜態文
 
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:78
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:93
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:605
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:607
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:646
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:624
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:626
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:665
 msgid "PDF Preview"
 msgstr "PDF 預覽"
+
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:236
+msgid "Maximize Window"
+msgstr ""
+
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:236
+msgid "Restore Window"
+msgstr ""
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:644
 msgid "Click Refresh to typeset the diff"
@@ -11655,7 +11663,7 @@ msgstr "建置失敗——顯示先前的 PDF"
 msgid "No Preview"
 msgstr "無預覽"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1916
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1911
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1120
 msgid "Exit Fullscreen PDF Preview"
 msgstr "退出全螢幕 PDF 預覽"
@@ -12501,33 +12509,33 @@ msgstr "檢視…"
 msgid "Documents you open will appear here for quick access"
 msgstr "您開啟的文件會顯示在此處以便快速存取"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已經開啟"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文件 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未開啟工作區：{count} 個文件找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未開啟工作區：其文件皆無法載入（檔案可能已被移動或刪除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "無法開啟工作區：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "無法儲存工作區狀態：{error}"

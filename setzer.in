@@ -513,8 +513,8 @@ class MainApplicationController(Adw.Application):
             # 见 tests/python/test_help_surface.py）。
             self.settings.set_value('window_state', 'show_preview', self.workspace.show_preview)
         self.settings.set_value('window_state', 'preview_popped_out', popped_out)
-        self.settings.set_value('window_state', 'preview_fullscreen',
-                                self.workspace.is_preview_fullscreen())
+        self.settings.set_value('window_state', 'preview_maximized',
+                                self.workspace.is_preview_maximized())
         self.settings.set_value('window_state', 'preview_presentation',
                                 self.workspace.is_preview_presentation())
         self.settings.set_value('window_state', 'show_symbols', self.workspace.show_symbols)

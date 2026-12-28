@@ -310,7 +310,7 @@ class Actions(object):
         self.add_action('diff-clear-baseline', self.clear_diff_baseline)
         self.add_action('diff-set-baseline', self.set_diff_baseline)
         # 全屏 PDF 预览。主窗口走 Workspace.preview_presentation（编辑器整列
-        # 收起）；独立预览窗口走其自身的系统全屏，路由在 Workspace 中分流。
+        # 收起）；独立预览窗口走其自身的最大化，路由在 Workspace 中分流。
         # 按钮/菜单/命令面板/快捷键共用这一动作。
         self.add_action(
             'toggle-preview-presentation', self.toggle_preview_presentation)
@@ -682,12 +682,12 @@ class Actions(object):
         self.actions['preview-open-external-viewer'].set_enabled(pdf_actions_enabled)
         self.actions['preview-fit-mode'].set_enabled(self._preview_shows_pdf())
         self.actions['preview-set-zoom-level'].set_enabled(self._preview_shows_pdf())
-        # 主窗口演示或独立 PDF 窗口全屏时，即使构建暂时失败也要保持可退出
+        # 主窗口演示或独立 PDF 窗口最大化时，即使构建暂时失败也要保持可退出
         # （Esc/按钮另有路径）。
         presenting = getattr(self.workspace, 'is_preview_presentation', lambda: False)()
-        preview_fullscreen = getattr(self.workspace, 'is_preview_fullscreen', lambda: False)()
+        preview_maximized = getattr(self.workspace, 'is_preview_maximized', lambda: False)()
         self.actions['toggle-preview-presentation'].set_enabled(
-            pdf_actions_enabled or presenting or preview_fullscreen)
+            pdf_actions_enabled or presenting or preview_maximized)
 
         # 每文档 LaTeX 解释器覆盖：活动文档为 LaTeX 时启用并反映当前选择。
         if document_active_is_latex:
@@ -3659,7 +3659,7 @@ Start writing here.
         presenter.set_mode('pdf' if presenter.get_mode() == 'diff' else 'diff')
 
     def toggle_preview_presentation(self, action=None, parameter=None):
-        '''切换主窗口 PDF 演示，或独立 PDF 窗口自身的系统全屏。'''
+        '''切换主窗口 PDF 演示，或独立 PDF 窗口自身的最大化。'''
         self.workspace.toggle_preview_presentation()
 
     def refresh_diff_view(self, action=None, parameter=None):

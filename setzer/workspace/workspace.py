@@ -2816,11 +2816,11 @@ class Workspace(Observable):
         if self.preview_popped_out or self.preview_presentation:
             return
         if self.settings.get_value('window_state', 'preview_popped_out'):
-            restore_fullscreen = self.settings.get_value(
-                'window_state', 'preview_fullscreen')
+            restore_maximized = self.settings.get_value(
+                'window_state', 'preview_maximized')
             self.pop_out_preview()
-            if self.preview_popped_out and restore_fullscreen:
-                self.set_preview_fullscreen(True)
+            if self.preview_popped_out and restore_maximized:
+                self.set_preview_maximized(True)
             return
         if self.settings.get_value('window_state', 'preview_presentation'):
             self.set_preview_presentation(True)
@@ -2829,14 +2829,14 @@ class Workspace(Observable):
         '''是否处于主窗口的全窗口 PDF 预览演示（跨会话恢复布局）。'''
         return self.preview_presentation
 
-    def is_preview_fullscreen(self):
-        '''独立 PDF 窗口是否处于系统全屏。
+    def is_preview_maximized(self):
+        '''独立 PDF 窗口是否最大化。
 
         与 preview_presentation 分开：后者是主窗口内收起编辑器的演示层，
         不能用来驱动独立窗口的按钮，否则会把面板收回主窗口。'''
         return bool(self.preview_popped_out
                     and self.pdf_preview_window is not None
-                    and self.pdf_preview_window.is_fullscreen())
+                    and self.pdf_preview_window.is_maximized())
 
     def _can_start_preview_presentation(self):
         '''进入演示的前置条件：LaTeX 目标、已产出 PDF、当前不是片段档。'''
@@ -2875,23 +2875,23 @@ class Workspace(Observable):
         self.settings.set_value('window_state', 'preview_presentation', enabled)
         self.add_change_code('preview_presentation_changed', enabled)
 
-    def set_preview_fullscreen(self, enabled):
-        '''切换独立 PDF 窗口的系统全屏；主窗口及其演示状态不受影响。'''
+    def set_preview_maximized(self, enabled):
+        '''切换独立 PDF 窗口的最大化；主窗口及其演示状态不受影响。'''
         if not self.preview_popped_out or self.pdf_preview_window is None:
             return
         self.pdf_preview_window.present()
         if enabled:
-            self.pdf_preview_window.fullscreen()
+            self.pdf_preview_window.maximize()
         else:
-            self.pdf_preview_window.unfullscreen()
-        # 请求值先落盘；WM 异步确认后的实际值由 _on_fullscreened_changed 校正。
-        self.settings.set_value('window_state', 'preview_fullscreen', bool(enabled))
+            self.pdf_preview_window.unmaximize()
+        # 请求值先落盘；WM 异步确认后的实际值由 _on_maximized_changed 校正。
+        self.settings.set_value('window_state', 'preview_maximized', bool(enabled))
 
     def toggle_preview_presentation(self):
         # 快捷键可能在独立 PDF 窗口聚焦时触发。此时同一个「全屏 PDF」动作
         # 只切换独立窗口自身，绝不先走 pop_in 再进入主窗口演示。
         if self.preview_popped_out and self.pdf_preview_window is not None:
-            self.set_preview_fullscreen(not self.is_preview_fullscreen())
+            self.set_preview_maximized(not self.is_preview_maximized())
             return
         self.set_preview_presentation(not self.preview_presentation)
 
@@ -2958,13 +2958,15 @@ class Workspace(Observable):
         if self.main_window is None or self.pdf_preview_window is None:
             self.preview_popped_out = False
             self.settings.set_value('window_state', 'preview_popped_out', False)
-            self.settings.set_value('window_state', 'preview_fullscreen', False)
+            self.settings.set_value('window_state', 'preview_maximized', False)
             return
 
-        # 关窗收回前先退出系统全屏：下次弹出应恢复普通查看器尺寸，且
+        # 关窗收回前先退出最大化与系统全屏：下次弹出应恢复普通查看器尺寸，且
         # reparent 回主窗口时不能留下仍处于 fullscreened 状态的隐藏顶层窗口。
         if self.pdf_preview_window.is_fullscreen():
             self.pdf_preview_window.unfullscreen()
+        if self.pdf_preview_window.is_maximized():
+            self.pdf_preview_window.unmaximize()
 
         # 从独立窗口取回 panel。
         panel = self.pdf_preview_window.take_panel()
@@ -2983,8 +2985,8 @@ class Workspace(Observable):
 
         self.preview_popped_out = False
         self.settings.set_value('window_state', 'preview_popped_out', False)
-        # 独立窗口全屏随 detach 结束失效：下次弹出从普通尺寸开始。
-        self.settings.set_value('window_state', 'preview_fullscreen', False)
+        # 独立窗口最大化随 detach 结束失效：下次弹出从普通尺寸开始。
+        self.settings.set_value('window_state', 'preview_maximized', False)
 
         # 隐藏独立窗口（保留对象以便下次弹出复用几何状态）。
         self.pdf_preview_window.set_visible(False)

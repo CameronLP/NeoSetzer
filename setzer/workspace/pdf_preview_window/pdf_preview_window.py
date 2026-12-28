@@ -31,7 +31,7 @@ target bar）整体 reparent 到本窗口的内容区。模型↔view 引用不�
   多显示器场景下让用户立刻看到跳转结果。
 - 标题跟随活动文档的 PDF 文件名，并与预览工具控件合并在同一行 HeaderBar；
   窗口最小宽度按实际工具控件测量，长文件名只省略、不撑宽窗口。
-- 全屏按钮 / Ctrl+Shift+F 只切换本窗口的系统全屏，不把面板收回主窗口；
+- 最大化按钮 / Ctrl+Shift+F 只切换本窗口的最大化，不把面板收回主窗口；
   主窗口的同动作仍是编辑器收起的整窗 PDF 演示。
 - Esc：有框选/选区/放大镜时先取消它们（与侧栏内一致），否则先退出全屏，
   非全屏时再收回到侧边栏。
@@ -109,6 +109,14 @@ class PdfPreviewWindow(Adw.Window):
             orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
         self.toolbar_end.add_css_class('pdf-preview-toolbar')
         self.headerbar.pack_start(self.toolbar_start)
+        # GTK leaves the maximize button out for windows that belong to
+        # another window, like this one.
+        self.maximize_button = Gtk.Button()
+        self.maximize_button.add_css_class('flat')
+        self.maximize_button.connect(
+            'clicked', lambda button: self.toggle_maximized())
+        self._update_maximize_button()
+        self.headerbar.pack_end(self.maximize_button)
         self.headerbar.pack_end(self.toolbar_end)
         self.toolbar_view.add_top_bar(self.headerbar)
 
@@ -138,8 +146,8 @@ class PdfPreviewWindow(Adw.Window):
 
         # 关窗 = 收回，而非销毁。返回 True 阻止 destroy。
         self.connect('close-request', self._on_close_request)
-        # WM 也可能直接切换/退出全屏（而非经过应用按钮），同步按钮状态。
-        self.connect('notify::fullscreened', self._on_fullscreened_changed)
+        # WM 也可能直接切换最大化（而非经过应用按钮），同步按钮状态。
+        self.connect('notify::maximized', self._on_maximized_changed)
         # 每次 map（present）后重新布局/缩放：首帧 alloc 有效后再算一遍，
         # 不依赖固定 50ms 延时（慢机器/分数缩放下可能来不及）。
         self.connect('map', self._on_map)
@@ -217,16 +225,27 @@ class PdfPreviewWindow(Adw.Window):
         if section == 'keyboard_shortcuts':
             self._sync_presentation_shortcut()
 
-    def _on_fullscreened_changed(self, window, parameter):
-        fullscreen = self.is_fullscreen()
-        # WM/标题栏直接切换全屏也要落盘，不只依赖 set_preview_fullscreen 的请求值。
+    def toggle_maximized(self):
+        if self.is_maximized():
+            self.unmaximize()
+        else:
+            self.maximize()
+
+    def _update_maximize_button(self):
+        maximized = self.is_maximized()
+        label = _('Restore Window') if maximized else _('Maximize Window')
+        self.maximize_button.set_icon_name(
+            'window-restore-symbolic' if maximized else 'window-maximize-symbolic')
+        self.maximize_button.set_tooltip_text(label)
+        self.maximize_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [label])
+
+    def _on_maximized_changed(self, window, parameter):
+        self._update_maximize_button()
         settings = getattr(self.workspace, 'settings', None)
         if settings is not None:
-            settings.set_value('window_state', 'preview_fullscreen', fullscreen)
-        panel = self._panel
-        presenter = getattr(panel, 'presenter', None) if panel is not None else None
-        if presenter is not None:
-            presenter._sync_presentation_state(fullscreen)
+            settings.set_value(
+                'window_state', 'preview_maximized', self.is_maximized())
         actions_obj = getattr(self.workspace, 'actions', None)
         if actions_obj is not None:
             actions_obj.update_actions()
