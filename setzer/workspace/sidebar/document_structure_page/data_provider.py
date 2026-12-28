@@ -239,6 +239,11 @@ class DataProvider(Observable):
             main_filename = self.document.get_filename()
         else:
             root_filename = self.workspace.resolve_project_root_filename(self.document)
+            if root_filename is None:
+                getter = getattr(
+                    self.workspace, 'get_fragment_main_filename', None)
+                if callable(getter):
+                    root_filename = getter(self.document)
             active_filename = self.document.get_filename()
             if root_filename is not None and active_filename is not None \
                     and os.path.abspath(root_filename) != os.path.abspath(active_filename):

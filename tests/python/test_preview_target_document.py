@@ -48,6 +48,7 @@ except (ImportError, ValueError) as error:  # 缺 PyGObject / GTK typelib
 
 from setzer.helpers import path as path_helpers
 from setzer.helpers.folder_project import find_main_documents
+from setzer.project.files import ProjectFileResolver
 from setzer.workspace import document_capabilities
 from setzer.document.magic_comments import (
     MAX_MAGIC_COMMENT_LINES,
@@ -84,6 +85,7 @@ def _workspace_methods(*names):
         'path_helpers': path_helpers,
         'document_capabilities': document_capabilities,
         'find_main_documents': find_main_documents,
+        'ProjectFileResolver': ProjectFileResolver,
     }
     exec(compile(ast.fix_missing_locations(module), str(WORKSPACE_SOURCE), 'exec'),
          namespace)
@@ -99,6 +101,9 @@ _METHODS = _workspace_methods(
     'get_magic_root_or_active_latex_document',
     'get_sidebar_document',
     'get_closed_main_filename',
+    'get_fragment_main_filename',
+    '_find_project_main_filename',
+    '_choose_main_document',
     'update_recently_opened_document',
     '_update_recently_opened',
     '_canonical_filename',
@@ -323,7 +328,7 @@ class OnlyBibliographyOpenTest(_ProjectFixture):
         thesis = self.project / 'thesis.tex'
         thesis.write_text('\\documentclass{book}\n', encoding='utf-8')
         self.assertEqual(self.ws.get_closed_main_filename(), self.main)
-        self.ws._closed_main_cache = None
+        self.ws._project_main_cache = None
         # Written by the real method, so the entries have the real format.
         self.ws.update_recently_opened_document(self.main, 1, notify=False)
         self.ws.update_recently_opened_document(str(thesis), 2, notify=False)
@@ -347,17 +352,61 @@ class OnlyBibliographyOpenTest(_ProjectFixture):
 
     def test_folder_is_searched_only_once(self):
         search = mock.Mock(return_value=[self.main])
-        method = Harness.get_closed_main_filename
+        method = Harness._find_project_main_filename
         with mock.patch.dict(method.__globals__,
                              {'find_main_documents': search}):
             for number in range(3):
                 self.assertEqual(self.ws.get_closed_main_filename(), self.main)
         search.assert_called_once_with(str(self.project))
 
+    def test_main_document_that_uses_the_bibliography_is_preferred(self):
+        (self.project / 'main.tex').write_text(
+            '\\documentclass{article}\n\\bibliography{refs}\n', encoding='utf-8')
+        (self.project / 'refs.bib').write_text('', encoding='utf-8')
+        other = self.project / 'supplement.tex'
+        other.write_text('\\documentclass{article}\n', encoding='utf-8')
+        self.ws.update_recently_opened_document(str(other), 9, notify=False)
+        self.assertEqual(self.ws.get_closed_main_filename(), self.main)
+
     def test_open_tex_wins(self):
         self.ws.open_latex_documents = [self.root]
         self.assertIsNone(self.ws.get_closed_main_filename())
         self.assertIs(self.ws.get_sidebar_document(), self.root)
+
+
+class FragmentWithClosedMainTest(_ProjectFixture):
+    '''A chapter is open, its main document is not.'''
+
+    def setUp(self):
+        super().setUp()
+        self.ws.project_folder = str(self.project)
+        self.main = self.project / 'main.tex'
+        self.main.write_text(
+            '\\documentclass{article}\n\\input{chapters/one}\n', encoding='utf-8')
+        self.other = self.project / 'supplement.tex'
+        self.other.write_text('\\documentclass{article}\n', encoding='utf-8')
+        self.ws.update_recently_opened_document(
+            str(self.other), 9, notify=False)
+        self.child.source_buffer.set_text('\\section{One}\n', -1)
+        self.ws.open_latex_documents = [self.child]
+
+    def test_main_document_that_includes_it_is_found(self):
+        self.assertEqual(self.ws.get_fragment_main_filename(self.child),
+                         str(self.main))
+
+    def test_unused_file_gets_the_last_used_main_document(self):
+        notes = FakeDocument(str(self.project / 'notes.tex'), 'Notes')
+        self.assertEqual(self.ws.get_fragment_main_filename(notes),
+                         str(self.other))
+
+    def test_file_with_documentclass_stands_alone(self):
+        self.assertIsNone(self.ws.get_fragment_main_filename(self.root))
+
+    def test_folder_without_documentclass_has_no_main_document(self):
+        for path in self.project.glob('*.tex'):
+            path.write_text('plain\n', encoding='utf-8')
+        plain = FakeDocument(str(self.main), 'plain')
+        self.assertIsNone(self.ws.get_fragment_main_filename(plain))
 
 
 class FragmentActiveTest(_ProjectFixture):
