@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 13:13+0100\n"
+"POT-Creation-Date: 2026-12-28 13:44+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -11511,17 +11511,22 @@ msgstr "出于安全考虑，帮助页面在禁用 JavaScript 的情况下渲染
 
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:78
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:93
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:624
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:626
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:665
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:639
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:641
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:680
 msgid "PDF Preview"
 msgstr "PDF 预览"
 
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:236
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:122
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:123
+msgid "Minimize Window"
+msgstr ""
+
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:251
 msgid "Maximize Window"
 msgstr ""
 
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:236
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:251
 msgid "Restore Window"
 msgstr ""
 

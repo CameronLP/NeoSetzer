@@ -49,7 +49,7 @@ from setzer.app.ui_zoom import UIZoomManager
 import builtins
 import os.path
 
-from setzer.helpers import build_info
+from setzer.helpers import a11y, build_info
 
 
 def _(s):
@@ -109,7 +109,7 @@ class PdfPreviewWindow(Adw.Window):
             orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
         self.toolbar_end.add_css_class('pdf-preview-toolbar')
         self.headerbar.pack_start(self.toolbar_start)
-        # GTK leaves the maximize button out for windows that belong to
+        # GTK leaves these two buttons out for windows that belong to
         # another window, like this one.
         self.maximize_button = Gtk.Button()
         self.maximize_button.add_css_class('flat')
@@ -117,6 +117,17 @@ class PdfPreviewWindow(Adw.Window):
             'clicked', lambda button: self.toggle_maximized())
         self._update_maximize_button()
         self.headerbar.pack_end(self.maximize_button)
+        self.minimize_button = Gtk.Button(icon_name='window-minimize-symbolic')
+        self.minimize_button.add_css_class('flat')
+        self.minimize_button.set_tooltip_text(_('Minimize Window'))
+        a11y.label_widget(self.minimize_button, _('Minimize Window'))
+        self.minimize_button.connect('clicked', lambda button: self.minimize())
+        self.headerbar.pack_end(self.minimize_button)
+        # Only for those who have it on their other windows too.
+        gtk_settings = Gtk.Settings.get_default()
+        gtk_settings.connect(
+            'notify::gtk-decoration-layout', self._update_minimize_button)
+        self._update_minimize_button(gtk_settings)
         self.headerbar.pack_end(self.toolbar_end)
         self.toolbar_view.add_top_bar(self.headerbar)
 
@@ -224,6 +235,10 @@ class PdfPreviewWindow(Adw.Window):
         section, item, value = parameter
         if section == 'keyboard_shortcuts':
             self._sync_presentation_shortcut()
+
+    def _update_minimize_button(self, gtk_settings, pspec=None):
+        layout = gtk_settings.get_property('gtk-decoration-layout') or ''
+        self.minimize_button.set_visible('minimize' in layout)
 
     def toggle_maximized(self):
         if self.is_maximized():

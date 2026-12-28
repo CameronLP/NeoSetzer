@@ -104,6 +104,15 @@ class PanelReparentTest(unittest.TestCase):
         stack.add_named(panel, 'preview')
         self.assertIs(panel.get_parent(), stack)
 
+    def test_minimize_button_follows_the_button_layout(self):
+        window = self.window
+        for layout, visible in ((':minimize,maximize,close', True),
+                                ('appmenu:close', False), (None, False)):
+            settings = mock.Mock()
+            settings.get_property.return_value = layout
+            window._update_minimize_button(settings)
+            self.assertEqual(window.minimize_button.get_visible(), visible)
+
     def test_maximize_button_follows_the_window(self):
         button = self.window.maximize_button
         self.assertEqual(button.get_icon_name(), 'window-maximize-symbolic')
