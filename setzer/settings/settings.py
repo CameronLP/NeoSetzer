@@ -337,6 +337,9 @@ class Settings(Observable):
         # 构建日志底部面板三态：hidden / peek / expanded。旧布尔
         # show_build_log 由 _migrate_build_log_state() 迁移。
         self.defaults['window_state']['build_log_state'] = 'hidden'
+        # Height of the expanded build log as a share of the column it is
+        # shown in, set by dragging its top edge. 0 = automatic.
+        self.defaults['window_state']['build_log_height_fraction'] = 0
         # todos 侧栏：是否显示所有文档的 todos。True=全部文档, False=仅当前文档。
         self.defaults['window_state']['todos_show_all_documents'] = False
         self.defaults['window_state']['preview_paned_position'] = -1

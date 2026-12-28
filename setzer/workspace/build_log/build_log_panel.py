@@ -160,6 +160,9 @@ class BuildLogPanel(object):
     def set_max_content_height(self, height):
         self.view.set_max_content_height(height)
 
+    def set_fixed_content_height(self, height):
+        self.view.set_fixed_content_height(height)
+
     def prepare_for_reparent(self):
         self.view.prepare_for_reparent()
 

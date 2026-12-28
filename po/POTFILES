@@ -442,6 +442,7 @@
 ./setzer/workspace/build_log/build_log_placement.py
 ./setzer/workspace/build_log/build_log_presenter.py
 ./setzer/workspace/build_log/build_log.py
+./setzer/workspace/build_log/build_log_resize_handle.py
 ./setzer/workspace/build_log/build_log_states.py
 ./setzer/workspace/build_log/__init__.py
 ./setzer/workspace/context_menu/context_menu.py
