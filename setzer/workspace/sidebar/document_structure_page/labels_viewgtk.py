@@ -48,15 +48,20 @@ class LabelsSectionView(sidebar_list_view.SidebarListView):
         # 签名 = id(document) + 全部 (label 名, 问题标记) 元组。仅动正文时
         # 命中跳过；新增 \ref 使徽章状态变化时签名改变，触发重建。
         doc = self.model.data_provider.document
-        signature = (id(doc), tuple((label[0], label[3]) for label in self.model.labels))
-        if not self.populate_if_changed(signature):
-            return
-        self.clear_items()
+        signature = (id(doc), tuple((label[0], label[3], label[2].get_displayname()) for label in self.model.labels))
         # Grouped by what the label is for; the badges tell about problems.
         # Within a group the order of the model is kept.
         groups = dict()
         for label in self.model.labels:
             groups.setdefault(get_label_kind(label[0]), list()).append(label)
+        if not self.populate_if_changed(signature):
+            # The same rows, but the labels can be at other places now.
+            for item in self._items:
+                item.item_data = groups[get_label_kind(item.item_data[0])].pop(0)
+            return
+        self.clear_items()
+        # Emptying the list also forgets the signature.
+        self._last_signature = signature
         for kind, title, icon_name in (
                 ('figure', _('Figures'), 'image-x-generic-symbolic'),
                 ('table', _('Tables'), 'view-grid-symbolic'),

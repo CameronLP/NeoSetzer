@@ -18,6 +18,7 @@ import types
 import unittest
 
 from setzer.document.label_check import analyze_labels, iter_label_problems
+from setzer.document.project_labels import ClosedFile, ProjectLabels
 from setzer.project.problem_center import ProjectProblem
 
 # math preview 是并发开发中的特性：其解析调用出现在 parser 里时注入真实
@@ -138,6 +139,8 @@ def _load_labels_section_class():
         'labels_section_view': types.SimpleNamespace(
             LabelsSectionView=_StubLabelsSectionView),
         'analyze_labels': analyze_labels,
+        'ClosedFile': ClosedFile,
+        'ProjectLabels': ProjectLabels,
     }
     for node in tree.body:
         if isinstance(node, ast.Import):
@@ -358,6 +361,8 @@ class LabelsSectionFlaggingTest(unittest.TestCase):
             document=root,
             integrated_includes={include: (include, 0)},
             connect=lambda *args: None,
+            workspace=None,
+            get_files_main=lambda: {'filename': None},
         )
         return LabelsSection(data_provider)
 

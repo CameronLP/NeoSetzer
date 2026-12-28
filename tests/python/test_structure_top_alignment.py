@@ -48,7 +48,7 @@ _STRUCTURE_ROW_ACTIVATED = _load_method(
     'StructureSection', 'on_row_activated')
 _LABEL_ROW_ACTIVATED = _load_method(
     os.path.join(REPO, 'setzer/workspace/sidebar/document_structure_page/labels.py'),
-    'LabelsSection', 'on_row_activated')
+    'LabelsSection', 'on_row_activated', {'ClosedFile': type('ClosedFile', (), {})})
 _TODO_JUMP = _load_method(
     os.path.join(REPO, 'setzer/workspace/sidebar/document_structure_page/todos.py'),
     'TodosSection', 'jump_to_todo')

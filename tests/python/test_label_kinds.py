@@ -69,6 +69,15 @@ class LabelsViewTest(unittest.TestCase):
                          ['fig:a', 'fig:b', 'eq:a', 'sec:a', 'note'])
         self.assertEqual(self.view._items[0].get_tooltip(), 'main.tex')
 
+    def test_same_labels_keep_their_rows_but_not_their_places(self):
+        self.populate('eq:a', 'fig:a', 'fig:b')
+        items = list(self.view._items)
+        self.model.labels = [[name, offset, self.document, None] for name, offset
+                             in (('eq:a', 10), ('fig:a', 20), ('fig:b', 30))]
+        self.view.populate()
+        self.assertEqual(self.view._items, items)
+        self.assertEqual([item.item_data[1] for item in items], [20, 30, 10])
+
     def test_no_title_without_known_kinds(self):
         self.assertEqual(self.populate('a', 'b'), [''])
         self.assertEqual(self.populate('fig:a'), ['Figures (1)'])

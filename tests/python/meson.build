@@ -160,6 +160,7 @@ foreach t : [
   ['test_interpreter_restore', 'test_interpreter_restore.py'],
   ['test_label_check', 'test_label_check.py'],
   ['test_label_kinds', 'test_label_kinds.py'],
+  ['test_project_labels', 'test_project_labels.py'],
   ['test_latex_braces', 'test_latex_braces.py'],
   ['test_latex_command_at_cursor', 'test_latex_command_at_cursor.py'],
   ['test_latex_db_error_flag', 'test_latex_db_error_flag.py'],
