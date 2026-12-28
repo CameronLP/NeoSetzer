@@ -101,7 +101,8 @@ class OverviewMapTest(unittest.TestCase):
     def test_marks_are_followed_while_shown(self):
         overview = self.create_shown()
         view = overview.view
-        codes = ['build_diagnostics_changed', 'git_marks_changed']
+        codes = ['build_diagnostics_changed', 'git_marks_changed',
+                 'todo_marks_changed']
         self.assertEqual(
             [call.args[0] for call in self.document.connect.mock_calls], codes)
         overview.on_marks_changed(self.document)
@@ -115,15 +116,17 @@ class OverviewMapTest(unittest.TestCase):
         git = {'added': {1, 2, 3}, 'modified': {5}, 'deleted_after': {7},
                'degraded': False}
         self.assertEqual(
-            overview_map.get_line_marks(git, {2, 9}, {2, 3}, 2, 8),
-            [(2, 'error'), (3, 'warning'), (5, 'modified'), (7, 'deleted')])
+            overview_map.get_line_marks(
+                git, {2, 3, 5, 6}, {2, 9}, {2, 3}, 2, 8),
+            [(2, 'error'), (3, 'warning'), (5, 'todo'), (6, 'todo'),
+             (7, 'deleted')])
 
     def test_line_marks_without_git(self):
         self.assertEqual(
-            overview_map.get_line_marks(None, {1}, set(), 1, 3),
+            overview_map.get_line_marks(None, set(), {1}, set(), 1, 3),
             [(1, 'error')])
         self.assertEqual(
-            overview_map.get_line_marks('untracked', {1}, set(), 1, 2),
+            overview_map.get_line_marks('untracked', set(), {1}, set(), 1, 2),
             [(1, 'error'), (2, 'added')])
 
     def test_shutdown_lets_go_of_settings_and_map(self):

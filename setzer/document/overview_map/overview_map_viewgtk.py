@@ -104,8 +104,8 @@ class OverviewMapView(Gtk.Overlay):
             ctx.scale(-1, 1)
         marks = self.get_marks(first, last)
         # Marks can overlap, so the important ones come last.
-        for kinds in (('added', 'modified'), ('deleted',), ('warning',),
-                      ('error',)):
+        for kinds in (('added', 'modified'), ('deleted',), ('todo',),
+                      ('warning',), ('error',)):
             for line, kind in marks:
                 if kind not in kinds:
                     continue

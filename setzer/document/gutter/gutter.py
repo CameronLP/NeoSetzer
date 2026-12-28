@@ -167,6 +167,10 @@ class Gutter(object):
         # 进而通过 gutter 持有 document，导致文档关闭后无法被 GC，且后续
         # 设置变更会调到已失效的 on_settings_changed。
         self._settings_callback = self.on_settings_changed
+        # The lines with a to-do, counted from 1 like the other marks.
+        self.todo_lines = set()
+        self._update_todo_lines()
+        self.document.parser.connect('finished_parsing', self.on_finished_parsing)
         self.document.connect('changed', self.on_document_change)
         self.document.connect('cursor_position_changed', self.on_cursor_change)
         self.document.code_folding.connect('folding_state_changed', self.on_folding_state_changed)
@@ -431,6 +435,22 @@ class Gutter(object):
 
     def on_build_diagnostics_changed(self, document):
         self._schedule_refresh()
+
+    def on_finished_parsing(self, parser):
+        if self._update_todo_lines():
+            self._schedule_refresh()
+            self.document.add_change_code('todo_marks_changed')
+
+    def _update_todo_lines(self):
+        '''Find the lines of the to-dos in the sidebar. True if they changed.'''
+        lines = set()
+        for _text, offset in self.document.parser.symbols['todos_with_offset']:
+            line_iter = self.source_buffer.get_iter_at_offset(offset)
+            lines.add(line_iter.get_line() + 1)
+        if lines == self.todo_lines:
+            return False
+        self.todo_lines = lines
+        return True
 
     def on_chktex_diagnostics_changed(self, document):
         self._schedule_refresh()
@@ -1443,6 +1463,11 @@ class Gutter(object):
         # 之前：同行同时存在编译错误时诊断色覆盖 diff 色（错误优先）。
         self.draw_git_diff(ctx, line, scroll_base)
 
+        # Over the Git mark, because a new to-do is a changed line as well.
+        if (line + 1) in self.todo_lines:
+            self._draw_line_mark(
+                ctx, line, ColorManager.get_ui_color('todo_mark'), scroll_base)
+
         # 编译诊断色条（错误强制红、警告琥珀色）绘制在最上层、行号左缘，
         # 不跟随强调色。放在最后以避免被 current-line 背景填充覆盖。
         # 提前短路：绝大多数文档无诊断错误，每帧每可见行都白跑一次
@@ -1461,7 +1486,9 @@ class Gutter(object):
             color = self.document.build_diagnostics.WARNING_COLOR
         else:
             return
+        self._draw_line_mark(ctx, line, color, scroll_base)
 
+    def _draw_line_mark(self, ctx, line, color, scroll_base=None):
         # 用整条逻辑行的 slot 高度（与 current-line 高亮一致），覆盖自动换行的续行。
         found, line_start_iter = self.source_buffer.get_iter_at_line(line)
         yrange = self.source_view.get_line_yrange(line_start_iter)

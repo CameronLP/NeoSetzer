@@ -33,11 +33,12 @@ def font_size_for_width(width, current_width, current_font_size):
     return max(MINIMUM_FONT_SIZE, min(MAXIMUM_FONT_SIZE, font_size))
 
 
-def get_line_marks(git_marks, error_lines, warning_lines, first, last):
+def get_line_marks(git_marks, todo_lines, error_lines, warning_lines,
+                   first, last):
     '''Return (line, kind) for the marked lines from first to last.
 
     These are the marks next to the line numbers, with the same order: a
-    warning covers a Git mark, an error covers both. Lines count from 1.
+    to-do covers a Git mark, a warning covers both, an error covers all. Lines count from 1.
     '''
     marks = list()
     for line in range(first, last + 1):
@@ -45,6 +46,8 @@ def get_line_marks(git_marks, error_lines, warning_lines, first, last):
             marks.append((line, 'error'))
         elif line in warning_lines:
             marks.append((line, 'warning'))
+        elif line in todo_lines:
+            marks.append((line, 'todo'))
         elif git_marks is None:
             continue
         elif git_marks == 'untracked' or line in git_marks['added']:
@@ -95,6 +98,7 @@ class OverviewMap(object):
             self.document.connect(
                 'build_diagnostics_changed', self.on_marks_changed)
             self.document.connect('git_marks_changed', self.on_marks_changed)
+            self.document.connect('todo_marks_changed', self.on_marks_changed)
         self.view.set_wrap(
             self.settings.get_value('preferences', 'enable_line_wrapping'))
         self._set_font_size(
@@ -105,8 +109,9 @@ class OverviewMap(object):
 
     def get_marks(self, first, last):
         diagnostics = self.document.build_diagnostics
+        gutter = self.document.gutter
         return get_line_marks(
-            self.document.gutter.git_marks, diagnostics.error_lines,
+            gutter.git_marks, gutter.todo_lines, diagnostics.error_lines,
             diagnostics.warning_lines, first, last)
 
     def get_mark_color(self, kind):
@@ -115,6 +120,8 @@ class OverviewMap(object):
             return diagnostics.ERROR_COLOR
         if kind == 'warning':
             return diagnostics.WARNING_COLOR
+        if kind == 'todo':
+            return ColorManager.get_ui_color('todo_mark')
         return ColorManager.get_ui_color('git_' + kind)
 
     def _set_font_size(self, font_size):
@@ -140,6 +147,8 @@ class OverviewMap(object):
                 'build_diagnostics_changed', self.on_marks_changed)
             self.document.disconnect(
                 'git_marks_changed', self.on_marks_changed)
+            self.document.disconnect(
+                'todo_marks_changed', self.on_marks_changed)
             self.view.shutdown()
             self.document_view.set_side_widget(None)
             self.view = None
