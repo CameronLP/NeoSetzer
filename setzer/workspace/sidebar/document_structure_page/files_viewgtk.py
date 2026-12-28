@@ -18,7 +18,8 @@
 
 import gi
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gtk, Gdk, Gio, GLib
+gi.require_version('Adw', '1')
+from gi.repository import Adw, Gtk, Gdk, Gio, GLib
 
 import os.path
 
@@ -42,6 +43,16 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
             _('No Files'),
             _('The main document is always shown. Add \\input{...} or \\include{...} to include other files.')
         )
+
+        self.new_file_button = Gtk.Button(
+            child=Adw.ButtonContent(icon_name='list-add-symbolic', label=_('New File…')))
+        self.new_file_button.set_hexpand(True)
+        self.new_file_button.set_tooltip_text(_('Create a File in This Project'))
+        self.new_file_button.connect('clicked', self.model.new_file)
+        tools = Gtk.Box()
+        tools.add_css_class('sidebar-subview-tools')
+        tools.append(self.new_file_button)
+        self.header_box.append(tools)
 
         # 右键菜单上下文：被右键的 (kind, entry)，win.file-ctx-* action 读取。
         self._ctx_item = None

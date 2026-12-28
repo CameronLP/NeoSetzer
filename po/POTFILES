@@ -1,4 +1,4 @@
-# generated on Sun Dec 27 07:48:44 PM UTC 2026
+# generated on Mon Dec 28 15:09:49 UTC 2026
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -126,6 +126,9 @@
 ./setzer/dialogs/interpreter_missing/interpreter_missing.py
 ./setzer/dialogs/keyboard_shortcuts/__init__.py
 ./setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py
+./setzer/dialogs/new_project_file/__init__.py
+./setzer/dialogs/new_project_file/new_project_file.py
+./setzer/dialogs/new_project_file/new_project_file_viewgtk.py
 ./setzer/dialogs/open_document/__init__.py
 ./setzer/dialogs/open_document/open_document.py
 ./setzer/dialogs/open_session/__init__.py
@@ -227,6 +230,7 @@
 ./setzer/document/gutter/gutter.py
 ./setzer/document/gutter/__init__.py
 ./setzer/document/ime_preedit.py
+./setzer/document/include_edit.py
 ./setzer/document/__init__.py
 ./setzer/document/label_check.py
 ./setzer/document/magic_comments.py

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 16:09+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/setzer/application/it/>\n"
@@ -501,10 +501,10 @@ msgstr "Strumento agent modificato"
 #: setzer/document/preview/diff_change_dialog.py:81
 #: setzer/document/preview/preview_controller.py:1934
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:177
-#: setzer/workspace/actions/actions.py:766
-#: setzer/workspace/actions/actions.py:867
-#: setzer/workspace/actions/actions.py:1004
-#: setzer/workspace/actions/actions.py:1142
+#: setzer/workspace/actions/actions.py:767
+#: setzer/workspace/actions/actions.py:868
+#: setzer/workspace/actions/actions.py:1008
+#: setzer/workspace/actions/actions.py:1146
 #: setzer/workspace/sidebar/document_structure_page/structure.py:509
 #: setzer/workspace/sidebar/document_structure_page/structure.py:676
 #: setzer/workspace/sidebar/git/git_section.py:963
@@ -593,7 +593,7 @@ msgstr "Il processo dell'agente verrà arrestato e la conversazione andrà persa
 #: setzer/dialogs/document_wizard/document_wizard.py:350
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:597
 #: setzer/dialogs/preferences/pages/page_snippets.py:164
-#: setzer/workspace/actions/actions.py:797
+#: setzer/workspace/actions/actions.py:798
 msgid "Close"
 msgstr "Chiudi"
 
@@ -616,9 +616,9 @@ msgid "No active document"
 msgstr "Nessun documento attivo"
 
 #: setzer/ai_fix/annotation_sender.py:136
-#: setzer/workspace/actions/actions.py:2471
-#: setzer/workspace/actions/actions.py:2804
-#: setzer/workspace/actions/actions.py:3175
+#: setzer/workspace/actions/actions.py:2475
+#: setzer/workspace/actions/actions.py:2808
+#: setzer/workspace/actions/actions.py:3179
 msgid "Select some text first"
 msgstr "Seleziona prima del testo"
 
@@ -784,7 +784,7 @@ msgstr "Apri la cartella del progetto nel gestore di file"
 
 #: setzer/collab/agent_mirror_dialog.py:114
 #: setzer/collab/agent_mirror_dialog.py:187
-#: setzer/command_palette/catalog.py:105
+#: setzer/command_palette/catalog.py:106
 msgid "Open Folder"
 msgstr "Apri una cartella"
 
@@ -1047,7 +1047,7 @@ msgstr "Anteprima del prompt"
 
 #: setzer/collab/comment_prompt_dialog.py:151
 #: setzer/collab/comment_prompt_dialog.py:394
-#: setzer/command_palette/catalog.py:131
+#: setzer/command_palette/catalog.py:132
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:328
 #: setzer/document/preview/context_menu/context_menu.py:171
 #: setzer/document/preview/context_menu/context_menu.py:250
@@ -1213,7 +1213,7 @@ msgstr "Tutti"
 #: setzer/dialogs/open_document/open_document.py:46
 #: setzer/dialogs/preferences/pages/page_appearance.py:1512
 #: setzer/document/preview/preview_controller.py:1935
-#: setzer/workspace/actions/actions.py:1005
+#: setzer/workspace/actions/actions.py:1009
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:155
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:379
 msgid "Open"
@@ -1732,11 +1732,12 @@ msgstr "Apri un file di progetto salvato prima di avviare la condivisione live."
 #: setzer/command_palette/catalog.py:102 setzer/command_palette/catalog.py:103
 #: setzer/command_palette/catalog.py:104 setzer/command_palette/catalog.py:105
 #: setzer/command_palette/catalog.py:106 setzer/command_palette/catalog.py:107
-#: setzer/command_palette/catalog.py:108 setzer/command_palette/catalog.py:112
+#: setzer/command_palette/catalog.py:108 setzer/command_palette/catalog.py:109
 #: setzer/command_palette/catalog.py:113 setzer/command_palette/catalog.py:114
 #: setzer/command_palette/catalog.py:115 setzer/command_palette/catalog.py:116
 #: setzer/command_palette/catalog.py:117 setzer/command_palette/catalog.py:118
 #: setzer/command_palette/catalog.py:119 setzer/command_palette/catalog.py:120
+#: setzer/command_palette/catalog.py:121
 #: setzer/workspace/build_log/build_log_filter_popover.py:101
 msgid "File"
 msgstr "File"
@@ -1759,32 +1760,36 @@ msgid "New BibTeX Document"
 msgstr "Nuovo documento BibTeX"
 
 #: setzer/command_palette/catalog.py:99
+msgid "New File in Project…"
+msgstr ""
+
+#: setzer/command_palette/catalog.py:100
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:84
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:402
 msgid "New Document from Template…"
 msgstr "Nuovo documento da modello…"
 
-#: setzer/command_palette/catalog.py:100
+#: setzer/command_palette/catalog.py:101
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:85
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:403
 msgid "Document Wizard…"
 msgstr "Procedura guidata documento…"
 
-#: setzer/command_palette/catalog.py:101
+#: setzer/command_palette/catalog.py:102
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:318
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:86
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:404
 msgid "Create Example Project…"
 msgstr "Crea progetto di esempio…"
 
-#: setzer/command_palette/catalog.py:102
+#: setzer/command_palette/catalog.py:103
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:403
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:117
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:441
 msgid "Recent Documents"
 msgstr "Documenti recenti"
 
-#: setzer/command_palette/catalog.py:103
+#: setzer/command_palette/catalog.py:104
 #: setzer/dialogs/preferences/pages/page_build_system.py:759
 #: setzer/dialogs/preferences/pages/page_build_system.py:1807
 #: setzer/dialogs/spellchecking_words/spellchecking_words_viewgtk.py:78
@@ -1794,12 +1799,12 @@ msgstr "Documenti recenti"
 msgid "Clear All"
 msgstr "Cancella tutto"
 
-#: setzer/command_palette/catalog.py:104
+#: setzer/command_palette/catalog.py:105
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:290
 msgid "Open Document"
 msgstr "Apri documento"
 
-#: setzer/command_palette/catalog.py:106
+#: setzer/command_palette/catalog.py:107
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:665
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:2039
 #: setzer/dialogs/close_confirmation/close_confirmation.py:61
@@ -1810,92 +1815,92 @@ msgstr "Apri documento"
 #: setzer/dialogs/preferences/pages/page_snippets.py:694
 #: setzer/dialogs/project_build_configuration_viewgtk.py:166
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:97
-#: setzer/workspace/actions/actions.py:868
+#: setzer/workspace/actions/actions.py:869
 msgid "Save"
 msgstr "Salva"
 
-#: setzer/command_palette/catalog.py:107
+#: setzer/command_palette/catalog.py:108
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:292
 msgid "Save As"
 msgstr "Salva con nome"
 
-#: setzer/command_palette/catalog.py:108
+#: setzer/command_palette/catalog.py:109
 #: setzer/dialogs/close_confirmation/close_confirmation.py:77
 msgid "Save All"
 msgstr "Salva tutto"
 
-#: setzer/command_palette/catalog.py:112
+#: setzer/command_palette/catalog.py:113
 msgid "Open Workspace…"
 msgstr "Apri area di lavoro…"
 
-#: setzer/command_palette/catalog.py:113
+#: setzer/command_palette/catalog.py:114
 msgid "Save Workspace As…"
 msgstr "Salva area di lavoro con nome…"
 
-#: setzer/command_palette/catalog.py:114
+#: setzer/command_palette/catalog.py:115
 msgid "Export PDF As"
 msgstr "Esporta PDF come"
 
-#: setzer/command_palette/catalog.py:115
+#: setzer/command_palette/catalog.py:116
 msgid "Export Project Package"
 msgstr "Esporta pacchetto del progetto"
 
-#: setzer/command_palette/catalog.py:116
+#: setzer/command_palette/catalog.py:117
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:293
 #: setzer/document/preview/preview_presenter.py:1613
 msgid "Print"
 msgstr "Stampa"
 
-#: setzer/command_palette/catalog.py:117
+#: setzer/command_palette/catalog.py:118
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:294
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:475
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:476
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:258
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:269
 msgid "Close Document"
 msgstr "Chiudi documento"
 
-#: setzer/command_palette/catalog.py:118
+#: setzer/command_palette/catalog.py:119
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:361
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:113
 msgid "Close All Documents"
 msgstr "Chiudi tutti i documenti"
 
-#: setzer/command_palette/catalog.py:119
+#: setzer/command_palette/catalog.py:120
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:363
 msgid "Reopen Last Closed Document"
 msgstr "Riapri l'ultimo documento chiuso"
 
-#: setzer/command_palette/catalog.py:120
+#: setzer/command_palette/catalog.py:121
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:364
 #: setzer/workspace/tab_context_menu.py:72
 msgid "Pin Tab"
 msgstr "Blocca scheda"
 
-#: setzer/command_palette/catalog.py:121 setzer/command_palette/catalog.py:122
-#: setzer/command_palette/catalog.py:123 setzer/command_palette/catalog.py:124
-#: setzer/command_palette/catalog.py:125 setzer/command_palette/catalog.py:126
-#: setzer/command_palette/catalog.py:127
+#: setzer/command_palette/catalog.py:122 setzer/command_palette/catalog.py:123
+#: setzer/command_palette/catalog.py:124 setzer/command_palette/catalog.py:125
+#: setzer/command_palette/catalog.py:126 setzer/command_palette/catalog.py:127
+#: setzer/command_palette/catalog.py:128
 #: setzer/dialogs/preferences/pages/page_build_system.py:1315
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:315
 msgid "Build"
 msgstr "Compila"
 
-#: setzer/command_palette/catalog.py:121
+#: setzer/command_palette/catalog.py:122
 msgid "Build PDF Without Saving"
 msgstr "Crea PDF senza salvare"
 
-#: setzer/command_palette/catalog.py:122
+#: setzer/command_palette/catalog.py:123
 msgid "Save and Build PDF"
 msgstr "Salva e compila PDF"
 
-#: setzer/command_palette/catalog.py:123
+#: setzer/command_palette/catalog.py:124
 #: setzer/dialogs/building_failed/building_failed.py:60
 #: setzer/document/build_system/build_system.py:704
 #: setzer/document/statusbar/statusbar_viewgtk.py:184
 msgid "Show Build Log"
 msgstr "Mostra il registro di compilazione"
 
-#: setzer/command_palette/catalog.py:124
+#: setzer/command_palette/catalog.py:125
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:318
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:106
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:115
@@ -1909,40 +1914,40 @@ msgstr "Mostra il registro di compilazione"
 msgid "Build Log"
 msgstr "Registro di compilazione"
 
-#: setzer/command_palette/catalog.py:125
+#: setzer/command_palette/catalog.py:126
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:76
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:151
 msgid "Close Build Log"
 msgstr "Chiudi registro di compilazione"
 
-#: setzer/command_palette/catalog.py:126
+#: setzer/command_palette/catalog.py:127
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:74
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:316
 msgid "View PDF"
 msgstr "Visualizza PDF"
 
-#: setzer/command_palette/catalog.py:127
+#: setzer/command_palette/catalog.py:128
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:317
 msgid "Show Current Position in PDF"
 msgstr "Mostra la posizione attuale nel PDF"
 
-#: setzer/command_palette/catalog.py:128 setzer/command_palette/catalog.py:129
-#: setzer/command_palette/catalog.py:130 setzer/command_palette/catalog.py:131
-#: setzer/command_palette/catalog.py:132 setzer/command_palette/catalog.py:133
-#: setzer/command_palette/catalog.py:134 setzer/command_palette/catalog.py:135
-#: setzer/command_palette/catalog.py:136 setzer/command_palette/catalog.py:137
-#: setzer/command_palette/catalog.py:138 setzer/command_palette/catalog.py:139
-#: setzer/command_palette/catalog.py:140 setzer/command_palette/catalog.py:141
-#: setzer/command_palette/catalog.py:142 setzer/command_palette/catalog.py:143
-#: setzer/command_palette/catalog.py:144 setzer/command_palette/catalog.py:145
-#: setzer/command_palette/catalog.py:146 setzer/command_palette/catalog.py:147
-#: setzer/command_palette/catalog.py:148 setzer/command_palette/catalog.py:149
-#: setzer/command_palette/catalog.py:150 setzer/command_palette/catalog.py:151
-#: setzer/command_palette/catalog.py:152 setzer/command_palette/catalog.py:153
+#: setzer/command_palette/catalog.py:129 setzer/command_palette/catalog.py:130
+#: setzer/command_palette/catalog.py:131 setzer/command_palette/catalog.py:132
+#: setzer/command_palette/catalog.py:133 setzer/command_palette/catalog.py:134
+#: setzer/command_palette/catalog.py:135 setzer/command_palette/catalog.py:136
+#: setzer/command_palette/catalog.py:137 setzer/command_palette/catalog.py:138
+#: setzer/command_palette/catalog.py:139 setzer/command_palette/catalog.py:140
+#: setzer/command_palette/catalog.py:141 setzer/command_palette/catalog.py:142
+#: setzer/command_palette/catalog.py:143 setzer/command_palette/catalog.py:144
+#: setzer/command_palette/catalog.py:145 setzer/command_palette/catalog.py:146
+#: setzer/command_palette/catalog.py:147 setzer/command_palette/catalog.py:148
+#: setzer/command_palette/catalog.py:149 setzer/command_palette/catalog.py:150
+#: setzer/command_palette/catalog.py:151 setzer/command_palette/catalog.py:152
+#: setzer/command_palette/catalog.py:153 setzer/command_palette/catalog.py:154
 msgid "Edit"
 msgstr "Modifica"
 
-#: setzer/command_palette/catalog.py:128
+#: setzer/command_palette/catalog.py:129
 #: setzer/dialogs/preferences/pages/page_editor.py:983
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:330
 #: setzer/dialogs/project_search_replace.py:373
@@ -1953,7 +1958,7 @@ msgstr "Modifica"
 msgid "Undo"
 msgstr "Annulla"
 
-#: setzer/command_palette/catalog.py:129
+#: setzer/command_palette/catalog.py:130
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:331
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:584
 #: setzer/keyboard_shortcuts/reserved_shortcuts.py:70
@@ -1961,36 +1966,36 @@ msgstr "Annulla"
 msgid "Redo"
 msgstr "Ripeti"
 
-#: setzer/command_palette/catalog.py:130
+#: setzer/command_palette/catalog.py:131
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:327
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:192
 msgid "Cut"
 msgstr "Taglia"
 
-#: setzer/command_palette/catalog.py:132
+#: setzer/command_palette/catalog.py:133
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:329
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:196
 msgid "Paste"
 msgstr "Incolla"
 
-#: setzer/command_palette/catalog.py:133
+#: setzer/command_palette/catalog.py:134
 msgid "Delete Selection"
 msgstr "Elimina selezione"
 
-#: setzer/command_palette/catalog.py:134
+#: setzer/command_palette/catalog.py:135
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:332
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:201
 msgid "Select All"
 msgstr "Seleziona tutti"
 
-#: setzer/command_palette/catalog.py:135
+#: setzer/command_palette/catalog.py:136
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:115
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:304
 #: setzer/dialogs/project_search_replace.py:93
 msgid "Find"
 msgstr "Trova"
 
-#: setzer/command_palette/catalog.py:136
+#: setzer/command_palette/catalog.py:137
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:114
 #: setzer/dialogs/preferences/pages/page_editor.py:1066
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:305
@@ -1998,124 +2003,124 @@ msgstr "Trova"
 msgid "Find and Replace"
 msgstr "Trova e sostituisci"
 
-#: setzer/command_palette/catalog.py:137
+#: setzer/command_palette/catalog.py:138
 #: setzer/dialogs/project_search_replace.py:74
 msgid "Search and Replace in Project"
 msgstr "Cerca e sostituisci nel progetto"
 
-#: setzer/command_palette/catalog.py:138
+#: setzer/command_palette/catalog.py:139
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:306
 msgid "Find Next"
 msgstr "Trova successivo"
 
-#: setzer/command_palette/catalog.py:139
+#: setzer/command_palette/catalog.py:140
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:307
 msgid "Find Previous"
 msgstr "Trova precedente"
 
-#: setzer/command_palette/catalog.py:140
+#: setzer/command_palette/catalog.py:141
 #: setzer/dialogs/go_to_line/go_to_line.py:40
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:338
 msgid "Go to Line"
 msgstr "Vai alla riga"
 
-#: setzer/command_palette/catalog.py:141
+#: setzer/command_palette/catalog.py:142
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:335
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:206
 msgid "Duplicate Line"
 msgstr "Duplica riga"
 
-#: setzer/command_palette/catalog.py:142
+#: setzer/command_palette/catalog.py:143
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:334
 msgid "Delete Line"
 msgstr "Elimina riga"
 
-#: setzer/command_palette/catalog.py:143
+#: setzer/command_palette/catalog.py:144
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:336
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:209
 msgid "Move Line Up"
 msgstr "Sposta riga in su"
 
-#: setzer/command_palette/catalog.py:144
+#: setzer/command_palette/catalog.py:145
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:337
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:212
 msgid "Move Line Down"
 msgstr "Sposta riga in giù"
 
-#: setzer/command_palette/catalog.py:145
+#: setzer/command_palette/catalog.py:146
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:217
 msgid "Indent"
 msgstr "Aumenta il rientro"
 
-#: setzer/command_palette/catalog.py:146
+#: setzer/command_palette/catalog.py:147
 msgid "Outdent"
 msgstr "Riduci rientro"
 
-#: setzer/command_palette/catalog.py:147
+#: setzer/command_palette/catalog.py:148
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:333
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:329
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:515
 msgid "Toggle Comment"
 msgstr "Attiva/disattiva commento"
 
-#: setzer/command_palette/catalog.py:148
+#: setzer/command_palette/catalog.py:149
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:374
 msgid "Toggle Bookmark"
 msgstr "Attiva/disattiva segnalibro"
 
-#: setzer/command_palette/catalog.py:149
+#: setzer/command_palette/catalog.py:150
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:375
 msgid "Next Bookmark"
 msgstr "Segnalibro successivo"
 
-#: setzer/command_palette/catalog.py:150
+#: setzer/command_palette/catalog.py:151
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:376
 msgid "Previous Bookmark"
 msgstr "Segnalibro precedente"
 
-#: setzer/command_palette/catalog.py:151
+#: setzer/command_palette/catalog.py:152
 msgid "Clear Bookmarks"
 msgstr "Cancella segnalibri"
 
-#: setzer/command_palette/catalog.py:152
+#: setzer/command_palette/catalog.py:153
 msgid "Change Line Endings to LF"
 msgstr "Converti i finali di riga in LF"
 
-#: setzer/command_palette/catalog.py:153
+#: setzer/command_palette/catalog.py:154
 msgid "Change Line Endings to CRLF"
 msgstr "Converti i finali di riga in CRLF"
 
-#: setzer/command_palette/catalog.py:154
+#: setzer/command_palette/catalog.py:155
 msgid "Document Wizard"
 msgstr "Procedura guidata documento"
 
-#: setzer/command_palette/catalog.py:154 setzer/command_palette/catalog.py:155
-#: setzer/command_palette/catalog.py:156 setzer/command_palette/catalog.py:157
-#: setzer/command_palette/catalog.py:158 setzer/command_palette/catalog.py:159
-#: setzer/command_palette/catalog.py:160 setzer/command_palette/catalog.py:161
-#: setzer/command_palette/catalog.py:162 setzer/command_palette/catalog.py:163
+#: setzer/command_palette/catalog.py:155 setzer/command_palette/catalog.py:156
+#: setzer/command_palette/catalog.py:157 setzer/command_palette/catalog.py:158
+#: setzer/command_palette/catalog.py:159 setzer/command_palette/catalog.py:160
+#: setzer/command_palette/catalog.py:161 setzer/command_palette/catalog.py:162
+#: setzer/command_palette/catalog.py:163 setzer/command_palette/catalog.py:164
 #: setzer/document/build_widget/build_widget.py:219
 #: setzer/project/build_configuration.py:50
 msgid "LaTeX"
 msgstr "LaTeX"
 
-#: setzer/command_palette/catalog.py:155
+#: setzer/command_palette/catalog.py:156
 msgid "Manage Packages"
 msgstr "Gestisci pacchetti"
 
-#: setzer/command_palette/catalog.py:156
+#: setzer/command_palette/catalog.py:157
 #: setzer/dialogs/preamble_assistant.py:66
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:148
 msgid "Preamble Assistant"
 msgstr "Assistente al preambolo"
 
-#: setzer/command_palette/catalog.py:157
+#: setzer/command_palette/catalog.py:158
 #: setzer/dialogs/include_bibtex_file/include_bibtex_file_viewgtk.py:76
 #: setzer/popovers/shortcutsbar/bibliography_menu.py:31
 msgid "Include BibTeX File"
 msgstr "Includi file BibTeX"
 
-#: setzer/command_palette/catalog.py:158
+#: setzer/command_palette/catalog.py:159
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:130
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:205
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:309
@@ -2123,56 +2128,56 @@ msgstr "Includi file BibTeX"
 msgid "Manage Bibliography"
 msgstr "Gestisci bibliografia"
 
-#: setzer/command_palette/catalog.py:159
+#: setzer/command_palette/catalog.py:160
 #: setzer/dialogs/include_latex_file/include_latex_file_viewgtk.py:43
 #: setzer/popovers/shortcutsbar/document_menu.py:49
 msgid "Include LaTeX File"
 msgstr "Includi file LaTeX"
 
-#: setzer/command_palette/catalog.py:160
+#: setzer/command_palette/catalog.py:161
 #: setzer/dialogs/insert_image/insert_image_viewgtk.py:58
 msgid "Insert Image"
 msgstr "Inserisci immagine"
 
-#: setzer/command_palette/catalog.py:161
+#: setzer/command_palette/catalog.py:162
 #: setzer/dialogs/insert_table/insert_table_viewgtk.py:88
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:358
 msgid "Insert Table"
 msgstr "Inserisci tabella"
 
-#: setzer/command_palette/catalog.py:162
+#: setzer/command_palette/catalog.py:163
 #: setzer/dialogs/insert_snippet/insert_snippet.py:58
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:360
 msgid "Insert Snippet"
 msgstr "Inserisci frammento"
 
-#: setzer/command_palette/catalog.py:163
+#: setzer/command_palette/catalog.py:164
 #: setzer/dialogs/insert_matrix/insert_matrix_viewgtk.py:64
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:359
 msgid "Insert Matrix"
 msgstr "Inserisci matrice"
 
-#: setzer/command_palette/catalog.py:164
+#: setzer/command_palette/catalog.py:165
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:157
 msgid "Fold All"
 msgstr "Comprimi tutto"
 
-#: setzer/command_palette/catalog.py:164 setzer/command_palette/catalog.py:165
-#: setzer/command_palette/catalog.py:166 setzer/command_palette/catalog.py:167
-#: setzer/command_palette/catalog.py:168 setzer/command_palette/catalog.py:172
-#: setzer/command_palette/catalog.py:173 setzer/command_palette/catalog.py:174
-#: setzer/command_palette/catalog.py:175 setzer/command_palette/catalog.py:176
-#: setzer/command_palette/catalog.py:177
+#: setzer/command_palette/catalog.py:165 setzer/command_palette/catalog.py:166
+#: setzer/command_palette/catalog.py:167 setzer/command_palette/catalog.py:168
+#: setzer/command_palette/catalog.py:169 setzer/command_palette/catalog.py:173
+#: setzer/command_palette/catalog.py:174 setzer/command_palette/catalog.py:175
+#: setzer/command_palette/catalog.py:176 setzer/command_palette/catalog.py:177
+#: setzer/command_palette/catalog.py:178
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:136
 msgid "View"
 msgstr "Visualizza"
 
-#: setzer/command_palette/catalog.py:165
+#: setzer/command_palette/catalog.py:166
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:158
 msgid "Unfold All"
 msgstr "Espandi tutto"
 
-#: setzer/command_palette/catalog.py:166
+#: setzer/command_palette/catalog.py:167
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:301
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:250
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:251
@@ -2183,7 +2188,7 @@ msgstr "Espandi tutto"
 msgid "Zoom In"
 msgstr "Zoom In"
 
-#: setzer/command_palette/catalog.py:167
+#: setzer/command_palette/catalog.py:168
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:302
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:235
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:236
@@ -2194,7 +2199,7 @@ msgstr "Zoom In"
 msgid "Zoom Out"
 msgstr "Zoom Out"
 
-#: setzer/command_palette/catalog.py:168
+#: setzer/command_palette/catalog.py:169
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:303
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:242
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:243
@@ -2203,43 +2208,43 @@ msgstr "Zoom Out"
 msgid "Reset Zoom"
 msgstr "Reimposta zoom"
 
-#: setzer/command_palette/catalog.py:172
+#: setzer/command_palette/catalog.py:173
 msgid "Toggle Left Sidebar"
 msgstr "Attiva/disattiva barra laterale sinistra"
 
-#: setzer/command_palette/catalog.py:173
+#: setzer/command_palette/catalog.py:174
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:312
 #: setzer/workspace/sidebar/sidebar.py:144
 msgid "Document Structure"
 msgstr "Struttura del documento"
 
-#: setzer/command_palette/catalog.py:174
+#: setzer/command_palette/catalog.py:175
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:313
 msgid "Symbols"
 msgstr "Simboli"
 
-#: setzer/command_palette/catalog.py:175
+#: setzer/command_palette/catalog.py:176
 msgid "Git"
 msgstr "Git"
 
-#: setzer/command_palette/catalog.py:176
+#: setzer/command_palette/catalog.py:177
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:322
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:174
 msgid "Refresh Git Status"
 msgstr "Aggiorna stato Git"
 
-#: setzer/command_palette/catalog.py:177
+#: setzer/command_palette/catalog.py:178
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:208
 #: setzer/workspace/sidebar/ai_page/ai_page.py:66
 msgid "AI Agent"
 msgstr "Agente IA"
 
-#: setzer/command_palette/catalog.py:178 setzer/command_palette/catalog.py:179
-#: setzer/command_palette/catalog.py:180 setzer/command_palette/catalog.py:181
-#: setzer/command_palette/catalog.py:182 setzer/command_palette/catalog.py:183
-#: setzer/command_palette/catalog.py:184 setzer/command_palette/catalog.py:185
-#: setzer/command_palette/catalog.py:186 setzer/command_palette/catalog.py:187
-#: setzer/command_palette/catalog.py:188
+#: setzer/command_palette/catalog.py:179 setzer/command_palette/catalog.py:180
+#: setzer/command_palette/catalog.py:181 setzer/command_palette/catalog.py:182
+#: setzer/command_palette/catalog.py:183 setzer/command_palette/catalog.py:184
+#: setzer/command_palette/catalog.py:185 setzer/command_palette/catalog.py:186
+#: setzer/command_palette/catalog.py:187 setzer/command_palette/catalog.py:188
+#: setzer/command_palette/catalog.py:189
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:631
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:351
 #: setzer/dialogs/preferences/pages/page_appearance.py:1334
@@ -2247,40 +2252,40 @@ msgstr "Agente IA"
 msgid "Preview"
 msgstr "Anteprima"
 
-#: setzer/command_palette/catalog.py:178
+#: setzer/command_palette/catalog.py:179
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:124
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:126
 msgid "Toggle PDF Preview"
 msgstr "Mostra/nascondi anteprima PDF"
 
-#: setzer/command_palette/catalog.py:179
+#: setzer/command_palette/catalog.py:180
 #: setzer/document/preview/context_menu/context_menu.py:187
 #: setzer/document/preview/context_menu/context_menu.py:255
 msgid "Search in PDF"
 msgstr "Cerca nel PDF"
 
-#: setzer/command_palette/catalog.py:180
+#: setzer/command_palette/catalog.py:181
 msgid "Show Source from PDF"
 msgstr "Mostra sorgente dal PDF"
 
-#: setzer/command_palette/catalog.py:181
+#: setzer/command_palette/catalog.py:182
 msgid "Zoom In PDF"
 msgstr "Ingrandisci PDF"
 
-#: setzer/command_palette/catalog.py:182
+#: setzer/command_palette/catalog.py:183
 msgid "Zoom Out PDF"
 msgstr "Riduci PDF"
 
-#: setzer/command_palette/catalog.py:183
+#: setzer/command_palette/catalog.py:184
 msgid "TikZ Preview"
 msgstr "Anteprima TikZ"
 
-#: setzer/command_palette/catalog.py:184
+#: setzer/command_palette/catalog.py:185
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:321
 msgid "Diff View"
 msgstr "Vista Diff"
 
-#: setzer/command_palette/catalog.py:185
+#: setzer/command_palette/catalog.py:186
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:135
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1917
@@ -2289,7 +2294,7 @@ msgstr "Vista Diff"
 msgid "Fullscreen PDF Preview"
 msgstr "Anteprima PDF a schermo intero"
 
-#: setzer/command_palette/catalog.py:186
+#: setzer/command_palette/catalog.py:187
 #: setzer/document/preview/context_menu/context_menu.py:235
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:387
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:389
@@ -2297,41 +2302,41 @@ msgstr "Anteprima PDF a schermo intero"
 msgid "Refresh Diff"
 msgstr "Aggiorna Diff"
 
-#: setzer/command_palette/catalog.py:187
+#: setzer/command_palette/catalog.py:188
 msgid "Set Diff Baseline"
 msgstr "Imposta base Diff"
 
-#: setzer/command_palette/catalog.py:188
+#: setzer/command_palette/catalog.py:189
 msgid "Clear Diff Baseline"
 msgstr "Azzera base Diff"
 
-#: setzer/command_palette/catalog.py:189 setzer/command_palette/catalog.py:190
-#: setzer/command_palette/catalog.py:191 setzer/command_palette/catalog.py:199
-#: setzer/command_palette/catalog.py:200 setzer/command_palette/catalog.py:201
+#: setzer/command_palette/catalog.py:190 setzer/command_palette/catalog.py:191
+#: setzer/command_palette/catalog.py:192 setzer/command_palette/catalog.py:200
+#: setzer/command_palette/catalog.py:201 setzer/command_palette/catalog.py:202
 msgid "Application"
 msgstr "Applicazione"
 
-#: setzer/command_palette/catalog.py:189
+#: setzer/command_palette/catalog.py:190
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:356
 #: setzer/dialogs/preferences/preferences_viewgtk.py:34
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:164
 msgid "Preferences"
 msgstr "Impostazioni"
 
-#: setzer/command_palette/catalog.py:190
+#: setzer/command_palette/catalog.py:191
 #: setzer/dialogs/document_properties/document_properties_viewgtk.py:48
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:217
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:147
 msgid "Document Properties"
 msgstr "Proprietà del documento"
 
-#: setzer/command_palette/catalog.py:191
+#: setzer/command_palette/catalog.py:192
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:167
 msgid "Keyboard Shortcuts"
 msgstr "Scorciatoie tastiera"
 
-#: setzer/command_palette/catalog.py:194 setzer/command_palette/catalog.py:195
-#: setzer/command_palette/catalog.py:198
+#: setzer/command_palette/catalog.py:195 setzer/command_palette/catalog.py:196
+#: setzer/command_palette/catalog.py:199
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:308
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:173
 #: setzer/workspace/help_panel/help_panel_viewgtk.py:193
@@ -2340,15 +2345,15 @@ msgstr "Scorciatoie tastiera"
 msgid "Help"
 msgstr "Aiuto"
 
-#: setzer/command_palette/catalog.py:194
+#: setzer/command_palette/catalog.py:195
 msgid "Open Help"
 msgstr "Apri l'aiuto"
 
-#: setzer/command_palette/catalog.py:195
+#: setzer/command_palette/catalog.py:196
 msgid "Typst in NeoSetzer"
 msgstr "Typst in NeoSetzer"
 
-#: setzer/command_palette/catalog.py:196 setzer/command_palette/catalog.py:197
+#: setzer/command_palette/catalog.py:197 setzer/command_palette/catalog.py:198
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:367
 #: setzer/document/preview/preview_presenter.py:1682
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:151
@@ -2356,35 +2361,35 @@ msgstr "Typst in NeoSetzer"
 msgid "Document"
 msgstr "Documento"
 
-#: setzer/command_palette/catalog.py:196
+#: setzer/command_palette/catalog.py:197
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:149
 msgid "Set Root Document…"
 msgstr "Imposta documento principale…"
 
-#: setzer/command_palette/catalog.py:197
+#: setzer/command_palette/catalog.py:198
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:214
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:150
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:254
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:265
 msgid "Unset Root Document"
 msgstr "Rimuovi impostazione documento principale"
 
-#: setzer/command_palette/catalog.py:198
+#: setzer/command_palette/catalog.py:199
 msgid "Help for the Command at the Cursor"
 msgstr "Guida per il comando alla posizione del cursore"
 
-#: setzer/command_palette/catalog.py:199
+#: setzer/command_palette/catalog.py:200
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:177
 msgid "Check for Updates…"
 msgstr "Cerca aggiornamenti…"
 
 # Command palette strings (reviewed 2026-08-21).
-#: setzer/command_palette/catalog.py:200
+#: setzer/command_palette/catalog.py:201
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:357
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:184
 msgid "About NeoSetzer"
 msgstr "Informazioni su NeoSetzer"
 
-#: setzer/command_palette/catalog.py:201
+#: setzer/command_palette/catalog.py:202
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:373
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:132
 msgid "Toggle Fullscreen"
@@ -2689,7 +2694,7 @@ msgid "Entries"
 msgstr "Voci"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:421
-#: setzer/workspace/actions/actions.py:1143
+#: setzer/workspace/actions/actions.py:1147
 msgid "Clear"
 msgstr "Cancella"
 
@@ -2732,6 +2737,7 @@ msgid "Details"
 msgstr "Dettagli"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:523
+#: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:35
 #: setzer/workspace/build_log/build_log_filter_popover.py:105
 msgid "Type"
 msgstr "Tipo"
@@ -2844,7 +2850,7 @@ msgstr "Impossibile caricare la bibliografia"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Riprova"
 
@@ -3296,6 +3302,7 @@ msgstr "Il commento \"% !TEX program = {engine}\" di questo documento sostituisc
 #: setzer/dialogs/insert_image/insert_image_viewgtk.py:62
 #: setzer/dialogs/insert_matrix/insert_matrix_viewgtk.py:70
 #: setzer/dialogs/insert_table/insert_table_viewgtk.py:94
+#: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:26
 #: setzer/dialogs/preamble_assistant.py:204
 #: setzer/dialogs/project_search_replace.py:75
 #: setzer/dialogs/project_search_replace.py:316
@@ -3389,7 +3396,7 @@ msgid "CR (classic Mac)"
 msgstr "CR (Mac classico)"
 
 #: setzer/dialogs/document_wizard/document_wizard.py:285
-#: setzer/workspace/actions/actions.py:860
+#: setzer/workspace/actions/actions.py:861
 msgid "Save as Template"
 msgstr "Salva come modello"
 
@@ -5740,6 +5747,45 @@ msgstr "Invia la selezione all'agente AI"
 msgid "Fixed Shortcuts"
 msgstr "Scorciatoie fisse"
 
+#: setzer/dialogs/new_project_file/new_project_file.py:66
+msgid "This name has characters that do not work in LaTeX"
+msgstr ""
+
+#: setzer/dialogs/new_project_file/new_project_file.py:69
+msgid "The file has to be in the project folder"
+msgstr ""
+
+#: setzer/dialogs/new_project_file/new_project_file.py:74
+msgid "A file with this name already exists"
+msgstr ""
+
+#: setzer/dialogs/new_project_file/new_project_file.py:91
+#, python-brace-format
+msgid "Could not create the file: {error}"
+msgstr ""
+
+#: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:24
+msgid "New File"
+msgstr ""
+
+#: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:28
+msgid "C_reate"
+msgstr ""
+
+#: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:33
+msgid "Name, such as sections/results"
+msgstr ""
+
+#: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:38
+#, python-brace-format
+msgid "Include in {name}"
+msgstr ""
+
+#: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:60
+#, python-brace-format
+msgid "In {folder}"
+msgstr ""
+
 #: setzer/dialogs/open_document/open_document.py:54
 msgid "LaTeX, BibTeX and Typst files"
 msgstr "File LaTeX, BibTeX e Typst"
@@ -7692,7 +7738,7 @@ msgid "Right Sidebar"
 msgstr "Barra laterale destra"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:314
-#: setzer/workspace/actions/actions.py:1371
+#: setzer/workspace/actions/actions.py:1375
 msgid "Save and Build"
 msgstr "Salva e compila"
 
@@ -9136,7 +9182,7 @@ msgstr "La bibliografia è cambiata al di fuori di NeoSetzer"
 
 #: setzer/document/build_system/build_system.py:471
 #: setzer/document/preview/preview.py:3627
-#: setzer/workspace/actions/actions.py:2824
+#: setzer/workspace/actions/actions.py:2828
 msgid "Sync data is being updated in the background. Try again in a moment."
 msgstr "I dati di sincronizzazione si stanno aggiornando in background. Riprova tra un momento."
 
@@ -10247,7 +10293,7 @@ msgid "Transform Selection"
 msgstr "Trasforma selezione"
 
 #: setzer/popovers/document_switcher/document_switcher.py:158
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:245
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:256
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:659
 #: setzer/workspace/tab_context_menu.py:83
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:165
@@ -10255,14 +10301,14 @@ msgid "Copy Path"
 msgstr "Copia percorso"
 
 #: setzer/popovers/document_switcher/document_switcher.py:163
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:246
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:257
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:660
 #: setzer/workspace/tab_context_menu.py:84
 msgid "Copy Relative Path"
 msgstr "Copia percorso relativo"
 
 #: setzer/popovers/document_switcher/document_switcher.py:168
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:247
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:258
 #: setzer/workspace/tab_context_menu.py:85
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:158
 msgid "Open Containing Folder"
@@ -11089,121 +11135,121 @@ msgstr "Scegli file"
 msgid "Sidebar width"
 msgstr "Larghezza della barra laterale"
 
-#: setzer/workspace/actions/actions.py:763
-#: setzer/workspace/actions/actions.py:814
+#: setzer/workspace/actions/actions.py:764
+#: setzer/workspace/actions/actions.py:815
 msgid "Create Document From Template"
 msgstr "Crea documento da modello"
 
-#: setzer/workspace/actions/actions.py:764
+#: setzer/workspace/actions/actions.py:765
 msgid "Pick a template from your Templates folder, then choose where to save the new copy"
 msgstr "Scegli un modello dalla cartella Modelli, poi dove salvare la nuova copia"
 
-#: setzer/workspace/actions/actions.py:767
+#: setzer/workspace/actions/actions.py:768
 msgid "Choose Location"
 msgstr "Scegli posizione"
 
-#: setzer/workspace/actions/actions.py:792
+#: setzer/workspace/actions/actions.py:793
 msgid "No Templates Yet"
 msgstr "Nessun modello"
 
-#: setzer/workspace/actions/actions.py:794
+#: setzer/workspace/actions/actions.py:795
 msgid "Templates are ordinary LaTeX files in “{}”. Add a .tex file there — or save one from this app — and it will show up here."
 msgstr "I modelli sono normali file LaTeX in «{}». Aggiungi lì un file .tex — o salvaNE uno da questa applicazione — e comparirà qui."
 
-#: setzer/workspace/actions/actions.py:798
+#: setzer/workspace/actions/actions.py:799
 msgid "Open Templates Folder"
 msgstr "Apri cartella Modelli"
 
-#: setzer/workspace/actions/actions.py:835
+#: setzer/workspace/actions/actions.py:836
 msgid "The selected destination is not a local file"
 msgstr "La destinazione selezionata non è un file locale."
 
-#: setzer/workspace/actions/actions.py:861
+#: setzer/workspace/actions/actions.py:862
 msgid "The active document is saved as a .tex file in your Templates folder"
 msgstr "Il documento attivo viene salvato come file .tex nella cartella Modelli"
 
-#: setzer/workspace/actions/actions.py:883
+#: setzer/workspace/actions/actions.py:884
 msgid "Template saved to {}"
 msgstr "Modello salvato in {}"
 
-#: setzer/workspace/actions/actions.py:948
+#: setzer/workspace/actions/actions.py:952
 msgid "Open a Folder"
 msgstr "Apri una cartella"
 
-#: setzer/workspace/actions/actions.py:963
+#: setzer/workspace/actions/actions.py:967
 msgid "This folder is not a local directory"
 msgstr "Questa cartella non è una directory locale."
 
-#: setzer/workspace/actions/actions.py:967
+#: setzer/workspace/actions/actions.py:971
 msgid "No LaTeX or Typst document was found in this folder"
 msgstr "Nessun documento LaTeX o Typst trovato in questa cartella"
 
-#: setzer/workspace/actions/actions.py:998
+#: setzer/workspace/actions/actions.py:1002
 msgid "Main document"
 msgstr "Documento principale"
 
-#: setzer/workspace/actions/actions.py:1000
+#: setzer/workspace/actions/actions.py:1004
 msgid "Choose the Main Document"
 msgstr "Scegli il documento principale"
 
-#: setzer/workspace/actions/actions.py:1001
+#: setzer/workspace/actions/actions.py:1005
 msgid "This folder contains more than one main document. Choose the document to build and preview."
 msgstr "Questa cartella contiene più di un documento principale. Scegli il documento da compilare e visualizzare."
 
-#: setzer/workspace/actions/actions.py:1140
+#: setzer/workspace/actions/actions.py:1144
 msgid "Clear Recent List?"
 msgstr "Cancellare l'elenco recenti?"
 
-#: setzer/workspace/actions/actions.py:1141
+#: setzer/workspace/actions/actions.py:1145
 msgid "This does not delete the files themselves"
 msgstr "I file stessi non vengono eliminati."
 
-#: setzer/workspace/actions/actions.py:1367
+#: setzer/workspace/actions/actions.py:1371
 msgid "Building the last saved version. Unsaved changes are not included."
 msgstr "Compilazione dell’ultima versione salvata. Le modifiche non salvate non sono incluse."
 
-#: setzer/workspace/actions/actions.py:1395
+#: setzer/workspace/actions/actions.py:1399
 msgid "No PDF yet. Build the document first (F5)."
 msgstr "Ancora nessun PDF. Compila prima il documento (F5)."
 
-#: setzer/workspace/actions/actions.py:1975
+#: setzer/workspace/actions/actions.py:1979
 #, python-brace-format
 msgid "Closed {closed}, {pinned} pinned tab kept"
 msgid_plural "Closed {closed}, {pinned} pinned tabs kept"
 msgstr[0] "Chiusi {closed}, mantenuti {pinned} tab fissati"
 msgstr[1] "Chiusi {closed}, mantenuti {pinned} tab fissati"
 
-#: setzer/workspace/actions/actions.py:1980
+#: setzer/workspace/actions/actions.py:1984
 #, python-brace-format
 msgid "Closed {closed} tab"
 msgid_plural "Closed {closed} tabs"
 msgstr[0] "Chiuso {closed} tab"
 msgstr[1] "Chiusi {closed} tab"
 
-#: setzer/workspace/actions/actions.py:2855
+#: setzer/workspace/actions/actions.py:2859
 msgid "Select text or an image inside the page area"
 msgstr "Seleziona testo o un’immagine nell’area della pagina"
 
-#: setzer/workspace/actions/actions.py:2857
-#: setzer/workspace/actions/actions.py:2864
-#: setzer/workspace/actions/actions.py:2872
-#: setzer/workspace/actions/actions.py:2896
+#: setzer/workspace/actions/actions.py:2861
+#: setzer/workspace/actions/actions.py:2868
+#: setzer/workspace/actions/actions.py:2876
+#: setzer/workspace/actions/actions.py:2900
 msgid "Could not map the PDF selection to source. Build the document first."
 msgstr "Impossibile associare la selezione PDF al codice sorgente. Compila prima il documento."
 
-#: setzer/workspace/actions/actions.py:4071
+#: setzer/workspace/actions/actions.py:4075
 msgid "Could not find “{}” in the PDF"
 msgstr "Impossibile trovare «{}» nel PDF"
 
-#: setzer/workspace/actions/actions.py:4117
+#: setzer/workspace/actions/actions.py:4121
 msgid "Could not render “{}” as an image"
 msgstr "Impossibile convertire «{}» in immagine"
 
-#: setzer/workspace/actions/actions.py:4123
+#: setzer/workspace/actions/actions.py:4127
 msgid "“{}” copied as an image"
 msgstr "«{}» copiato come immagine"
 
-#: setzer/workspace/actions/actions.py:4125
+#: setzer/workspace/actions/actions.py:4129
 msgid "Could not copy “{}” as an image"
 msgstr "Impossibile copiare «{}» come immagine"
 
@@ -11959,37 +12005,49 @@ msgstr "Nessun risultato"
 msgid "Search Document Structure"
 msgstr "Cerca nella struttura del documento"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:42
+#: setzer/workspace/sidebar/document_structure_page/files.py:52
+msgid "Open or save the main LaTeX document of your project first"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:43
 msgid "No Files"
 msgstr "Nessun file"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:43
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:44
 msgid "The main document is always shown. Add \\input{...} or \\include{...} to include other files."
 msgstr "Il documento principale è sempre mostrato. Aggiungi \\input{...} o \\include{...} per includere altri file."
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:82
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:48
+msgid "New File…"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:50
+msgid "Create a File in This Project"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:93
 msgid "Main Document"
 msgstr "Documento principale"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:96
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:107
 msgid "Included Files"
 msgstr "File inclusi"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:108
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:119
 msgid "Bibliographies"
 msgstr "Bibliografie"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:248
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:259
 #: setzer/workspace/tab_context_menu.py:86
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:160
 msgid "Open Terminal"
 msgstr "Apri terminale"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:252
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:263
 msgid "Save Document As…"
 msgstr "Salva documento con nome…"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:253
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:264
 msgid "Set as Root"
 msgstr "Imposta come documento principale"
 
@@ -12526,34 +12584,34 @@ msgstr "Esamina…"
 msgid "Documents you open will appear here for quick access"
 msgstr "I documenti che apri appariranno qui per un accesso rapido."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} è già aperto"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Documento senza nome {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "Area di lavoro non aperta: {count} documento non è stato trovato."
 msgstr[1] "Area di lavoro non aperta: {count} documenti non sono stati trovati."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’area di lavoro non è stata aperta: nessuno dei suoi documenti è stato caricato (i file potrebbero essere stati spostati o eliminati): {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossibile aprire l'area di lavoro: {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossibile salvare lo stato dell'area di lavoro: {error}"

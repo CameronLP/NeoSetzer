@@ -179,6 +179,7 @@ foreach t : [
   ['test_matrix_generator', 'test_matrix_generator.py'],
   ['test_multicursor', 'test_multicursor.py'],
   ['test_narrow_back_buttons', 'test_narrow_back_buttons.py'],
+  ['test_new_project_file', 'test_new_project_file.py'],
   ['test_open_already_open_toast', 'test_open_already_open_toast.py'],
   ['test_open_failure_feedback', 'test_open_failure_feedback.py'],
   ['test_open_terminal', 'test_open_terminal.py'],

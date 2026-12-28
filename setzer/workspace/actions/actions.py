@@ -76,6 +76,7 @@ class Actions(object):
         self.add_action('new-latex-document', self.new_latex_document)
         self.add_action('new-typst-document', self.new_typst_document)
         self.add_action('new-bibtex-document', self.new_bibtex_document)
+        self.add_action('new-project-file', self.new_project_file)
         self.add_action('new-from-file-template', self.new_from_file_template)
         self.add_action('save-document-as-template', self.save_document_as_template)
         self.add_action('new-from-document-wizard', self.new_from_document_wizard)
@@ -884,6 +885,9 @@ Start writing here.
 
         dialog.connect('response', on_response)
         dialog.present(self.main_window)
+
+    def new_project_file(self, action=None, parameter=None):
+        self.workspace.sidebar.files_section.new_file()
 
     def new_bibtex_document(self, action=None, parameter=None):
         main_window = ServiceLocator.get_main_window()

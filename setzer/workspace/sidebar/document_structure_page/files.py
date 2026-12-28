@@ -21,6 +21,8 @@ gi.require_version('Gtk', '4.0')
 
 
 import setzer.workspace.sidebar.document_structure_page.files_viewgtk as files_section_view
+from setzer.dialogs.dialog_locator import DialogLocator
+from setzer.helpers.toast import show as show_toast
 
 
 class FilesSection(object):
@@ -36,6 +38,20 @@ class FilesSection(object):
         self.view = files_section_view.FilesSectionView(self)
 
         self.includes = list()
+
+    def get_main_filename(self):
+        '''The saved LaTeX main document that new files go next to, or None.'''
+        filename = self.data_provider.get_files_main()['filename']
+        if filename is None or not filename.endswith('.tex'):
+            return None
+        return filename
+
+    def new_file(self, *arguments):
+        filename = self.get_main_filename()
+        if filename is None:
+            show_toast(_('Open or save the main LaTeX document of your project first'))
+            return
+        DialogLocator.get_dialog('new_project_file').run(filename)
 
     def on_new_active_document(self, workspace, document=None):
         if not self.view.is_visible():
@@ -81,6 +97,7 @@ class FilesSection(object):
         self.data_provider.workspace.active_document.view.source_view.grab_focus()
 
     def update_items(self, *params):
+        self.view.new_file_button.set_sensitive(self.get_main_filename() is not None)
         # 无文档时不能进入 populate：主文档条目没有可回退的 displayname，
         # doc.get_displayname() 会抛 AttributeError。直接清空列表并交给
         # Adw.Sidebar 的 placeholder 显示空状态。

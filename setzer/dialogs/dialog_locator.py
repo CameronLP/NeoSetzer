@@ -32,6 +32,7 @@ from setzer.dialogs.bibliography_manager.bibliography_manager import Bibliograph
 from setzer.dialogs.include_latex_file.include_latex_file import IncludeLaTeXFile
 from setzer.dialogs.interpreter_missing.interpreter_missing import InterpreterMissingDialog
 from setzer.dialogs.keyboard_shortcuts.keyboard_shortcuts import KeyboardShortcutsDialog
+from setzer.dialogs.new_project_file.new_project_file import NewProjectFileDialog
 from setzer.dialogs.open_document.open_document import OpenDocumentDialog
 from setzer.dialogs.go_to_line.go_to_line import GoToLineDialog
 from setzer.dialogs.open_session.open_session import OpenSessionDialog
@@ -71,6 +72,7 @@ class DialogLocator():
         dialogs['bibliography_manager'] = BibliographyManagerDialog(main_window, workspace)
         dialogs['include_latex_file'] = IncludeLaTeXFile(main_window)
         dialogs['keyboard_shortcuts'] = KeyboardShortcutsDialog(main_window)
+        dialogs['new_project_file'] = NewProjectFileDialog(main_window, workspace)
         dialogs['open_document'] = OpenDocumentDialog(main_window, workspace)
         dialogs['go_to_line'] = GoToLineDialog(main_window)
         dialogs['open_session'] = OpenSessionDialog(main_window, workspace)
