@@ -538,18 +538,17 @@ class GitSection(object):
 
         # 推送只在「配了远程 + 有东西可推」时可用：本地领先远程，或还没建立
         # upstream（首次推送会自动 --set-upstream）。纯本地项目或已有 upstream
-        # 且不领先 → 灰掉并说明原因，避免点了只得到 "Everything up-to-date"。
+        # 且不领先 → 不显示，避免点了只得到 "Everything up-to-date"。
         has_remote = bool(state['remotes'])
         has_upstream = state['upstream'] is not None
         remote_busy = (self._remote_inflight is not None
                        or self._index_write_busy() or self._commit_inflight)
-        self.view.button_push.set_sensitive(
-            has_remote and bool(state['branch']) and not self._commit_inflight
-            and not remote_busy
-            and (bool(state['ahead']) or not has_upstream))
-        self.view.button_push.set_tooltip_text(
-            _('Push Commits to the Remote') if has_remote
-            else _('No remote repository is set up for this project'))
+        # Both buttons are only there when they can be of use.
+        can_push = (has_remote and bool(state['branch'])
+                    and (bool(state['ahead']) or not has_upstream))
+        self.view.button_push.set_visible(can_push)
+        self.view.button_push.set_sensitive(can_push and not remote_busy)
+        self.view.button_pull.set_visible(has_remote or has_upstream)
 
         # 拉取需要 upstream：没有它 git pull 只会吐 "no tracking information"。
         # 先把按钮灰掉，并指向「先推送一次」这条唯一出路。
@@ -561,6 +560,9 @@ class GitSection(object):
 
         # 改动文件行（勾选状态跨刷新保留，新文件按 untracked 默认值）。
         self._populate_changes(state['changed_files'])
+        # Nothing to commit: no message box, unless a message was begun.
+        self.view.set_commit_area_visible(
+            bool(self._all_changed_paths()) or bool(self._current_message()))
         self._update_commit_sensitivity()
 
         # 线性历史（Commits 档，切换档位时内容已就绪）。

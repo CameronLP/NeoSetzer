@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:34+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -417,8 +417,8 @@ msgstr "此系統不支援內嵌終端"
 #: setzer/ai_fix/agent_session.py:213 setzer/ai_fix/annotation_sender.py:474
 #: setzer/workspace/build_log/build_log_controller.py:488
 #: setzer/workspace/headerbar/headerbar.py:474
-#: setzer/workspace/sidebar/git/git_section.py:852
-#: setzer/workspace/sidebar/git/git_section.py:1044
+#: setzer/workspace/sidebar/git/git_section.py:854
+#: setzer/workspace/sidebar/git/git_section.py:1046
 msgid "No agent tool configured. Add one in Preferences → General → AI Settings."
 msgstr "未設定 Agent 工具。請在偏好設定 → 一般 → AI 設定中新增。"
 
@@ -509,12 +509,12 @@ msgstr "Agent 工具已變更"
 #: setzer/workspace/actions/actions.py:1142
 #: setzer/workspace/sidebar/document_structure_page/structure.py:509
 #: setzer/workspace/sidebar/document_structure_page/structure.py:676
-#: setzer/workspace/sidebar/git/git_section.py:963
-#: setzer/workspace/sidebar/git/git_section.py:1683
-#: setzer/workspace/sidebar/git/git_section.py:1809
-#: setzer/workspace/sidebar/git/git_section.py:1882
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:486
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:488
+#: setzer/workspace/sidebar/git/git_section.py:965
+#: setzer/workspace/sidebar/git/git_section.py:1685
+#: setzer/workspace/sidebar/git/git_section.py:1811
+#: setzer/workspace/sidebar/git/git_section.py:1884
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:491
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:493
 msgid "Cancel"
 msgstr "取消(_C)"
 
@@ -648,7 +648,7 @@ msgstr "AI 代理已停用。請在偏好設定 → 一般 → AI 設定中啟�
 
 #: setzer/ai_fix/annotation_sender.py:461
 #: setzer/workspace/build_log/build_log_controller.py:590
-#: setzer/workspace/sidebar/git/git_section.py:1090
+#: setzer/workspace/sidebar/git/git_section.py:1092
 msgid "Added to trusted projects"
 msgstr "已加入受信任專案"
 
@@ -2226,7 +2226,7 @@ msgstr "Git"
 
 #: setzer/command_palette/catalog.py:176
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:322
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:174
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:173
 msgid "Refresh Git Status"
 msgstr "重新整理 Git 狀態"
 
@@ -2844,7 +2844,7 @@ msgstr "無法載入參考文獻"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重試"
 
@@ -2921,7 +2921,7 @@ msgstr "繼續編輯"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:2237
 #: setzer/dialogs/close_confirmation/close_confirmation.py:60
 #: setzer/dialogs/preferences/pages/page_snippets.py:821
-#: setzer/workspace/sidebar/git/git_section.py:1684
+#: setzer/workspace/sidebar/git/git_section.py:1686
 msgid "Discard"
 msgstr "丟棄"
 
@@ -3137,8 +3137,8 @@ msgstr ""
 "您可以開啟建置紀錄查看詳細資訊、複製錯誤訊息，或在網路上搜尋解決方案。"
 
 #: setzer/dialogs/building_failed/building_failed.py:56
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:331
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:332
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:333
 msgid "Copy Error"
 msgstr "複製錯誤"
 
@@ -3152,7 +3152,7 @@ msgid "Go to Preferences"
 msgstr "前往偏好設定(_G)"
 
 #: setzer/dialogs/building_failed/building_failed.py:70
-#: setzer/workspace/sidebar/git/git_section.py:2018
+#: setzer/workspace/sidebar/git/git_section.py:2020
 msgid "Error message copied to clipboard"
 msgstr "錯誤訊息已複製到剪貼簿"
 
@@ -9796,7 +9796,7 @@ msgid "Replacement History"
 msgstr "取代紀錄"
 
 #: setzer/document/search/search_viewgtk.py:301
-#: setzer/workspace/sidebar/git/git_section.py:964
+#: setzer/workspace/sidebar/git/git_section.py:966
 msgid "Replace"
 msgstr "取代"
 
@@ -10231,7 +10231,7 @@ msgstr "選取"
 
 #: setzer/popovers/document_switcher/document_switcher.py:158
 #: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:245
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:659
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:664
 #: setzer/workspace/tab_context_menu.py:83
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:165
 msgid "Copy Path"
@@ -10239,7 +10239,7 @@ msgstr "複製路徑"
 
 #: setzer/popovers/document_switcher/document_switcher.py:163
 #: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:246
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:660
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:665
 #: setzer/workspace/tab_context_menu.py:84
 msgid "Copy Relative Path"
 msgstr "複製相對路徑"
@@ -11015,8 +11015,8 @@ msgid "Unstaging files failed"
 msgstr "取消暫存檔案失敗"
 
 #: setzer/vcs/git_repository.py:960 setzer/vcs/git_repository.py:979
-#: setzer/workspace/sidebar/git/git_section.py:786
-#: setzer/workspace/sidebar/git/git_section.py:1115
+#: setzer/workspace/sidebar/git/git_section.py:788
+#: setzer/workspace/sidebar/git/git_section.py:1117
 msgid "Commit failed"
 msgstr "提交失敗"
 
@@ -12088,6 +12088,14 @@ msgstr "此檔案沒有變更"
 msgid "Diff truncated: too many lines to display"
 msgstr "差異已截斷：行數過多，無法全部顯示"
 
+#: setzer/workspace/sidebar/git/git_page_viewgtk.py:82
+msgid "Changes"
+msgstr ""
+
+#: setzer/workspace/sidebar/git/git_page_viewgtk.py:83
+msgid "Commits"
+msgstr ""
+
 #: setzer/workspace/sidebar/git/git_section.py:497
 msgid "The git executable was not found in PATH"
 msgstr "在 PATH 中找不到 git 執行檔"
@@ -12104,69 +12112,59 @@ msgstr "（尚無提交）"
 msgid "synced"
 msgstr "已同步"
 
-#: setzer/workspace/sidebar/git/git_section.py:551
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:193
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:195
-msgid "Push Commits to the Remote"
-msgstr "將提交推送到遠端"
-
-#: setzer/workspace/sidebar/git/git_section.py:552
-msgid "No remote repository is set up for this project"
-msgstr "此專案沒有設定遠端倉庫"
-
-#: setzer/workspace/sidebar/git/git_section.py:558
+#: setzer/workspace/sidebar/git/git_section.py:557
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:184
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:187
 msgid "Update this branch from the remote (fast-forward only)"
 msgstr "從遠端更新此分支（僅限快進）"
 
-#: setzer/workspace/sidebar/git/git_section.py:560
+#: setzer/workspace/sidebar/git/git_section.py:559
 msgid "Push this branch once to set its upstream, then you can pull"
 msgstr "先推送一次以設定此分支的上游，之後即可拉取"
 
-#: setzer/workspace/sidebar/git/git_section.py:856
+#: setzer/workspace/sidebar/git/git_section.py:858
 #, python-brace-format
 msgid "{tool} cannot generate commit messages. Choose another tool or set a message template in Preferences → General → AI Settings."
 msgstr "{tool} 無法產生提交訊息。請換一個工具，或在「偏好設定 → 一般 → AI 設定」中設定訊息範本。"
 
-#: setzer/workspace/sidebar/git/git_section.py:872
+#: setzer/workspace/sidebar/git/git_section.py:874
 msgid "Could not save the open documents"
 msgstr "無法儲存開啟的文件"
 
-#: setzer/workspace/sidebar/git/git_section.py:942
-#: setzer/workspace/sidebar/git/git_section.py:949
+#: setzer/workspace/sidebar/git/git_section.py:944
+#: setzer/workspace/sidebar/git/git_section.py:951
 msgid "Could not generate a commit message"
 msgstr "無法產生提交訊息"
 
-#: setzer/workspace/sidebar/git/git_section.py:961
+#: setzer/workspace/sidebar/git/git_section.py:963
 msgid "Replace Commit Message?"
 msgstr "取代提交訊息？"
 
-#: setzer/workspace/sidebar/git/git_section.py:962
+#: setzer/workspace/sidebar/git/git_section.py:964
 msgid "The message currently in the box will be replaced."
 msgstr "輸入框中目前的訊息將被取代。"
 
-#: setzer/workspace/sidebar/git/git_section.py:1152
-#: setzer/workspace/sidebar/git/git_section.py:1165
+#: setzer/workspace/sidebar/git/git_section.py:1154
+#: setzer/workspace/sidebar/git/git_section.py:1167
 msgid "AI is committing in the background…"
 msgstr "AI 正在背景下提交…"
 
-#: setzer/workspace/sidebar/git/git_section.py:1153
+#: setzer/workspace/sidebar/git/git_section.py:1155
 msgid "Show"
 msgstr "顯示"
 
-#: setzer/workspace/sidebar/git/git_section.py:1485
-#: setzer/workspace/sidebar/git/git_section.py:1500
-#: setzer/workspace/sidebar/git/git_section.py:1507
+#: setzer/workspace/sidebar/git/git_section.py:1487
+#: setzer/workspace/sidebar/git/git_section.py:1502
+#: setzer/workspace/sidebar/git/git_section.py:1509
 msgid "Could not render a PDF diff — showing the text diff instead"
 msgstr "無法產生 PDF diff——改為顯示文字 diff"
 
-#: setzer/workspace/sidebar/git/git_section.py:1676
+#: setzer/workspace/sidebar/git/git_section.py:1678
 #, python-format
 msgid "Discard Changes in %s?"
 msgstr "丟棄 %s 中的變更？"
 
-#: setzer/workspace/sidebar/git/git_section.py:1678
+#: setzer/workspace/sidebar/git/git_section.py:1680
 #, python-format
 msgid ""
 "%s\n"
@@ -12177,7 +12175,7 @@ msgstr ""
 "\n"
 "該未追蹤檔案將被永久刪除。"
 
-#: setzer/workspace/sidebar/git/git_section.py:1681
+#: setzer/workspace/sidebar/git/git_section.py:1683
 #, python-format
 msgid ""
 "%s\n"
@@ -12188,15 +12186,15 @@ msgstr ""
 "\n"
 "該檔案中所有未提交的變更將遺失。"
 
-#: setzer/workspace/sidebar/git/git_section.py:1748
+#: setzer/workspace/sidebar/git/git_section.py:1750
 msgid "Changes discarded"
 msgstr "已丟棄變更"
 
-#: setzer/workspace/sidebar/git/git_section.py:1807
+#: setzer/workspace/sidebar/git/git_section.py:1809
 msgid "Initialize Git Repository?"
 msgstr "初始化 Git 倉庫？"
 
-#: setzer/workspace/sidebar/git/git_section.py:1808
+#: setzer/workspace/sidebar/git/git_section.py:1810
 #, python-format
 msgid ""
 "A new repository will be created in:\n"
@@ -12207,15 +12205,15 @@ msgstr ""
 "\n"
 "%s"
 
-#: setzer/workspace/sidebar/git/git_section.py:1810
+#: setzer/workspace/sidebar/git/git_section.py:1812
 msgid "Initialize"
 msgstr "初始化"
 
-#: setzer/workspace/sidebar/git/git_section.py:1878
+#: setzer/workspace/sidebar/git/git_section.py:1880
 msgid "Trust This Repository?"
 msgstr "信任此儲存庫？"
 
-#: setzer/workspace/sidebar/git/git_section.py:1879
+#: setzer/workspace/sidebar/git/git_section.py:1881
 #, python-format
 msgid ""
 "Stage, discard, commit, pull and push run git commands in this repository, which may execute its hooks and file filters:\n"
@@ -12226,15 +12224,15 @@ msgstr ""
 "\n"
 "%s"
 
-#: setzer/workspace/sidebar/git/git_section.py:1883
+#: setzer/workspace/sidebar/git/git_section.py:1885
 msgid "Trust and Continue"
 msgstr "信任並繼續"
 
-#: setzer/workspace/sidebar/git/git_section.py:1940
+#: setzer/workspace/sidebar/git/git_section.py:1942
 msgid "Working tree has uncommitted changes. Commit them first, or use a terminal to stash."
 msgstr "工作區有未提交的變更。請先提交，或在終端機中用 git stash 暫存。"
 
-#: setzer/workspace/sidebar/git/git_section.py:1983
+#: setzer/workspace/sidebar/git/git_section.py:1985
 msgid "Nothing to push: this branch has no commits yet"
 msgstr "沒有可推送的內容：此分支還沒有提交"
 
@@ -12278,104 +12276,109 @@ msgstr "開啟已儲存的文件以查看其 Git 狀態"
 msgid "Git Unavailable"
 msgstr "Git 無法使用"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:212
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:194
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:196
+msgid "Push Commits to the Remote"
+msgstr "將提交推送到遠端"
+
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:213
 msgid "Commit message"
 msgstr "提交訊息"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:237
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:242
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:238
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:243
 msgid "Generating commit message…"
 msgstr "正在產生提交訊息…"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:262
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:263
 msgid "Commit"
 msgstr "提交"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:267
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:268
 #, python-brace-format
 msgid "Commit the Checked Files ({shortcut})"
 msgstr "提交勾選的檔案（{shortcut}）"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:278
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:286
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:493
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:496
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:279
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:287
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:498
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:501
 msgid "Generate Commit Message With AI"
 msgstr "用 AI 產生提交訊息"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:279
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:280
 msgid "More AI Actions"
 msgstr "更多 AI 操作"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:282
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:283
 msgid "Commit the Checked Files With AI"
 msgstr "用 AI 提交勾選的檔案"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:369
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:370
 msgid "Working Tree Clean"
 msgstr "工作區乾淨"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:401
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:402
 msgid "No Commits Yet"
 msgstr "還沒有提交"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:402
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:403
 msgid "Commit your changes to start building history"
 msgstr "提交變更以開始累積歷史記錄"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:411
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:412
 msgid "Not a Git Repository"
 msgstr "不是 Git 倉庫"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:412
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:413
 msgid "Track changes and history for this folder with Git"
 msgstr "用 Git 記錄此資料夾的變更與歷史"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:414
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:415
 msgid "Initialize Repository"
 msgstr "初始化倉庫"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:561
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:566
 #, python-brace-format
 msgid "Unstage {filename}"
 msgstr "取消暫存 {filename}"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:562
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:567
 #, python-brace-format
 msgid "Stage {filename}"
 msgstr "暫存 {filename}"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:589
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:591
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:594
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:596
 msgid "View File"
 msgstr "檢視檔案"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:598
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:600
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:603
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:605
 msgid "Discard Changes in This File"
 msgstr "丟棄此檔案中的變更"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:650
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:655
 msgid "Open in Editor"
 msgstr "在編輯器中開啟"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:651
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:656
 msgid "View Changes"
 msgstr "檢視變更"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:655
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:660
 msgid "Staged"
 msgstr "已暫存"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:662
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:667
 msgid "Show in File Manager"
 msgstr "在檔案管理員中顯示"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:667
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:672
 msgid "Discard Changes…"
 msgstr "捨棄變更…"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:726
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:731
 msgid "(no commit message)"
 msgstr "（無提交訊息）"
 
@@ -12501,33 +12504,33 @@ msgstr "檢視…"
 msgid "Documents you open will appear here for quick access"
 msgstr "您開啟的文件會顯示在此處以便快速存取"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已經開啟"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文件 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未開啟工作區：{count} 個文件找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未開啟工作區：其文件皆無法載入（檔案可能已被移動或刪除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "無法開啟工作區：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "無法儲存工作區狀態：{error}"

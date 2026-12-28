@@ -139,6 +139,7 @@ foreach t : [
   ['test_git_file_context_menu', 'test_git_file_context_menu.py'],
   ['test_git_generating_ui', 'test_git_generating_ui.py'],
   ['test_git_pdf_diff_wiring', 'test_git_pdf_diff_wiring.py'],
+  ['test_git_page_layout', 'test_git_page_layout.py'],
   ['test_git_refresh', 'test_git_refresh.py'],
   ['test_git_repository', 'test_git_repository.py'],
   ['test_git_sidebar_scroll', 'test_git_sidebar_scroll.py'],

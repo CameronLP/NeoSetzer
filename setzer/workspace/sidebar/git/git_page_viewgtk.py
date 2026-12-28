@@ -20,9 +20,9 @@
 Git 从 Document Structure 页的一个分区升级为独立面板页。内容直接复用
 GitSectionView（repository / init / no-document / unavailable 四态）。
 
-工具栏左上角是 Git 页内部的 Changes/Commits 文字档位（Adw.ToggleGroup，
-驱动 GitSectionView.set_repo_view）——与 VSCode Source Control 的差异点：
-两块内容不同屏展现，一次只看一个。右侧仍是与其他页互为镜像的面板切换器。
+第二行是 Git 页内部的 Changes/Commits 文字档位（Adw.ToggleGroup，驱动
+GitSectionView.set_repo_view）——与 VSCode Source Control 的差异点：两块
+内容不同屏展现，一次只看一个。第一行右侧仍是与其他页互为镜像的面板切换器。
 
 内容不用 Adw.PreferencesPage + PreferencesGroup 包裹：那条链路上 expand
 标记不会传给分组内容，页内剩余高度到不了 GitSectionView，空状态只会顶在
@@ -47,16 +47,7 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw
 from setzer.app.ui_zoom import UIZoomManager
 
-from setzer.helpers import a11y
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
-
-# Git 页内部档位：(档位名, 图标, tooltip)。纯视图层状态，控制器只管填充两个内容页。
-# 图标为应用自带（用户提供）：boolean = 改动勾选、commit = 提交历史。
-GIT_VIEW_OPTIONS = (
-    ('changes', 'boolean-symbolic', 'Changes'),
-    ('commits', 'commit-symbolic', 'Commits'),
-)
-
 
 class GitPageView(Gtk.Box):
 
@@ -70,23 +61,6 @@ class GitPageView(Gtk.Box):
         self.toolbar.add_css_class('sidebar-toolbar')
         self.toolbar.set_valign(Gtk.Align.START)
 
-        # 左：Git 页内部 Changes/Commits 图标档位（VSCode 式分组切换，
-        # 但不同屏展现）。用 libadwaita 内置的 .round 变体：整组为全圆角
-        # 胶囊底槽、选中档为圆角矩形高亮，与右侧面板切换器的常规分段控件
-        # 形成区分。名称由 tooltip 展示。
-        self.view_toggle = Adw.ToggleGroup()
-        self.view_toggle.add_css_class('round')
-        self.view_toggle.set_valign(Gtk.Align.CENTER)
-        self.view_toggle.set_homogeneous(True)
-        for name, icon_name, label in GIT_VIEW_OPTIONS:
-            self.view_toggle.add(Adw.Toggle(name=name, icon_name=icon_name,
-                                            tooltip=_(label)))
-        # Adw.Toggle 是 model，无障碍名落在 ToggleGroup 内部的按钮子件上。
-        a11y.label_toggle_group(self.view_toggle)
-        self.view_toggle.set_active_name('changes')
-        self.view_toggle.connect('notify::active', self.on_view_toggle)
-        self.toolbar.append(self.view_toggle)
-
         # 右：与其他页互为镜像的面板切换器（sidebar_viewgtk 统一同步）。
         self.switch_group = build_panel_switch_group()
         self.switch_group.set_halign(Gtk.Align.END)
@@ -99,6 +73,26 @@ class GitPageView(Gtk.Box):
         self.toolbar_handle = Gtk.WindowHandle()
         self.toolbar_handle.set_child(self.toolbar)
         self.append(self.toolbar_handle)
+
+        # Second row: Changes / Commits by name, like the views of the
+        # Document page. Only a repository has them.
+        self.view_toggle = Adw.ToggleGroup()
+        self.view_toggle.set_homogeneous(True)
+        self.view_toggle.set_hexpand(True)
+        self.view_toggle.add(Adw.Toggle(name='changes', label=_('Changes')))
+        self.view_toggle.add(Adw.Toggle(name='commits', label=_('Commits')))
+        self.view_toggle.set_active_name('changes')
+        self.view_toggle.connect('notify::active', self.on_view_toggle)
+        self.subview_toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.subview_toolbar.add_css_class('sidebar-toolbar')
+        self.subview_toolbar.add_css_class('subview-row')
+        self.subview_toolbar.append(self.view_toggle)
+        self.subview_toolbar_handle = Gtk.WindowHandle()
+        self.subview_toolbar_handle.set_child(self.subview_toolbar)
+        self.append(self.subview_toolbar_handle)
+        content.content_stack.connect(
+            'notify::visible-child-name', self._sync_view_toggle_visibility)
+        self._sync_view_toggle_visibility()
 
         # ---- 内容：GitSectionView（vexpand 链路见模块 docstring）----
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -116,3 +110,7 @@ class GitPageView(Gtk.Box):
         name = group.get_active_name()
         if name is not None:
             self.content.set_repo_view(name)
+
+    def _sync_view_toggle_visibility(self, stack=None, pspec=None):
+        self.subview_toolbar_handle.set_visible(
+            self.content.content_stack.get_visible_child_name() == 'repository')
