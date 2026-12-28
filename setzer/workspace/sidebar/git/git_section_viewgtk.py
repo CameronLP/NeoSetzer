@@ -377,13 +377,11 @@ class GitSectionView(Gtk.Box):
         self.commits_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=UIZoomManager.scale_px(6))
         self.commits_box.add_css_class('git-section-box')
 
+        # GitPageView shows it below the toolbar, like the search of other pages.
         self.history_search = SearchEntry()
-        self.history_search.set_placeholder_text(_('Search Commits'))
+        self.history_search.set_hexpand(True)
         self.history_search.set_tooltip_text(
             _('Search by message, author, file name or commit ID'))
-        self.history_search.connect(
-            'stop-search', lambda entry: entry.set_text(''))
-        self.commits_box.append(self.history_search)
 
         self.history_list = Gtk.ListBox()
         self.history_list.set_selection_mode(Gtk.SelectionMode.NONE)
@@ -733,7 +731,6 @@ class GitSectionView(Gtk.Box):
         self.history_scroller.set_visible(has_commits)
         self.history_empty.set_visible(not has_commits and not searching)
         self.history_no_results.set_visible(not has_commits and searching)
-        self.history_search.set_visible(has_commits or searching)
         if not has_commits:
             return
         for commit in commits:

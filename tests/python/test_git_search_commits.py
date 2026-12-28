@@ -24,6 +24,7 @@ gtk_ready = Gtk.init_check() and Gdk.Display.get_default() is not None
 
 if gtk_ready:
     from setzer.workspace.sidebar.git import git_section
+    from setzer.workspace.sidebar.git.git_page_viewgtk import GitPageView
     from setzer.workspace.sidebar.git.git_section_viewgtk import GitSectionView
 
 
@@ -128,19 +129,34 @@ class SearchViewTest(unittest.TestCase):
         self.assertEqual(self.titles(), ['Latest'])
         self.assertFalse(view.history_no_results.get_visible())
 
-    def test_no_results_keeps_the_search_field(self):
+    def test_no_results(self):
         view = self.section.view
         self.type('zzz')
         self.requests[0][1]([])
         self.assertTrue(view.history_no_results.get_visible())
         self.assertFalse(view.history_empty.get_visible())
-        self.assertTrue(view.history_search.get_visible())
 
-    def test_empty_repository_has_no_search_field(self):
-        self.section.repo.state['history'] = []
-        self.type('')
-        self.assertFalse(self.section.view.history_search.get_visible())
-        self.assertTrue(self.section.view.history_empty.get_visible())
+    def test_search_button_is_in_the_corner_and_opens_commits(self):
+        view = self.section.view
+        page = GitPageView(view)
+        self.assertIs(page.toolbar.get_first_child(), page.search_button)
+        page.search_button.set_active(True)
+        self.assertTrue(page.search_revealer.get_reveal_child())
+        self.assertEqual(view.repo_view_stack.get_visible_child_name(), 'commits')
+        view.history_search.set_text('old')
+        page.view_toggle.set_active_name('changes')
+        self.assertFalse(page.search_revealer.get_reveal_child())
+        self.assertEqual(view.history_search.get_text(), '')
+
+    def test_search_closes_with_escape_and_without_repository(self):
+        page = GitPageView(self.section.view)
+        page.search_button.set_active(True)
+        self.section.view.history_search.emit('stop-search')
+        self.assertFalse(page.search_button.get_active())
+        page.search_button.set_active(True)
+        self.section.view.show_init()
+        self.assertFalse(page.search_button.get_visible())
+        self.assertFalse(page.search_revealer.get_reveal_child())
 
 
 if __name__ == '__main__':

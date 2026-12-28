@@ -45,6 +45,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw
+from setzer.helpers import animation_prefs
 from setzer.app.ui_zoom import UIZoomManager
 
 from setzer.helpers import a11y
@@ -100,6 +101,29 @@ class GitPageView(Gtk.Box):
         self.toolbar_handle.set_child(self.toolbar)
         self.append(self.toolbar_handle)
 
+        # Search in the commits, in the corner and below the toolbar like the
+        # search of the other pages.
+        self.search_button = Gtk.ToggleButton()
+        self.search_button.set_icon_name('edit-find-symbolic')
+        self.search_button.add_css_class('flat')
+        self.search_button.set_tooltip_text(_('Search Commits'))
+        self.search_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [_('Search Commits')])
+        self.toolbar.prepend(self.search_button)
+        search_box = Gtk.Box()
+        search_box.add_css_class('sidebar-search-bar')
+        search_box.append(content.history_search)
+        self.search_revealer = Gtk.Revealer()
+        animation_prefs.set_transition(
+            self.search_revealer, Gtk.RevealerTransitionType.SLIDE_DOWN, 250)
+        self.search_revealer.set_child(search_box)
+        self.append(self.search_revealer)
+        self.search_button.connect('toggled', self.on_search_button_toggled)
+        content.history_search.connect('stop-search', self.on_search_stopped)
+        content.content_stack.connect(
+            'notify::visible-child-name', self._sync_search_visibility)
+        self._sync_search_visibility()
+
         # ---- 内容：GitSectionView（vexpand 链路见模块 docstring）----
         content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         content_box.set_vexpand(True)
@@ -116,3 +140,23 @@ class GitPageView(Gtk.Box):
         name = group.get_active_name()
         if name is not None:
             self.content.set_repo_view(name)
+        if name != 'commits':
+            self.search_button.set_active(False)
+
+    def on_search_button_toggled(self, button):
+        active = button.get_active()
+        self.content.history_search.set_text('')
+        self.search_revealer.set_reveal_child(active)
+        if active:
+            self.view_toggle.set_active_name('commits')
+            self.content.history_search.grab_focus()
+
+    def on_search_stopped(self, entry):
+        self.search_button.set_active(False)
+
+    def _sync_search_visibility(self, stack=None, pspec=None):
+        has_repository = (
+            self.content.content_stack.get_visible_child_name() == 'repository')
+        self.search_button.set_visible(has_repository)
+        if not has_repository:
+            self.search_button.set_active(False)

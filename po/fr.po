@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 16:27+0100\n"
+"POT-Creation-Date: 2026-12-28 16:36+0100\n"
 "PO-Revision-Date: 2026-09-26 22:17+0800\n"
 "Last-Translator: NeoSetzer French translation contributors\n"
 "Language-Team: French <https://github.com/Sam-Fic/NeoSetzer>\n"
@@ -508,8 +508,8 @@ msgstr "Outil Agent modifié"
 #: setzer/workspace/sidebar/git/git_section.py:1712
 #: setzer/workspace/sidebar/git/git_section.py:1838
 #: setzer/workspace/sidebar/git/git_section.py:1911
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:500
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:502
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:504
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -10242,7 +10242,7 @@ msgstr "Transformer la sélection"
 
 #: setzer/popovers/document_switcher/document_switcher.py:158
 #: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:245
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:675
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:673
 #: setzer/workspace/tab_context_menu.py:83
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:165
 msgid "Copy Path"
@@ -10250,7 +10250,7 @@ msgstr "Copier le chemin"
 
 #: setzer/popovers/document_switcher/document_switcher.py:163
 #: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:246
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:676
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:674
 #: setzer/workspace/tab_context_menu.py:84
 msgid "Copy Relative Path"
 msgstr "Copier le chemin relatif"
@@ -11944,7 +11944,7 @@ msgstr "Ouvrez un document pour voir sa structure."
 
 #: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:173
 #: setzer/workspace/sidebar/document_structure_page/sidebar_list_viewgtk.py:147
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:418
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:416
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:125
 msgid "No Results"
 msgstr "Aucun résultat"
@@ -12107,6 +12107,11 @@ msgstr "Aucune modification dans ce fichier."
 #: setzer/workspace/sidebar/git/diff_dialog.py:474
 msgid "Diff truncated: too many lines to display"
 msgstr "Diff tronqué : trop de lignes à afficher."
+
+#: setzer/workspace/sidebar/git/git_page_viewgtk.py:109
+#: setzer/workspace/sidebar/git/git_page_viewgtk.py:111
+msgid "Search Commits"
+msgstr ""
 
 #: setzer/workspace/sidebar/git/git_section.py:504
 msgid "The git executable was not found in PATH"
@@ -12318,8 +12323,8 @@ msgstr "Valider les fichiers cochés ({shortcut})"
 
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:279
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:287
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:509
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:512
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:507
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:510
 msgid "Generate Commit Message With AI"
 msgstr "Générer le message de commit avec l'IA"
 
@@ -12335,75 +12340,71 @@ msgstr "Commiter avec l’IA les fichiers cochés"
 msgid "Working Tree Clean"
 msgstr "Arbre de travail propre"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:381
-msgid "Search Commits"
-msgstr ""
-
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:383
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:384
 msgid "Search by message, author, file name or commit ID"
 msgstr ""
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:410
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:408
 msgid "No Commits Yet"
 msgstr "Aucun commit pour l'instant"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:411
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:409
 msgid "Commit your changes to start building history"
 msgstr "Validez vos modifications pour commencer à construire l'historique."
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:427
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:425
 msgid "Not a Git Repository"
 msgstr "Pas un dépôt Git"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:428
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:426
 msgid "Track changes and history for this folder with Git"
 msgstr "Suivez les modifications et l'historique de ce dossier avec Git."
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:430
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:428
 msgid "Initialize Repository"
 msgstr "Initialiser le dépôt"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:577
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:575
 #, python-brace-format
 msgid "Unstage {filename}"
 msgstr "Désindexer {filename}"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:578
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:576
 #, python-brace-format
 msgid "Stage {filename}"
 msgstr "Indexer {filename}"
 
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:603
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:605
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:607
 msgid "View File"
 msgstr "Afficher le fichier"
 
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:612
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:614
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:616
 msgid "Discard Changes in This File"
 msgstr "Ignorer les modifications de ce fichier"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:666
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:664
 msgid "Open in Editor"
 msgstr "Ouvrir dans l’éditeur"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:667
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:665
 msgid "View Changes"
 msgstr "Voir les modifications"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:671
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:669
 msgid "Staged"
 msgstr "Indexé"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:678
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:676
 msgid "Show in File Manager"
 msgstr "Afficher dans le gestionnaire de fichiers"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:683
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:681
 msgid "Discard Changes…"
 msgstr "Annuler les modifications…"
 
-#: setzer/workspace/sidebar/git/git_section_viewgtk.py:744
+#: setzer/workspace/sidebar/git/git_section_viewgtk.py:741
 msgid "(no commit message)"
 msgstr "(aucun message de commit)"
 
