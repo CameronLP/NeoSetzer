@@ -26,6 +26,7 @@ from setzer.dialogs.close_confirmation.close_confirmation import CloseConfirmati
 from setzer.dialogs.document_changed_on_disk.document_changed_on_disk import DocumentChangedOnDiskDialog
 from setzer.dialogs.document_deleted_on_disk.document_deleted_on_disk import DocumentDeletedOnDiskDialog
 from setzer.dialogs.document_properties.document_properties import DocumentPropertiesDialog
+from setzer.dialogs.document_stats.document_stats import DocumentStatsDialog
 from setzer.dialogs.document_wizard.document_wizard import DocumentWizard
 from setzer.dialogs.include_bibtex_file.include_bibtex_file import IncludeBibTeXFile
 from setzer.dialogs.bibliography_manager.bibliography_manager import BibliographyManagerDialog
@@ -66,6 +67,7 @@ class DialogLocator():
         dialogs['document_changed_on_disk'] = DocumentChangedOnDiskDialog(main_window)
         dialogs['document_deleted_on_disk'] = DocumentDeletedOnDiskDialog(main_window)
         dialogs['document_properties'] = DocumentPropertiesDialog(main_window)
+        dialogs['document_stats'] = DocumentStatsDialog(main_window, workspace)
         dialogs['document_wizard'] = DocumentWizard(main_window)
         dialogs['include_bibtex_file'] = IncludeBibTeXFile(main_window)
         dialogs['bibliography_manager'] = BibliographyManagerDialog(main_window, workspace)

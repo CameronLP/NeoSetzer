@@ -317,6 +317,7 @@ class Actions(object):
 
         self.add_action('show-preferences-dialog', self.show_preferences_dialog)
         self.add_action('show-document-properties', self.show_document_properties)
+        self.add_action('show-document-stats', self.show_document_stats)
         # 换行符统一入口：混合换行符的文件此前会在保存时被按"见过一次 CRLF"
         # 整篇改写而毫无提示。这两个动作把选择权交回用户（命令面板可见，
         # 不进快捷键表——不是高频操作）。
@@ -540,6 +541,7 @@ class Actions(object):
         # 欢迎页（无任何文档）模式下必须灰显：两者回调原本只是静默 return，
         # 菜单可点却毫无反应，属于误导。
         self.actions['show-document-properties'].set_enabled(document_active)
+        self.actions['show-document-stats'].set_enabled(document_active_is_latex)
         self.actions['convert-line-ending-lf'].set_enabled(document_active)
         self.actions['convert-line-ending-crlf'].set_enabled(document_active)
         # 导言区助手依赖已保存的 LaTeX 文档（未保存的 untitled 文档没有磁盘
@@ -3839,6 +3841,12 @@ Start writing here.
 
     def show_preferences_dialog(self, action=None, parameter=''):
         DialogLocator.get_dialog('preferences').run()
+
+    def show_document_stats(self, action=None, parameter=''):
+        document = self.workspace.get_active_document()
+        if document is None or not document.is_latex_document():
+            return
+        DialogLocator.get_dialog('document_stats').run()
 
     def show_document_properties(self, action=None, parameter=''):
         if self.workspace.get_active_document() == None: return

@@ -188,6 +188,7 @@ COMMANDS: tuple[CommandDescriptor, ...] = (
     CommandDescriptor('diff-clear-baseline', _('Clear Diff Baseline'), _('Preview'), 'diff-clear-baseline', ('diff', 'baseline', 'reset', 'discard')),
     CommandDescriptor('preferences', _('Preferences'), _('Application'), 'show-preferences-dialog', ('settings', 'options'), 'show_preferences_dialog'),
     CommandDescriptor('document-properties', _('Document Properties'), _('Application'), 'show-document-properties', ('settings', 'document')),
+    CommandDescriptor('document-stats', _('Statistics'), _('Application'), 'show-document-stats', ('document', 'words', 'characters', 'count')),
     CommandDescriptor('keyboard-shortcuts', _('Keyboard Shortcuts'), _('Application'), 'show-shortcuts-dialog', ('shortcuts', 'help'), 'show_shortcuts'),
     # 帮助是独立资料窗口（不是右栏一页），所以它有自己的分类；查手册与
     # 改设置是两件事，混在 Application 里会让人以为 Help 也在设置里。

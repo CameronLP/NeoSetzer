@@ -340,6 +340,10 @@ class ShortcutAccels(object):
         toggle = self.main_window.headerbar.preview_toggle
         toggle.set_active(not toggle.get_active())
 
+    def _document_structure_is_shown(self):
+        return (self.workspace.show_document_structure
+                and self.workspace.sidebar_page != 'files')
+
     def show_document_structure(self, action, parameter):
         if not document_capabilities.can_show_document_structure(
                 self.workspace.get_active_document()):
@@ -349,7 +353,7 @@ class ShortcutAccels(object):
             # 窄窗抽屉的按钮不保留按下态（恒为未按下），不能像宽窗那样用
             # toggle 状态推断开关；按抽屉真实可见性 + 当前页操作。
             if (split.get_show_sidebar()
-                    and self.workspace.show_document_structure):
+                    and self._document_structure_is_shown()):
                 self.workspace.set_show_sidebar(False)
             else:
                 self.workspace.set_show_symbols_or_document_structure(False, True)
@@ -359,7 +363,7 @@ class ShortcutAccels(object):
         if not toggle.get_active():
             toggle.set_active(True)
             self.workspace.set_show_symbols_or_document_structure(False, True)
-        elif self.workspace.show_document_structure:
+        elif self._document_structure_is_shown():
             toggle.set_active(False)
         else:
             self.workspace.set_show_symbols_or_document_structure(False, True)
@@ -452,6 +456,8 @@ class SectionNavigationController(ShortcutController):
         if getattr(self.workspace, 'show_symbols', False):
             page = sidebar.symbols_page
         else:
+            if self.workspace.sidebar_page == 'files':
+                return
             page = sidebar.document_structure_page
         if direction < 0:
             page.scroll_prev_section()

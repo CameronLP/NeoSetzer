@@ -1,4 +1,4 @@
-# generated on Sun Dec 27 07:48:44 PM UTC 2026
+# generated on Mon Dec 28 12:06:41 UTC 2026
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -76,6 +76,8 @@
 ./setzer/dialogs/document_properties/document_properties.py
 ./setzer/dialogs/document_properties/document_properties_viewgtk.py
 ./setzer/dialogs/document_properties/__init__.py
+./setzer/dialogs/document_stats/document_stats.py
+./setzer/dialogs/document_stats/__init__.py
 ./setzer/dialogs/document_wizard/beamer_themes.py
 ./setzer/dialogs/document_wizard/creation_plan.py
 ./setzer/dialogs/document_wizard/document_wizard.py
@@ -484,6 +486,7 @@
 ./setzer/workspace/sidebar/document_structure_page/structure_widget.py
 ./setzer/workspace/sidebar/document_structure_page/todos.py
 ./setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py
+./setzer/workspace/sidebar/files_page_viewgtk.py
 ./setzer/workspace/sidebar/git/diff_dialog.py
 ./setzer/workspace/sidebar/git/git_page_viewgtk.py
 ./setzer/workspace/sidebar/git/git_section.py

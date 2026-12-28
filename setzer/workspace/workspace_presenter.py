@@ -435,7 +435,7 @@ class WorkspacePresenter(object):
         if self.workspace.show_symbols:
             self.main_window.sidebar.set_visible_child_name('symbols')
         elif self.workspace.show_document_structure:
-            self.main_window.sidebar.set_visible_child_name('document_structure')
+            self._show_document_sidebar_page()
         elif self.workspace.show_ai_agent:
             self.main_window.sidebar.set_visible_child_name('ai_agent')
         elif self.workspace.show_git:
@@ -452,6 +452,11 @@ class WorkspacePresenter(object):
         # 窄窗快照恢复期间由 _leave_narrow_mode_if_expanded 统一同步一次。
         if not self._restoring_pane_state:
             self.update_sidebar_visibility(allow_collapsed=True)
+
+    def _show_document_sidebar_page(self):
+        self.main_window.sidebar.set_visible_child_name(
+            'files' if self.workspace.sidebar_page == 'files'
+            else 'document_structure')
 
     def on_set_show_preview(self, workspace):
         # 右栏只有预览一页，不存在"切到哪一页"的问题；帮助有自己的窗口。
@@ -984,7 +989,7 @@ class WorkspacePresenter(object):
         # build_log_paned_position 设置项已废弃（底部面板高度由窗口高度预算自管理）。
 
         if self.workspace.show_symbols: self.main_window.sidebar.set_visible_child_name('symbols')
-        elif self.workspace.show_document_structure: self.main_window.sidebar.set_visible_child_name('document_structure')
+        elif self.workspace.show_document_structure: self._show_document_sidebar_page()
         elif self.workspace.show_ai_agent: self.main_window.sidebar.set_visible_child_name('ai_agent')
         elif self.workspace.show_git: self.main_window.sidebar.set_visible_child_name('git')
 

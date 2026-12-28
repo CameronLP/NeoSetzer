@@ -66,7 +66,8 @@ class DocumentStats(object):
     def __init__(self, workspace):
         self.workspace = workspace
         self.document = None
-        self.group = None
+        # Counting only happens while the dialog is open.
+        self.active = False
 
         self.view = document_stats_section_view.DocumentStatsView()
 
@@ -105,26 +106,25 @@ class DocumentStats(object):
 
         # update_view 放宽到 2000ms 仅作兜底；run_query 完成后会通过
         # GLib.idle_add 立即触发一次刷新，所以显示延迟几乎为零。
-        # 定时器 id 跟踪：Document Stats section 不可见时（用户切到 Symbols
-        # 页）暂停，避免每秒 stat + 可能的 texcount spawn 浪费 CPU/能耗。
-        # set_active 由 Sidebar 在 Stack visible-child 变化时调用。
-        self._data_timeout_id = GObject.timeout_add(1000, self.update_data)
-        self._view_timeout_id = GObject.timeout_add(2000, self.update_view)
+        # The timers only run while the dialog is open, see set_active().
+        self._data_timeout_id = None
+        self._view_timeout_id = None
 
     def set_active(self, active):
-        '''section 可见时启用定时器，不可见时移除。幂等。'''
+        '''Count and follow the document while the dialog is open.'''
+        if active == self.active:
+            return
+        self.active = active
         if active:
-            if self._data_timeout_id is None:
-                self._data_timeout_id = GObject.timeout_add(1000, self.update_data)
-            if self._view_timeout_id is None:
-                self._view_timeout_id = GObject.timeout_add(2000, self.update_view)
+            self.set_document()
+            self._data_timeout_id = GObject.timeout_add(1000, self.update_data)
+            self._view_timeout_id = GObject.timeout_add(2000, self.update_view)
         else:
-            if self._data_timeout_id is not None:
-                GObject.source_remove(self._data_timeout_id)
-                self._data_timeout_id = None
-            if self._view_timeout_id is not None:
-                GObject.source_remove(self._view_timeout_id)
-                self._view_timeout_id = None
+            GObject.source_remove(self._data_timeout_id)
+            GObject.source_remove(self._view_timeout_id)
+            self._data_timeout_id = None
+            self._view_timeout_id = None
+            self._set_selection_document(None)
 
     def on_new_active_document(self, workspace, document):
         self.set_document()
@@ -139,6 +139,8 @@ class DocumentStats(object):
         self.set_document()
 
     def set_document(self):
+        if not self.active:
+            return
         document = self.workspace.get_root_or_active_latex_document()
         self.document = document
         self.update_data()
@@ -486,11 +488,3 @@ class DocumentStats(object):
             self._last_chars_lines_visible = False
             self._last_chars_lines_markup = None
             self.view.stats_box.set_visible(False)
-
-    def set_group(self, group):
-        self.group = group
-
-    def hide_view(self):
-        self.view.set_visible(False)
-        if self.group is not None:
-            self.group.set_visible(False)

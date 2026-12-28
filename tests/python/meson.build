@@ -298,6 +298,7 @@ foreach t : [
   ['test_structure_top_alignment', 'test_structure_top_alignment.py'],
   ['test_symbol_categories', 'test_symbol_categories.py'],
   ['test_symbols_page_category_toggle', 'test_symbols_page_category_toggle.py'],
+  ['test_sidebar_layout', 'test_sidebar_layout.py'],
   ['test_symbols_page_insert', 'test_symbols_page_insert.py'],
   ['test_system_language', 'test_system_language.py'],
   ['test_synctex_edit_parse', 'test_synctex_edit_parse.py'],

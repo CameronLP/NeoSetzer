@@ -169,7 +169,7 @@ class Workspace(Observable):
         # 记忆上次侧栏面板（隐藏后再次显示时恢复）。与 show_*/show_document_structure
         # 解耦：后者在隐藏时被清成 False（仅用于驱动可见性），本属性持久化"上次选了哪个"。
         self.sidebar_page = self.settings.get_value('window_state', 'sidebar_page')
-        if self.sidebar_page not in ('symbols', 'document_structure', 'ai_agent', 'git'):
+        if self.sidebar_page not in ('symbols', 'document_structure', 'files', 'ai_agent', 'git'):
             # 值损坏 / 来自更早版本时的兜底，与 settings 默认保持一致。
             self.sidebar_page = 'document_structure'
         elif ((self.sidebar_page == 'ai_agent' and not is_ai_agent_enabled(self.settings))
@@ -3431,7 +3431,10 @@ class Workspace(Observable):
         # presenter 的手动展开路径（suppress_unbuilt=False 强制展开）。
         self.add_change_code('set_show_preview')
 
-    def set_show_symbols_or_document_structure(self, show_symbols, show_document_structure):
+    def set_show_symbols_or_document_structure(self, show_symbols, show_document_structure,
+                                               page='document_structure'):
+        # Document structure and files share ``show_document_structure``;
+        # ``page`` ('document_structure' or 'files') says which of them.
         # 演示中打开左栏 = 回到分栏视图。仅对“打开某页”生效：收起路径
         # （set_show_sidebar(False) 传入 False, False）不应误退出演示。
         if self.preview_presentation and (show_symbols or show_document_structure):
@@ -3442,7 +3445,8 @@ class Workspace(Observable):
         git_cleared = self.show_git and (show_symbols or show_document_structure)
         if (show_symbols != self.show_symbols
                 or show_document_structure != self.show_document_structure
-                or ai_cleared or git_cleared):
+                or ai_cleared or git_cleared
+                or (show_document_structure and page != self.sidebar_page)):
             self.show_symbols = show_symbols
             self.show_document_structure = show_document_structure
             if ai_cleared:
@@ -3455,7 +3459,7 @@ class Workspace(Observable):
             if show_symbols:
                 self.set_sidebar_page('symbols')
             elif show_document_structure:
-                self.set_sidebar_page('document_structure')
+                self.set_sidebar_page(page)
             self._persist_pane_state('show_symbols', show_symbols)
             self._persist_pane_state('show_document_structure', show_document_structure)
             self.add_change_code('set_show_symbols_or_document_structure')
@@ -3527,12 +3531,12 @@ class Workspace(Observable):
             self.set_show_git(True)
         elif page == 'symbols':
             self.set_show_symbols_or_document_structure(True, False)
-        elif page == 'document_structure':
-            self.set_show_symbols_or_document_structure(False, True)
+        elif page in ('document_structure', 'files'):
+            self.set_show_symbols_or_document_structure(False, True, page)
 
     def set_sidebar_page(self, page):
         '''记忆侧栏当前选中的面板，隐藏后再次显示时恢复。'''
-        if page not in ('symbols', 'document_structure', 'ai_agent', 'git'):
+        if page not in ('symbols', 'document_structure', 'files', 'ai_agent', 'git'):
             return
         if page != self.sidebar_page:
             self.sidebar_page = page
@@ -3562,6 +3566,8 @@ class Workspace(Observable):
                       and self.settings.get_value('preferences', 'git_sidebar_panel')
                       and git_available()):
                     self.set_show_git(True)
+                elif self.sidebar_page == 'files':
+                    self.set_show_symbols_or_document_structure(False, True, 'files')
                 else:
                     self.set_show_symbols_or_document_structure(False, True)
             elif self.show_ai_agent:
@@ -3569,7 +3575,9 @@ class Workspace(Observable):
             elif self.show_git:
                 self.set_show_git(True)
             else:
-                self.set_show_symbols_or_document_structure(self.show_symbols, self.show_document_structure)
+                self.set_show_symbols_or_document_structure(
+                    self.show_symbols, self.show_document_structure,
+                    'files' if self.sidebar_page == 'files' else 'document_structure')
 
     def request_build_log_state(self, state, origin='user'):
         '''底部面板三态的唯一写入口。

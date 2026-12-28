@@ -145,6 +145,7 @@ class HamburgerMenu(object):
             _('Save as Template…'), 'win.save-document-as-template')
         self.document_section.append(_('Print…'), 'win.print')
         self.document_section.append(_('Document Properties'), 'win.show-document-properties')
+        self.document_section.append(_('Statistics'), 'win.show-document-stats')
         self.document_section.append(_('Preamble Assistant'), 'win.show-preamble-assistant')
         self.document_section.append(_('Set Root Document…'), 'win.set-root-document')
         self.document_section.append(_('Unset Root Document'), 'win.unset-root-document')
