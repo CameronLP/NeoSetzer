@@ -75,6 +75,7 @@ class HamburgerMenu(object):
         # 在欢迎页模式下不显示，这里必须保留菜单可达性。
         section_new.append(_('Open Documents'), 'win.show-open-docs')
         section_new.append(_('New LaTeX Document'), 'win.new-latex-document')
+        section_new.append(_('New File in Project…'), 'win.new-project-file')
         self.new_document_section = Gio.Menu()
         self.new_document_section.append(_('New Typst Document'), 'win.new-typst-document')
         self.new_document_section.append(_('New BibTeX Document'), 'win.new-bibtex-document')

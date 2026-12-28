@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 16:09+0100\n"
+"POT-Creation-Date: 2026-12-28 16:17+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/setzer/application/it/>\n"
@@ -36,7 +36,7 @@ msgstr "latex;bibtex;tex;editor;pdf;documenti;"
 #: setzer/dialogs/document_wizard/document_wizard_viewgtk.py:56
 #: setzer/dialogs/preferences/pages/page_editor.py:1236
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:289
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:87
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:88
 msgid "New Document"
 msgstr "Nuovo documento"
 
@@ -1749,42 +1749,43 @@ msgid "New LaTeX Document"
 msgstr "Nuovo documento LaTeX"
 
 #: setzer/command_palette/catalog.py:97
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:79
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:80
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:400
 msgid "New Typst Document"
 msgstr "Nuovo documento Typst"
 
 #: setzer/command_palette/catalog.py:98
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:80
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:81
 msgid "New BibTeX Document"
 msgstr "Nuovo documento BibTeX"
 
 #: setzer/command_palette/catalog.py:99
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:78
 msgid "New File in Project…"
 msgstr ""
 
 #: setzer/command_palette/catalog.py:100
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:84
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:85
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:402
 msgid "New Document from Template…"
 msgstr "Nuovo documento da modello…"
 
 #: setzer/command_palette/catalog.py:101
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:85
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:86
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:403
 msgid "Document Wizard…"
 msgstr "Procedura guidata documento…"
 
 #: setzer/command_palette/catalog.py:102
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:318
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:86
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:87
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:404
 msgid "Create Example Project…"
 msgstr "Crea progetto di esempio…"
 
 #: setzer/command_palette/catalog.py:103
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:403
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:117
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:118
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:441
 msgid "Recent Documents"
 msgstr "Documenti recenti"
@@ -1814,7 +1815,7 @@ msgstr "Apri documento"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:291
 #: setzer/dialogs/preferences/pages/page_snippets.py:694
 #: setzer/dialogs/project_build_configuration_viewgtk.py:166
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:97
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:98
 #: setzer/workspace/actions/actions.py:869
 msgid "Save"
 msgstr "Salva"
@@ -1861,7 +1862,7 @@ msgstr "Chiudi documento"
 
 #: setzer/command_palette/catalog.py:119
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:361
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:113
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:114
 msgid "Close All Documents"
 msgstr "Chiudi tutti i documenti"
 
@@ -2110,7 +2111,7 @@ msgstr "Gestisci pacchetti"
 
 #: setzer/command_palette/catalog.py:157
 #: setzer/dialogs/preamble_assistant.py:66
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:148
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:149
 msgid "Preamble Assistant"
 msgstr "Assistente al preambolo"
 
@@ -2168,7 +2169,7 @@ msgstr "Comprimi tutto"
 #: setzer/command_palette/catalog.py:174 setzer/command_palette/catalog.py:175
 #: setzer/command_palette/catalog.py:176 setzer/command_palette/catalog.py:177
 #: setzer/command_palette/catalog.py:178
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:136
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:137
 msgid "View"
 msgstr "Visualizza"
 
@@ -2287,7 +2288,7 @@ msgstr "Vista Diff"
 
 #: setzer/command_palette/catalog.py:186
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:135
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:136
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1917
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:369
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1121
@@ -2319,26 +2320,26 @@ msgstr "Applicazione"
 #: setzer/command_palette/catalog.py:190
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:356
 #: setzer/dialogs/preferences/preferences_viewgtk.py:34
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:164
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:165
 msgid "Preferences"
 msgstr "Impostazioni"
 
 #: setzer/command_palette/catalog.py:191
 #: setzer/dialogs/document_properties/document_properties_viewgtk.py:48
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:217
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:147
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:148
 msgid "Document Properties"
 msgstr "Proprietà del documento"
 
 #: setzer/command_palette/catalog.py:192
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:167
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:168
 msgid "Keyboard Shortcuts"
 msgstr "Scorciatoie tastiera"
 
 #: setzer/command_palette/catalog.py:195 setzer/command_palette/catalog.py:196
 #: setzer/command_palette/catalog.py:199
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:308
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:173
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:174
 #: setzer/workspace/help_panel/help_panel_viewgtk.py:193
 #: setzer/workspace/help_window/help_window.py:62
 #: setzer/workspace/help_window/help_window.py:74
@@ -2356,19 +2357,19 @@ msgstr "Typst in NeoSetzer"
 #: setzer/command_palette/catalog.py:197 setzer/command_palette/catalog.py:198
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:367
 #: setzer/document/preview/preview_presenter.py:1682
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:151
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:152
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:569
 msgid "Document"
 msgstr "Documento"
 
 #: setzer/command_palette/catalog.py:197
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:149
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:150
 msgid "Set Root Document…"
 msgstr "Imposta documento principale…"
 
 #: setzer/command_palette/catalog.py:198
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:214
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:150
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:151
 #: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:265
 msgid "Unset Root Document"
 msgstr "Rimuovi impostazione documento principale"
@@ -2378,20 +2379,20 @@ msgid "Help for the Command at the Cursor"
 msgstr "Guida per il comando alla posizione del cursore"
 
 #: setzer/command_palette/catalog.py:200
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:177
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:178
 msgid "Check for Updates…"
 msgstr "Cerca aggiornamenti…"
 
 # Command palette strings (reviewed 2026-08-21).
 #: setzer/command_palette/catalog.py:201
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:357
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:184
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:185
 msgid "About NeoSetzer"
 msgstr "Informazioni su NeoSetzer"
 
 #: setzer/command_palette/catalog.py:202
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:373
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:132
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:133
 msgid "Toggle Fullscreen"
 msgstr "Attiva/disattiva modalità a schermo intero"
 
@@ -2417,7 +2418,7 @@ msgstr "Pagine della guida"
 
 #: setzer/command_palette/dialog.py:83
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:324
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:126
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:127
 msgid "Command Palette"
 msgstr "Tavolozza dei comandi"
 
@@ -3228,7 +3229,7 @@ msgid "If you close it or close NeoSetzer without saving, this document will be 
 msgstr "Se lo chiudi o chiudi NeoSetzer senza salvare, questo documento andrà perso."
 
 #: setzer/dialogs/document_deleted_on_disk/document_deleted_on_disk.py:44
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:100
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:101
 msgid "Save As…"
 msgstr "Salva con nome…"
 
@@ -4265,7 +4266,7 @@ msgid "No PDF available to export"
 msgstr "Nessun PDF disponibile per l'esportazione."
 
 #: setzer/dialogs/export_pdf/export_pdf.py:42
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:105
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:106
 msgid "Export PDF As…"
 msgstr "Esporta PDF come…"
 
@@ -9359,7 +9360,7 @@ msgid "Save Page as Image…"
 msgstr "Salva pagina come immagine…"
 
 #: setzer/document/preview/context_menu/context_menu.py:188
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:146
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:147
 msgid "Print…"
 msgstr "Stampa…"
 
@@ -10375,36 +10376,36 @@ msgstr "Seleziona documento radice"
 msgid "Open a Document…"
 msgstr "Apri un documento…"
 
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:103
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:104
 msgid "Save All Documents"
 msgstr "Salva tutti i documenti"
 
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:107
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:108
 msgid "Share Project…"
 msgstr "Condividi progetto…"
 
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:122
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:123
 msgid "Recover Unsaved Documents…"
 msgstr "Recupera documenti non salvati…"
 
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:145
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:146
 msgid "Save as Template…"
 msgstr "Salva come modello…"
 
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:179
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:180
 #, python-brace-format
 msgid "Update Available ({version})…"
 msgstr "Aggiornamento disponibile ({version})…"
 
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:212
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:213
 msgid "No Recent Documents"
 msgstr "Nessun documento recente"
 
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:222
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:223
 msgid "Clear Recent Documents"
 msgstr "Cancella i documenti recenti"
 
-#: setzer/popovers/hamburger_menu/hamburger_menu.py:282
+#: setzer/popovers/hamburger_menu/hamburger_menu.py:283
 msgid "Main Menu"
 msgstr "Menu principale"
 
