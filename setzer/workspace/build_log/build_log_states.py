@@ -93,3 +93,27 @@ def compute_sheet_budget(host_height):
     if host_height <= 0:
         return 160
     return max(160, min(int(host_height * 0.70), 800))
+
+
+# Share of the host height the user can give the log. 0 means automatic:
+# as tall as the content, up to compute_sheet_budget().
+MIN_HEIGHT_FRACTION = 0.10
+MAX_HEIGHT_FRACTION = 0.85
+MIN_CONTENT_HEIGHT = 80
+
+
+def height_fraction(height, host_height):
+    '''Turn a dragged pixel height into the saved share of the host.'''
+    if host_height <= 0:
+        return None
+    return min(MAX_HEIGHT_FRACTION,
+               max(MIN_HEIGHT_FRACTION, height / host_height))
+
+
+def fixed_content_height(fraction, host_height):
+    '''Content height for a saved share, or None for automatic height.'''
+    if (isinstance(fraction, bool) or not isinstance(fraction, (int, float))
+            or not 0 < fraction <= 1 or host_height <= 0):
+        return None
+    fraction = min(MAX_HEIGHT_FRACTION, max(MIN_HEIGHT_FRACTION, fraction))
+    return max(MIN_CONTENT_HEIGHT, round(host_height * fraction))

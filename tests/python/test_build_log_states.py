@@ -139,6 +139,22 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(S.compute_sheet_budget(2000), 800)
         self.assertEqual(S.compute_sheet_budget(800), 560)
 
+    def test_dragged_height_survives_the_round_trip(self):
+        fraction = S.height_fraction(300, 1000)
+        self.assertEqual(S.fixed_content_height(fraction, 1000), 300)
+        # Same share after the window was made smaller.
+        self.assertEqual(S.fixed_content_height(fraction, 500), 150)
+
+    def test_dragged_height_is_limited(self):
+        self.assertEqual(S.height_fraction(-50, 1000), S.MIN_HEIGHT_FRACTION)
+        self.assertEqual(S.height_fraction(5000, 1000), S.MAX_HEIGHT_FRACTION)
+        self.assertEqual(S.fixed_content_height(0.1, 200), S.MIN_CONTENT_HEIGHT)
+        self.assertIsNone(S.height_fraction(300, 0))
+
+    def test_unset_or_invalid_share_means_automatic(self):
+        for value in (0, None, 'x', True, -1, 2, float('nan')):
+            self.assertIsNone(S.fixed_content_height(value, 1000), value)
+
 
 if __name__ == '__main__':
     unittest.main()

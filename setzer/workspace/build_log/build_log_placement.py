@@ -29,7 +29,8 @@ from gi.repository import GLib
 
 from setzer.app.service_locator import ServiceLocator
 from setzer.workspace.build_log.build_log_states import (
-    choose_build_log_host, compute_sheet_budget)
+    choose_build_log_host, compute_sheet_budget, fixed_content_height,
+    height_fraction)
 
 
 class BuildLogPlacement(object):
@@ -40,6 +41,8 @@ class BuildLogPlacement(object):
         self.current_kind = None
         self._refresh_id = 0
         self._last_budget = None
+        # Share of the host height set by the user; 0 = automatic.
+        self._height_fraction = 0
         self._workspace_signals_connected = False
 
         mw = main_window
@@ -56,6 +59,10 @@ class BuildLogPlacement(object):
 
     def attach_panel(self, panel):
         self.panel = panel
+        handle = panel.view.resize_handle
+        handle.on_resize = self._on_resize
+        handle.on_resize_done = self._save_height
+        handle.on_reset = self._on_reset_height
         # 活动文档切换是同步信号：关闭活动文档时，旧 DocumentView 随后会
         # 被销毁，面板必须在那之前从它的宿主上摘下来。
         workspace = ServiceLocator.get_workspace()
@@ -64,6 +71,8 @@ class BuildLogPlacement(object):
                               self._on_document_inactive)
             workspace.connect('new_active_document', self._on_active_document)
             self._workspace_signals_connected = True
+            self._height_fraction = workspace.settings.get_value(
+                'window_state', 'build_log_height_fraction')
         self.refresh()
 
     def _on_destroy(self, *args):
@@ -182,11 +191,38 @@ class BuildLogPlacement(object):
         panel = self.panel
         if panel is None or panel.host is None:
             return
-        budget = compute_sheet_budget(panel.host.get_height())
-        if budget == self._last_budget:
+        host_height = panel.host.get_height()
+        budget = compute_sheet_budget(host_height)
+        if budget != self._last_budget:
+            self._last_budget = budget
+            panel.set_max_content_height(budget)
+        # Before the first allocation the height is unknown, not automatic.
+        if host_height > 0:
+            panel.set_fixed_content_height(
+                fixed_content_height(self._height_fraction, host_height))
+
+    # ---- height set by the user ---------------------------------------
+
+    def _on_resize(self, height):
+        panel = self.panel
+        if panel is None or panel.host is None:
             return
-        self._last_budget = budget
-        panel.set_max_content_height(budget)
+        fraction = height_fraction(height, panel.host.get_height())
+        if fraction is not None:
+            self._height_fraction = fraction
+            self.update_height_budget()
+
+    def _on_reset_height(self):
+        self._height_fraction = 0
+        self.update_height_budget()
+        self._save_height()
+
+    def _save_height(self):
+        workspace = ServiceLocator.get_workspace()
+        if workspace is not None:
+            workspace.settings.set_value(
+                'window_state', 'build_log_height_fraction',
+                self._height_fraction)
 
     def _on_preview_host_metrics_changed(self, *args):
         '''预览列宿主的高度/开合变化时，同步缩放胶囊的上移量。'''

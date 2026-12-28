@@ -1,4 +1,4 @@
-# generated on Sun Dec 27 07:48:44 PM UTC 2026
+# generated on Mon Dec 28 09:33:27 UTC 2026
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -435,6 +435,7 @@
 ./setzer/workspace/build_log/build_log_placement.py
 ./setzer/workspace/build_log/build_log_presenter.py
 ./setzer/workspace/build_log/build_log.py
+./setzer/workspace/build_log/build_log_resize_handle.py
 ./setzer/workspace/build_log/build_log_states.py
 ./setzer/workspace/build_log/__init__.py
 ./setzer/workspace/context_menu/context_menu.py
