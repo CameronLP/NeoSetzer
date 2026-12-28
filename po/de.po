@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 13:33+0100\n"
+"POT-Creation-Date: 2026-12-28 13:47+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/setzer/application/de/>\n"
@@ -9621,8 +9621,8 @@ msgid "No Preview Available"
 msgstr "Keine Vorschau verfügbar"
 
 #: setzer/document/preview/preview_viewgtk.py:1005
-msgid "To show a .pdf preview of your document, click the build button in the headerbar"
-msgstr "Um eine .pdf-Vorschau Ihres Dokuments anzuzeigen, klicken Sie bitte den Erstellen-Button."
+msgid "To show a .pdf preview of your document, click the build button"
+msgstr ""
 
 #: setzer/document/preview/preview_viewgtk.py:1008
 msgid "Build Failed"

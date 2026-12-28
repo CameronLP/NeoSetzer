@@ -9,7 +9,7 @@ msgstr ""
 "#-#-#-#-#  sources.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 13:33+0100\n"
+"POT-Creation-Date: 2026-12-28 13:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9996,9 +9996,7 @@ msgid "No Preview Available"
 msgstr ""
 
 #: setzer/document/preview/preview_viewgtk.py:1005
-msgid ""
-"To show a .pdf preview of your document, click the build button in the "
-"headerbar"
+msgid "To show a .pdf preview of your document, click the build button"
 msgstr ""
 
 #: setzer/document/preview/preview_viewgtk.py:1008

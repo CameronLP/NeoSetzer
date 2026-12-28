@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 13:33+0100\n"
+"POT-Creation-Date: 2026-12-28 13:47+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -9608,8 +9608,8 @@ msgid "No Preview Available"
 msgstr "沒有可用預覽"
 
 #: setzer/document/preview/preview_viewgtk.py:1005
-msgid "To show a .pdf preview of your document, click the build button in the headerbar"
-msgstr "要顯示文件的 .pdf 預覽，請點選標題列中的建置按鈕"
+msgid "To show a .pdf preview of your document, click the build button"
+msgstr ""
 
 #: setzer/document/preview/preview_viewgtk.py:1008
 msgid "Build Failed"
