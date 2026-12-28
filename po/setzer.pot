@@ -9,7 +9,7 @@ msgstr ""
 "#-#-#-#-#  sources.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 12:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "#-#-#-#-#  latexdb.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2023-06-14 15:35+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -411,7 +411,7 @@ msgstr ""
 
 #: setzer/ai_fix/agent_session.py:213 setzer/ai_fix/annotation_sender.py:474
 #: setzer/workspace/build_log/build_log_controller.py:488
-#: setzer/workspace/headerbar/headerbar.py:474
+#: setzer/workspace/headerbar/headerbar.py:464
 #: setzer/workspace/sidebar/git/git_section.py:852
 #: setzer/workspace/sidebar/git/git_section.py:1044
 msgid ""
@@ -424,7 +424,7 @@ msgstr ""
 #: setzer/workspace/build_log/build_log_controller.py:473
 #: setzer/workspace/build_log/build_log_controller.py:606
 #: setzer/workspace/build_log/build_log_controller.py:611
-#: setzer/workspace/headerbar/headerbar.py:458
+#: setzer/workspace/headerbar/headerbar.py:448
 #: setzer/workspace/sidebar/ai_page/ai_page.py:678
 msgid "Please save the document first"
 msgstr ""
@@ -615,7 +615,7 @@ msgstr ""
 #: setzer/ai_fix/annotation_sender.py:126
 #: setzer/ai_fix/annotation_sender.py:165
 #: setzer/workspace/build_log/build_log_controller.py:468
-#: setzer/workspace/headerbar/headerbar.py:454
+#: setzer/workspace/headerbar/headerbar.py:444
 msgid "No active document"
 msgstr ""
 
@@ -645,7 +645,7 @@ msgstr ""
 
 #: setzer/ai_fix/annotation_sender.py:384
 #: setzer/workspace/build_log/build_log_controller.py:459
-#: setzer/workspace/headerbar/headerbar.py:448
+#: setzer/workspace/headerbar/headerbar.py:438
 msgid "AI agent is disabled. Enable it in Preferences → General → AI Settings."
 msgstr ""
 
@@ -1456,8 +1456,8 @@ msgstr ""
 msgid "Starting live collaboration…"
 msgstr ""
 
-#: setzer/collab/ui.py:180 setzer/workspace/headerbar/headerbar_viewgtk.py:109
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:111
+#: setzer/collab/ui.py:180 setzer/workspace/headerbar/headerbar_viewgtk.py:98
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:100
 msgid "Share Project for Live Collaboration"
 msgstr ""
 
@@ -1971,8 +1971,8 @@ msgstr ""
 #: setzer/workspace/build_log/build_log_presenter.py:502
 #: setzer/workspace/build_log/build_log_presenter.py:507
 #: setzer/workspace/build_log/build_log_presenter.py:541
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:134
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:136
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:123
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:125
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:674
 msgid "Build Log"
 msgstr ""
@@ -2303,8 +2303,8 @@ msgid "AI Agent"
 msgstr ""
 
 #: setzer/command_palette/catalog.py:178
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:124
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:126
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:113
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:115
 msgid "Toggle PDF Preview"
 msgstr ""
 
@@ -2911,7 +2911,7 @@ msgstr ""
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr ""
 
@@ -4459,7 +4459,7 @@ msgid "Main Menu ▸ Preferences ▸ General ▸ {group}"
 msgstr ""
 
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:190
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:199
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:188
 msgid "Welcome to NeoSetzer"
 msgstr ""
 
@@ -7975,7 +7975,7 @@ msgid "Show Keyboard Shortcuts"
 msgstr ""
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:297
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:172
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:161
 msgid "Show Open Documents"
 msgstr ""
 
@@ -11859,36 +11859,30 @@ msgid_plural "{amount} warnings or badboxes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: setzer/workspace/headerbar/headerbar.py:408
+#: setzer/workspace/headerbar/headerbar.py:398
 #, python-brace-format
 msgid "Send {n} annotation"
 msgid_plural "Send {n} annotations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: setzer/workspace/headerbar/headerbar.py:411
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:97
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:99
+#: setzer/workspace/headerbar/headerbar.py:401
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:86
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:88
 msgid "Open AI Agent in Terminal"
 msgstr ""
 
-#: setzer/workspace/headerbar/headerbar.py:489
+#: setzer/workspace/headerbar/headerbar.py:479
 msgid "Agent session ready in the sidebar"
 msgstr ""
 
-#: setzer/workspace/headerbar/headerbar.py:490
+#: setzer/workspace/headerbar/headerbar.py:480
 msgid "Agent session ready in a separate window"
 msgstr ""
 
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:68
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:71
 msgid "Toggle Left Sidebar (Document Structure / Symbols)"
-msgstr ""
-
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:79
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:81
-#: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:379
-msgid "Open a Document"
 msgstr ""
 
 #: setzer/workspace/help_panel/help_panel_presenter.py:61
@@ -12949,6 +12943,10 @@ msgstr ""
 msgid "Write Beautiful Documents With Ease"
 msgstr ""
 
+#: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:379
+msgid "Open a Document"
+msgstr ""
+
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:383
 msgid "New LaTeX"
 msgstr ""
@@ -12981,52 +12979,52 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr ""
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr ""
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid ""
 "Workspace was not opened: none of its documents could be loaded (files may "
 "have been moved or deleted): {name}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr ""
 
-#: setzer/workspace/workspace_viewgtk.py:503
-#: setzer/workspace/workspace_viewgtk.py:770
-#: setzer/workspace/workspace_viewgtk.py:777
+#: setzer/workspace/workspace_viewgtk.py:502
+#: setzer/workspace/workspace_viewgtk.py:769
+#: setzer/workspace/workspace_viewgtk.py:776
 msgid "Drop to Open File"
 msgstr ""
 
-#: setzer/workspace/workspace_viewgtk.py:775
+#: setzer/workspace/workspace_viewgtk.py:774
 #, python-brace-format
 msgid "Will open {count} files"
 msgstr ""
 
-#: setzer/workspace/workspace_viewgtk.py:779
+#: setzer/workspace/workspace_viewgtk.py:778
 msgid "Cannot Open This File Type"
 msgstr ""
 

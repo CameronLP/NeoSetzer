@@ -61,8 +61,8 @@ class HamburgerMenu(object):
         self.menu_model.append_section(None, section_theme)
 
         # 新建文档：原顶栏 Adw.SplitButton（左键新建 LaTeX + 箭头发散菜单）已移除，
-        # 各入口统一收进这里。欢迎页模式下顶栏会迁移到 welcome_overlay 且不显示
-        # open 按钮，而汉堡菜单始终可见，故新建入口在此也不会丢失。
+        # 各入口统一收进这里。打开入口同样只在这里（顶栏不放 open 按钮）；
+        # 欢迎页模式下汉堡菜单也始终可见，故这些入口不会丢失。
         # win.new-latex-document 的默认快捷键为 Ctrl+N（可在偏好设置改）。
         # 除主创建入口（LaTeX）外，其余低频变体收进 New Document 子菜单，
         # 避免主菜单纵向堆叠（欢迎页的 More Options 也是同一口径）。

@@ -37,7 +37,6 @@ class HeaderBar(object):
         self.workspace.connect('document_removed', self.on_document_removed)
         self.workspace.connect('new_active_document', self.on_new_active_document)
         self.workspace.connect('new_inactive_document', self.on_new_inactive_document)
-        self.workspace.connect('update_recently_opened_documents', self.on_update_recently_opened_documents)
         self.workspace.connect('root_state_change', self.on_root_state_change)
         # Build log 标题栏副本：show_build_log 状态变化时同步 active 态。
         self.workspace.connect('show_build_log_state_change', self.on_show_build_log_state_change)
@@ -51,7 +50,6 @@ class HeaderBar(object):
         # Initialize the correct Open button visibility now. The signal may
         # have been emitted before this controller was constructed, leaving
         # both buttons visible by default.
-        self.on_update_recently_opened_documents(None, self.workspace.recently_opened_documents)
 
         self.activate_welcome_screen_mode()
 
@@ -162,12 +160,6 @@ class HeaderBar(object):
     def on_modified_changed(self, document):
         self.show_document_name(document)
 
-    def on_update_recently_opened_documents(self, workspace, recently_opened_documents):
-        if self.workspace.active_document is None:
-            self.view.open_document_button.set_visible(False)
-            return
-        self.view.open_document_button.set_visible(True)
-
     def set_build_button_state(self):
         document = self.workspace.get_root_or_active_buildable_document()
 
@@ -186,7 +178,6 @@ class HeaderBar(object):
     def activate_welcome_screen_mode(self):
         self.hide_sidebar_toggles()
         self.hide_preview_toggles()
-        self.view.open_document_button.set_visible(False)
         self.view.center_button.set_sensitive(False)
         self.view.center_widget.set_visible_child_name('welcome')
         self.view.widget.add_css_class('welcome')
@@ -199,7 +190,6 @@ class HeaderBar(object):
         self.view.agent_terminal_button.set_visible(False)
 
     def activate_document_mode(self):
-        self.on_update_recently_opened_documents(None, self.workspace.recently_opened_documents)
         self.view.center_button.set_sensitive(True)
         self.view.center_widget.set_visible_child_name('button')
         self.view.widget.remove_css_class('welcome')

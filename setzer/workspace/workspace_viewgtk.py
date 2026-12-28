@@ -393,7 +393,6 @@ class MainWindow(Adw.ApplicationWindow):
         #      map 设置标志」的竞态——即便 leave 先到，气泡一旦 map，_popover_open
         #      即被置 True，延时回调会跳过隐藏。
         self.headerbar.sidebar_toggle.connect('clicked', self._on_headerbar_clicked)
-        self.headerbar.open_document_button.connect('clicked', self._on_headerbar_clicked)
         self.headerbar.center_button.connect('clicked', self._on_headerbar_clicked)
         self.headerbar.preview_toggle.connect('clicked', self._on_headerbar_clicked)
         # Gtk.MenuButton（汉堡菜单）没有 clicked 信号，用 activate 替代。

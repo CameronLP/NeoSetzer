@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 12:57+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -416,7 +416,7 @@ msgstr "此系統不支援內嵌終端"
 
 #: setzer/ai_fix/agent_session.py:213 setzer/ai_fix/annotation_sender.py:474
 #: setzer/workspace/build_log/build_log_controller.py:488
-#: setzer/workspace/headerbar/headerbar.py:474
+#: setzer/workspace/headerbar/headerbar.py:464
 #: setzer/workspace/sidebar/git/git_section.py:852
 #: setzer/workspace/sidebar/git/git_section.py:1044
 msgid "No agent tool configured. Add one in Preferences → General → AI Settings."
@@ -428,7 +428,7 @@ msgstr "未設定 Agent 工具。請在偏好設定 → 一般 → AI 設定中�
 #: setzer/workspace/build_log/build_log_controller.py:473
 #: setzer/workspace/build_log/build_log_controller.py:606
 #: setzer/workspace/build_log/build_log_controller.py:611
-#: setzer/workspace/headerbar/headerbar.py:458
+#: setzer/workspace/headerbar/headerbar.py:448
 #: setzer/workspace/sidebar/ai_page/ai_page.py:678
 msgid "Please save the document first"
 msgstr "請先儲存檔案"
@@ -613,7 +613,7 @@ msgstr "沒有可傳送的批註"
 #: setzer/ai_fix/annotation_sender.py:126
 #: setzer/ai_fix/annotation_sender.py:165
 #: setzer/workspace/build_log/build_log_controller.py:468
-#: setzer/workspace/headerbar/headerbar.py:454
+#: setzer/workspace/headerbar/headerbar.py:444
 msgid "No active document"
 msgstr "沒有作用中的檔案"
 
@@ -642,7 +642,7 @@ msgstr "沒有可重新傳送的批註"
 
 #: setzer/ai_fix/annotation_sender.py:384
 #: setzer/workspace/build_log/build_log_controller.py:459
-#: setzer/workspace/headerbar/headerbar.py:448
+#: setzer/workspace/headerbar/headerbar.py:438
 msgid "AI agent is disabled. Enable it in Preferences → General → AI Settings."
 msgstr "AI 代理已停用。請在偏好設定 → 一般 → AI 設定中啟用。"
 
@@ -1410,8 +1410,8 @@ msgstr "即時協作已開啟，顯示分享連結"
 msgid "Starting live collaboration…"
 msgstr "正在啟動即時協作…"
 
-#: setzer/collab/ui.py:180 setzer/workspace/headerbar/headerbar_viewgtk.py:109
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:111
+#: setzer/collab/ui.py:180 setzer/workspace/headerbar/headerbar_viewgtk.py:98
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:100
 msgid "Share Project for Live Collaboration"
 msgstr "分享專案以開啟即時協作"
 
@@ -1905,8 +1905,8 @@ msgstr "顯示建置記錄"
 #: setzer/workspace/build_log/build_log_presenter.py:502
 #: setzer/workspace/build_log/build_log_presenter.py:507
 #: setzer/workspace/build_log/build_log_presenter.py:541
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:134
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:136
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:123
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:125
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:674
 msgid "Build Log"
 msgstr "建置紀錄"
@@ -2250,8 +2250,8 @@ msgid "Preview"
 msgstr "預覽"
 
 #: setzer/command_palette/catalog.py:178
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:124
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:126
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:113
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:115
 msgid "Toggle PDF Preview"
 msgstr "切換 PDF 預覽"
 
@@ -2844,7 +2844,7 @@ msgstr "無法載入參考文獻"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重試"
 
@@ -4348,7 +4348,7 @@ msgid "Main Menu ▸ Preferences ▸ General ▸ {group}"
 msgstr "主選單 ▸ 偏好設定 ▸ 一般 ▸ {group}"
 
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:190
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:199
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:188
 msgid "Welcome to NeoSetzer"
 msgstr "歡迎使用 NeoSetzer"
 
@@ -7657,7 +7657,7 @@ msgid "Show Keyboard Shortcuts"
 msgstr "顯示鍵盤快捷鍵"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:297
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:172
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:161
 msgid "Show Open Documents"
 msgstr "顯示已開啟的文件"
 
@@ -11420,23 +11420,23 @@ msgid "{amount} warning or badbox"
 msgid_plural "{amount} warnings or badboxes"
 msgstr[0] "{amount} 個警告或排版溢出（badbox）"
 
-#: setzer/workspace/headerbar/headerbar.py:408
+#: setzer/workspace/headerbar/headerbar.py:398
 #, python-brace-format
 msgid "Send {n} annotation"
 msgid_plural "Send {n} annotations"
 msgstr[0] "傳送 {n} 則註解"
 
-#: setzer/workspace/headerbar/headerbar.py:411
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:97
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:99
+#: setzer/workspace/headerbar/headerbar.py:401
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:86
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:88
 msgid "Open AI Agent in Terminal"
 msgstr "在終端機中開啟 AI 代理"
 
-#: setzer/workspace/headerbar/headerbar.py:489
+#: setzer/workspace/headerbar/headerbar.py:479
 msgid "Agent session ready in the sidebar"
 msgstr "Agent 工作階段已在側欄就緒"
 
-#: setzer/workspace/headerbar/headerbar.py:490
+#: setzer/workspace/headerbar/headerbar.py:480
 msgid "Agent session ready in a separate window"
 msgstr "Agent 工作階段已在獨立視窗就緒"
 
@@ -11444,12 +11444,6 @@ msgstr "Agent 工作階段已在獨立視窗就緒"
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:71
 msgid "Toggle Left Sidebar (Document Structure / Symbols)"
 msgstr "切換左側邊欄（文件結構 / 符號）"
-
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:79
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:81
-#: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:379
-msgid "Open a Document"
-msgstr "開啟文件"
 
 #: setzer/workspace/help_panel/help_panel_presenter.py:61
 #, python-brace-format
@@ -12485,6 +12479,10 @@ msgstr "摺疊或展開最近的文件"
 msgid "Write Beautiful Documents With Ease"
 msgstr "輕鬆撰寫精美的文件"
 
+#: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:379
+msgid "Open a Document"
+msgstr "開啟文件"
+
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:383
 msgid "New LaTeX"
 msgstr "新增 LaTeX"
@@ -12501,33 +12499,33 @@ msgstr "檢視…"
 msgid "Documents you open will appear here for quick access"
 msgstr "您開啟的文件會顯示在此處以便快速存取"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已經開啟"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文件 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未開啟工作區：{count} 個文件找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未開啟工作區：其文件皆無法載入（檔案可能已被移動或刪除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "無法開啟工作區：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "無法儲存工作區狀態：{error}"
@@ -12548,17 +12546,17 @@ msgstr "檔案無法使用"
 msgid "Unsaved changes"
 msgstr "未儲存的變更"
 
-#: setzer/workspace/workspace_viewgtk.py:503
-#: setzer/workspace/workspace_viewgtk.py:770
-#: setzer/workspace/workspace_viewgtk.py:777
+#: setzer/workspace/workspace_viewgtk.py:502
+#: setzer/workspace/workspace_viewgtk.py:769
+#: setzer/workspace/workspace_viewgtk.py:776
 msgid "Drop to Open File"
 msgstr "拖放以開啟檔案"
 
-#: setzer/workspace/workspace_viewgtk.py:775
+#: setzer/workspace/workspace_viewgtk.py:774
 #, python-brace-format
 msgid "Will open {count} files"
 msgstr "將開啟 {count} 個檔案"
 
-#: setzer/workspace/workspace_viewgtk.py:779
+#: setzer/workspace/workspace_viewgtk.py:778
 msgid "Cannot Open This File Type"
 msgstr "無法開啟此類型的檔案"
