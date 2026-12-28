@@ -74,6 +74,7 @@ LANGUAGES = [
     ('Español', 'es'),
     ('Français', 'fr'),
     ('Italiano', 'it'),
+    ('Norsk bokmål', 'nb'),
     ('Português (Brasil)', 'pt_BR'),
 ]
 
