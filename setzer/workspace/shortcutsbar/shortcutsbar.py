@@ -146,7 +146,8 @@ class ShortcutsBar(object):
         # "reflow overflow 隐藏"——reflow 只 overflow base-visible 的按钮，
         # 不会意外显示被 update_buttons 隐藏的非 latex 按钮。
         for btn in [self.view.sectioning_button, self.view.crossref_button,
-                    self.view.bibliography_button, self.view.object_button,
+                    self.view.bibliography_button, self.view.list_button,
+                    self.view.image_button, self.view.table_button,
                     self.view.math_inline_button, self.view.comment_button,
                     self.view.bold_button, self.view.italic_button]:
             btn._base_visible = is_latex

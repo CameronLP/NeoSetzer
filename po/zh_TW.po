@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 16:45+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -1907,7 +1907,7 @@ msgstr "顯示建置記錄"
 #: setzer/workspace/build_log/build_log_presenter.py:541
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:134
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:136
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:674
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:701
 msgid "Build Log"
 msgstr "建置紀錄"
 
@@ -1996,7 +1996,7 @@ msgstr "尋找"
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:114
 #: setzer/dialogs/preferences/pages/page_editor.py:1066
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:305
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:639
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:666
 msgid "Find and Replace"
 msgstr "尋找與取代"
 
@@ -2056,7 +2056,7 @@ msgstr "減少縮排"
 #: setzer/command_palette/catalog.py:147
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:333
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:329
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:515
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:529
 msgid "Toggle Comment"
 msgstr "切換註解"
 
@@ -2133,12 +2133,14 @@ msgstr "引入 LaTeX 檔案"
 
 #: setzer/command_palette/catalog.py:160
 #: setzer/dialogs/insert_image/insert_image_viewgtk.py:58
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:560
 msgid "Insert Image"
 msgstr "插入圖片"
 
 #: setzer/command_palette/catalog.py:161
 #: setzer/dialogs/insert_table/insert_table_viewgtk.py:88
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:358
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:565
 msgid "Insert Table"
 msgstr "插入表格"
 
@@ -2354,7 +2356,7 @@ msgstr "NeoSetzer 中的 Typst"
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:367
 #: setzer/document/preview/preview_presenter.py:1682
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:151
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:569
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:595
 msgid "Document"
 msgstr "文件"
 
@@ -2643,7 +2645,7 @@ msgstr "按年份排序"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:199
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:981
 #: setzer/dialogs/include_bibtex_file/include_bibtex_file_viewgtk.py:97
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:535
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:555
 msgid "Bibliography"
 msgstr "參考文獻"
 
@@ -2844,7 +2846,7 @@ msgstr "無法載入參考文獻"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重試"
 
@@ -3733,7 +3735,7 @@ msgid "Letter"
 msgstr "信件"
 
 #: setzer/dialogs/document_wizard/pages/page_document_class.py:133
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:575
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:601
 msgid "Beamer"
 msgstr "Beamer"
 
@@ -3937,7 +3939,7 @@ msgid "AMS math packages"
 msgstr "AMS 數學套件"
 
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:285
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:578
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:605
 msgid "Math"
 msgstr "數學"
 
@@ -3946,7 +3948,7 @@ msgid "Graphics"
 msgstr "圖形"
 
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:295
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:577
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:604
 msgid "Text"
 msgstr "文字"
 
@@ -4232,7 +4234,7 @@ msgid "Step 2: Standard Document Settings"
 msgstr "第 2 步：文件標準設定"
 
 #: setzer/dialogs/document_wizard/pages/page_standard_settings.py:144
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:521
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:536
 msgid "Sectioning"
 msgstr "章節劃分"
 
@@ -7703,32 +7705,32 @@ msgid "Context Menu"
 msgstr "右鍵選單"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:339
-#: setzer/popovers/shortcutsbar/text_menu.py:87
+#: setzer/popovers/shortcutsbar/text_menu.py:86
 msgid "New Line"
 msgstr "新行"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:340
 #: setzer/popovers/shortcutsbar/math_menu.py:76
-#: setzer/popovers/shortcutsbar/text_menu.py:50
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:486
+#: setzer/popovers/shortcutsbar/text_menu.py:49
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:500
 msgid "Bold"
 msgstr "粗體"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:341
 #: setzer/popovers/shortcutsbar/math_menu.py:77
-#: setzer/popovers/shortcutsbar/text_menu.py:51
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:492
+#: setzer/popovers/shortcutsbar/text_menu.py:50
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:506
 msgid "Italic"
 msgstr "斜體"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:342
-#: setzer/popovers/shortcutsbar/text_menu.py:52
+#: setzer/popovers/shortcutsbar/text_menu.py:51
 msgid "Underline"
 msgstr "底線"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:343
 #: setzer/popovers/shortcutsbar/math_menu.py:80
-#: setzer/popovers/shortcutsbar/text_menu.py:54
+#: setzer/popovers/shortcutsbar/text_menu.py:53
 msgid "Typewriter"
 msgstr "等寬字型"
 
@@ -7741,7 +7743,7 @@ msgid "Quotation Marks"
 msgstr "引號"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:346
-#: setzer/popovers/shortcutsbar/text_menu.py:108
+#: setzer/popovers/shortcutsbar/list_menu.py:37
 msgid "List Item"
 msgstr "清單項目"
 
@@ -9768,8 +9770,8 @@ msgstr "符合整詞"
 #: setzer/document/search/search_viewgtk.py:234
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:495
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:496
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:660
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:661
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:687
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:688
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
 msgid "More Options"
 msgstr "更多選項"
@@ -10506,12 +10508,24 @@ msgstr "跟隨全域預設（{engine}）"
 msgid "Date Today"
 msgstr "今天日期"
 
+#: setzer/popovers/shortcutsbar/list_menu.py:33
+msgid "Bulleted List"
+msgstr "項目符號清單"
+
+#: setzer/popovers/shortcutsbar/list_menu.py:34
+msgid "Numbered List"
+msgstr "編號清單"
+
+#: setzer/popovers/shortcutsbar/list_menu.py:35
+msgid "List With Bold Labels"
+msgstr "粗體標籤清單"
+
 #: setzer/popovers/shortcutsbar/math_menu.py:35
 msgid "Include AMS Packages"
 msgstr "引入 AMS 套件"
 
 #: setzer/popovers/shortcutsbar/math_menu.py:37
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:505
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:519
 msgid "Inline Math Section"
 msgstr "行內數學區段"
 
@@ -10558,7 +10572,7 @@ msgid "Roman"
 msgstr "羅馬體"
 
 #: setzer/popovers/shortcutsbar/math_menu.py:79
-#: setzer/popovers/shortcutsbar/text_menu.py:53
+#: setzer/popovers/shortcutsbar/text_menu.py:52
 msgid "Sans Serif"
 msgstr "無襯線體"
 
@@ -10575,47 +10589,39 @@ msgid "Fraktur"
 msgstr "哥特體"
 
 #: setzer/popovers/shortcutsbar/object_menu.py:31
-msgid "Figure (Image Inside Freestanding Block)"
-msgstr "圖（獨立區塊中的圖片）"
-
-#: setzer/popovers/shortcutsbar/object_menu.py:32
-msgid "Table"
-msgstr "表格"
-
-#: setzer/popovers/shortcutsbar/object_menu.py:33
 msgid "Matrix"
 msgstr "矩陣"
 
-#: setzer/popovers/shortcutsbar/object_menu.py:34
+#: setzer/popovers/shortcutsbar/object_menu.py:32
 msgid "Snippet"
 msgstr "片段"
 
-#: setzer/popovers/shortcutsbar/object_menu.py:35
+#: setzer/popovers/shortcutsbar/object_menu.py:33
 msgid "Inline Image"
 msgstr "行內圖片"
 
-#: setzer/popovers/shortcutsbar/object_menu.py:36
-#: setzer/popovers/shortcutsbar/object_menu.py:42
+#: setzer/popovers/shortcutsbar/object_menu.py:34
+#: setzer/popovers/shortcutsbar/object_menu.py:40
 msgid "Code Listing"
 msgstr "程式碼清單"
 
-#: setzer/popovers/shortcutsbar/object_menu.py:38
+#: setzer/popovers/shortcutsbar/object_menu.py:36
 msgid "Url (\\url)"
 msgstr "網址（\\url）"
 
-#: setzer/popovers/shortcutsbar/object_menu.py:39
+#: setzer/popovers/shortcutsbar/object_menu.py:37
 msgid "Hyperlink (\\href)"
 msgstr "超連結（\\href）"
 
-#: setzer/popovers/shortcutsbar/object_menu.py:43
+#: setzer/popovers/shortcutsbar/object_menu.py:41
 msgid "Include 'listings' Package"
 msgstr "引入「listings」套件"
 
-#: setzer/popovers/shortcutsbar/object_menu.py:54
+#: setzer/popovers/shortcutsbar/object_menu.py:52
 msgid "Other Language"
 msgstr "其他語言"
 
-#: setzer/popovers/shortcutsbar/object_menu.py:55
+#: setzer/popovers/shortcutsbar/object_menu.py:53
 msgid "Plain Text"
 msgstr "純文字"
 
@@ -10687,27 +10693,27 @@ msgid "Subparagraph"
 msgstr "子段"
 
 #: setzer/popovers/shortcutsbar/text_menu.py:34
-#: setzer/popovers/shortcutsbar/text_menu.py:49
+#: setzer/popovers/shortcutsbar/text_menu.py:48
 msgid "Font Styles"
 msgstr "字型樣式"
 
 #: setzer/popovers/shortcutsbar/text_menu.py:35
-#: setzer/popovers/shortcutsbar/text_menu.py:60
+#: setzer/popovers/shortcutsbar/text_menu.py:59
 msgid "Font Sizes"
 msgstr "字型大小"
 
 #: setzer/popovers/shortcutsbar/text_menu.py:36
-#: setzer/popovers/shortcutsbar/text_menu.py:73
+#: setzer/popovers/shortcutsbar/text_menu.py:72
 msgid "Alignment"
 msgstr "對齊"
 
 #: setzer/popovers/shortcutsbar/text_menu.py:37
-#: setzer/popovers/shortcutsbar/text_menu.py:79
+#: setzer/popovers/shortcutsbar/text_menu.py:78
 msgid "Vertical Spacing"
 msgstr "垂直間距"
 
 #: setzer/popovers/shortcutsbar/text_menu.py:38
-#: setzer/popovers/shortcutsbar/text_menu.py:90
+#: setzer/popovers/shortcutsbar/text_menu.py:89
 msgid "International Accents"
 msgstr "國際重音符號"
 
@@ -10716,60 +10722,43 @@ msgid "Verbatim Environment"
 msgstr "逐字環境"
 
 #: setzer/popovers/shortcutsbar/text_menu.py:42
-#: setzer/popovers/shortcutsbar/text_menu.py:103
-msgid "List Environments"
-msgstr "清單環境"
-
-#: setzer/popovers/shortcutsbar/text_menu.py:43
-#: setzer/popovers/shortcutsbar/text_menu.py:111
+#: setzer/popovers/shortcutsbar/text_menu.py:102
 msgid "Quotations"
 msgstr "引文"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:55
+#: setzer/popovers/shortcutsbar/text_menu.py:54
 msgid "Small Caps"
 msgstr "小型大寫字母"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:56
+#: setzer/popovers/shortcutsbar/text_menu.py:55
 msgid "Slanted"
 msgstr "傾斜體"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:57
+#: setzer/popovers/shortcutsbar/text_menu.py:56
 msgid "Emphasis"
 msgstr "強調"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:74
+#: setzer/popovers/shortcutsbar/text_menu.py:73
 msgid "Centered"
 msgstr "置中"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:75
+#: setzer/popovers/shortcutsbar/text_menu.py:74
 msgid "Left-Aligned"
 msgstr "靠左對齊"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:76
+#: setzer/popovers/shortcutsbar/text_menu.py:75
 msgid "Right-Aligned"
 msgstr "靠右對齊"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:104
-msgid "Bulleted List"
-msgstr "項目符號清單"
-
-#: setzer/popovers/shortcutsbar/text_menu.py:105
-msgid "Numbered List"
-msgstr "編號清單"
-
-#: setzer/popovers/shortcutsbar/text_menu.py:106
-msgid "List With Bold Labels"
-msgstr "粗體標籤清單"
-
-#: setzer/popovers/shortcutsbar/text_menu.py:112
+#: setzer/popovers/shortcutsbar/text_menu.py:103
 msgid "Short Quotation"
 msgstr "短引文"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:113
+#: setzer/popovers/shortcutsbar/text_menu.py:104
 msgid "Longer Quotation"
 msgstr "較長引文"
 
-#: setzer/popovers/shortcutsbar/text_menu.py:114
+#: setzer/popovers/shortcutsbar/text_menu.py:105
 msgid "Poetry Quotation"
 msgstr "詩歌引文"
 
@@ -11746,15 +11735,19 @@ msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] "{} 處變更"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:529
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:541
+msgid "List Environments"
+msgstr "清單環境"
+
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:549
 msgid "Cross References"
 msgstr "交叉參考"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:540
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:603
 msgid "Objects"
 msgstr "物件"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:579
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:606
 msgid "Quotes"
 msgstr "引號"
 
@@ -12501,33 +12494,33 @@ msgstr "檢視…"
 msgid "Documents you open will appear here for quick access"
 msgstr "您開啟的文件會顯示在此處以便快速存取"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已經開啟"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文件 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未開啟工作區：{count} 個文件找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未開啟工作區：其文件皆無法載入（檔案可能已被移動或刪除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "無法開啟工作區：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "無法儲存工作區狀態：{error}"

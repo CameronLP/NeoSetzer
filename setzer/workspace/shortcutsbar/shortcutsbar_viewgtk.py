@@ -29,6 +29,7 @@ from setzer.popovers.shortcutsbar.document_menu import DocumentMenu
 from setzer.popovers.shortcutsbar.beamer_menu import BeamerMenu
 from setzer.popovers.shortcutsbar.bibliography_menu import BibliographyMenu
 from setzer.popovers.shortcutsbar.cross_reference_menu import CrossReferenceMenu
+from setzer.popovers.shortcutsbar.list_menu import ListMenu
 from setzer.popovers.shortcutsbar.text_menu import TextMenu
 from setzer.popovers.shortcutsbar.quotes_menu import QuotesMenu
 from setzer.popovers.shortcutsbar.math_menu import MathMenu
@@ -122,6 +123,9 @@ class ShortcutsBar(Gtk.Box):
     # 收起判定全程以本常量为唯一裕度来源，别处不得再加 ad-hoc 余量。
     _OVERFLOW_SAFETY_MARGIN = 64
 
+    # Extra space in front of a group of buttons.
+    _GROUP_GAP = 12
+
     def __init__(self):
         Gtk.Box.__init__(self)
         self.set_orientation(Gtk.Orientation.HORIZONTAL)
@@ -191,17 +195,27 @@ class ShortcutsBar(Gtk.Box):
         self.append(self._spacer)
         self.append(self.right_box)
 
-        # 创建所有 left button（8 个，顺序：先建 = 最左，后建 = 最右）
-        # self.left_buttons[0] = 最左, self.left_buttons[-1] = 最右
+        # The buttons in groups, first = leftmost. A narrow window hides them
+        # from the right, so the last group holds what also has a dialog or
+        # completion.
         self.left_buttons = []
-        self.insert_bold_button()          # 0
-        self.insert_italic_button()        # 1
-        self.insert_math_inline_button()   # 2
-        self.insert_comment_button()       # 3
-        self.insert_sectioning_button()    # 4
-        self.insert_crossref_button()      # 5
-        self.insert_bibliography_button()  # 6
-        self.insert_object_button()        # 7 (最右)
+        self.insert_bold_button()
+        self.insert_italic_button()
+        self.insert_comment_button()
+
+        self.insert_math_inline_button()
+
+        self.insert_sectioning_button()
+        self.insert_list_button()
+
+        self.insert_crossref_button()
+        self.insert_bibliography_button()
+        self.insert_image_button()
+        self.insert_table_button()
+
+        for button in (self.math_inline_button, self.sectioning_button,
+                       self.crossref_button):
+            button.set_margin_start(UIZoomManager.scale_px(self._GROUP_GAP))
 
         # 创建所有 right button（2 个）
         # 顺序：search | build_log（都靠弹簧推到最右端）
@@ -518,8 +532,14 @@ class ShortcutsBar(Gtk.Box):
 
     def insert_sectioning_button(self):
         self.sectioning_button = self._create_menu_button(
-            'view-list-ordered-symbolic', _('Sectioning'), SectioningMenu())
+            # The icon of the outline; the list icons are for lists.
+            'catlog-symbolic', _('Sectioning'), SectioningMenu())
         self._add_left_button(self.sectioning_button)
+
+    def insert_list_button(self):
+        self.list_button = self._create_menu_button(
+            'view-list-bullet-symbolic', _('List Environments'), ListMenu())
+        self._add_left_button(self.list_button)
 
     def insert_crossref_button(self):
         '''交叉引用。图标用 interlinked-rectangles：`\\label` / `\\ref` 就是
@@ -535,10 +555,16 @@ class ShortcutsBar(Gtk.Box):
             'library-symbolic', _('Bibliography'), BibliographyMenu())
         self._add_left_button(self.bibliography_button)
 
-    def insert_object_button(self):
-        self.object_button = self._create_menu_button(
-            'insert-object-symbolic', _('Objects'), ObjectMenu())
-        self._add_left_button(self.object_button)
+    def insert_image_button(self):
+        self.image_button = self._create_action_button(
+            'image-x-generic-symbolic', _('Insert Image'), 'win.insert-image-dialog')
+        self._add_left_button(self.image_button)
+
+    def insert_table_button(self):
+        self.table_button = self._create_action_button(
+            'view-grid-symbolic', _('Insert Table'), 'win.insert-table-dialog',
+            tooltip_key='insert_table_dialog')
+        self._add_left_button(self.table_button)
 
     def rebuild_static_more_menu(self, document=None, is_beamer=True):
         '''重建「更多」的第二段：低频插入子菜单。
@@ -574,6 +600,7 @@ class ShortcutsBar(Gtk.Box):
             if is_beamer:
                 builders.append((_('Beamer'), BeamerMenu()))
             builders.extend((
+                (_('Objects'), ObjectMenu()),
                 (_('Text'), TextMenu()),
                 (_('Math'), MathMenu()),
                 (_('Quotes'), QuotesMenu()),
@@ -633,8 +660,8 @@ class ShortcutsBar(Gtk.Box):
 
     def insert_search_button(self):
         self.button_search = Gtk.ToggleButton()
-        # 合并 Find / Find and Replace 为一个入口：图标和 tooltip 都表达"两者皆有"。
-        self.button_search.set_icon_name('edit-find-replace-symbolic')
+        # One button for Find and for Find and Replace; the tooltip names both.
+        self.button_search.set_icon_name('edit-find-symbolic')
         self.button_search.add_css_class('flat')
         shortcut_tooltips.set_tooltip(self.button_search, _('Find and Replace'), 'find')
         self._add_right_button(self.button_search)
