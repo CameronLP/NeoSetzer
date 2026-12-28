@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:13+0100\n"
 "PO-Revision-Date: 2023-06-28 06:49+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/setzer/application/es/>\n"
@@ -2217,10 +2217,12 @@ msgstr "Estructura del documento"
 
 #: setzer/command_palette/catalog.py:174
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:313
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:88
 msgid "Symbols"
 msgstr "Símbolos"
 
 #: setzer/command_palette/catalog.py:175
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:89
 msgid "Git"
 msgstr "Git"
 
@@ -2233,6 +2235,7 @@ msgstr "Actualizar estado de Git"
 #: setzer/command_palette/catalog.py:177
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:208
 #: setzer/workspace/sidebar/ai_page/ai_page.py:66
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:90
 msgid "AI Agent"
 msgstr "Agente de IA"
 
@@ -2355,6 +2358,7 @@ msgstr "Typst en NeoSetzer"
 #: setzer/document/preview/preview_presenter.py:1682
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:151
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:569
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:87
 msgid "Document"
 msgstr "Documento"
 
@@ -2846,7 +2850,7 @@ msgstr "No se pudo cargar la bibliografía"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -11941,23 +11945,51 @@ msgstr "Saltar a"
 msgid "Remove Bookmark"
 msgstr "Eliminar marcador"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:87
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:59
+msgid "Outline"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:60
+#: setzer/workspace/sidebar/sidebar.py:147
+msgid "Bookmarks"
+msgstr "Marcadores"
+
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:61
+#: setzer/workspace/sidebar/sidebar.py:141
+msgid "Files"
+msgstr "Archivos"
+
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:62
+#: setzer/workspace/sidebar/sidebar.py:150
+msgid "Labels"
+msgstr "Etiquetas"
+
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:63
+#: setzer/workspace/sidebar/sidebar.py:153
+msgid "To-Dos"
+msgstr "Tareas por hacer"
+
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:64
+msgid "Statistics"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:96
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:111
 msgid "No Document"
 msgstr "Sin documento"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:88
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:97
 msgid "Open a document to see its structure"
 msgstr "Abra un documento para ver su estructura."
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:173
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:182
 #: setzer/workspace/sidebar/document_structure_page/sidebar_list_viewgtk.py:147
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:125
 msgid "No Results"
 msgstr "Sin resultados"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:200
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:202
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:209
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:211
 msgid "Search Document Structure"
 msgstr "Buscar en la estructura del documento"
 
@@ -12406,22 +12438,6 @@ msgstr "Descartar cambios…"
 msgid "(no commit message)"
 msgstr "(sin mensaje de commit)"
 
-#: setzer/workspace/sidebar/sidebar.py:141
-msgid "Files"
-msgstr "Archivos"
-
-#: setzer/workspace/sidebar/sidebar.py:147
-msgid "Bookmarks"
-msgstr "Marcadores"
-
-#: setzer/workspace/sidebar/sidebar.py:150
-msgid "Labels"
-msgstr "Etiquetas"
-
-#: setzer/workspace/sidebar/sidebar.py:153
-msgid "To-Dos"
-msgstr "Tareas por hacer"
-
 #: setzer/workspace/sidebar/sidebar.py:159
 msgid "Document Stats"
 msgstr "Estadísticas del documento"
@@ -12528,34 +12544,34 @@ msgstr "Revisar…"
 msgid "Documents you open will appear here for quick access"
 msgstr "Los documentos que abra aparecerán aquí para un acceso rápido."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} ya está abierto"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Documento sin título {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "No se abrió el espacio de trabajo: no se encontró {count} documento."
 msgstr[1] "No se abrió el espacio de trabajo: no se encontraron {count} documentos."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "No se abrió el espacio de trabajo: no se pudo cargar ninguno de sus documentos (los archivos pueden haberse movido o eliminado): {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "No se pudo abrir el espacio de trabajo: {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "No se pudo guardar el estado del área de trabajo: {error}"

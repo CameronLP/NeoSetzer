@@ -261,6 +261,7 @@ foreach t : [
   ['test_settings_migration', 'test_settings_migration.py'],
   ['test_settings_realtime_persistence', 'test_settings_realtime_persistence.py'],
   ['test_settings_reset_and_import', 'test_settings_reset_and_import.py'],
+  ['test_sidebar_tab_names', 'test_sidebar_tab_names.py'],
   ['test_shadow_synctex', 'test_shadow_synctex.py'],
   ['test_shortcut_display_consistency', 'test_shortcut_display_consistency.py'],
   ['test_shortcut_hardcoded_conflict', 'test_shortcut_hardcoded_conflict.py'],

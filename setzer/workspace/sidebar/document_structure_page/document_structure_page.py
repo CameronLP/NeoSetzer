@@ -26,6 +26,7 @@ from setzer.widgets.search_entry.search_entry import SearchEntry
 from setzer.helpers import a11y
 from setzer.helpers import animation_prefs
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
+from setzer.workspace.sidebar.sidebar_viewgtk import show_active_label
 
 
 # 子视图档位：切换式重构后，原「纵向堆叠的 PreferencesPage 长页」拆为五页
@@ -54,6 +55,14 @@ def build_subview_switch_group():
         group.add(Adw.Toggle(name=name, icon_name=icon_name, tooltip=_(label)))
     # Adw.Toggle 是 model，无障碍名落在 ToggleGroup 内部的按钮子件上。
     a11y.label_toggle_group(group)
+    show_active_label(group, {
+        'structure': _('Outline'),
+        'bookmarks': _('Bookmarks'),
+        'files': _('Files'),
+        'labels': _('Labels'),
+        'todos': _('To-Dos'),
+        'stats': _('Statistics'),
+    })
     return group
 
 
