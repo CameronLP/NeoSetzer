@@ -584,6 +584,30 @@ class TestFilesSectionWithoutRoot(unittest.TestCase):
                 ['refs.bib'],
             )
 
+    def test_files_of_a_closed_main_document_are_listed(self):
+        # Only the .bib is open: there is no document, just the main file.
+        with tempfile.TemporaryDirectory() as project_dir:
+            open(os.path.join(project_dir, 'refs.bib'), 'w', encoding='utf-8').close()
+            main_filename = os.path.join(project_dir, 'main.tex')
+            with open(main_filename, 'w', encoding='utf-8') as file:
+                file.write('\\documentclass{article}\n\\input{intro}\n\\bibliography{refs}\n')
+            provider = self._make_provider(None, _Workspace())
+            provider.closed_main_filename = main_filename
+
+            provider.update_data()
+
+            self.assertEqual(provider.get_files_main(),
+                             {'filename': main_filename, 'document': None})
+            self.assertEqual(
+                [os.path.basename(item['filename']) for item in
+                 provider.get_files_includes() + provider.get_bibliographies()],
+                ['intro.tex', 'refs.bib'])
+
+            os.remove(main_filename)
+            provider.update_data()
+            self.assertIsNone(provider.get_files_main()['filename'])
+            self.assertEqual(provider.get_files_includes(), [])
+
     def test_magic_root_pointing_to_active_document_itself_falls_back(self):
         document = _NonRootDocument(
             '/tmp/irrelevant', {'included_latex_files': []},

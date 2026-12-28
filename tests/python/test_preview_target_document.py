@@ -47,6 +47,8 @@ except (ImportError, ValueError) as error:  # 缺 PyGObject / GTK typelib
     _IMPORT_ERROR = error
 
 from setzer.helpers import path as path_helpers
+from setzer.helpers.folder_project import find_main_documents
+from setzer.workspace import document_capabilities
 from setzer.document.magic_comments import (
     MAX_MAGIC_COMMENT_LINES,
     parse_magic_comments,
@@ -80,6 +82,8 @@ def _workspace_methods(*names):
         'os': os,
         're': re,
         'path_helpers': path_helpers,
+        'document_capabilities': document_capabilities,
+        'find_main_documents': find_main_documents,
     }
     exec(compile(ast.fix_missing_locations(module), str(WORKSPACE_SOURCE), 'exec'),
          namespace)
@@ -94,6 +98,8 @@ _METHODS = _workspace_methods(
     '_has_documentclass',
     'get_magic_root_or_active_latex_document',
     'get_sidebar_document',
+    'get_closed_main_filename',
+    '_canonical_filename',
     'get_preview_target_document',
     '_resolve_preview_root_filename',
     'update_preview_visibility',
@@ -161,9 +167,14 @@ class Harness:
         self.open_latex_documents = []
         self.typst_root_document = None
         self.project_root_filename = None  # _get_project_root_filename 桩
+        self.project_folder = None  # _project_configuration_folder stub
+        self.recently_opened_documents = {}
 
     def _get_project_root_filename(self, document):
         return self.project_root_filename
+
+    def _project_configuration_folder(self, document):
+        return self.project_folder
 
     def get_root_or_active_buildable_document(self):
         return self.get_root_or_active_latex_document()
@@ -283,6 +294,65 @@ class BibliographyActiveTest(_ProjectFixture):
         self.ws.active_document = self.root
         self.assertIsNone(
             self.ws.get_root_or_active_latex_document(self.bib))
+
+
+class OnlyBibliographyOpenTest(_ProjectFixture):
+    '''The last .tex was closed: the sidebar still lists the project files.'''
+
+    def setUp(self):
+        super().setUp()
+        self.ws.open_latex_documents = []
+        self.ws.active_document = FakeBibDocument(
+            str(self.project / 'refs.bib'))
+        self.ws.project_folder = str(self.project)
+        self.main = str(self.project / 'main.tex')
+
+    def test_sidebar_uses_the_main_file_on_disk(self):
+        self.assertEqual(self.ws.get_closed_main_filename(), self.main)
+        document = self.ws.get_sidebar_document()
+        self.assertTrue(
+            document_capabilities.can_toggle_left_sidebar(document))
+        self.assertFalse(document_capabilities.can_show_symbols(document))
+        # There is still nothing to preview or build.
+        self.assertIsNone(self.ws.get_preview_target_document())
+
+    def test_last_used_of_several_main_documents_is_taken(self):
+        thesis = self.project / 'thesis.tex'
+        thesis.write_text('\\documentclass{book}\n', encoding='utf-8')
+        self.assertEqual(self.ws.get_closed_main_filename(), self.main)
+        self.ws._closed_main_cache = None
+        self.ws.recently_opened_documents = {self.main: 1, str(thesis): 2}
+        self.assertEqual(self.ws.get_closed_main_filename(), str(thesis))
+
+    def test_build_configuration_wins(self):
+        self.ws.project_root_filename = str(
+            self.project / 'chapters' / 'one.tex')
+        self.assertEqual(self.ws.get_closed_main_filename(),
+                         self.ws.project_root_filename)
+
+    def test_outside_a_project_folder_nothing_is_searched(self):
+        self.ws.project_folder = None
+        self.assertIsNone(self.ws.get_closed_main_filename())
+        self.assertIs(self.ws.get_sidebar_document(), self.ws.active_document)
+
+    def test_deleted_main_file_is_not_offered(self):
+        self.assertIsNotNone(self.ws.get_closed_main_filename())
+        os.remove(self.main)
+        self.assertIsNone(self.ws.get_closed_main_filename())
+
+    def test_folder_is_searched_only_once(self):
+        search = mock.Mock(return_value=[self.main])
+        method = Harness.get_closed_main_filename
+        with mock.patch.dict(method.__globals__,
+                             {'find_main_documents': search}):
+            for number in range(3):
+                self.assertEqual(self.ws.get_closed_main_filename(), self.main)
+        search.assert_called_once_with(str(self.project))
+
+    def test_open_tex_wins(self):
+        self.ws.open_latex_documents = [self.root]
+        self.assertIsNone(self.ws.get_closed_main_filename())
+        self.assertIs(self.ws.get_sidebar_document(), self.root)
 
 
 class FragmentActiveTest(_ProjectFixture):

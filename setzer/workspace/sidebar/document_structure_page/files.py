@@ -84,7 +84,8 @@ class FilesSection(object):
         # 无文档时不能进入 populate：主文档条目没有可回退的 displayname，
         # doc.get_displayname() 会抛 AttributeError。直接清空列表并交给
         # Adw.Sidebar 的 placeholder 显示空状态。
-        if self.data_provider.document is None:
+        if (self.data_provider.document is None
+                and self.data_provider.get_files_main()['filename'] is None):
             self.includes = list()
             self.view._ctx_item = None
             self.view.clear_items()

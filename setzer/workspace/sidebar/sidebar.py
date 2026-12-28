@@ -129,7 +129,7 @@ class Sidebar(object):
     def on_document_changed(self, data_provider, document=None):
         # Observable 的 parameter 为 None 时只回调 self，最后一个文档关闭
         # 时 document 走默认值 None。
-        if document is None:
+        if document is None and self.data_provider.closed_main_filename is None:
             self.document_structure_page.show_no_document()
         else:
             self.document_structure_page.show_content()

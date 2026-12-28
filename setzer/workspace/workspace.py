@@ -50,6 +50,7 @@ import setzer.typst.preview.web_preview as typst_web_preview
 from setzer.helpers import gtk_containers
 from setzer.helpers import toast
 from setzer.helpers import path as path_helpers
+from setzer.helpers.folder_project import find_main_documents
 from setzer.helpers.observable import Observable
 from setzer.helpers.persistence import (
     atomic_write_text, load_json, save_json, migrate_pickle_to_json,
@@ -111,6 +112,7 @@ class Workspace(Observable):
         # main.tex 所在目录无法覆盖主文档位于 src/、章节位于 chapters/ 的布局。
         self.project_directories = list()
         self._project_folder_cache = dict()
+        self._closed_main_cache = None
         # Typst 的显式主文档与 LaTeX root 分开保存：两种项目可以同时打开，
         # 共用一个 root_document 会互相覆盖。
         self.typst_root_document = None
@@ -570,6 +572,7 @@ class Workspace(Observable):
             document.set_displayname(_('Untitled Document {number}').format(number=str(increment)))
 
         self.open_documents.append(document)
+        self._closed_main_cache = None
         if document.is_latex_document():
             self.open_latex_documents.append(document)
         elif getattr(document, 'is_typst_document', lambda: False)() is True:
@@ -630,6 +633,7 @@ class Workspace(Observable):
             print(f'Warning: document.shutdown() failed: {e}', file=sys.stderr)
 
         self.open_documents.remove(document)
+        self._closed_main_cache = None
         is_buildable = getattr(document, 'is_buildable_document', None)
         if not callable(is_buildable):
             is_buildable = document.is_latex_document
@@ -1385,6 +1389,7 @@ class Workspace(Observable):
             if directory is not None and directory not in directories:
                 directories.append(directory)
         self._project_folder_cache = {}
+        self._closed_main_cache = None
 
     @staticmethod
     def _session_root_filenames(data, list_key, legacy_key):
@@ -1930,6 +1935,7 @@ class Workspace(Observable):
     def _on_document_filename_changed(self, document, filename=None):
         '''Save As 后按新路径重建 Root 的工程键与配置缓存。'''
         self._project_folder_cache = {}
+        self._closed_main_cache = None
         for roots in (self._root_documents, self._typst_root_documents):
             for key, value in list(roots.items()):
                 if value is document:
@@ -2140,6 +2146,7 @@ class Workspace(Observable):
     def _project_directories_changed(self):
         '''工程目录集合变化后重算当前 Root 与预览并落盘。'''
         self._project_folder_cache = {}
+        self._closed_main_cache = None
         self._rebuild_root_scope_keys()
         changed = self._sync_root_documents_for_active()
         self._apply_active_root_states()
@@ -2152,6 +2159,7 @@ class Workspace(Observable):
     def invalidate_project_root_cache(self):
         '''build.json 新建/修改后丢弃工程边界缓存并重算当前 Root。'''
         self._project_folder_cache = {}
+        self._closed_main_cache = None
         self._preview_root_cache = None
         self._root_magic_cache = None
         self._rebuild_root_scope_keys()
@@ -2361,6 +2369,7 @@ class Workspace(Observable):
             if value is root_document:
                 del roots[key]
         self._project_folder_cache = {}
+        self._closed_main_cache = None
         scope_key = self._root_scope_key(root_document)
         if scope_key is not None:
             roots[scope_key] = root_document
@@ -2620,7 +2629,47 @@ class Workspace(Observable):
         document = self.get_active_document()
         if document is None or document.is_buildable_document():
             return document
-        return self.get_root_or_active_buildable_document() or document
+        target = self.get_root_or_active_buildable_document()
+        if target is not None:
+            return target
+        main_filename = self.get_closed_main_filename()
+        if main_filename is not None:
+            return document_capabilities.ClosedMainDocument(main_filename)
+        return document
+
+    def get_closed_main_filename(self):
+        '''Main file on disk when only other files of its project are open.
+
+        Lets the sidebar list the project files after the last .tex was
+        closed. Only project folders (Open a Folder / build.json) are looked
+        at. With several main documents the last used one is taken.'''
+        document = self.get_active_document()
+        if (document is None or document.is_buildable_document()
+                or self.get_root_or_active_buildable_document() is not None):
+            return None
+        folder = self._project_configuration_folder(document)
+        if folder is None:
+            return None
+        # Asked on every cursor move, so the folder is only searched again
+        # after a document or project folder was opened or closed.
+        cached = getattr(self, '_closed_main_cache', None)
+        if cached is None or cached[0] != folder:
+            filename = self._get_project_root_filename(document)
+            if filename is None:
+                candidates = find_main_documents(folder)
+                if candidates:
+                    recent = {
+                        self._canonical_filename(path): date for path, date
+                        in self.recently_opened_documents.items()}
+                    # max() keeps the first, most likely one if none is known.
+                    filename = max(candidates, key=lambda path: recent.get(
+                        self._canonical_filename(path), 0))
+            cached = (folder, filename)
+            self._closed_main_cache = cached
+        filename = cached[1]
+        if filename is None or not os.path.isfile(filename):
+            return None
+        return filename
 
     def get_annotation_entries(self):
         '''[(document, annotation), ...]：跨所有打开文档，按 AI 页的显示顺序。
