@@ -172,16 +172,33 @@ class HeaderBar(object):
         document = self.workspace.get_root_or_active_buildable_document()
 
         if document != None:
-            current = self.view.build_wrapper.get_first_child()
+            wrapper, other = self._get_build_wrappers()
+            self._clear_build_wrapper(other)
             # 如果当前已显示的就是目标文档的 build_widget，跳过 remove+append。
             # 避免不必要的 widget 重建（每次根文档变化时都会调用此方法）。
-            if current is not document.build_widget.view:
-                if current is not None:
-                    self.view.build_wrapper.remove(current)
-                self.view.build_wrapper.append(document.build_widget.view)
+            if wrapper.get_first_child() is not document.build_widget.view:
+                self._clear_build_wrapper(wrapper)
+                wrapper.append(document.build_widget.view)
         else:
-            if self.view.build_wrapper.get_first_child() is not None:
-                self.view.build_wrapper.remove(self.view.build_wrapper.get_first_child())
+            for wrapper in self._get_build_wrappers():
+                self._clear_build_wrapper(wrapper)
+
+    def _get_build_wrappers(self):
+        '''The place for the build button, and the one that stays empty.
+
+        Next to the build log button: in the editor toolbar, or in the top
+        bar when the toolbar is hidden.'''
+        in_header = self.view.build_wrapper
+        in_toolbar = ServiceLocator.get_main_window().shortcutsbar.build_wrapper
+        if self.workspace.settings.get_value('preferences', 'show_shortcuts_bar'):
+            return in_toolbar, in_header
+        return in_header, in_toolbar
+
+    @staticmethod
+    def _clear_build_wrapper(wrapper):
+        child = wrapper.get_first_child()
+        if child is not None:
+            wrapper.remove(child)
 
     def activate_welcome_screen_mode(self):
         self.hide_sidebar_toggles()
@@ -306,6 +323,7 @@ class HeaderBar(object):
         其他偏好变化无需本 presenter 关心，忽略。'''
         section, item, value = parameter
         if item == 'show_shortcuts_bar':
+            self.set_build_button_state()
             self.update_build_log_toggle_visibility()
         if item == 'ai_fix_enabled':
             # 关闭 AI Agent 时入口直接消失（不保留灰色/弹提示的按钮）。

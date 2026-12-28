@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:33+0100\n"
 "PO-Revision-Date: 2026-09-26 22:17+0800\n"
 "Last-Translator: NeoSetzer French translation contributors\n"
 "Language-Team: French <https://github.com/Sam-Fic/NeoSetzer>\n"
@@ -411,7 +411,7 @@ msgstr "Le terminal intégré n'est pas disponible sur ce système."
 
 #: setzer/ai_fix/agent_session.py:213 setzer/ai_fix/annotation_sender.py:474
 #: setzer/workspace/build_log/build_log_controller.py:488
-#: setzer/workspace/headerbar/headerbar.py:474
+#: setzer/workspace/headerbar/headerbar.py:492
 #: setzer/workspace/sidebar/git/git_section.py:852
 #: setzer/workspace/sidebar/git/git_section.py:1044
 msgid "No agent tool configured. Add one in Preferences → General → AI Settings."
@@ -423,7 +423,7 @@ msgstr "Aucun outil d’agent n’est configuré. Ajoutez-en un dans Préférenc
 #: setzer/workspace/build_log/build_log_controller.py:473
 #: setzer/workspace/build_log/build_log_controller.py:606
 #: setzer/workspace/build_log/build_log_controller.py:611
-#: setzer/workspace/headerbar/headerbar.py:458
+#: setzer/workspace/headerbar/headerbar.py:476
 #: setzer/workspace/sidebar/ai_page/ai_page.py:678
 msgid "Please save the document first"
 msgstr "Veuillez d'abord enregistrer le document"
@@ -608,7 +608,7 @@ msgstr "Aucune annotation à envoyer"
 #: setzer/ai_fix/annotation_sender.py:126
 #: setzer/ai_fix/annotation_sender.py:165
 #: setzer/workspace/build_log/build_log_controller.py:468
-#: setzer/workspace/headerbar/headerbar.py:454
+#: setzer/workspace/headerbar/headerbar.py:472
 msgid "No active document"
 msgstr "Aucun document actif"
 
@@ -637,7 +637,7 @@ msgstr "Aucune annotation à renvoyer"
 
 #: setzer/ai_fix/annotation_sender.py:384
 #: setzer/workspace/build_log/build_log_controller.py:459
-#: setzer/workspace/headerbar/headerbar.py:448
+#: setzer/workspace/headerbar/headerbar.py:466
 msgid "AI agent is disabled. Enable it in Preferences → General → AI Settings."
 msgstr "L’agent IA est désactivé. Activez-le dans Préférences → Général → Paramètres de l’IA."
 
@@ -1405,8 +1405,8 @@ msgstr "Collaboration en direct active — afficher le lien de partage"
 msgid "Starting live collaboration…"
 msgstr "Démarrage de la collaboration en direct…"
 
-#: setzer/collab/ui.py:180 setzer/workspace/headerbar/headerbar_viewgtk.py:109
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:111
+#: setzer/collab/ui.py:180 setzer/workspace/headerbar/headerbar_viewgtk.py:110
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:112
 msgid "Share Project for Live Collaboration"
 msgstr "Partager le projet pour la collaboration en direct"
 
@@ -1900,9 +1900,9 @@ msgstr "Afficher le journal de compilation"
 #: setzer/workspace/build_log/build_log_presenter.py:502
 #: setzer/workspace/build_log/build_log_presenter.py:507
 #: setzer/workspace/build_log/build_log_presenter.py:541
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:134
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:136
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:674
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:135
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:137
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:682
 msgid "Build Log"
 msgstr "Journal de compilation"
 
@@ -1991,7 +1991,7 @@ msgstr "Rechercher"
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:114
 #: setzer/dialogs/preferences/pages/page_editor.py:1066
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:305
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:639
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:647
 msgid "Find and Replace"
 msgstr "Rechercher et remplacer"
 
@@ -2051,7 +2051,7 @@ msgstr "Désindenter"
 #: setzer/command_palette/catalog.py:147
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:333
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:329
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:515
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:523
 msgid "Toggle Comment"
 msgstr "Basculer le commentaire"
 
@@ -2245,8 +2245,8 @@ msgid "Preview"
 msgstr "Aperçu"
 
 #: setzer/command_palette/catalog.py:178
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:124
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:126
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:125
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:127
 msgid "Toggle PDF Preview"
 msgstr "Afficher/masquer l’aperçu PDF"
 
@@ -2349,7 +2349,7 @@ msgstr "Typst dans NeoSetzer"
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:367
 #: setzer/document/preview/preview_presenter.py:1682
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:151
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:569
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:577
 msgid "Document"
 msgstr "Document"
 
@@ -2637,7 +2637,7 @@ msgstr "Trier par année"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:199
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:981
 #: setzer/dialogs/include_bibtex_file/include_bibtex_file_viewgtk.py:97
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:535
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:543
 msgid "Bibliography"
 msgstr "Bibliographie"
 
@@ -2838,7 +2838,7 @@ msgstr "Impossible de charger la bibliographie"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -3728,7 +3728,7 @@ msgid "Letter"
 msgstr "Letter"
 
 #: setzer/dialogs/document_wizard/pages/page_document_class.py:133
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:575
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:583
 msgid "Beamer"
 msgstr "Beamer"
 
@@ -3932,7 +3932,7 @@ msgid "AMS math packages"
 msgstr "Paquets mathématiques AMS"
 
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:285
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:578
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:586
 msgid "Math"
 msgstr "Maths"
 
@@ -3941,7 +3941,7 @@ msgid "Graphics"
 msgstr "Graphiques"
 
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:295
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:577
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:585
 msgid "Text"
 msgstr "Texte"
 
@@ -4227,7 +4227,7 @@ msgid "Step 2: Standard Document Settings"
 msgstr "Étape 2 : Réglages standards du document"
 
 #: setzer/dialogs/document_wizard/pages/page_standard_settings.py:144
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:521
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:529
 msgid "Sectioning"
 msgstr "Sectionnement"
 
@@ -4345,7 +4345,7 @@ msgid "Main Menu ▸ Preferences ▸ General ▸ {group}"
 msgstr "Menu principal ▸ Préférences ▸ Général ▸ {group}"
 
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:190
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:199
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:200
 msgid "Welcome to NeoSetzer"
 msgstr "Bienvenue dans NeoSetzer"
 
@@ -7657,7 +7657,7 @@ msgid "Show Keyboard Shortcuts"
 msgstr "Afficher les raccourcis clavier"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:297
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:172
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:173
 msgid "Show Open Documents"
 msgstr "Afficher les documents ouverts"
 
@@ -7710,14 +7710,14 @@ msgstr "Nouvelle ligne"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:340
 #: setzer/popovers/shortcutsbar/math_menu.py:76
 #: setzer/popovers/shortcutsbar/text_menu.py:50
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:486
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:494
 msgid "Bold"
 msgstr "Gras"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:341
 #: setzer/popovers/shortcutsbar/math_menu.py:77
 #: setzer/popovers/shortcutsbar/text_menu.py:51
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:492
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:500
 msgid "Italic"
 msgstr "Italique"
 
@@ -9776,8 +9776,8 @@ msgstr "Mot entier"
 #: setzer/document/search/search_viewgtk.py:234
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:495
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:496
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:660
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:661
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:668
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:669
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
 msgid "More Options"
 msgstr "Plus d'options"
@@ -10522,7 +10522,7 @@ msgid "Include AMS Packages"
 msgstr "Inclure les paquets AMS"
 
 #: setzer/popovers/shortcutsbar/math_menu.py:37
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:505
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:513
 msgid "Inline Math Section"
 msgstr "Section mathématique en ligne"
 
@@ -11435,34 +11435,34 @@ msgid_plural "{amount} warnings or badboxes"
 msgstr[0] "{amount} avertissement ou badbox"
 msgstr[1] "{amount} avertissements ou badboxes"
 
-#: setzer/workspace/headerbar/headerbar.py:408
+#: setzer/workspace/headerbar/headerbar.py:426
 #, python-brace-format
 msgid "Send {n} annotation"
 msgid_plural "Send {n} annotations"
 msgstr[0] "Envoyer {n} annotation"
 msgstr[1] "Envoyer {n} annotations"
 
-#: setzer/workspace/headerbar/headerbar.py:411
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:97
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:99
+#: setzer/workspace/headerbar/headerbar.py:429
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:98
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:100
 msgid "Open AI Agent in Terminal"
 msgstr "Ouvrir l’agent IA dans un terminal"
 
-#: setzer/workspace/headerbar/headerbar.py:489
+#: setzer/workspace/headerbar/headerbar.py:507
 msgid "Agent session ready in the sidebar"
 msgstr "Session de l'agent prête dans la barre latérale"
 
-#: setzer/workspace/headerbar/headerbar.py:490
+#: setzer/workspace/headerbar/headerbar.py:508
 msgid "Agent session ready in a separate window"
 msgstr "Session de l'agent prête dans une fenêtre séparée"
 
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:68
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:71
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:69
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:72
 msgid "Toggle Left Sidebar (Document Structure / Symbols)"
 msgstr "Afficher/masquer la barre latérale gauche (Structure du document / Symboles)"
 
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:79
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:81
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:80
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:82
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:379
 msgid "Open a Document"
 msgstr "Ouvrir un document"
@@ -11765,15 +11765,15 @@ msgid_plural "{} changes"
 msgstr[0] "{} modification"
 msgstr[1] "{} modifications"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:529
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:537
 msgid "Cross References"
 msgstr "Références croisées"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:540
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:548
 msgid "Objects"
 msgstr "Objets"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:579
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:587
 msgid "Quotes"
 msgstr "Guillemets"
 
@@ -12520,34 +12520,34 @@ msgstr "Examiner…"
 msgid "Documents you open will appear here for quick access"
 msgstr "Les documents que vous ouvrez apparaîtront ici pour un accès rapide."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} est déjà ouvert"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Document sans titre {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "L’espace de travail n’a pas été ouvert : {count} document est introuvable."
 msgstr[1] "L’espace de travail n’a pas été ouvert : {count} documents sont introuvables."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’espace de travail n’a pas été ouvert : aucun de ses documents n’a pu être chargé (les fichiers ont peut-être été déplacés ou supprimés) : {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossible d'ouvrir l'espace de travail : {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossible d'enregistrer l'état de l'espace de travail : {error}"

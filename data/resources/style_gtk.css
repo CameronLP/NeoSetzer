@@ -211,7 +211,7 @@ headerbar.setzer-headerbar > windowhandle > box {
  */
 headerbar.setzer-headerbar button.headerbar-toolbar-button,
 headerbar.setzer-headerbar menubutton.headerbar-menu-button > button,
-headerbar.setzer-headerbar .header-build-group button,
+.header-build-group button,
 headerbar.setzer-headerbar .pdf-preview-toolbar > button,
 headerbar.setzer-headerbar .pdf-preview-toolbar > menubutton > button,
 .sidebar-toolbar > button,
