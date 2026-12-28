@@ -9,7 +9,7 @@ msgstr ""
 "#-#-#-#-#  sources.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 15:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "#-#-#-#-#  latexdb.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2023-06-14 15:35+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2911,7 +2911,7 @@ msgstr ""
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr ""
 
@@ -7921,6 +7921,7 @@ msgid "Reset Editor Settings"
 msgstr ""
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:160
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:65
 msgid "Other"
 msgstr ""
 
@@ -12437,39 +12438,55 @@ msgstr ""
 msgid "Set as Root"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:34
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:35
 msgid "No Labels"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:35
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:36
 msgid "Add \\label{...} to create references to figures, sections, and more"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:61
+msgid "Figures"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:62
+msgid "Tables"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:63
+msgid "Equations"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:64
+msgid "Sections"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:91
 msgid "Unused"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:91
 msgid "This label is never referenced"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:80
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:94
 msgid "Duplicate"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:80
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:94
 msgid "This label is defined more than once"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:96
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:110
 msgid "Copy \\ref{...}"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:97
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:111
 msgid "Copy \\pageref{...}"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:98
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:112
 msgid "Copy \\autoref{...}"
 msgstr ""
 
@@ -12981,36 +12998,36 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr ""
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr ""
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid ""
 "Workspace was not opened: none of its documents could be loaded (files may "
 "have been moved or deleted): {name}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr ""

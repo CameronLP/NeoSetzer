@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 15:32+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -2844,7 +2844,7 @@ msgstr "无法加载参考文献"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重试"
 
@@ -7605,6 +7605,7 @@ msgid "Reset Editor Settings"
 msgstr "重置编辑器设置"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:160
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:65
 msgid "Other"
 msgstr "其他"
 
@@ -11968,39 +11969,55 @@ msgstr "文档另存为…"
 msgid "Set as Root"
 msgstr "设为根文档"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:34
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:35
 msgid "No Labels"
 msgstr "无标签"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:35
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:36
 msgid "Add \\label{...} to create references to figures, sections, and more"
 msgstr "添加 \\label{...} 以创建对图表、章节等的引用"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:61
+msgid "Figures"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:62
+msgid "Tables"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:63
+msgid "Equations"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:64
+msgid "Sections"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:91
 msgid "This label is never referenced"
 msgstr "此 label 从未被引用"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:91
 msgid "Unused"
 msgstr "未使用"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:80
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:94
 msgid "Duplicate"
 msgstr "重复"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:80
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:94
 msgid "This label is defined more than once"
 msgstr "此 label 定义了不止一次"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:96
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:110
 msgid "Copy \\ref{...}"
 msgstr "复制 \\ref{...}"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:97
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:111
 msgid "Copy \\pageref{...}"
 msgstr "复制 \\pageref{...}"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:98
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:112
 msgid "Copy \\autoref{...}"
 msgstr "复制 \\autoref{...}"
 
@@ -12501,33 +12518,33 @@ msgstr "查看…"
 msgid "Documents you open will appear here for quick access"
 msgstr "你打开的文档会显示在此处以便快速访问"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已经打开"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文档 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未打开工作区：{count} 个文档找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未打开工作区：其文档均无法载入（文件可能已被移动或删除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "无法打开工作区：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "无法保存工作区状态：{error}"

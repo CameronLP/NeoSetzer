@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 15:32+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/setzer/application/it/>\n"
@@ -2844,7 +2844,7 @@ msgstr "Impossibile caricare la bibliografia"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Riprova"
 
@@ -7611,6 +7611,7 @@ msgid "Reset Editor Settings"
 msgstr "Ripristina le impostazioni dell’editor"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:160
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:65
 msgid "Other"
 msgstr "Altro"
 
@@ -11993,39 +11994,55 @@ msgstr "Salva documento con nome…"
 msgid "Set as Root"
 msgstr "Imposta come documento principale"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:34
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:35
 msgid "No Labels"
 msgstr "Nessuna etichetta"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:35
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:36
 msgid "Add \\label{...} to create references to figures, sections, and more"
 msgstr "Aggiungi \\label{...} per creare riferimenti a figure, sezioni e altro."
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:61
+msgid "Figures"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:62
+msgid "Tables"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:63
+msgid "Equations"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:64
+msgid "Sections"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:91
 msgid "This label is never referenced"
 msgstr "Questa etichetta non è mai referenziata."
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:91
 msgid "Unused"
 msgstr "Inutilizzata"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:80
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:94
 msgid "Duplicate"
 msgstr "Duplicata"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:80
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:94
 msgid "This label is defined more than once"
 msgstr "Questa etichetta è definita più di una volta."
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:96
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:110
 msgid "Copy \\ref{...}"
 msgstr "Copia \\ref{...}"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:97
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:111
 msgid "Copy \\pageref{...}"
 msgstr "Copia \\pageref{...}"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:98
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:112
 msgid "Copy \\autoref{...}"
 msgstr "Copia \\autoref{...}"
 
@@ -12526,34 +12543,34 @@ msgstr "Esamina…"
 msgid "Documents you open will appear here for quick access"
 msgstr "I documenti che apri appariranno qui per un accesso rapido."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} è già aperto"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Documento senza nome {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "Area di lavoro non aperta: {count} documento non è stato trovato."
 msgstr[1] "Area di lavoro non aperta: {count} documenti non sono stati trovati."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’area di lavoro non è stata aperta: nessuno dei suoi documenti è stato caricato (i file potrebbero essere stati spostati o eliminati): {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossibile aprire l'area di lavoro: {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossibile salvare lo stato dell'area di lavoro: {error}"
