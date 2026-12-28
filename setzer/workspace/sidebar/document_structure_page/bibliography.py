@@ -7,6 +7,8 @@
 import os.path
 from collections import Counter
 
+from gi.repository import GLib
+
 import setzer.workspace.sidebar.document_structure_page.bibliography_viewgtk as bibliography_section_view
 from setzer.document.bibtex import citations
 from setzer.document.bibtex.entry_store import BibTeXEntryStore
@@ -102,8 +104,7 @@ class BibliographySection(object):
         # Author and year are enough, unless there are several such entries.
         labels = Counter(entry['label'] for entry in entries)
         for entry in entries:
-            if labels[entry['label']] > 1:
-                entry['label'] += ' · ' + entry['title']
+            entry['detail'] = entry['title'] if labels[entry['label']] > 1 else None
         return entries
 
     @staticmethod
@@ -140,10 +141,27 @@ class BibliographySection(object):
         self.show_in_file(*row.item_data)
 
     def show_in_file(self, filename, entry):
+        is_open = self.workspace.get_document_by_filename(filename) is not None
         document = self.workspace.open_document_by_filename(
             filename, notify_on_failure=True)
-        if document is not None:
-            document.reveal_line(entry['line'], mode='context', grab_focus=True)
+        if document is None:
+            return
+        document.reveal_line(entry['line'], mode='context', grab_focus=True)
+        if not is_open:
+            # There is nothing to scroll before the new view has its size.
+            document.source_view.add_tick_callback(
+                self._reveal_when_ready, document, entry['line'])
+
+    @staticmethod
+    def _reveal_when_ready(source_view, frame_clock, document, line):
+        if source_view.get_height() <= 0:
+            return GLib.SOURCE_CONTINUE
+        buffer = document.source_buffer
+        cursor = buffer.get_iter_at_mark(buffer.get_insert())
+        # Leave it alone if the user is somewhere else by now.
+        if cursor.get_line() == line:
+            document.reveal_line(line, mode='context')
+        return GLib.SOURCE_REMOVE
 
     def insert_citation(self, entry):
         document = self.workspace.get_active_document()

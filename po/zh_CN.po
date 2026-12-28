@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 13:54+0100\n"
+"POT-Creation-Date: 2026-12-28 15:32+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -2850,7 +2850,7 @@ msgid "Retry"
 msgstr "重试"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1121
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:25
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:28
 msgid "No Bibliography"
 msgstr "无参考文献"
 
@@ -2902,9 +2902,9 @@ msgid "Remove “{key}” from the citation"
 msgstr "从引用中移除“{key}”"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1342
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:85
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:86
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:93
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:121
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:122
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:129
 msgid "Insert Citation"
 msgstr "插入引用"
 
@@ -2970,7 +2970,7 @@ msgid "Bibliography formatted"
 msgstr "文献格式化完成"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1721
-#: setzer/workspace/sidebar/document_structure_page/bibliography.py:163
+#: setzer/workspace/sidebar/document_structure_page/bibliography.py:181
 msgid "Citations can only be inserted into a LaTeX document"
 msgstr "只能向 LaTeX 文档插入引用"
 
@@ -11894,24 +11894,24 @@ msgstr "选区：<b>{words}</b> 个词，<b>{chars}</b> 个字符（不含空白
 msgid "Word counts require <tt>texcount</tt> (part of TeX Live), which was not found. Character and line counts remain available above. See <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">installation guide</a>."
 msgstr "字数统计需要 <tt>texcount</tt>（TeX Live 的一部分），但未找到。字符数与行数统计仍可用。参见 <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">安装指南</a>"
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:26
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:29
 msgid "Add \\bibliography{...} or \\addbibresource{...} to see your sources here"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:66
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:74
 msgid "Cited"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:67
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:74
 #: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
 msgid "Unused"
 msgstr "未使用"
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:94
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:130
 msgid "Copy Citation Key"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:95
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:131
 msgid "Show in BibTeX File"
 msgstr ""
 

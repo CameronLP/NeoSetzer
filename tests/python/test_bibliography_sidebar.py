@@ -111,10 +111,14 @@ class BibliographySectionTest(unittest.TestCase):
         items = self.section.view.sidebar.get_items()
         return [items.get_item(i).get_title() for i in range(items.get_n_items())]
 
-    def sections(self):
-        sections = self.section.view.sidebar.get_sections()
-        return [sections.get_item(i).get_title() or ''
-                for i in range(sections.get_n_items())]
+    def shown(self):
+        view = self.section.view
+        return [item.item_data[1]['key'] for item in view._items
+                if view._matches(item)]
+
+    def switch_labels(self):
+        switch = self.section.view.group_switch
+        return [switch.get_toggle(i).get_label() for i in range(2)]
 
     def test_entries(self):
         entries = self.section.files[0]['entries']
@@ -133,16 +137,37 @@ class BibliographySectionTest(unittest.TestCase):
             'HYPERNETS: Water & Land\nRuddick et al. 2024 · ruddick2024')
 
     def test_cited_and_unused_groups(self):
-        self.assertEqual(self.sections(), ['Cited', 'Unused'])
+        view = self.section.view
+        self.assertTrue(view.group_bar.get_visible())
+        self.assertEqual(self.switch_labels(), ['Cited (1)', 'Unused (1)'])
+        self.assertEqual(self.shown(), ['ruddick2024'])
+        view.group_switch.set_active_name('unused')
+        self.assertEqual(self.shown(), ['adams1999'])
+        # Everything is cited now: do not stay in the empty group.
         self.write('part.tex', r'\nocite{*}')
         self.section.update_items()
-        self.assertEqual(self.sections(), [''])
+        self.assertEqual(self.switch_labels(), ['Cited (2)', 'Unused (0)'])
+        self.assertEqual(self.shown(), ['ruddick2024', 'adams1999'])
+
+    def test_no_groups_when_citations_are_not_known(self):
+        self.provider.get_files_main = lambda: {'filename': self.file('main.typ')}
+        self.section.update_items()
+        self.assertFalse(self.section.view.group_bar.get_visible())
+        self.assertEqual(self.shown(), ['ruddick2024', 'adams1999'])
+
+    def test_search_goes_to_the_group_with_results(self):
+        self.section.view.filter_items('oceans')
+        self.assertEqual(self.switch_labels(), ['Cited (0)', 'Unused (1)'])
+        self.assertEqual(self.shown(), ['adams1999'])
 
     def test_same_author_and_year_also_show_the_title(self):
         self.write('refs.bib', BIB + '@misc{r, author={Ruddick, K and A, B and C, D}, year=2024, title={Other}}')
         self.section.update_items()
-        self.assertIn('Ruddick et al. 2024 · Other', self.titles())
-        self.assertIn('Ruddick et al. 2024 · HYPERNETS: Water & Land', self.titles())
+        subtitles = {item.item_data[1]['key']: item.get_subtitle() or None
+                     for item in self.section.view._items}
+        self.assertEqual(subtitles, {
+            'ruddick2024': 'HYPERNETS: Water & Land', 'r': 'Other',
+            'adams1999': None})
 
     def test_unused_entries_in_all_files_of_the_project(self):
         cited, unused = self.section.files[0]['entries']
@@ -168,6 +193,22 @@ class BibliographySectionTest(unittest.TestCase):
         self.section.view.get_mapped = lambda: True
         self.section._on_map(None)
         self.assertEqual(self.section.files, [])
+
+    def test_scrolls_again_when_a_new_view_has_its_size(self):
+        document = mock.MagicMock(source_buffer=Gtk.TextBuffer(text='a\nb\nc'))
+        buffer = document.source_buffer
+        buffer.place_cursor(buffer.get_start_iter())
+        self.provider.workspace.open_document_by_filename = (
+            lambda filename, notify_on_failure: document)
+        self.section.show_in_file('refs.bib', {'line': 0})
+        reveal, *arguments = document.source_view.add_tick_callback.call_args.args
+        view = mock.Mock()
+        view.get_height.return_value = 0
+        self.assertTrue(reveal(view, None, *arguments))
+        self.assertEqual(document.reveal_line.call_count, 1)
+        view.get_height.return_value = 100
+        self.assertFalse(reveal(view, None, *arguments))
+        self.assertEqual(document.reveal_line.call_count, 2)
 
     def test_insert(self):
         buffer = Gtk.TextBuffer()
