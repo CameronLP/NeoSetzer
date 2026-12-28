@@ -54,6 +54,7 @@ window {
  *   setzer_fill_active       0.14    flat 控件按下填充
  *   setzer_overlay_accent    0.10    强调色提示浮层（拖放高亮）
  *   setzer_overlay_error     0.10    错误色提示浮层（拖放拒绝）
+ *   setzer_flash_error       0.35    错误色闪烁（构建出错时的日志面板）
  *   setzer_accent_subtle     0.12    当前项（列表无焦点）
  *   setzer_accent_selected   0.25    选中项
  *   setzer_focus_ring        0.60    输入框聚焦内环
@@ -68,6 +69,7 @@ window {
 @define-color setzer_fill_active alpha(@window_fg_color, 0.14);
 @define-color setzer_overlay_accent alpha(@theme_selected_bg_color, 0.10);
 @define-color setzer_overlay_error alpha(@error_color, 0.10);
+@define-color setzer_flash_error alpha(@error_color, 0.35);
 @define-color setzer_accent_subtle alpha(@theme_selected_bg_color, 0.12);
 @define-color setzer_accent_selected alpha(@theme_selected_bg_color, 0.25);
 @define-color setzer_focus_ring alpha(@theme_selected_bg_color, 0.60);
@@ -1053,6 +1055,18 @@ toolbarview > * > * > * {
  * - 与 group header 的 heading 形成层级：group 是"类型分区"，
  *   stage 是"阶段子分区"。
  */
+@keyframes build-log-flash {
+    0% { background-color: transparent; }
+    15% { background-color: @setzer_flash_error; }
+    45% { background-color: @setzer_flash_error; }
+    100% { background-color: transparent; }
+}
+/* 构建出错时闪一次，提示用户看日志；警告不闪。 */
+.build-log-flash {
+    animation: build-log-flash 900ms ease-out;
+    border-radius: 6px;
+}
+
 .build-log-stage-header {
     opacity: var(--setzer-opacity-dim);
     /* 2px 上下 padding / 2px margin-top：stage 标题与上下内容的发丝间隙，

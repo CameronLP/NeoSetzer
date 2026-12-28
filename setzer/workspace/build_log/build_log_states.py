@@ -68,6 +68,17 @@ def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
     return None
 
 
+def should_flash(errors, is_auto, opened, visible):
+    '''Whether to draw attention to the panel after a build.
+
+    Only for errors. An automatic build runs again after every pause in
+    typing, so there it only flashes when the panel appears.
+    '''
+    if errors == 0:
+        return False
+    return opened or (visible and not is_auto)
+
+
 def choose_build_log_host(is_documents_mode, is_presentation, has_buildable_document,
                           sidebar_visible, preview_popped_out):
     '''选择面板宿主：'preview' / 'editor' / None（挂起隐藏）。

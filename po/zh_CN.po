@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:30+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -630,7 +630,7 @@ msgstr "所选任务已不可用。请选择其他任务后重试。"
 
 #: setzer/ai_fix/annotation_sender.py:269
 #: setzer/workspace/build_log/build_log_controller.py:190
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:534
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:540
 #: setzer/workspace/sidebar/ai_page/ai_page.py:637
 #: setzer/workspace/sidebar/symbols_page/symbols_page.py:607
 msgid "Copied to clipboard"
@@ -1901,7 +1901,7 @@ msgstr "显示构建日志"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:318
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:106
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:115
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:144
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:150
 #: setzer/workspace/build_log/build_log_presenter.py:502
 #: setzer/workspace/build_log/build_log_presenter.py:507
 #: setzer/workspace/build_log/build_log_presenter.py:541
@@ -1913,7 +1913,7 @@ msgstr "构建日志"
 
 #: setzer/command_palette/catalog.py:125
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:76
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:151
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:157
 msgid "Close Build Log"
 msgstr "关闭构建日志"
 
@@ -2844,7 +2844,7 @@ msgstr "无法加载参考文献"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重试"
 
@@ -5752,7 +5752,7 @@ msgstr "此文档引用了 NeoSetzer 无法读取的文件。如果它们在同�
 
 #: setzer/dialogs/open_document/open_document.py:127
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:71
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:260
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:266
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:399
 msgid "Open a Folder…"
 msgstr "打开文件夹…"
@@ -11277,17 +11277,17 @@ msgid "Show Types"
 msgstr "显示类型"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:125
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:273
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:279
 msgid "Errors"
 msgstr "错误"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:126
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:274
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:280
 msgid "Warnings"
 msgstr "警告"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:127
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:275
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:281
 msgid "Badboxes"
 msgstr "坏盒子"
 
@@ -11295,62 +11295,62 @@ msgstr "坏盒子"
 msgid "Expand Build Log"
 msgstr "展开构建日志"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:155
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:161
 msgid "Collapse to Summary Bar"
 msgstr "收起到摘要条"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:159
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:165
 msgid "Copy All Log Entries"
 msgstr "复制所有日志条目"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:163
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:169
 msgid "Save Log to File"
 msgstr "保存日志到文件"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:167
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:173
 msgid "Fix All Errors With AI"
 msgstr "用 AI 修复全部错误"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:175
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:176
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:181
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:182
 msgid "Filter Log Entries"
 msgstr "筛选日志条目"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:181
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:187
 msgid "Restore Ignored Warnings"
 msgstr "恢复已忽略的警告"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:189
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:190
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:195
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:196
 msgid "Search Build Log"
 msgstr "搜索构建日志"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:288
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:294
 msgid "Collapse or Expand Group"
 msgstr "折叠或展开分组"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:304
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:310
 msgid "No Build Log Items to Show"
 msgstr "没有可显示的构建日志项"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:398
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:401
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:404
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:407
 #, python-brace-format
 msgid "Restore {count} ignored warning type(s)"
 msgstr "已恢复 {count} 个已忽略的警告类型"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:505
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:506
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:550
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:511
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:512
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:556
 msgid "Copy to Clipboard"
 msgstr "复制到剪贴板"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:515
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:516
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:521
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:522
 msgid "Fix This Error With AI"
 msgstr "用 AI 修复此错误"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:555
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:561
 #, python-brace-format
 msgid "Ignore “{label}” warnings"
 msgstr "忽略 “{label}” 个警告"
@@ -12501,33 +12501,33 @@ msgstr "查看…"
 msgid "Documents you open will appear here for quick access"
 msgstr "你打开的文档会显示在此处以便快速访问"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已经打开"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文档 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未打开工作区：{count} 个文档找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未打开工作区：其文档均无法载入（文件可能已被移动或删除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "无法打开工作区：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "无法保存工作区状态：{error}"

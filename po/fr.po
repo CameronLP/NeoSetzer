@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:30+0100\n"
 "PO-Revision-Date: 2026-09-26 22:17+0800\n"
 "Last-Translator: NeoSetzer French translation contributors\n"
 "Language-Team: French <https://github.com/Sam-Fic/NeoSetzer>\n"
@@ -625,7 +625,7 @@ msgstr "La tâche sélectionnée n’est plus disponible. Choisissez une autre t
 
 #: setzer/ai_fix/annotation_sender.py:269
 #: setzer/workspace/build_log/build_log_controller.py:190
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:534
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:540
 #: setzer/workspace/sidebar/ai_page/ai_page.py:637
 #: setzer/workspace/sidebar/symbols_page/symbols_page.py:607
 msgid "Copied to clipboard"
@@ -1896,7 +1896,7 @@ msgstr "Afficher le journal de compilation"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:318
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:106
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:115
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:144
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:150
 #: setzer/workspace/build_log/build_log_presenter.py:502
 #: setzer/workspace/build_log/build_log_presenter.py:507
 #: setzer/workspace/build_log/build_log_presenter.py:541
@@ -1908,7 +1908,7 @@ msgstr "Journal de compilation"
 
 #: setzer/command_palette/catalog.py:125
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:76
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:151
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:157
 msgid "Close Build Log"
 msgstr "Fermer le journal de compilation"
 
@@ -2838,7 +2838,7 @@ msgstr "Impossible de charger la bibliographie"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -5749,7 +5749,7 @@ msgstr "Ce document fait référence à des fichiers que NeoSetzer ne peut pas l
 
 #: setzer/dialogs/open_document/open_document.py:127
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:71
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:260
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:266
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:399
 msgid "Open a Folder…"
 msgstr "Ouvrir un dossier…"
@@ -11290,17 +11290,17 @@ msgid "Show Types"
 msgstr "Afficher les types"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:125
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:273
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:279
 msgid "Errors"
 msgstr "Erreurs"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:126
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:274
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:280
 msgid "Warnings"
 msgstr "Avertissements"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:127
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:275
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:281
 msgid "Badboxes"
 msgstr "Badboxes"
 
@@ -11308,62 +11308,62 @@ msgstr "Badboxes"
 msgid "Expand Build Log"
 msgstr "Développer le journal de compilation"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:155
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:161
 msgid "Collapse to Summary Bar"
 msgstr "Réduire à la barre de résumé"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:159
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:165
 msgid "Copy All Log Entries"
 msgstr "Copier toutes les entrées du journal"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:163
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:169
 msgid "Save Log to File"
 msgstr "Enregistrer le journal dans un fichier"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:167
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:173
 msgid "Fix All Errors With AI"
 msgstr "Corriger toutes les erreurs avec l'IA"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:175
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:176
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:181
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:182
 msgid "Filter Log Entries"
 msgstr "Filtrer les entrées du journal"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:181
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:187
 msgid "Restore Ignored Warnings"
 msgstr "Rétablir les avertissements ignorés"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:189
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:190
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:195
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:196
 msgid "Search Build Log"
 msgstr "Rechercher dans le journal de compilation"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:288
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:294
 msgid "Collapse or Expand Group"
 msgstr "Réduire ou développer le groupe"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:304
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:310
 msgid "No Build Log Items to Show"
 msgstr "Aucun élément de journal à afficher."
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:398
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:401
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:404
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:407
 #, python-brace-format
 msgid "Restore {count} ignored warning type(s)"
 msgstr "Rétablir {count} type(s) d'avertissement ignoré(s)"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:505
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:506
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:550
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:511
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:512
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:556
 msgid "Copy to Clipboard"
 msgstr "Copier dans le presse-papiers"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:515
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:516
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:521
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:522
 msgid "Fix This Error With AI"
 msgstr "Corriger cette erreur avec l'IA"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:555
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:561
 #, python-brace-format
 msgid "Ignore “{label}” warnings"
 msgstr "Ignorer les avertissements « {label} »"
@@ -12520,34 +12520,34 @@ msgstr "Examiner…"
 msgid "Documents you open will appear here for quick access"
 msgstr "Les documents que vous ouvrez apparaîtront ici pour un accès rapide."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} est déjà ouvert"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Document sans titre {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "L’espace de travail n’a pas été ouvert : {count} document est introuvable."
 msgstr[1] "L’espace de travail n’a pas été ouvert : {count} documents sont introuvables."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’espace de travail n’a pas été ouvert : aucun de ses documents n’a pu être chargé (les fichiers ont peut-être été déplacés ou supprimés) : {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossible d'ouvrir l'espace de travail : {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossible d'enregistrer l'état de l'espace de travail : {error}"

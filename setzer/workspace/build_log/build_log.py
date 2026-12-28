@@ -108,6 +108,11 @@ class BuildLog(Observable):
         )
         if decision is not None:
             self.workspace.request_build_log_state(decision, origin='build')
+        if build_log_states.should_flash(
+                counts['errors'], is_auto,
+                opened=decision not in (None, 'hidden'),
+                visible=self.is_open):
+            self.view.flash()
 
     def signal_finish_adding(self):
         self.add_change_code(

@@ -88,6 +88,7 @@ foreach t : [
   ['test_build_log_ai_fix', 'test_build_log_ai_fix.py'],
   ['test_build_log_filter_indicator', 'test_build_log_filter_indicator.py'],
   ['test_build_log_search_collapse', 'test_build_log_search_collapse.py'],
+  ['test_build_log_flash', 'test_build_log_flash.py'],
   ['test_build_log_states', 'test_build_log_states.py'],
   ['test_build_status_text', 'test_build_status_text.py'],
   ['test_build_timer_preference', 'test_build_timer_preference.py'],

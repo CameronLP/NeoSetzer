@@ -130,7 +130,13 @@ class BuildLogPanelView(Gtk.Box):
 
         self.toolbar_view = Adw.ToolbarView()
         self.toolbar_view.set_vexpand(True)
-        self.append(self.toolbar_view)
+        # Lies over the whole panel and is only visible while it flashes.
+        self.flash_layer = Gtk.Box()
+        self.flash_layer.set_can_target(False)
+        overlay = Gtk.Overlay()
+        overlay.set_child(self.toolbar_view)
+        overlay.add_overlay(self.flash_layer)
+        self.append(overlay)
 
         # HeaderBar：宿主关闭了库自带的拖拽手柄，标题栏保持正常高度。
         # 关闭入口用底部摘要条 × / 面板内 × / Esc；收起用面板内的

@@ -22,6 +22,8 @@
 宿主由预览面板 / 帮助面板 / 每个文档的编辑器卡片提供，BuildLogPlacement 负责选择。
 '''
 
+from gi.repository import GLib
+
 from setzer.helpers import animation_prefs
 import setzer.workspace.build_log.build_log_panel_viewgtk as view_module
 import setzer.workspace.build_log.build_log_presenter as presenter_module
@@ -45,6 +47,9 @@ def configure_host(host):
 
 class BuildLogPanel(object):
 
+    # A little longer than the animation of .build-log-flash.
+    FLASH_TIME = 1000
+
     def __init__(self, main_window):
         self.main_window = main_window
         self.view = view_module.BuildLogPanelView(main_window)
@@ -54,6 +59,7 @@ class BuildLogPanel(object):
 
         self.host = None
         self._syncing = False
+        self._flash_timeout_id = None
         # 宿主 → (notify::open, close-attempt) 的 handler id。程序化切换
         # 宿主/状态期间，忽略这两个信号。
         self._host_handler_ids = {}
@@ -144,6 +150,28 @@ class BuildLogPanel(object):
         else:
             host.set_reveal_bottom_bar(True)
             host.set_open(True)
+
+    def flash(self):
+        '''Light the panel up in the error colour once.'''
+        if animation_prefs.is_reduced():
+            return
+        self._end_flash()
+        for widget in (self.view.flash_layer, self.view.bottom_bar):
+            widget.add_css_class('build-log-flash')
+        self._flash_timeout_id = GLib.timeout_add(
+            self.FLASH_TIME, self._on_flash_done)
+
+    def _on_flash_done(self):
+        self._flash_timeout_id = None
+        self._end_flash()
+        return False
+
+    def _end_flash(self):
+        if self._flash_timeout_id is not None:
+            GLib.source_remove(self._flash_timeout_id)
+            self._flash_timeout_id = None
+        for widget in (self.view.flash_layer, self.view.bottom_bar):
+            widget.remove_css_class('build-log-flash')
 
     def ensure_populated(self):
         '''展开时补一次内容重建（hidden/peek 期间 populate 只置 dirty）。'''
