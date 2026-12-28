@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 12:57+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -632,7 +632,7 @@ msgstr "所選任務已無法使用。請選擇其他任務後再試一次。"
 #: setzer/workspace/build_log/build_log_controller.py:190
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:534
 #: setzer/workspace/sidebar/ai_page/ai_page.py:637
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:607
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:608
 msgid "Copied to clipboard"
 msgstr "已複製到剪貼簿"
 
@@ -1907,7 +1907,7 @@ msgstr "顯示建置記錄"
 #: setzer/workspace/build_log/build_log_presenter.py:541
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:134
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:136
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:674
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:681
 msgid "Build Log"
 msgstr "建置紀錄"
 
@@ -1996,7 +1996,7 @@ msgstr "尋找"
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:114
 #: setzer/dialogs/preferences/pages/page_editor.py:1066
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:305
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:639
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:646
 msgid "Find and Replace"
 msgstr "尋找與取代"
 
@@ -2056,7 +2056,7 @@ msgstr "減少縮排"
 #: setzer/command_palette/catalog.py:147
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:333
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:329
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:515
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:516
 msgid "Toggle Comment"
 msgstr "切換註解"
 
@@ -2211,12 +2211,13 @@ msgstr "切換左側邊欄"
 
 #: setzer/command_palette/catalog.py:173
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:312
-#: setzer/workspace/sidebar/sidebar.py:144
+#: setzer/workspace/sidebar/sidebar.py:139
 msgid "Document Structure"
 msgstr "文件結構"
 
 #: setzer/command_palette/catalog.py:174
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:313
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:546
 msgid "Symbols"
 msgstr "符號"
 
@@ -2354,7 +2355,7 @@ msgstr "NeoSetzer 中的 Typst"
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:367
 #: setzer/document/preview/preview_presenter.py:1682
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:151
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:569
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:576
 msgid "Document"
 msgstr "文件"
 
@@ -2643,7 +2644,7 @@ msgstr "按年份排序"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:199
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:981
 #: setzer/dialogs/include_bibtex_file/include_bibtex_file_viewgtk.py:97
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:535
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:536
 msgid "Bibliography"
 msgstr "參考文獻"
 
@@ -2756,8 +2757,8 @@ msgstr "返回"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:561
 #: setzer/workspace/sidebar/symbols_page/symbol_preview.py:226
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:465
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:263
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:466
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:224
 msgid "Insert"
 msgstr "插入"
 
@@ -2844,7 +2845,7 @@ msgstr "無法載入參考文獻"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:386 setzer/workspace/workspace.py:389
 msgid "Retry"
 msgstr "重試"
 
@@ -3733,7 +3734,7 @@ msgid "Letter"
 msgstr "信件"
 
 #: setzer/dialogs/document_wizard/pages/page_document_class.py:133
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:575
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:582
 msgid "Beamer"
 msgstr "Beamer"
 
@@ -3937,7 +3938,7 @@ msgid "AMS math packages"
 msgstr "AMS 數學套件"
 
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:285
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:578
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:585
 msgid "Math"
 msgstr "數學"
 
@@ -3946,7 +3947,7 @@ msgid "Graphics"
 msgstr "圖形"
 
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:295
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:577
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:584
 msgid "Text"
 msgstr "文字"
 
@@ -4232,7 +4233,7 @@ msgid "Step 2: Standard Document Settings"
 msgstr "第 2 步：文件標準設定"
 
 #: setzer/dialogs/document_wizard/pages/page_standard_settings.py:144
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:521
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:522
 msgid "Sectioning"
 msgstr "章節劃分"
 
@@ -7710,14 +7711,14 @@ msgstr "新行"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:340
 #: setzer/popovers/shortcutsbar/math_menu.py:76
 #: setzer/popovers/shortcutsbar/text_menu.py:50
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:486
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:487
 msgid "Bold"
 msgstr "粗體"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:341
 #: setzer/popovers/shortcutsbar/math_menu.py:77
 #: setzer/popovers/shortcutsbar/text_menu.py:51
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:492
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:493
 msgid "Italic"
 msgstr "斜體"
 
@@ -9768,8 +9769,8 @@ msgstr "符合整詞"
 #: setzer/document/search/search_viewgtk.py:234
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:495
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:496
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:660
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:661
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:667
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:668
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
 msgid "More Options"
 msgstr "更多選項"
@@ -10511,7 +10512,7 @@ msgid "Include AMS Packages"
 msgstr "引入 AMS 套件"
 
 #: setzer/popovers/shortcutsbar/math_menu.py:37
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:505
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:506
 msgid "Inline Math Section"
 msgstr "行內數學區段"
 
@@ -11746,15 +11747,15 @@ msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] "{} 處變更"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:529
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:530
 msgid "Cross References"
 msgstr "交叉參考"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:540
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:541
 msgid "Objects"
 msgstr "物件"
 
-#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:579
+#: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:586
 msgid "Quotes"
 msgstr "引號"
 
@@ -11925,7 +11926,7 @@ msgstr "開啟文件以查看其結構"
 
 #: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:173
 #: setzer/workspace/sidebar/document_structure_page/sidebar_list_viewgtk.py:147
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:125
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:86
 msgid "No Results"
 msgstr "沒有結果"
 
@@ -12379,29 +12380,29 @@ msgstr "捨棄變更…"
 msgid "(no commit message)"
 msgstr "（無提交訊息）"
 
-#: setzer/workspace/sidebar/sidebar.py:141
+#: setzer/workspace/sidebar/sidebar.py:136
 msgid "Files"
 msgstr "檔案"
 
-#: setzer/workspace/sidebar/sidebar.py:147
+#: setzer/workspace/sidebar/sidebar.py:142
 msgid "Bookmarks"
 msgstr "書籤"
 
-#: setzer/workspace/sidebar/sidebar.py:150
+#: setzer/workspace/sidebar/sidebar.py:145
 msgid "Labels"
 msgstr "標籤"
 
-#: setzer/workspace/sidebar/sidebar.py:153
+#: setzer/workspace/sidebar/sidebar.py:148
 msgid "To-Dos"
 msgstr "待辦事項"
 
-#: setzer/workspace/sidebar/sidebar.py:159
+#: setzer/workspace/sidebar/sidebar.py:154
 msgid "Document Stats"
 msgstr "文件統計"
 
 #: setzer/workspace/sidebar/symbols_page/symbol_preview.py:125
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:454
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:247
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:455
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:208
 msgid "Package"
 msgstr "套件"
 
@@ -12417,42 +12418,42 @@ msgstr "加入最愛"
 msgid "Copy LaTeX Command"
 msgstr "複製 LaTeX 指令"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page.py:664
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:150
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:180
+#: setzer/workspace/sidebar/symbols_page/symbols_page.py:665
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:111
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:141
 msgid "Recent"
 msgstr "最近使用"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:59
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:61
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:67
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:69
 msgid "Search Symbols"
 msgstr "搜尋符號"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:159
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:120
 msgid "Favorites"
 msgstr "最愛"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:167
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:128
 msgid "Greek Letters"
 msgstr "希臘字母"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:168
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:129
 msgid "Arrows"
 msgstr "箭號"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:169
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:130
 msgid "Relations"
 msgstr "關係符號"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:170
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:131
 msgid "Operators"
 msgstr "運算子"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:171
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:132
 msgid "Misc. Math"
 msgstr "其他數學符號"
 
-#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:172
+#: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:133
 msgid "Misc. Symbols"
 msgstr "其他符號"
 
@@ -12501,33 +12502,33 @@ msgstr "檢視…"
 msgid "Documents you open will appear here for quick access"
 msgstr "您開啟的文件會顯示在此處以便快速存取"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:333
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已經開啟"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:572
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文件 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1485
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未開啟工作區：{count} 個文件找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1493
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未開啟工作區：其文件皆無法載入（檔案可能已被移動或刪除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "無法開啟工作區：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "無法儲存工作區狀態：{error}"

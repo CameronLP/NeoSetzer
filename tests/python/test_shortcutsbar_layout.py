@@ -93,15 +93,16 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
     def _restore_tooltip_settings(self):
         self._shortcut_tooltips._settings = self._orig_settings
 
-    def test_primary_bar_has_exactly_the_eight_writing_actions(self):
-        '''主栏顺序：粗体 / 斜体 / 行内公式 / 注释 / 章节 / 引用 / 文献 / 对象。'''
-        self.assertEqual(len(self.bar.left_buttons), 8)
+    def test_primary_bar_has_exactly_the_nine_writing_actions(self):
+        '''主栏顺序：粗体 / 斜体 / 行内公式 / 注释 / 章节 / 引用 / 文献 / 对象 / 符号。'''
+        self.assertEqual(len(self.bar.left_buttons), 9)
         self.assertEqual(
             self.bar.left_buttons,
             [self.bar.bold_button, self.bar.italic_button,
              self.bar.math_inline_button, self.bar.comment_button,
              self.bar.sectioning_button, self.bar.crossref_button,
-             self.bar.bibliography_button, self.bar.object_button])
+             self.bar.bibliography_button, self.bar.object_button,
+             self.bar.symbols_button])
 
     def test_low_frequency_buttons_are_not_inline_anymore(self):
         '''向导 / 文档 / Beamer / 文本 / 数学 / 引号 六个按钮不得回到主栏。'''

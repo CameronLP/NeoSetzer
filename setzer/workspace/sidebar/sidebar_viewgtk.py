@@ -33,7 +33,6 @@ from setzer.helpers import animation_prefs
 # 因此无需在本文件重复写一遍字面量也能拿到译文。
 PANEL_SWITCH_OPTIONS = (
     ('document_structure', 'view-list-symbolic', 'Document Structure'),
-    ('symbols', 'emoji-symbols-symbolic', 'Symbols'),
     ('git', 'xsi-git-symbolic', 'Git'),
     ('ai_agent', 'ai-slop-symbolic', 'AI Agent'),
 )

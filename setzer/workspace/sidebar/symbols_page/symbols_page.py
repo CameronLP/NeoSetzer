@@ -106,8 +106,6 @@ class SymbolsPage(ScrollAnimatorMixin):
         self.view.scrolled_window.get_hadjustment().connect('changed', self.on_symbols_view_size_allocate)
         self.view.scrolled_window.get_vadjustment().connect('changed', self.on_scroll_or_resize)
         self.view.scrolled_window.get_vadjustment().connect('value-changed', self.on_scroll_or_resize)
-        self.view.search_button.connect('toggled', self.on_search_button_toggled)
-        self.view.search_entry.connect('stop-search', self.on_search_stopped)
         self.view.search_entry.connect('changed', self.on_search_changed)
 
         # 分类档位：点击滚动到对应分类 + 滚动时同步高亮
@@ -342,6 +340,9 @@ class SymbolsPage(ScrollAnimatorMixin):
         分发栈上，同步抢焦点会被随后的按钮/菜单焦点处理覆盖掉。
         '''
         def _grab():
+            # In a popover the focus goes back when it is closed.
+            if self.view.get_ancestor(Gtk.Popover) is not None:
+                return False
             if self.workspace.get_active_document() is not document:
                 return False
             # 搜索框里正在过滤符号时不抢焦点：那里的焦点本来就在一个真正
@@ -720,20 +721,36 @@ class SymbolsPage(ScrollAnimatorMixin):
                 self.scroll_view(label_offset)
                 break
 
-    def on_search_button_toggled(self, button):
-        if button.get_active():
-            self.view.search_entry.set_text('')
-            self.view.search_revealer.set_reveal_child(True)
-            self.view.search_entry.grab_focus()
-        else:
-            self.view.search_entry.set_text('')
-            self.view.search_revealer.set_reveal_child(False)
-            document = self.workspace.get_active_document()
-            if document != None:
-                document.source_view.grab_focus()
+    def reset_search(self):
+        self.view.search_entry.set_text('')
+        self.filter_sections()
 
-    def on_search_stopped(self, entry):
-        self.view.search_button.set_active(False)
+    def get_best_match(self, text):
+        '''The symbol to insert for a search text, as (folder, command).
+
+        ``gamma`` also finds ``\\Gamma`` and ``\\digamma``: an exact name comes
+        first, then the same name in other capitals, then names starting with
+        the text, then the rest in the order of the lists.
+        '''
+        words = text.lower().split()
+        if not words:
+            return None
+        text = text.strip().lstrip('\\')
+        best = None
+        for symbols_view in self.view.symbols_views:
+            for symbol in symbols_view.symbols:
+                if not self._symbol_matches_search(symbol, words):
+                    continue
+                name = symbol[1].lstrip('\\')
+                rank = (name != text, name.lower() != text.lower(),
+                        not name.lower().startswith(text.lower()))
+                if best is None or rank < best[0]:
+                    best = (rank, (symbols_view.symbol_folder, symbol[1]))
+        return None if best is None else best[1]
+
+    def insert_best_match(self):
+        match = self.get_best_match(self.view.search_entry.get_text())
+        return match is not None and self._insert_symbol(*match)
 
     def on_search_changed(self, entry):
         # 去抖：取消上一次待执行的过滤，150ms 停顿后合并为一次 filter_sections。
@@ -751,7 +768,7 @@ class SymbolsPage(ScrollAnimatorMixin):
         any_symbols_found = False
         search_active = self.view.search_entry.get_text().strip() != ''
 
-        search_words = self.view.search_entry.get_text().split()
+        search_words = self.view.search_entry.get_text().lower().split()
         # labels / placeholders 除主分类外还含 Favorites、Recent 两个分组，
         # 故主分类 i 对应的 group 索引需跳过它们。原实现直接用 labels[i]，会
         # 错位把 Favorites/Recent 的可见性误判为主分类，且漏掉最后一个主分类。
@@ -766,7 +783,7 @@ class SymbolsPage(ScrollAnimatorMixin):
                     # 同时按图标名（symbol[0]，如 'alpha'）与 LaTeX 命令
                     #（symbol[1]，如 '\alpha'）匹配，输入 'alpha' 或 '\alpha'
                     # 均可命中。任一词不命中即整体不命中，break 短路。
-                    if symbol[0].find(word) == -1 and symbol[1].find(word) == -1:
+                    if word not in symbol[0].lower() and word not in symbol[1].lower():
                         symbol_found = False
                         break
                 # 用 set_visible 替代原 remove + insert：所有 child 在 init 时
@@ -804,9 +821,7 @@ class SymbolsPage(ScrollAnimatorMixin):
                 section.set_visible(len(self.favorites) > 0)
 
         # 搜索激活时隐藏分类档位行（分区跳转对过滤结果无意义）。
-        # 隐藏承载它的 Gtk.WindowHandle 而非内层工具栏：WindowHandle 即便
-        # 子件不可见也会按子件尺寸参与测量，只藏内层会留下一条空行。
-        self.view.category_toolbar_handle.set_visible(
+        self.view.category_toolbar.set_visible(
             not search_active or any_symbols_found)
 
         if search_active and not any_symbols_found:
@@ -821,7 +836,7 @@ class SymbolsPage(ScrollAnimatorMixin):
         if not search_words:
             return True
         for word in search_words:
-            if symbol[0].find(word) == -1 and symbol[1].find(word) == -1:
+            if word not in symbol[0].lower() and word not in symbol[1].lower():
                 return False
         return True
 

@@ -191,7 +191,7 @@ class ShortcutsBar(Gtk.Box):
         self.append(self._spacer)
         self.append(self.right_box)
 
-        # 创建所有 left button（8 个，顺序：先建 = 最左，后建 = 最右）
+        # 创建所有 left button（9 个，顺序：先建 = 最左，后建 = 最右）
         # self.left_buttons[0] = 最左, self.left_buttons[-1] = 最右
         self.left_buttons = []
         self.insert_bold_button()          # 0
@@ -201,7 +201,8 @@ class ShortcutsBar(Gtk.Box):
         self.insert_sectioning_button()    # 4
         self.insert_crossref_button()      # 5
         self.insert_bibliography_button()  # 6
-        self.insert_object_button()        # 7 (最右)
+        self.insert_object_button()        # 7
+        self.insert_symbols_button()       # 8 (最右)
 
         # 创建所有 right button（2 个）
         # 顺序：search | build_log（都靠弹簧推到最右端）
@@ -539,6 +540,12 @@ class ShortcutsBar(Gtk.Box):
         self.object_button = self._create_menu_button(
             'insert-object-symbolic', _('Objects'), ObjectMenu())
         self._add_left_button(self.object_button)
+
+    def insert_symbols_button(self):
+        self.symbols_button = self._create_action_button(
+            'emoji-symbols-symbolic', _('Symbols'), 'win.show-symbols',
+            tooltip_key='symbols')
+        self._add_left_button(self.symbols_button)
 
     def rebuild_static_more_menu(self, document=None, is_beamer=True):
         '''重建「更多」的第二段：低频插入子菜单。

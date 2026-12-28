@@ -1,4 +1,4 @@
-# generated on Sun Dec 27 07:48:44 PM UTC 2026
+# generated on Mon Dec 28 11:57:42 UTC 2026
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -462,6 +462,7 @@
 ./setzer/workspace/shortcutsbar/__init__.py
 ./setzer/workspace/shortcutsbar/shortcutsbar.py
 ./setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py
+./setzer/workspace/shortcutsbar/symbols_popover.py
 ./setzer/workspace/sidebar/ai_page/ai_page.py
 ./setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py
 ./setzer/workspace/sidebar/ai_page/__init__.py
