@@ -2659,8 +2659,8 @@ class Workspace(Observable):
                 candidates = find_main_documents(folder)
                 if candidates:
                     recent = {
-                        self._canonical_filename(path): date for path, date
-                        in self.recently_opened_documents.items()}
+                        self._canonical_filename(item['filename']): item['date']
+                        for item in self.recently_opened_documents.values()}
                     # max() keeps the first, most likely one if none is known.
                     filename = max(candidates, key=lambda path: recent.get(
                         self._canonical_filename(path), 0))

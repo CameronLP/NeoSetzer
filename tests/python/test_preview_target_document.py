@@ -99,6 +99,8 @@ _METHODS = _workspace_methods(
     'get_magic_root_or_active_latex_document',
     'get_sidebar_document',
     'get_closed_main_filename',
+    'update_recently_opened_document',
+    '_update_recently_opened',
     '_canonical_filename',
     'get_preview_target_document',
     '_resolve_preview_root_filename',
@@ -169,6 +171,7 @@ class Harness:
         self.project_root_filename = None  # _get_project_root_filename 桩
         self.project_folder = None  # _project_configuration_folder stub
         self.recently_opened_documents = {}
+        self.pinned_recent_documents = set()
 
     def _get_project_root_filename(self, document):
         return self.project_root_filename
@@ -321,7 +324,9 @@ class OnlyBibliographyOpenTest(_ProjectFixture):
         thesis.write_text('\\documentclass{book}\n', encoding='utf-8')
         self.assertEqual(self.ws.get_closed_main_filename(), self.main)
         self.ws._closed_main_cache = None
-        self.ws.recently_opened_documents = {self.main: 1, str(thesis): 2}
+        # Written by the real method, so the entries have the real format.
+        self.ws.update_recently_opened_document(self.main, 1, notify=False)
+        self.ws.update_recently_opened_document(str(thesis), 2, notify=False)
         self.assertEqual(self.ws.get_closed_main_filename(), str(thesis))
 
     def test_build_configuration_wins(self):
