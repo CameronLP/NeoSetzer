@@ -545,14 +545,14 @@ class ShortcutsBar(Gtk.Box):
         '''交叉引用。图标用 interlinked-rectangles：`\\label` / `\\ref` 就是
         「两个互相指向的锚点」，比 tag-symbolic（单个标签牌，且侧栏「标签」
         页已在用）更能说明是「引用关系」。'''
-        self.crossref_button = self._create_menu_button(
-            'interlinked-rectangles-symbolic', _('Cross References'),
-            CrossReferenceMenu())
+        self.crossref_button = self._create_action_button(
+            'interlinked-rectangles-symbolic', _('Insert Reference'),
+            'win.insert-reference')
         self._add_left_button(self.crossref_button)
 
     def insert_bibliography_button(self):
-        self.bibliography_button = self._create_menu_button(
-            'library-symbolic', _('Bibliography'), BibliographyMenu())
+        self.bibliography_button = self._create_action_button(
+            'library-symbolic', _('Insert Citation'), 'win.insert-citation')
         self._add_left_button(self.bibliography_button)
 
     def insert_image_button(self):
@@ -600,6 +600,8 @@ class ShortcutsBar(Gtk.Box):
             if is_beamer:
                 builders.append((_('Beamer'), BeamerMenu()))
             builders.extend((
+                (_('Cross References'), CrossReferenceMenu()),
+                (_('Bibliography'), BibliographyMenu()),
                 (_('Objects'), ObjectMenu()),
                 (_('Text'), TextMenu()),
                 (_('Math'), MathMenu()),

@@ -114,6 +114,12 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
                          'win.insert-table-dialog')
         self.assertEqual(count_menu_items(self.bar.list_button.get_menu_model()), 4)
 
+    def test_references_and_citations_open_their_lists(self):
+        self.assertEqual(self.bar.crossref_button.get_action_name(),
+                         'win.insert-reference')
+        self.assertEqual(self.bar.bibliography_button.get_action_name(),
+                         'win.insert-citation')
+
     def test_low_frequency_buttons_are_not_inline_anymore(self):
         '''向导 / 文档 / Beamer / 文本 / 数学 / 引号 六个按钮不得回到主栏。'''
         for attr in ('wizard_button', 'document_button', 'beamer_button',
@@ -133,13 +139,10 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
                          'win.toggle-comment')
 
     def test_primary_dropdowns_carry_their_own_models(self):
-        '''四个一级下拉的内容来自各自的构建器，而不是同一个混合菜单。'''
+        '''两个一级下拉的内容来自各自的构建器，而不是同一个混合菜单。'''
         self.assertEqual(
             count_menu_items(self.bar.sectioning_button.get_menu_model()), 14)
-        self.assertEqual(
-            count_menu_items(self.bar.crossref_button.get_menu_model()), 5)
-        for button in (self.bar.sectioning_button, self.bar.crossref_button,
-                       self.bar.bibliography_button, self.bar.list_button):
+        for button in (self.bar.sectioning_button, self.bar.list_button):
             model = button.get_menu_model()
             self.assertIsNotNone(model)
             self.assertGreater(count_menu_items(model), 0)
@@ -169,12 +172,12 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
                          [self.bar.button_search, self.bar.button_build_log])
 
     def test_more_button_holds_overflow_and_low_frequency_submenus(self):
-        '''「更多」= 动态收起段 + 低频子菜单段；后者恒有 6 个子菜单。'''
+        '''「更多」= 动态收起段 + 低频子菜单段；后者恒有 8 个子菜单。'''
         more_model = self.bar.button_more.get_menu_model()
         self.assertIsNotNone(more_model)
         self.assertEqual(self.bar._overflow_model.get_n_items(), 0,
                          '宽窗口下不应有被收起的按钮')
-        self.assertEqual(self.bar._static_model.get_n_items(), 6)
+        self.assertEqual(self.bar._static_model.get_n_items(), 8)
         # 按钮上的模型 = 两段（GMenu 把每个 section 记成一项，故这里数的是
         # section 数而不是条目数）。
         self.assertEqual(more_model.get_n_items(), 2)
@@ -194,7 +197,8 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
             self.assertGreater(submenu.get_n_items(), 0)
         self.assertEqual(
             labels,
-            ['Document', 'Beamer', 'Objects', 'Text', 'Math', 'Quotes'])
+            ['Document', 'Beamer', 'Cross References', 'Bibliography', 'Objects',
+             'Text', 'Math', 'Quotes'])
 
 
 if __name__ == '__main__':

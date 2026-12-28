@@ -20,7 +20,9 @@ import gi
 gi.require_version('Gtk', '4.0')
 
 from setzer.app.service_locator import ServiceLocator
+from setzer.document.insert_targets import InsertTargets
 from setzer.helpers.folder_project import is_beamer_source
+from setzer.workspace.shortcutsbar.insert_target_popover import CitationPopover, ReferencePopover
 
 
 class ShortcutsBar(object):
@@ -28,6 +30,9 @@ class ShortcutsBar(object):
     def __init__(self, workspace):
         self.workspace = workspace
         self.view = ServiceLocator.get_main_window().shortcutsbar
+        targets = InsertTargets(workspace)
+        self.reference_popover = ReferencePopover(workspace, self.view, targets)
+        self.citation_popover = CitationPopover(workspace, self.view, targets)
 
         self.view.button_build_log.set_active(self.workspace.get_show_build_log())
         self.view.button_build_log.connect('clicked', self.on_build_log_button_clicked)

@@ -157,6 +157,8 @@ COMMANDS: tuple[CommandDescriptor, ...] = (
     CommandDescriptor('include-bibtex', _('Include BibTeX File'), _('LaTeX'), 'include-bibtex-file', ('bibliography', 'bib')),
     CommandDescriptor('manage-bibliography', _('Manage Bibliography'), _('LaTeX'), 'manage-bibliography', ('bibliography', 'bib', 'citation', 'reference')),
     CommandDescriptor('include-latex', _('Include LaTeX File'), _('LaTeX'), 'include-latex-file', ('input', 'include', 'tex')),
+    CommandDescriptor('insert-reference', _('Insert Reference'), _('LaTeX'), 'insert-reference', ('ref', 'label', 'cross-reference')),
+    CommandDescriptor('insert-citation', _('Insert Citation'), _('LaTeX'), 'insert-citation', ('cite', 'bibliography', 'source')),
     CommandDescriptor('insert-image', _('Insert Image'), _('LaTeX'), 'insert-image-dialog', ('figure', 'graphic', 'image')),
     CommandDescriptor('insert-table', _('Insert Table'), _('LaTeX'), 'insert-table-dialog', ('table', 'tabular', 'booktabs')),
     CommandDescriptor('insert-snippet', _('Insert Snippet'), _('LaTeX'), 'insert-snippet-dialog', ('snippet', 'template', 'insert'), 'insert_snippet_dialog'),

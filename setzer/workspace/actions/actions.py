@@ -173,6 +173,8 @@ class Actions(object):
         self.add_action('insert-image-dialog', self.start_insert_image_dialog, None)
         self.add_action('insert-snippet-dialog', self.start_insert_snippet_dialog, None)
         self.add_action('insert-table-dialog', self.start_insert_table_dialog, None)
+        self.add_action('insert-reference', self.insert_reference, None)
+        self.add_action('insert-citation', self.insert_citation, None)
         self.add_action('insert-matrix-dialog', self.start_insert_matrix_dialog, None)
         self.add_action('toggle-comment', self.toggle_comment)
         self.add_action('fold-all', self.fold_all)
@@ -565,6 +567,8 @@ class Actions(object):
         self.actions['add-remove-packages-dialog'].set_enabled(document_active_is_latex)
         self.actions['insert-snippet-dialog'].set_enabled(document_active_is_latex)
         self.actions['insert-table-dialog'].set_enabled(document_active_is_latex)
+        self.actions['insert-reference'].set_enabled(document_active_is_latex)
+        self.actions['insert-citation'].set_enabled(document_active_is_latex)
         self.actions['insert-matrix-dialog'].set_enabled(document_active_is_latex)
         collab = getattr(self.workspace, '_collab_session', None)
         if collab is not None and document is not None and collab.handles_document(document):
@@ -3495,6 +3499,12 @@ Start writing here.
         document = self.workspace.get_active_document()
         if document is None or not document.is_latex_document(): return
         DialogLocator.get_dialog('insert_table').open(document)
+
+    def insert_reference(self, action=None, parameter=None):
+        self.workspace.shortcutsbar.reference_popover.toggle()
+
+    def insert_citation(self, action=None, parameter=None):
+        self.workspace.shortcutsbar.citation_popover.toggle()
 
     def start_insert_snippet_dialog(self, action=None, parameter=None):
         document = self.workspace.get_active_document()
