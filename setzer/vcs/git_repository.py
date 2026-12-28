@@ -46,6 +46,9 @@ DIFF_LINE_LIMIT = 5000
 DIFF_CHANGED_LIMIT = 2000
 # 侧栏线性历史列表显示的提交条数上限（一次 `git log -n` 取回，避免分页）。
 HISTORY_LIMIT = 12
+# Searching reads older commits too; these keep a huge repository usable.
+HISTORY_SEARCH_LIMIT = 5000
+HISTORY_SEARCH_RESULTS = 100
 # 生成提交信息时附带的未跟踪文本内容上限（按字节）。
 UNTRACKED_CONTENT_LIMIT = 4096
 UNTRACKED_TOTAL_LIMIT = 12000
@@ -386,6 +389,38 @@ def parse_log_history(output):
     return commits
 
 
+def parse_search_log(output):
+    '''Commits of `git log --name-only` in the format of search_history().
+
+    Like parse_log_history(), with the text a search looks at under 'search'
+    and the full hash under 'full_hash'.'''
+    commits = list()
+    for record in output.split('\x1e')[1:]:
+        parts = record.split('\x1f')
+        if len(parts) != 7:
+            continue
+        full_hash, short_hash, subject, author, stamp, body, files = parts
+        commits.append({
+            'hash': short_hash,
+            'full_hash': full_hash,
+            'subject': display_git_text(subject),
+            'author': display_git_text(author),
+            'timestamp': int(stamp) if stamp.isdigit() else 0,
+            'search': '\n'.join((subject, author, body, files)).casefold(),
+        })
+    return commits
+
+
+def filter_commits(commits, query):
+    '''Commits with every word of query in the message, the author or a file
+    name, or whose hash starts with it.'''
+    words = query.casefold().split()
+    return [commit for commit in commits
+            if all(word in commit['search']
+                   or (len(word) >= 4 and commit['full_hash'].startswith(word))
+                   for word in words)]
+
+
 def parse_num_diff(output):
     '''解析 `git diff HEAD -U0 -- file` 输出为行级标记。
 
@@ -470,6 +505,8 @@ class GitRepository(Observable):
         self._state_dirty = False
         self._refresh_after_write_pending = False
         self._diffs = dict()          # filename -> diff marks dict
+        self._search_log = None       # (HEAD, commits) for search_history
+        self._search_log_lock = threading.Lock()
         self._diff_inflight = {}      # filename -> 请求 generation
         self._diff_generation = 0
         self._generation = 0
@@ -693,6 +730,26 @@ class GitRepository(Observable):
             'dirty': bool(files),
         }
         GLib.idle_add(self.refresh_done, state, generation)
+        return False
+
+    def search_history(self, query, callback):
+        '''Find commits in the background; callback(commits) runs in the main
+        thread. The log is read once and kept until HEAD moves.'''
+        head = self.state['commit_hash'] if self.state else None
+        threading.Thread(target=self._search_history_thread,
+                         args=(query, head, callback), daemon=True).start()
+
+    def _search_history_thread(self, query, head, callback):
+        with self._search_log_lock:
+            if self._search_log is None or self._search_log[0] != head:
+                code, out = run_git(
+                    ['-c', 'core.quotePath=false', 'log',
+                     '-n', str(HISTORY_SEARCH_LIMIT), '--name-only',
+                     '--pretty=format:%x1e%H%x1f%h%x1f%s%x1f%an%x1f%ct%x1f%b%x1f'],
+                    self.root)
+                self._search_log = (head, parse_search_log(out)) if code == 0 else None
+            commits = self._search_log[1] if self._search_log else []
+        GLib.idle_add(callback, filter_commits(commits, query)[:HISTORY_SEARCH_RESULTS])
         return False
 
     def refresh_failed(self, generation, error):

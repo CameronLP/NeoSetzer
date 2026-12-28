@@ -80,6 +80,10 @@ class GitSection(object):
     会话内记忆（不持久化）：commit message 按仓库根记忆（_messages）。
     '''
 
+    # Search in the Commits view; the number makes late results harmless.
+    _history_query = ''
+    _history_request = 0
+
     def __init__(self, workspace):
         self.workspace = workspace
         self.settings = ServiceLocator.get_settings()
@@ -94,6 +98,7 @@ class GitSection(object):
         self.view.button_ai_commit.connect('clicked', self.on_generate_message_clicked)
         self.view.button_error_copy.connect('clicked', self.on_error_copy_clicked)
         self.view.button_init.connect('clicked', self.on_init_clicked)
+        self.view.history_search.connect('search-changed', self.on_history_search_changed)
         self.view.message_text.get_buffer().connect('changed', self.on_message_changed)
 
         # Ctrl+Enter 在输入框内直接提交（VSCode 习惯键位）。
@@ -400,6 +405,8 @@ class GitSection(object):
                     except (KeyError, TypeError, AttributeError):
                         pass
             self.repo = repo
+            self._history_query = ''
+            self.view.history_search.set_text('')
             self._operation_token += 1
             self._commit_inflight = False
             self._remote_inflight = None
@@ -564,7 +571,29 @@ class GitSection(object):
         self._update_commit_sensitivity()
 
         # 线性历史（Commits 档，切换档位时内容已就绪）。
-        self.view.populate_history(state['history'])
+        self._update_history()
+
+    def on_history_search_changed(self, entry):
+        self._history_query = entry.get_text().strip()
+        self._update_history()
+
+    def _update_history(self):
+        '''The latest commits, or the ones that match the search.'''
+        self._history_request += 1
+        if self.repo is None or self.repo.state is None:
+            return
+        if not self._history_query:
+            self.view.populate_history(self.repo.state['history'])
+            return
+        request = self._history_request
+
+        def show(commits):
+            # A newer search or another repository has taken over.
+            if request == self._history_request:
+                self.view.populate_history(commits, searching=True)
+            return False
+
+        self.repo.search_history(self._history_query, show)
 
     # —— Changes 档：文件行与提交 ————————————————————————
 

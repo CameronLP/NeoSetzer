@@ -40,6 +40,7 @@ from setzer.helpers.ellipsize import ellipsize_row, ellipsize_row_subtitle
 from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.keyboard_shortcuts.shortcut_accels import FIXED_SHORTCUTS
 from setzer.vcs.git_repository import display_git_text
+from setzer.widgets.search_entry.search_entry import SearchEntry
 from setzer.widgets.search_highlight import escape_markup
 
 
@@ -376,6 +377,14 @@ class GitSectionView(Gtk.Box):
         self.commits_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=UIZoomManager.scale_px(6))
         self.commits_box.add_css_class('git-section-box')
 
+        self.history_search = SearchEntry()
+        self.history_search.set_placeholder_text(_('Search Commits'))
+        self.history_search.set_tooltip_text(
+            _('Search by message, author, file name or commit ID'))
+        self.history_search.connect(
+            'stop-search', lambda entry: entry.set_text(''))
+        self.commits_box.append(self.history_search)
+
         self.history_list = Gtk.ListBox()
         self.history_list.set_selection_mode(Gtk.SelectionMode.NONE)
         self.history_list.add_css_class('boxed-list')
@@ -404,6 +413,13 @@ class GitSectionView(Gtk.Box):
         self.history_empty.set_valign(Gtk.Align.CENTER)
         self.history_empty.set_visible(False)
         self.commits_box.append(self.history_empty)
+
+        self.history_no_results = self._make_status_page(
+            'edit-find-symbolic', _('No Results'))
+        self.history_no_results.set_vexpand(True)
+        self.history_no_results.set_valign(Gtk.Align.CENTER)
+        self.history_no_results.set_visible(False)
+        self.commits_box.append(self.history_no_results)
 
     def _build_init_box(self):
         self.init_status = self._make_status_page(
@@ -708,14 +724,16 @@ class GitSectionView(Gtk.Box):
 
     # —— Commits 档填充 ——————————————————————————————
 
-    def populate_history(self, commits):
+    def populate_history(self, commits, searching=False):
         '''按仓库历史重建列表行。commits 为空（新仓库）时换成空状态占位。'''
         commits = commits or []
         self.history_list.remove_all()
         has_commits = len(commits) > 0
         self.history_list.set_visible(has_commits)
         self.history_scroller.set_visible(has_commits)
-        self.history_empty.set_visible(not has_commits)
+        self.history_empty.set_visible(not has_commits and not searching)
+        self.history_no_results.set_visible(not has_commits and searching)
+        self.history_search.set_visible(has_commits or searching)
         if not has_commits:
             return
         for commit in commits:
