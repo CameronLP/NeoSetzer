@@ -103,6 +103,7 @@ SETTINGS_KEY_TO_ACTION = {
     'build_log': 'win.toggle-build-log',
     'preview': 'win.toggle-preview',
     'preview_presentation': 'win.toggle-preview-presentation',
+    'preview_roll_up': 'win.toggle-preview-roll-up',
     'diff_view': 'win.toggle-diff-view',
     'command_palette': 'win.show-command-palette',
     'hamburger_menu': 'win.show-hamburger-menu',

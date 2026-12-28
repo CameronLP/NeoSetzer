@@ -740,6 +740,7 @@ class Settings(Observable):
         self.defaults['keyboard_shortcuts']['preview'] = '<Control><Shift>p'
         # 全窗口 PDF 预览（编辑器收起）。Ctrl+Shift+F 与现有默认键不冲突。
         self.defaults['keyboard_shortcuts']['preview_presentation'] = '<Control><Shift>f'
+        self.defaults['keyboard_shortcuts']['preview_roll_up'] = '<Shift>F11'
         # 预览里「跳转到页面」：此前只在预览视图里硬编码 Ctrl+G，而 Ctrl+G 同时是
         # find_next 的 application accel（app accel 先于控件控制器命中），所以那个
         # 键在默认键位下按不出来。现提升为可配置键，默认不占键位（与 diff_view 同

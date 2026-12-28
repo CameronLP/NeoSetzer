@@ -314,6 +314,7 @@ class Actions(object):
         # 按钮/菜单/命令面板/快捷键共用这一动作。
         self.add_action(
             'toggle-preview-presentation', self.toggle_preview_presentation)
+        self.add_action('toggle-preview-roll-up', self.toggle_preview_roll_up)
 
         self.add_action('show-preferences-dialog', self.show_preferences_dialog)
         self.add_action('show-document-properties', self.show_document_properties)
@@ -369,6 +370,7 @@ class Actions(object):
         # root_document 解析目标文档）。原先无人监听该信号：解绑根文档后
         # build / preamble 菜单项会保持过期的启用态，点了毫无反应。
         self.workspace.connect('root_state_change', self.on_root_state_change)
+        self.workspace.connect('preview_pop_state_changed', self.on_preview_pop_state_changed)
 
         self.update_actions()
 
@@ -411,6 +413,9 @@ class Actions(object):
         document.source_buffer.disconnect_by_func(self.on_redo_changed)
         document.source_buffer.disconnect_by_func(self.on_has_selection_changed)
         document.view.scrolled_window.get_vadjustment().disconnect_by_func(self.on_adjustment_changed)
+
+    def on_preview_pop_state_changed(self, workspace, popped_out):
+        self.update_actions()
 
     def on_new_active_document(self, workspace, document):
         self.update_actions()
@@ -688,6 +693,8 @@ class Actions(object):
         preview_fullscreen = getattr(self.workspace, 'is_preview_fullscreen', lambda: False)()
         self.actions['toggle-preview-presentation'].set_enabled(
             pdf_actions_enabled or presenting or preview_fullscreen)
+        self.actions['toggle-preview-roll-up'].set_enabled(
+            getattr(self.workspace, 'is_preview_popped_out', lambda: False)())
 
         # 每文档 LaTeX 解释器覆盖：活动文档为 LaTeX 时启用并反映当前选择。
         if document_active_is_latex:
@@ -1381,7 +1388,7 @@ Start writing here.
         if active_document is None:
             return
         if self.workspace.preview_popped_out and self.workspace.pdf_preview_window is not None:
-            self.workspace.pdf_preview_window.present()
+            self.workspace.pdf_preview_window.show_pdf()
         else:
             self.workspace.set_show_preview(True)
             presenter = getattr(self.workspace.preview_panel, 'preview_panel_presenter', None)
@@ -3661,6 +3668,11 @@ Start writing here.
     def toggle_preview_presentation(self, action=None, parameter=None):
         '''切换主窗口 PDF 演示，或独立 PDF 窗口自身的系统全屏。'''
         self.workspace.toggle_preview_presentation()
+
+    def toggle_preview_roll_up(self, action=None, parameter=None):
+        '''Reduce the separate PDF window to its title bar, or open it again.'''
+        if self.workspace.is_preview_popped_out():
+            self.workspace.pdf_preview_window.toggle_rolled_up()
 
     def refresh_diff_view(self, action=None, parameter=None):
         presenter = self._diff_presenter()

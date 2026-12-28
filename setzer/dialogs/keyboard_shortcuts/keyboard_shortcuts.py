@@ -97,6 +97,7 @@ class KeyboardShortcutsDialog(object):
         section['items'].append({'title': _('Toggle build log'), 'shortcut': shortcuts.get('build_log', 'F4')})
         section['items'].append({'title': _('Toggle preview panel'), 'shortcut': shortcuts.get('preview', '<ctrl><shift>P')})
         section['items'].append({'title': _('Toggle fullscreen PDF preview'), 'shortcut': shortcuts.get('preview_presentation', '<ctrl><shift>F')})
+        section['items'].append({'title': _('Roll up the separate PDF window'), 'shortcut': shortcuts.get('preview_roll_up', '<shift>F11')})
         # 跳转到页面默认不占键位，绑了才列（空 accelerator 会渲染成空行）。
         goto_page_shortcut = shortcuts.get('pdf_goto_page')
         if goto_page_shortcut:

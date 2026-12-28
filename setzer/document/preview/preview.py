@@ -2418,6 +2418,11 @@ class Preview(Observable):
         return {'page': page, 'h': anchor_left, 'v': bottom,
                 'width': anchor_width, 'height': max(bottom - top, 0.0)}
 
+    def repeat_synctex_jump(self):
+        '''Go to the target of the last forward sync again.'''
+        self._scroll_to_rectangles(
+            self.visible_synctex_rectangles, center_y=True, animate=True)
+
     def _scroll_to_rectangles(self, rectangles, center=False, center_y=False,
                                   animate=False):
         '''把一组命中矩形作为整体滚进视野（多行命中按整块居中）。

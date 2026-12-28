@@ -220,6 +220,7 @@ foreach t : [
   ['test_pdf_preview_window_reparent', 'test_pdf_preview_window_reparent.py'],
   ['test_preview_pdf_bootstrap', 'test_preview_pdf_bootstrap.py'],
   ['test_preview_presentation', 'test_preview_presentation.py'],
+  ['test_preview_window_roll_up', 'test_preview_window_roll_up.py'],
   ['test_preview_state_persistence', 'test_preview_state_persistence.py'],
   ['test_preview_resize_drawing', 'test_preview_resize_drawing.py'],
   ['test_preview_scheduling', 'test_preview_scheduling.py'],
