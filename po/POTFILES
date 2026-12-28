@@ -1,4 +1,4 @@
-# generated on Sun Dec 27 07:48:44 PM UTC 2026
+# generated on Mon Dec 28 12:44:06 UTC 2026
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -169,6 +169,7 @@
 ./setzer/document/autocomplete/__init__.py
 ./setzer/document/begin_end_highlight/begin_end_highlight.py
 ./setzer/document/begin_end_highlight/__init__.py
+./setzer/document/bibtex/citations.py
 ./setzer/document/bibtex/entry_store.py
 ./setzer/document/bibtex/file_session.py
 ./setzer/document/bibtex/__init__.py
@@ -469,6 +470,8 @@
 ./setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py
 ./setzer/workspace/sidebar/document_stats/__init__.py
 ./setzer/workspace/sidebar/document_stats/stats_text.py
+./setzer/workspace/sidebar/document_structure_page/bibliography.py
+./setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py
 ./setzer/workspace/sidebar/document_structure_page/bookmarks.py
 ./setzer/workspace/sidebar/document_structure_page/bookmarks_viewgtk.py
 ./setzer/workspace/sidebar/document_structure_page/data_provider.py

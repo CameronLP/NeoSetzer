@@ -82,6 +82,7 @@ foreach t : [
   ['test_bibtex_text_utils', 'test_bibtex_text_utils.py'],
   ['test_bookmarks_persistence_anchors', 'test_bookmarks_persistence_anchors.py'],
   ['test_bookmarks_sidebar', 'test_bookmarks_sidebar.py'],
+  ['test_bibliography_sidebar', 'test_bibliography_sidebar.py'],
   ['test_build_button_accessible_name', 'test_build_button_accessible_name.py'],
   ['test_build_button_geometry', 'test_build_button_geometry.py'],
   ['test_build_button_single_switch', 'test_build_button_single_switch.py'],

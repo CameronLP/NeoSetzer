@@ -22,6 +22,7 @@ import setzer.workspace.sidebar.ai_page.ai_page as ai_page
 import setzer.workspace.sidebar.document_structure_page.data_provider as data_provider
 import setzer.workspace.sidebar.document_structure_page.files as files_section
 import setzer.workspace.sidebar.document_structure_page.structure as structure_section
+import setzer.workspace.sidebar.document_structure_page.bibliography as bibliography_section
 import setzer.workspace.sidebar.document_structure_page.labels as labels_section
 import setzer.workspace.sidebar.document_structure_page.todos as todos_section
 import setzer.workspace.sidebar.document_structure_page.bookmarks as bookmarks_section
@@ -148,6 +149,10 @@ class Sidebar(object):
 
         self.labels_section = labels_section.LabelsSection(self.data_provider)
         self.document_structure_page.add_section('labels', _('Labels'), self.labels_section.view)
+
+        self.bibliography_section = bibliography_section.BibliographySection(self.data_provider)
+        self.document_structure_page.add_section(
+            'bibliography', _('Bibliography'), self.bibliography_section.view)
 
         self.todos_section = todos_section.TodosSection(self.data_provider)
         self.document_structure_page.add_section('todos', _('To-Dos'), self.todos_section.view)

@@ -36,6 +36,7 @@ SUBVIEW_OPTIONS = (
     ('bookmarks', 'bookmark-symbolic', 'Bookmarks'),
     ('files', 'folder-symbolic', 'Files'),
     ('labels', 'tag-symbolic', 'Labels'),
+    ('bibliography', 'library-symbolic', 'Bibliography'),
     ('todos', 'circle-check-cross-symbolic', 'To-Dos'),
     ('stats', 'info-outline-symbolic', 'Document Stats'),
 )
@@ -331,7 +332,7 @@ class DocumentStructurePage(Gtk.Box):
         any_tree_visible = self.section_widgets['structure'].filter_rows(query)
         self._tree_stack.set_visible_child_name(
             'no-results' if (query and not any_tree_visible) else 'list')
-        for name in ('files', 'labels', 'todos', 'bookmarks'):
+        for name in ('files', 'labels', 'bibliography', 'todos', 'bookmarks'):
             widget = self.section_widgets.get(name)
             if widget is not None and hasattr(widget, 'filter_items'):
                 widget.filter_items(query)

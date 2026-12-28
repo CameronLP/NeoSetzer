@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-28 13:44+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/setzer/application/it/>\n"
@@ -2209,7 +2209,7 @@ msgstr "Attiva/disattiva barra laterale sinistra"
 
 #: setzer/command_palette/catalog.py:173
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:312
-#: setzer/workspace/sidebar/sidebar.py:144
+#: setzer/workspace/sidebar/sidebar.py:145
 msgid "Document Structure"
 msgstr "Struttura del documento"
 
@@ -2644,6 +2644,7 @@ msgstr "Ordina per anno"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:981
 #: setzer/dialogs/include_bibtex_file/include_bibtex_file_viewgtk.py:97
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:535
+#: setzer/workspace/sidebar/sidebar.py:155
 msgid "Bibliography"
 msgstr "Bibliografia"
 
@@ -2844,11 +2845,12 @@ msgstr "Impossibile caricare la bibliografia"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Riprova"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1121
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:27
 msgid "No Bibliography"
 msgstr "Nessuna bibliografia"
 
@@ -2900,6 +2902,9 @@ msgid "Remove “{key}” from the citation"
 msgstr "Rimuovi «{key}» dalla citazione"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1342
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:82
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:83
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:90
 msgid "Insert Citation"
 msgstr "Inserisci citazione"
 
@@ -2965,6 +2970,7 @@ msgid "Bibliography formatted"
 msgstr "Bibliografia formattata"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1721
+#: setzer/workspace/sidebar/document_structure_page/bibliography.py:156
 msgid "Citations can only be inserted into a LaTeX document"
 msgstr "Le citazioni possono essere inserite solo in un documento LaTeX"
 
@@ -11913,6 +11919,23 @@ msgstr "Selezione: <b>{words}</b> parole, <b>{chars}</b> caratteri (<b>{chars_no
 msgid "Word counts require <tt>texcount</tt> (part of TeX Live), which was not found. Character and line counts remain available above. See <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">installation guide</a>."
 msgstr "Il conteggio delle parole richiede <tt>texcount</tt> (parte di TeX Live), che non è stato trovato. Il conteggio di caratteri e righe rimane disponibile sopra. Vedi la <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">guida all'installazione</a>."
 
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:28
+msgid "Add \\bibliography{...} or \\addbibresource{...} to see your sources here"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:76
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
+msgid "Unused"
+msgstr "Inutilizzata"
+
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:91
+msgid "Copy Citation Key"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:92
+msgid "Show in BibTeX File"
+msgstr ""
+
 #: setzer/workspace/sidebar/document_structure_page/bookmarks_viewgtk.py:33
 msgid "No Bookmarks"
 msgstr "Nessun segnalibro"
@@ -11939,23 +11962,23 @@ msgstr "Vai a"
 msgid "Remove Bookmark"
 msgstr "Rimuovi segnalibro"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:87
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:88
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:111
 msgid "No Document"
 msgstr "Nessun documento"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:88
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:89
 msgid "Open a document to see its structure"
 msgstr "Apri un documento per vedere la sua struttura."
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:173
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:174
 #: setzer/workspace/sidebar/document_structure_page/sidebar_list_viewgtk.py:147
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:125
 msgid "No Results"
 msgstr "Nessun risultato"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:200
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:202
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:201
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:203
 msgid "Search Document Structure"
 msgstr "Cerca nella struttura del documento"
 
@@ -12004,10 +12027,6 @@ msgstr "Aggiungi \\label{...} per creare riferimenti a figure, sezioni e altro."
 #: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
 msgid "This label is never referenced"
 msgstr "Questa etichetta non è mai referenziata."
-
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
-msgid "Unused"
-msgstr "Inutilizzata"
 
 #: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:80
 msgid "Duplicate"
@@ -12404,23 +12423,23 @@ msgstr "Scarta modifiche…"
 msgid "(no commit message)"
 msgstr "(nessun messaggio di commit)"
 
-#: setzer/workspace/sidebar/sidebar.py:141
+#: setzer/workspace/sidebar/sidebar.py:142
 msgid "Files"
 msgstr "File"
 
-#: setzer/workspace/sidebar/sidebar.py:147
+#: setzer/workspace/sidebar/sidebar.py:148
 msgid "Bookmarks"
 msgstr "Segnalibri"
 
-#: setzer/workspace/sidebar/sidebar.py:150
+#: setzer/workspace/sidebar/sidebar.py:151
 msgid "Labels"
 msgstr "Etichette"
 
-#: setzer/workspace/sidebar/sidebar.py:153
+#: setzer/workspace/sidebar/sidebar.py:158
 msgid "To-Dos"
 msgstr "Da fare"
 
-#: setzer/workspace/sidebar/sidebar.py:159
+#: setzer/workspace/sidebar/sidebar.py:164
 msgid "Document Stats"
 msgstr "Statistiche del documento"
 
@@ -12526,34 +12545,34 @@ msgstr "Esamina…"
 msgid "Documents you open will appear here for quick access"
 msgstr "I documenti che apri appariranno qui per un accesso rapido."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} è già aperto"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Documento senza nome {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "Area di lavoro non aperta: {count} documento non è stato trovato."
 msgstr[1] "Area di lavoro non aperta: {count} documenti non sono stati trovati."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’area di lavoro non è stata aperta: nessuno dei suoi documenti è stato caricato (i file potrebbero essere stati spostati o eliminati): {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossibile aprire l'area di lavoro: {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossibile salvare lo stato dell'area di lavoro: {error}"
