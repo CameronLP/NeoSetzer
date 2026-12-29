@@ -59,6 +59,15 @@ BIG_FILE_SYMLINK_THRESHOLD = 20 * 1024 * 1024
 # 引擎单遍超时与遍数（两遍给交叉引用收敛，第三遍确认 aux 稳定）。
 PASS_TIMEOUT_S = 180
 MAX_PASSES = 3
+# Files TeX writes in one pass and reads in the next. Starting from the ones of
+# an earlier run usually saves one or two of the passes above.
+_HELPER_SUFFIXES = ('.aux', '.toc', '.lof', '.lot', '.lol', '.loa', '.out',
+                    '.nav', '.snm')
+MAX_HELPER_BYTES = 8 * 1024 * 1024
+MAX_REMEMBERED_DOCUMENTS = 8
+# (main file, engine) -> {relative path: bytes} of the last finished diff.
+_remembered_helpers = {}
+_remembered_helpers_lock = threading.Lock()
 
 _SKIP_DIRS = ('.git', '.neosetzer', '.phitex', '.texwerk', '__pycache__',
               'node_modules', '.hg', '.svn')
@@ -678,6 +687,46 @@ def parse_aux_labels(aux_text):
     return labels
 
 
+def read_helper_files(directory, stem=None):
+    '''Contents of TeX's helper files as {relative path: bytes}.
+
+    With ``stem`` only that document's own files directly in ``directory`` are
+    read; build folders can hold the files of other documents too.
+    '''
+    names = []
+    if stem is None:
+        for root, _dirs, files in os.walk(directory):
+            names.extend(os.path.relpath(os.path.join(root, name), directory)
+                         for name in files if name.endswith(_HELPER_SUFFIXES))
+    else:
+        names = [stem + suffix for suffix in _HELPER_SUFFIXES]
+    helpers = {}
+    total = 0
+    for name in names:
+        path = os.path.join(directory, name)
+        try:
+            total += os.path.getsize(path)
+            if total > MAX_HELPER_BYTES:
+                return {}
+            with open(path, 'rb') as handle:
+                helpers[name] = handle.read()
+        except OSError:
+            continue
+    return helpers
+
+
+def helper_fingerprint(helpers):
+    '''Helper files without our own position marks.
+
+    Nothing in the document reads the marks, so another pass is only needed
+    when something else changed (page numbers, references, contents).
+    '''
+    return {name: b'\n'.join(
+                line for line in data.split(b'\n')
+                if not line.startswith(b'\\zref@newlabel{nsd:'))
+            for name, data in helpers.items()}
+
+
 def _pt_to_bp(value):
     try:
         return float(str(value).replace('pt', '').strip()) * 72.0 / 72.27
@@ -1184,13 +1233,16 @@ class LatexdiffComparator(object):
             for rel, text in marked_texts.items():
                 self._write_text(os.path.join(shadow, rel), text)
 
-            pdf_path, log_text = self._compile(shadow, out_dir, main_rel,
-                                               deadline)
+            pdf_path, log_text = self._compile(
+                shadow, out_dir, main_rel, deadline,
+                helpers=self._earlier_helpers(directory, main_abs))
             if self._stopped:
                 # 取消发生在编译期间：哪怕已经写出（可能不完整的）PDF，
                 # 也不能当成成功结果交付。
                 return {'error': 'cancelled', 'status': 4,
                         'changes': None, 'pdf': None}
+            if pdf_path is not None:
+                self._remember_helpers(main_abs, out_dir)
             synctex_maps = marked_line_maps
             labels = {}
             aux_path = os.path.join(out_dir, _stem(main_rel) + '.aux')
@@ -1269,16 +1321,56 @@ class LatexdiffComparator(object):
         except OSError:
             pass
 
-    def _compile(self, shadow, out_dir, main_rel, deadline):
+    def _earlier_helpers(self, directory, main_abs):
+        '''Helper files of the last diff, else those of the normal build.'''
+        with _remembered_helpers_lock:
+            helpers = _remembered_helpers.get((main_abs, self.engine))
+        if helpers:
+            return helpers
+        return read_helper_files(self.output_directory or directory,
+                                 _stem(main_abs))
+
+    def _remember_helpers(self, main_abs, out_dir):
+        helpers = read_helper_files(out_dir)
+        key = (main_abs, self.engine)
+        with _remembered_helpers_lock:
+            _remembered_helpers.pop(key, None)
+            if helpers:
+                _remembered_helpers[key] = helpers
+            while len(_remembered_helpers) > MAX_REMEMBERED_DOCUMENTS:
+                _remembered_helpers.pop(next(iter(_remembered_helpers)))
+
+    def _compile(self, shadow, out_dir, main_rel, deadline, helpers=None):
+        '''Run the engine until its helper files stop changing.
+
+        ``helpers`` are the files of an earlier run to start from. If that
+        gives no PDF, everything is run again from an empty folder.
+        '''
+        if helpers:
+            for name, data in helpers.items():
+                path = os.path.join(out_dir, name)
+                try:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, 'wb') as handle:
+                        handle.write(data)
+                except OSError:
+                    pass
+            result = self._run_passes(shadow, out_dir, main_rel, deadline,
+                                      helper_fingerprint(helpers))
+            if result[0] is not None or self._stopped:
+                return result
+            shutil.rmtree(out_dir, ignore_errors=True)
+            os.makedirs(out_dir, exist_ok=True)
+        return self._run_passes(shadow, out_dir, main_rel, deadline)
+
+    def _run_passes(self, shadow, out_dir, main_rel, deadline, previous=None):
         stem = _stem(main_rel)
         command = [self.engine, '-interaction=nonstopmode']
         command += list(self.extra_arguments)
         command += ['-synctex=1', '-output-directory=' + out_dir, main_rel]
-        aux_path = os.path.join(out_dir, stem + '.aux')
         log_path = os.path.join(out_dir, stem + '.log')
         pdf_path = os.path.join(out_dir, stem + '.pdf')
-        previous_aux = None
-        for pass_index in range(MAX_PASSES):
+        for _pass in range(MAX_PASSES):
             remaining = deadline - time.monotonic()
             if remaining <= 0 or self._stopped:
                 break
@@ -1286,15 +1378,11 @@ class LatexdiffComparator(object):
                                timeout=min(PASS_TIMEOUT_S, max(10, remaining)))
             if result is None:
                 break
-            # 第一遍建 aux，第二遍让引用收敛；aux 连续不变即停。
-            try:
-                with open(aux_path, 'rb') as handle:
-                    current_aux = handle.read()
-            except OSError:
-                current_aux = None
-            if pass_index >= 1 and current_aux == previous_aux:
+            # 第一遍建 aux，第二遍让引用收敛；辅助文件连续不变即停。
+            current = helper_fingerprint(read_helper_files(out_dir))
+            if current == previous:
                 break
-            previous_aux = current_aux
+            previous = current
         log_text = ''
         try:
             with open(log_path, 'r', encoding='utf-8',

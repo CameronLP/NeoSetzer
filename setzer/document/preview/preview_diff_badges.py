@@ -49,11 +49,19 @@ def badge_entry(rectangle, index):
 
 
 class PreviewDiffBadges(object):
-    '''每个 Preview 一个：把当前可见改动布置成画布 overlay 角标。'''
+    '''每个 Preview 一个：把当前可见改动布置成画布 overlay 角标。
+
+    Only the pages around the viewport have badges. A large diff has hundreds
+    of changes, and a button for each made every zoom step, every accepted
+    change and every scrolled frame slower.
+    '''
 
     def __init__(self, preview):
         self.preview = preview
         self._buttons = dict()
+        # Hidden buttons of pages that scrolled away, ready for the next page.
+        self._spare_buttons = list()
+        self._page_range = None
         self._index_by_button = dict()
         self._hit_markers = list()
         self._hover_index = None
@@ -66,6 +74,8 @@ class PreviewDiffBadges(object):
         preview.connect('pdf_changed', self.on_layout_changed)
         self._size_callback = self.on_layout_changed
         preview.view.content.connect('size_changed', self._size_callback)
+        preview.view.content.connect(
+            'scrolling_offset_changed', self.on_scrolling_offset_changed)
         self._schedule_sync()
 
     # ---- 信号入口 ----
@@ -76,16 +86,37 @@ class PreviewDiffBadges(object):
     def on_layout_changed(self, *arguments):
         self._schedule_sync()
 
+    def on_scrolling_offset_changed(self, *arguments):
+        if (self._page_range is None or self._sync_idle_id is not None
+                or self.preview.layout is None):
+            return
+        first, last = self._pages_around_viewport(margin=0)
+        if first < self._page_range[0] or last > self._page_range[1]:
+            # Before the next redraw, so a jump never shows a bare page.
+            self._schedule_sync(GLib.PRIORITY_HIGH_IDLE)
+
     def on_diff_position_changed(self, *arguments):
         # 位置变化只切角标明暗，不重新测量/排版。
         self._update_current_states()
 
     # ---- 同步 ----
 
-    def _schedule_sync(self):
+    def _schedule_sync(self, priority=GLib.PRIORITY_DEFAULT_IDLE):
         if self._shutdown or self._sync_idle_id is not None:
             return
-        self._sync_idle_id = GLib.idle_add(self._sync_idle)
+        self._sync_idle_id = GLib.idle_add(self._sync_idle, priority=priority)
+
+    def _pages_around_viewport(self, margin=1):
+        '''First and last page (0-based) within ``margin`` viewports.'''
+        content = self.preview.view.content
+        layout = self.preview.layout
+        top = content.scrolling_offset_y
+        extra = margin * content.height
+        last_page = len(self.preview.page_sizes) - 1
+        first = layout.get_page_by_offset(max(top - extra, 0)) - 1
+        last = layout.get_page_by_offset(top + content.height + extra) - 1
+        first = min(max(first, 0), last_page)
+        return first, min(max(last, first), last_page)
 
     def _sync_idle(self):
         self._sync_idle_id = None
@@ -108,14 +139,28 @@ class PreviewDiffBadges(object):
             self._clear_buttons()
             return
 
+        self._page_range = first_page, last_page = self._pages_around_viewport()
+        entries = [entry for entry in map(badge_entry, visible,
+                                          range(len(visible)))
+                   if first_page <= entry['page'] <= last_page]
+        current_keys = {entry['key'] for entry in entries}
+        for key in list(self._buttons):
+            if key not in current_keys:
+                button = self._buttons.pop(key)
+                button.set_visible(False)
+                button.remove_css_class(_HOVERED_CLASS)
+                self._spare_buttons.append(button)
+
         prepared = []
-        current_keys = set()
-        for index, rectangle in enumerate(visible):
-            entry = badge_entry(rectangle, index)
+        # The digits all have the same width, so the length decides the size.
+        sizes = dict()
+        for entry in entries:
             key = entry['key']
             text = entry['text']
-            current_keys.add(key)
+            rectangle = visible[entry['index']]
             button = self._buttons.get(key)
+            if button is None and self._spare_buttons:
+                button = self._buttons[key] = self._spare_buttons.pop()
             if button is None:
                 button = Gtk.Button(label=text)
                 button.add_css_class('preview-diff-badge')
@@ -127,17 +172,22 @@ class PreviewDiffBadges(object):
                 button.set_can_target(False)
                 preview.view.content.add_overlay_widget(button)
                 self._buttons[key] = button
+                self._name_button(button, text)
             elif button.get_label() != text:
                 button.set_label(text)
+                self._name_button(button, text)
+            # A hidden button measures as 0.
+            button.set_visible(True)
             undecided = getattr(preview, 'diff_undecided_blocks', None) or ()
-            if rectangle.get('block_id') in undecided:
+            is_undecided = rectangle.get('block_id') in undecided
+            if is_undecided:
                 button.add_css_class('undecided-badge')
             else:
                 button.remove_css_class('undecided-badge')
-            label = _('Change {}').format(text)
-            button.set_tooltip_text(label)
-            button.update_property([Gtk.AccessibleProperty.LABEL], [label])
-            natural_width, natural_height = self._measure_badge(button)
+            kind = (len(text), is_undecided)
+            if kind not in sizes:
+                sizes[kind] = self._measure_badge(button)
+            natural_width, natural_height = sizes[kind]
             prepared.append({
                 'key': key,
                 'button': button,
@@ -147,12 +197,6 @@ class PreviewDiffBadges(object):
                 'badge_size': (max(BADGE_HEIGHT, natural_width),
                                max(BADGE_HEIGHT, natural_height)),
             })
-
-        for key in list(self._buttons):
-            if key not in current_keys:
-                button = self._buttons.pop(key)
-                if button.get_parent() is not None:
-                    button.unparent()
 
         laid_out = annotation_geometry.layout_badges(
             prepared, page_sizes,
@@ -183,6 +227,11 @@ class PreviewDiffBadges(object):
             if key not in positioned:
                 button.set_visible(False)
         self._update_current_states()
+
+    def _name_button(self, button, text):
+        label = _('Change {}').format(text)
+        button.set_tooltip_text(label)
+        button.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
     def _measure_badge(self, button):
         width = button.measure(Gtk.Orientation.HORIZONTAL, -1)[1]
@@ -227,10 +276,12 @@ class PreviewDiffBadges(object):
         return None
 
     def _clear_buttons(self):
-        for button in self._buttons.values():
+        for button in [*self._buttons.values(), *self._spare_buttons]:
             if button.get_parent() is not None:
                 button.unparent()
         self._buttons = dict()
+        self._spare_buttons = list()
+        self._page_range = None
         self._index_by_button = dict()
         self._hit_markers = list()
         self._hover_index = None
@@ -255,9 +306,12 @@ class PreviewDiffBadges(object):
                 self.preview.disconnect(signal, callback)
             except (KeyError, TypeError, AttributeError):
                 pass
-        try:
-            self.preview.view.content.disconnect(
-                'size_changed', self._size_callback)
-        except (KeyError, TypeError, AttributeError):
-            pass
+        for signal, callback in (
+                ('size_changed', self._size_callback),
+                ('scrolling_offset_changed',
+                 self.on_scrolling_offset_changed)):
+            try:
+                self.preview.view.content.disconnect(signal, callback)
+            except (KeyError, TypeError, AttributeError):
+                pass
         self._clear_buttons()
