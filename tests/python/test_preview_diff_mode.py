@@ -393,6 +393,9 @@ class FakePresenter:
     def _sync_mode_action_state(self):
         pass
 
+    def _sync_diff_colors(self):
+        pass
+
 
 for _name, _fn in load_methods(PRESENTER, 'PreviewPanelPresenter', METHODS, {}).items():
     setattr(FakePresenter, _name, _fn)

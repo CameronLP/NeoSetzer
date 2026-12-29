@@ -114,6 +114,9 @@ class PreviewPanelPresenter(object):
         # 进入后熄灭。用"是否看过这一版结果"判断，而不是简单的 mode 比较
         # ——否则每次构建都会重新点亮一遍。
         self._diff_seen_result = None
+        # Timer that waits for a running comparison before the diff is typeset
+        # again in other colours.
+        self._diff_colors_timer = None
         # 当前订阅了 state_changed 的 git 仓库：HEAD 变化（用户 commit/切
         # 分支）时自动前移基线并重算，不必等用户切档位或按 Refresh。
         self._diff_git_repo = None
@@ -154,11 +157,53 @@ class PreviewPanelPresenter(object):
                 if callable(set_area_mode):
                     set_area_mode(False)
             self.update_buttons()
+        elif item == 'diff_color_blind':
+            self._sync_diff_colors()
         elif item in ('git_integration', None):
             # 总开关 / 整表重置：及时断开或重建 HEAD 状态监视，并重算
             # Compare with HEAD 的可用性，不能等切换文档才生效。
             self._sync_diff_git_watch()
             self.update_buttons()
+            if item is None:
+                self._sync_diff_colors()
+
+    def _sync_diff_colors(self):
+        '''Typeset the diff again when its text has the colours of the other
+        setting: they are part of the PDF.'''
+        color_blind = bool(self.workspace.settings.get_value(
+            'preferences', 'diff_color_blind'))
+        action = self.workspace.actions.actions.get('diff-color-blind')
+        if action is not None:
+            action.set_state(GLib.Variant.new_boolean(color_blind))
+        preview = self._target_preview()
+        diff_review = self._target_diff_review()
+        result = getattr(preview, 'diff_result', None)
+        if (self.mode != 'diff' or diff_review is None
+                or not isinstance(result, dict)
+                or not isinstance(result.get('color_blind'), bool)
+                # The Git page made this one; it is not ours to repeat.
+                or result.get('source') == 'git'):
+            return
+        if diff_review.is_query_running():
+            if self._diff_colors_timer is None:
+                self._diff_colors_timer = GLib.timeout_add(
+                    300, self._retry_diff_colors)
+            return
+        if result['color_blind'] == color_blind:
+            return
+        diff_review.forget_comparison()
+        document = self._target_document()
+        if document.source_buffer.get_modified():
+            # A refresh saves the document. Changing a colour should not.
+            toast.show(_('Refresh the diff to update its colors'), timeout=4,
+                       key='diff_colors')
+            return
+        self._request_diff_refresh(notify=False)
+
+    def _retry_diff_colors(self):
+        self._diff_colors_timer = None
+        self._sync_diff_colors()
+        return False
 
     def on_new_document(self, workspace, document):
         if document.is_buildable_document():
@@ -586,6 +631,7 @@ class PreviewPanelPresenter(object):
             self._sync_diff_unread(preview)
             self._sync_mode_action_state()
             self.workspace.actions.update_actions()
+            self._sync_diff_colors()
             return
         if previous == 'diff':
             # 离开 diff 视图：切回正式 PDF。diff **结果**保留——用户只是

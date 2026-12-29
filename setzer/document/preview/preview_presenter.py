@@ -96,6 +96,13 @@ _DIFF_KIND_FALLBACK = {
 # see, so their lightness is brought into this range.
 _DIFF_MAX_LIGHTNESS_ON_LIGHT = 0.42
 _DIFF_MIN_LIGHTNESS_ON_DARK = 0.62
+# Easy to tell apart with every common kind of colour blindness.
+_DIFF_KIND_COLOR_BLIND = {
+    'add': (0.0, 0.35, 0.75),
+    'del': (0.78, 0.34, 0.0),
+    'moved': (0.80, 0.40, 0.65),
+    'change': (0.45, 0.45, 0.45),
+}
 _DIFF_FADE_ALPHA = 0.60
 _DIFF_FILL_ALPHA = 0.20
 _DIFF_STROKE_ALPHA = 0.65
@@ -125,7 +132,7 @@ def _theme_is_dark():
     return (background.red + background.green + background.blue) / 3 <= 0.5
 
 
-def _diff_rgb_on_page(kind, recolored):
+def _diff_rgb_on_page(kind, recolored, color_blind=False):
     '''_diff_kind_rgb() with the lightness fitted to the page.'''
     if kind == FADED_KIND:
         if not recolored:
@@ -134,7 +141,8 @@ def _diff_rgb_on_page(kind, recolored):
         return (background.red, background.green, background.blue)
     # libadwaita's own colours can lie outside of 0..1.
     rgb = tuple(min(max(channel, 0.0), 1.0)
-                for channel in _diff_kind_rgb(kind))
+                for channel in (_DIFF_KIND_COLOR_BLIND[kind] if color_blind
+                                else _diff_kind_rgb(kind)))
     if ColorManager.main_window is None:
         return rgb
     if not _theme_is_dark():
@@ -1021,7 +1029,9 @@ class PreviewPresenter(object):
         for rectangle in rectangles:
             fill_alpha, stroke_alpha = _diff_rectangle_alphas(
                 rectangle, alphas, dark_page)
-            color = _diff_rgb_on_page(rectangle.kind, preview.recolor_pdf)
+            color = _diff_rgb_on_page(
+                    rectangle.kind, preview.recolor_pdf,
+                    getattr(preview, 'color_blind_diff', False))
             ctx.rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height)
             ctx.set_source_rgba(color[0], color[1], color[2], fill_alpha)
             ctx.fill_preserve()
@@ -1096,7 +1106,8 @@ class PreviewPresenter(object):
         alphas = fill_alpha, stroke_alpha = _diff_alphas()
         recolored = self.preview.recolor_pdf
         dark_page = _page_is_dark(recolored)
-        colors = tuple(_diff_rgb_on_page(kind, recolored)
+        color_blind = getattr(self.preview, 'color_blind_diff', False)
+        colors = tuple(_diff_rgb_on_page(kind, recolored, color_blind)
                        for kind in (*_DIFF_KIND_FALLBACK, FADED_KIND))
         version = getattr(layout, 'diff_rectangles_version', None)
         if version is None:
@@ -1119,7 +1130,8 @@ class PreviewPresenter(object):
         for rectangle in rectangles:
             fill_alpha, stroke_alpha = _diff_rectangle_alphas(
                 rectangle, alphas, dark_page)
-            color = _diff_rgb_on_page(rectangle.kind, recolored)
+            color = _diff_rgb_on_page(
+                rectangle.kind, recolored, color_blind)
             ctx.rectangle(rectangle.x * dx, rectangle.y * dy,
                           rectangle.width * dx, rectangle.height * dy)
             ctx.set_source_rgba(color[0], color[1], color[2], fill_alpha)

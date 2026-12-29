@@ -131,6 +131,8 @@ class Preview(Observable):
         # PDF 加载失败路径置 True，成功提交新文档 / reset_pdf_data 置 False。
         self.pdf_is_stale = False
         self.recolor_pdf = self.document.settings.get_value('preferences', 'recolor_pdf')
+        self.color_blind_diff = bool(self.document.settings.get_value(
+            'preferences', 'diff_color_blind'))
         # 放大镜开关（预览工具栏切换按钮，preferences/use_magnifier）。
         self.use_magnifier = self.document.settings.get_value('preferences', 'use_magnifier')
 
@@ -301,6 +303,9 @@ class Preview(Observable):
         if item == 'recolor_pdf':
             self.recolor_pdf = value
             self.add_change_code('recolor_pdf_changed')
+            self.view.drawing_area.queue_draw()
+        elif item == 'diff_color_blind':
+            self.color_blind_diff = bool(value)
             self.view.drawing_area.queue_draw()
         elif item == 'use_magnifier':
             self.use_magnifier = value

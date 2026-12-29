@@ -184,6 +184,7 @@ COMMANDS: tuple[CommandDescriptor, ...] = (
     CommandDescriptor('toggle-diff-view', _('Diff View'), _('Preview'), 'toggle-diff-view', ('diff', 'changes', 'compare', 'baseline', 'review'), 'diff_view'),
     CommandDescriptor('toggle-preview-presentation', _('Fullscreen PDF Preview'), _('Preview'), 'toggle-preview-presentation', ('fullscreen', 'pdf', 'preview', 'read', 'presentation'), 'preview_presentation'),
     CommandDescriptor('diff-refresh', _('Refresh Diff'), _('Preview'), 'diff-refresh', ('diff', 'compare', 'reload', 'refresh')),
+    CommandDescriptor('diff-color-blind', _('Color-Blind Friendly Diff Colors'), _('Preview'), 'diff-color-blind', ('diff', 'accessibility', 'color blind', 'colors')),
     CommandDescriptor('diff-set-baseline', _('Set Diff Baseline'), _('Preview'), 'diff-set-baseline', ('diff', 'baseline', 'snapshot', 'compare')),
     CommandDescriptor('diff-clear-baseline', _('Clear Diff Baseline'), _('Preview'), 'diff-clear-baseline', ('diff', 'baseline', 'reset', 'discard')),
     CommandDescriptor('preferences', _('Preferences'), _('Application'), 'show-preferences-dialog', ('settings', 'options'), 'show_preferences_dialog'),

@@ -301,11 +301,15 @@ def mark_diff_text(text, occurrences):
     return ''.join(parts)
 
 
-def color_added_text(text):
-    '''Make latexdiff write added text in green instead of blue.
+# Colours of (added, removed) text. Blue is what many papers use for links, so
+# it is only used where green and red are hard to tell apart.
+_TEXT_COLORS = ('0,0.52,0.18', '1,0,0')
+_TEXT_COLORS_COLOR_BLIND = ('0,0.35,0.75', '0.78,0.34,0')
 
-    Blue is what many papers use for links. Lines keep their number.
-    '''
+
+def color_changed_text(text, color_blind=False):
+    '''Replace latexdiff's own colours. Lines keep their number.'''
+    added, removed = _TEXT_COLORS_COLOR_BLIND if color_blind else _TEXT_COLORS
     lines = text.split('\n')
     for index, line in enumerate(lines):
         if line.startswith('\\begin{document}'):
@@ -313,11 +317,14 @@ def color_added_text(text):
         if line.rstrip().endswith('%DIF PREAMBLE'):
             lines[index] = line.replace(
                 '\\definecolor{BLUE}',
-                '\\definecolor{DIFgreen}{rgb}{0,0.52,0.18}\\definecolor{BLUE}'
-            ).replace('\\color{blue}', '\\color{DIFgreen}')
+                '\\definecolor{DIFnew}{rgb}{%s}\\definecolor{DIFold}{rgb}{%s}'
+                '\\definecolor{BLUE}' % (added, removed)
+            ).replace('\\color{blue}', '\\color{DIFnew}'
+            ).replace('\\color{red}', '\\color{DIFold}')
     text = '\n'.join(lines)
-    if '\\definecolor{DIFgreen}' not in text:
-        return text.replace('\\color{DIFgreen}', '\\color{blue}')
+    if '\\definecolor{DIFnew}' not in text:
+        return text.replace('\\color{DIFnew}', '\\color{blue}').replace(
+            '\\color{DIFold}', '\\color{red}')
     return text
 
 
@@ -1024,12 +1031,13 @@ class LatexdiffComparator(object):
     '''一次 latexdiff 对比的完整实现；每次 compare() 产出一个独立临时目录。'''
 
     def __init__(self, tex_filename, engine='pdflatex', extra_arguments=(),
-                 timeout=600, output_directory=None):
+                 timeout=600, output_directory=None, color_blind=False):
         self.tex_filename = tex_filename
         self.engine = engine or 'pdflatex'
         self.extra_arguments = tuple(extra_arguments or ())
         self.timeout = timeout
         self.output_directory = output_directory
+        self.color_blind = bool(color_blind)
         self._lock = threading.Lock()
         self._process = None
         self._stopped = False
@@ -1217,7 +1225,8 @@ class LatexdiffComparator(object):
                 if result is not None and result[0] == 0 and result[1].strip():
                     # 只用 stdout：latexdiff 的 stderr 是警告，混进来会被
                     # 当成正文写进 .tex，编译报 Missing \begin{document}。
-                    diff_text = color_added_text(result[1])
+                    diff_text = color_changed_text(
+                        result[1], self.color_blind)
                 else:
                     detail = ''
                     if result is not None:
@@ -1496,6 +1505,7 @@ class LatexdiffComparator(object):
             'errors': errors,
             'backend': 'latexdiff',
             'synctex': synctex,
+            'color_blind': self.color_blind,
         }
 
 

@@ -155,16 +155,89 @@ class AddedTextColorTest(unittest.TestCase):
               '\\begin{document}\n\\color{blue}x\n\\end{document}\n')
 
     def test_only_the_definition_of_latexdiff_changes(self):
-        result = latexdiff_compare.color_added_text(self.SOURCE)
+        result = latexdiff_compare.color_changed_text(self.SOURCE)
         self.assertEqual(result.count('\n'), self.SOURCE.count('\n'))
         lines = result.split('\n')
-        self.assertIn('\\definecolor{DIFgreen}', lines[1])
-        self.assertIn('\\color{DIFgreen}#1', lines[2])
+        self.assertIn('\\definecolor{DIFnew}', lines[1])
+        self.assertIn('\\color{DIFnew}#1', lines[2])
         self.assertEqual(lines[3:], self.SOURCE.split('\n')[3:])
+
+    def test_color_blind_friendly_colors(self):
+        source = self.SOURCE.replace(
+            '\\newcommand', '\\providecommand{\\DIFdeltex}[1]{{\\protect'
+            '\\color{red}#1}} %DIF PREAMBLE\n\\newcommand')
+        normal = latexdiff_compare.color_changed_text(source)
+        friendly = latexdiff_compare.color_changed_text(source, True)
+        self.assertIn('{DIFnew}{rgb}{0,0.52,0.18}', normal)
+        self.assertIn('{DIFold}{rgb}{1,0,0}', normal)
+        self.assertIn('{DIFnew}{rgb}{0,0.35,0.75}', friendly)
+        self.assertIn('{DIFold}{rgb}{0.78,0.34,0}', friendly)
+        self.assertIn('\\color{DIFold}#1', friendly)
 
     def test_unknown_definitions_stay_as_they_are(self):
         source = self.SOURCE.replace('\\definecolor{BLUE}{rgb}{0,0,1}', '')
-        self.assertEqual(latexdiff_compare.color_added_text(source), source)
+        self.assertEqual(latexdiff_compare.color_changed_text(source), source)
+
+
+class ColorSwitchTest(unittest.TestCase):
+    '''The diff is typeset again when its text has the other colours.'''
+
+    def presenter(self, setting=True, result=False, running=False,
+                  modified=False, mode='diff', **more):
+        from setzer.workspace.preview_panel.preview_panel_presenter import (
+            PreviewPanelPresenter)
+        calls = []
+        presenter = PreviewPanelPresenter.__new__(PreviewPanelPresenter)
+        presenter.mode = mode
+        presenter._diff_colors_timer = None
+        presenter.workspace = SimpleNamespace(
+            settings=SimpleNamespace(get_value=lambda *_key: setting),
+            actions=SimpleNamespace(actions={}))
+        preview = SimpleNamespace(
+            diff_result=dict({'color_blind': result}, **more))
+        review = SimpleNamespace(
+            is_query_running=lambda: running,
+            forget_comparison=lambda: calls.append('forget'))
+        document = SimpleNamespace(source_buffer=SimpleNamespace(
+            get_modified=lambda: modified))
+        presenter._target_preview = lambda: preview
+        presenter._target_diff_review = lambda: review
+        presenter._target_document = lambda: document
+        presenter._request_diff_refresh = (
+            lambda notify=True: calls.append('refresh'))
+        return presenter, calls
+
+    def calls(self, **state):
+        from unittest import mock
+        from setzer.workspace.preview_panel import preview_panel_presenter
+        presenter, calls = self.presenter(**state)
+        with mock.patch.object(preview_panel_presenter, 'toast') as toast, \
+                mock.patch.object(preview_panel_presenter.GLib, 'timeout_add',
+                                  return_value=7), \
+                mock.patch('builtins._', lambda text: text, create=True):
+            presenter._sync_diff_colors()
+            if toast.show.called:
+                calls.append('toast')
+        if presenter._diff_colors_timer == 7:
+            calls.append('later')
+        return calls
+
+    def test_other_colors(self):
+        self.assertEqual(self.calls(), ['forget', 'refresh'])
+
+    def test_nothing_to_do(self):
+        self.assertEqual(self.calls(result=True), [])
+        self.assertEqual(self.calls(result=None), [])
+        self.assertEqual(self.calls(mode='pdf'), [])
+        self.assertEqual(self.calls(source='git'), [])
+
+    def test_running_comparison_is_waited_for(self):
+        self.assertEqual(self.calls(running=True), ['later'])
+        # Its result may have the other colours, whatever is shown now.
+        self.assertEqual(self.calls(running=True, result=True), ['later'])
+
+    def test_unsaved_text_is_not_saved(self):
+        self.assertEqual(self.calls(modified=True), ['forget', 'toast'])
 
 
 class DrawnBoxesTest(unittest.TestCase):

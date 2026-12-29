@@ -1085,6 +1085,8 @@ class BuildSystem(Observable):
             'engine': interpreter,
             'extra_arguments': tuple(extra),
             'output_directory': output_directory,
+            'color_blind': self.settings.get_value(
+                'preferences', 'diff_color_blind'),
         }
 
     def is_phitex_live_build(self, text=None):

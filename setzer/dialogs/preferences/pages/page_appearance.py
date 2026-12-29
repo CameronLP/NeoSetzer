@@ -223,6 +223,11 @@ class PageGeneral(object):
         self.view.option_recolor_pdf.connect(
             'notify::active', self.on_recolor_pdf_toggled)
 
+        self.view.option_diff_color_blind.set_active(
+            bool(self.settings.get_value('preferences', 'diff_color_blind')))
+        self.view.option_diff_color_blind.connect(
+            'notify::active', self.on_diff_color_blind_toggled)
+
         self.view.option_pdf_block_selection.set_active(
             bool(self.settings.get_value('preferences', 'pdf_block_selection')))
         self.view.option_pdf_block_selection.connect(
@@ -306,6 +311,8 @@ class PageGeneral(object):
             self.view.theme_combo.set_selected(theme_index)
             self.view.option_recolor_pdf.set_active(
                 bool(self.settings.get_value('preferences', 'recolor_pdf')))
+            self.view.option_diff_color_blind.set_active(
+                bool(self.settings.get_value('preferences', 'diff_color_blind')))
             self.view.option_show_recent_documents.set_active(
                 bool(self.settings.get_value('preferences', 'show_recent_documents')))
             # 工具可能在两次打开之间被安装/删除，副标题里的 installed 状态需要重算。
@@ -425,6 +432,11 @@ class PageGeneral(object):
         self.settings.set_value('window_state', 'sidebar_width_fraction', fraction)
         if self.main_window is not None:
             self.main_window.sidebar_split.set_sidebar_width_fraction(fraction)
+
+    def on_diff_color_blind_toggled(self, switch, pspec=None):
+        if self._refreshing:
+            return
+        self.settings.set_value('preferences', 'diff_color_blind', switch.get_active())
 
     def on_recolor_pdf_toggled(self, switch, pspec=None):
         if self._refreshing:
@@ -634,6 +646,7 @@ class PageGeneral(object):
                 self.main_window.preview_split.set_sidebar_width_fraction(preview_default)
                 self.main_window.sidebar_split.set_sidebar_width_fraction(sidebar_default)
             self.view.option_recolor_pdf.set_active(defaults['recolor_pdf'])
+            self.view.option_diff_color_blind.set_active(defaults['diff_color_blind'])
             self.view.option_pdf_block_selection.set_active(
                 bool(defaults.get('pdf_block_selection', True)))
             self.view.option_preview_zoom.set_selected(
@@ -1355,6 +1368,13 @@ class PageGeneralView(Adw.PreferencesPage):
         # 副标题与标题同一句话，纯复述，删（HIG：不为开关写复述性副标题）。
         self.option_recolor_pdf.set_title(_('Match PDF Colors to Theme'))
         group_preview.add(self.option_recolor_pdf)
+
+        self.option_diff_color_blind = Adw.SwitchRow()
+        self.option_diff_color_blind.set_title(
+            _('Color-Blind Friendly Diff Colors'))
+        self.option_diff_color_blind.set_subtitle(
+            _('Show new text in blue and removed text in orange in the Diff view'))
+        group_preview.add(self.option_diff_color_blind)
 
         # 单击 PDF 预览里的元素（图片 / 公式 / 浮动体）显示块选框。
         self.option_pdf_block_selection = Adw.SwitchRow()

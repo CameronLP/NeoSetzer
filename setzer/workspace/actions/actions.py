@@ -290,6 +290,13 @@ class Actions(object):
         self.main_window.add_action(recolor_action)
         self.actions['preview-recolor'] = recolor_action
 
+        color_blind_action = Gio.SimpleAction.new_stateful(
+            'diff-color-blind', None, GLib.Variant.new_boolean(
+                bool(self.settings.get_value('preferences', 'diff_color_blind'))))
+        color_blind_action.connect('activate', self.toggle_diff_color_blind)
+        self.main_window.add_action(color_blind_action)
+        self.actions['diff-color-blind'] = color_blind_action
+
         # 预览栏两档（整篇 PDF / TikZ 片段图）。state 由 PreviewPanelPresenter
         # 依实际模式同步，命令面板据此显示条目；刻意不绑默认快捷键。
         snippet_mode_action = Gio.SimpleAction.new_stateful(
@@ -3715,6 +3722,12 @@ Start writing here.
         preview = self._get_preview()
         if preview is not None:
             preview.rotate(-90)
+
+    def toggle_diff_color_blind(self, action, parameter=None):
+        # The Diff view and the action state follow the setting.
+        self.settings.set_value(
+            'preferences', 'diff_color_blind',
+            not self.settings.get_value('preferences', 'diff_color_blind'))
 
     def preview_toggle_recolor(self, action, parameter=None):
         preview = self._get_preview()

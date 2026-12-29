@@ -258,6 +258,8 @@ class ContextMenu(Observable):
         view_section = Gio.Menu()
         view_section.append_item(_action_item(
             _('Match Theme Colors'), 'win.preview-recolor'))
+        view_section.append_item(_action_item(
+            _('Color-Blind Friendly Colors'), 'win.diff-color-blind'))
         model.append_section(None, view_section)
 
         source_section = Gio.Menu()
