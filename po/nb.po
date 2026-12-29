@@ -969,12 +969,12 @@ msgstr "Kopiert"
 #: setzer/collab/ai_sync.py:362
 #, python-brace-format
 msgid "{count} AI annotation(s) are in files that are not shared with collaborators, so they stay local."
-msgstr ""
+msgstr "{count} KI-kommentar(er) ligger i filer som ikke er delt med samarbeidspartnere, så de forblir lokale."
 
 #: setzer/collab/ai_sync.py:366
 #, python-brace-format
 msgid "{count} AI annotation(s) could not be synced to the web page: the commented text is empty or no longer exists."
-msgstr ""
+msgstr "{count} KI-kommentar(er) kunne ikke synkroniseres til nettsiden: Den kommenterte teksten er tom eller finnes ikke lenger."
 
 #: setzer/collab/ai_sync.py:594 setzer/collab/ai_sync.py:670
 msgid "AI agent is disabled in NeoSetzer (Preferences → AI and Git)."
@@ -1412,11 +1412,11 @@ msgstr "Kunne ikke oppdatere kommentaren"
 
 #: setzer/collab/session.py:1789
 msgid "Failed to edit comment"
-msgstr ""
+msgstr "Kunne ikke redigere kommentaren"
 
 #: setzer/collab/session.py:1797
 msgid "Failed to delete comment"
-msgstr ""
+msgstr "Kunne ikke slette kommentaren"
 
 #: setzer/collab/session.py:1808
 msgid "Failed to send chat message"
@@ -1599,15 +1599,15 @@ msgstr "Slått av: bare NeoSetzer på vertsmaskinen"
 
 #: setzer/collab/ui.py:644
 msgid "You approve or reject each compile request from browsers"
-msgstr ""
+msgstr "Du godkjenner eller avslår hver kompileringsforespørsel fra nettlesere"
 
 #: setzer/collab/ui.py:646
 msgid "Browser compile requests are rejected; only NeoSetzer on this computer compiles"
-msgstr ""
+msgstr "Kompileringsforespørsler fra nettlesere avslås. Bare NeoSetzer på denne datamaskinen kompilerer"
 
 #: setzer/collab/ui.py:647
 msgid "NeoSetzer on this computer compiles automatically for browser requests"
-msgstr ""
+msgstr "NeoSetzer på denne datamaskinen kompilerer automatisk når nettlesere ber om det"
 
 #: setzer/collab/ui.py:663
 msgid "TeXWerk Ready"
@@ -1633,7 +1633,7 @@ msgstr "Skann med en telefon eller et nettbrett på samme Wi-Fi for å bli med."
 
 #: setzer/collab/ui.py:701
 msgid "Collaborator list may be out of date"
-msgstr ""
+msgstr "Listen over samarbeidspartnere kan være utdatert"
 
 #: setzer/collab/ui.py:709
 msgid "Waiting for collaborators to open the link…"
@@ -2343,7 +2343,7 @@ msgstr "Git"
 #: setzer/workspace/sidebar/sidebar_viewgtk.py:71
 #: setzer/workspace/sidebar/sidebar_viewgtk.py:99
 msgid "Collaboration"
-msgstr ""
+msgstr "Samarbeid"
 
 #: setzer/command_palette/catalog.py:185
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:323
@@ -6225,7 +6225,7 @@ msgstr "TeXWerk er ikke klar ennå"
 #: setzer/dialogs/preferences/pages/page_appearance.py:857
 #: setzer/dialogs/preferences/pages/page_appearance.py:866
 msgid "Live collaboration is turned off"
-msgstr ""
+msgstr "Sanntidssamarbeid er slått av"
 
 #: setzer/dialogs/preferences/pages/page_appearance.py:956
 msgid "(active)"
@@ -6539,11 +6539,11 @@ msgstr "Del den gjeldende prosjektmappen for redigering i sanntid i nettleseren 
 
 #: setzer/dialogs/preferences/pages/page_appearance.py:1717
 msgid "Enable Live Collaboration"
-msgstr ""
+msgstr "Slå på sanntidssamarbeid"
 
 #: setzer/dialogs/preferences/pages/page_appearance.py:1719
 msgid "Show Collaboration in the sidebar, Share Project in the menu and the header share button. Off hides every entry and stops active sharing."
-msgstr ""
+msgstr "Vis Samarbeid i sidepanelet, Del prosjekt i menyen og delingsknappen i topplinjen. Av skjuler alle disse og stopper aktiv deling."
 
 #: setzer/dialogs/preferences/pages/page_appearance.py:1723
 msgid "TeXWerk Checkout Folder"
@@ -10376,7 +10376,7 @@ msgstr "La feltet stå tomt for å finne terminalen automatisk (gnome-terminal /
 #: setzer/helpers/install_prompts.py:19
 #, python-brace-format
 msgid "Install {tool} from {url} for NeoSetzer. Detect the operating system, prefer an official package or release, and install it where it fits (system-wide or for the current user). Make `{executable}` available on PATH, verify that it runs, and report the installed version. If a step needs privileges you do not have or interactive confirmation (for example sudo or an administrator prompt), give the user the exact command to run. Do not modify NeoSetzer itself.{extra}"
-msgstr ""
+msgstr "Install {tool} from {url} for NeoSetzer. Detect the operating system, prefer an official package or release, and install it where it fits (system-wide or for the current user). Make `{executable}` available on PATH, verify that it runs, and report the installed version. If a step needs privileges you do not have or interactive confirmation (for example sudo or an administrator prompt), give the user the exact command to run. Do not modify NeoSetzer itself.{extra}"
 
 #: setzer/helpers/install_prompts.py:35
 msgid "Do not compile PhiTeX into NeoSetzer or bundle it in a NeoSetzer package."
@@ -10385,7 +10385,7 @@ msgstr "Ikke kompiler PhiTeX inn i NeoSetzer, og ikke legg det ved i en NeoSetze
 #: setzer/helpers/install_prompts.py:58
 #, python-brace-format
 msgid "Install and build the NeoSetzer fork of TeXWerk from {url} for NeoSetzer collaboration (this fork lets NeoSetzer own compilation with PhiTeX while browsers collaborate through TeXWerk). Detect the operating system and verify Node.js 22.18 or newer (and bubblewrap on Linux) is available, installing them when missing (system-wide or per-user; if a step needs privileges you do not have, give the user the exact command to run). Clone the repository into a user-owned directory that will not be deleted (not a temporary folder), run its npm dependencies install and build so that `dist/client/index.html` exists, and verify `src/server/main.ts`, `src/server/hostCompile.ts` and `node_modules` are present. Do not run a permanent daemon and do not expose it to the public internet. In your final reply, report the absolute path of the built checkout root and the Node.js version. Do not modify NeoSetzer itself."
-msgstr ""
+msgstr "Install and build the NeoSetzer fork of TeXWerk from {url} for NeoSetzer collaboration (this fork lets NeoSetzer own compilation with PhiTeX while browsers collaborate through TeXWerk). Detect the operating system and verify Node.js 22.18 or newer (and bubblewrap on Linux) is available, installing them when missing (system-wide or per-user; if a step needs privileges you do not have, give the user the exact command to run). Clone the repository into a user-owned directory that will not be deleted (not a temporary folder), run its npm dependencies install and build so that `dist/client/index.html` exists, and verify `src/server/main.ts`, `src/server/hostCompile.ts` and `node_modules` are present. Do not run a permanent daemon and do not expose it to the public internet. In your final reply, report the absolute path of the built checkout root and the Node.js version. Do not modify NeoSetzer itself."
 
 #: setzer/helpers/interpreter_labels.py:23
 msgid "from the document’s % !TEX program comment"
@@ -12152,344 +12152,344 @@ msgstr "KI-kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:79
 msgid "Send All Pending Annotations"
-msgstr ""
+msgstr "Send alle ventende KI-kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:101
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:102
 msgid "Preset instruction"
-msgstr ""
+msgstr "Forhåndsinnstilt instruks"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:105
 msgid "Instructions for the AI (optional with a preset)…"
-msgstr ""
+msgstr "Instruks til KI-en (valgfritt med en forhåndsinnstilt instruks)…"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:115
 msgid "Add Annotation"
-msgstr ""
+msgstr "Legg til KI-kommentar"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:131
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:240
 msgid "No Pending Annotations"
-msgstr ""
+msgstr "Ingen ventende KI-kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:132
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:242
 msgid "Select text in the editor and add an AI annotation."
-msgstr ""
+msgstr "Marker tekst i redigeringsfeltet og legg til en KI-kommentar."
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:141
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:148
 msgid "Jump to Source"
-msgstr ""
+msgstr "Gå til kilden"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:142
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:149
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:304
 msgid "Send This Annotation"
-msgstr ""
+msgstr "Send denne KI-kommentaren"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:145
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:151
 msgid "Add AI Annotation on Selection"
-msgstr ""
+msgstr "Legg til KI-kommentar på markeringen"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:170
 msgid "(No preset)"
-msgstr ""
+msgstr "(Ingen forhåndsinnstilt instruks)"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:240
 msgid "No AI Annotations"
-msgstr ""
+msgstr "Ingen KI-kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:243
 msgid "AI annotations added to documents will appear here."
-msgstr ""
+msgstr "KI-kommentarer som legges til i dokumenter, vises her."
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:304
 msgid "Resend This Annotation"
-msgstr ""
+msgstr "Send denne KI-kommentaren på nytt"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:325
 msgid "(Preset instruction)"
-msgstr ""
+msgstr "(Forhåndsinnstilt instruks)"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:332
 msgid "Click anywhere in the row to jump to source"
-msgstr ""
+msgstr "Klikk hvor som helst i raden for å gå til kilden"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:388
 msgid "Add an instruction"
-msgstr ""
+msgstr "Legg til en instruks"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:396
 #, python-brace-format
 msgid "Edit Annotation ({preset})"
-msgstr ""
+msgstr "Rediger KI-kommentar ({preset})"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:397
 msgid "No preset"
-msgstr ""
+msgstr "Ingen forhåndsinnstilt instruks"
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:405
 msgid "Select some text in the editor first."
-msgstr ""
+msgstr "Marker litt tekst i redigeringsfeltet først."
 
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:424
 msgid "Add an instruction or choose a preset"
-msgstr ""
+msgstr "Legg til en instruks eller velg en forhåndsinnstilt"
 
 #: setzer/workspace/sidebar/collab_page/chat_panel.py:66
 msgid "Mention someone"
-msgstr ""
+msgstr "Nevn noen"
 
 #: setzer/workspace/sidebar/collab_page/chat_panel.py:122
 msgid "Start live collaboration to chat with collaborators or talk to @agent."
-msgstr ""
+msgstr "Start sanntidssamarbeid for å chatte med samarbeidspartnere eller snakke med @agent."
 
 #: setzer/workspace/sidebar/collab_page/chat_panel.py:124
 #: setzer/workspace/sidebar/collab_page/history_panel.py:85
 #: setzer/workspace/sidebar/collab_page/history_panel.py:123
 #: setzer/workspace/sidebar/collab_page/history_panel.py:355
 msgid "Live Collaboration…"
-msgstr ""
+msgstr "Sanntidssamarbeid…"
 
 #: setzer/workspace/sidebar/collab_page/chat_panel.py:247
 msgid "No messages yet. Write to everyone working on this project, or mention @agent to talk to your AI agent."
-msgstr ""
+msgstr "Ingen meldinger ennå. Skriv til alle som jobber med dette prosjektet, eller nevn @agent for å snakke med KI-agenten din."
 
 #: setzer/workspace/sidebar/collab_page/chat_panel.py:311
 msgid "Open the comment thread"
-msgstr ""
+msgstr "Åpne kommentartråden"
 
 #: setzer/workspace/sidebar/collab_page/chat_panel.py:317
 msgid "Go to this line"
-msgstr ""
+msgstr "Gå til denne linjen"
 
 #: setzer/workspace/sidebar/collab_page/collab_page.py:201
 msgid "Live Collaboration Active"
-msgstr ""
+msgstr "Sanntidssamarbeid er aktivt"
 
 #: setzer/workspace/sidebar/collab_page/collab_page.py:202
 msgid "Collaboration Starting…"
-msgstr ""
+msgstr "Samarbeidet starter…"
 
 #: setzer/workspace/sidebar/collab_page/collab_page.py:235
 msgid "History and Labels"
-msgstr ""
+msgstr "Historikk og etiketter"
 
 #: setzer/workspace/sidebar/collab_page/collab_page.py:237
 msgid "Collaboration Git"
-msgstr ""
+msgstr "Git for samarbeidet"
 
 #: setzer/workspace/sidebar/collab_page/collab_page.py:264
 #, python-brace-format
 msgid "{count} open comments"
-msgstr ""
+msgstr "{count} åpne kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/collab_page.py:266
 #, python-brace-format
 msgid "{count} unread chat messages"
-msgstr ""
+msgstr "{count} uleste chatmeldinger"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:101
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:191
 msgid "Copy Text"
-msgstr ""
+msgstr "Kopier tekst"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:114
 msgid "Click anywhere in the card to jump to this comment in the editor"
-msgstr ""
+msgstr "Klikk hvor som helst på kortet for å gå til denne kommentaren i redigeringsfeltet"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:138
 #, python-brace-format
 msgid "{path} · text deleted"
-msgstr ""
+msgstr "{path} · tekst slettet"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:145
 msgid "Reply (reopens resolved thread)…"
-msgstr ""
+msgstr "Svar (åpner løst tråd på nytt)…"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:169
 msgid "edited"
-msgstr ""
+msgstr "redigert"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:193
 msgid "Delete the whole thread"
-msgstr ""
+msgstr "Slett hele tråden"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:193
 msgid "Delete this reply"
-msgstr ""
+msgstr "Slett dette svaret"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:230
 msgid "Delete reply"
-msgstr ""
+msgstr "Slett svar"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:230
 msgid "Delete thread"
-msgstr ""
+msgstr "Slett tråd"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:231
 msgid "Delete this comment and all its replies?"
-msgstr ""
+msgstr "Slette denne kommentaren og alle svarene?"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:231
 msgid "Delete this reply?"
-msgstr ""
+msgstr "Slette dette svaret?"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:268
 msgid "Open Comments"
-msgstr ""
+msgstr "Åpne kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:269
 msgid "All Comments (Including Resolved)"
-msgstr ""
+msgstr "Alle kommentarer (også løste)"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:284
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:519
 msgid "Build Prompt from Selected Comments"
-msgstr ""
+msgstr "Lag instruks av valgte kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:288
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:525
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:527
 msgid "Comment Actions"
-msgstr ""
+msgstr "Kommentarhandlinger"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:290
 msgid "Select All Shown"
-msgstr ""
+msgstr "Velg alle som vises"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:291
 msgid "Clear Selection"
-msgstr ""
+msgstr "Fjern valget"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:342
 msgid "No Comments"
-msgstr ""
+msgstr "Ingen kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:518
 #, python-brace-format
 msgid "Build Prompt from Selected Comments ({count})"
-msgstr ""
+msgstr "Lag instruks av valgte kommentarer ({count})"
 
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:525
 #, python-brace-format
 msgid "Comment Actions · {count} selected"
-msgstr ""
+msgstr "Kommentarhandlinger · {count} valgt"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:80
 msgid "Collaboration History"
-msgstr ""
+msgstr "Samarbeidshistorikk"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:81
 msgid "Start Live Collaboration to view version labels, edit history and project Git."
-msgstr ""
+msgstr "Start sanntidssamarbeid for å se versjonsetiketter, redigeringshistorikk og Git for prosjektet."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:113
 msgid "Version label name…"
-msgstr ""
+msgstr "Navn på versjonsetikett…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:114
 msgid "Label name (creates a commit)"
-msgstr ""
+msgstr "Navn på etikett (lager en commit)"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:117
 #: setzer/workspace/sidebar/collab_page/history_panel.py:858
 msgid "Label Version…"
-msgstr ""
+msgstr "Sett etikett på versjonen…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:121
 msgid "More History Options"
-msgstr ""
+msgstr "Flere historikkvalg"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:124
 msgid "Refresh History"
-msgstr ""
+msgstr "Oppdater historikken"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:155
 msgid "Back to History"
-msgstr ""
+msgstr "Tilbake til historikken"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:164
 msgid "Version Actions"
-msgstr ""
+msgstr "Versjonshandlinger"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:187
 #: setzer/workspace/sidebar/collab_page/history_panel.py:352
 msgid "Open Side-by-Side Diff"
-msgstr ""
+msgstr "Åpne diff side om side"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:346
 msgid "Restore This File"
-msgstr ""
+msgstr "Gjenopprett denne filen"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:347
 msgid "Restore Project to Here…"
-msgstr ""
+msgstr "Gjenopprett prosjektet hit…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:349
 msgid "Revert Project to This Label…"
-msgstr ""
+msgstr "Tilbakestill prosjektet til denne etiketten…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:379
 msgid "Loading history…"
-msgstr ""
+msgstr "Laster historikk…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:387
 #, python-brace-format
 msgid "Could not load history: {error}"
-msgstr ""
+msgstr "Kunne ikke laste historikken: {error}"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:394
 #, python-brace-format
 msgid "{labels} label(s), {groups} edit group(s)."
-msgstr ""
+msgstr "{labels} etikett(er), {groups} redigeringsgruppe(r)."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:428
 msgid "{} file(s)"
-msgstr ""
+msgstr "{} fil(er)"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:503
 msgid "Binary file — content diff not available."
-msgstr ""
+msgstr "Binærfil – innholdet kan ikke vises som diff."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:532
 msgid "Changes ({})"
-msgstr ""
+msgstr "Endringer ({})"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:566
 msgid "A labelled version is a Git commit of the whole project. Use “Revert to Label…” in the menu to put every file back to this version."
-msgstr ""
+msgstr "En versjon med etikett er en Git-commit av hele prosjektet. Bruk «Tilbakestill til etikett…» i menyen for å sette alle filer tilbake til denne versjonen."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:617
 msgid "Loading diff…"
-msgstr ""
+msgstr "Laster diff…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:624
 msgid "{} is a binary file — {} in this step."
-msgstr ""
+msgstr "{} er en binærfil – {} i dette trinnet."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:626
 msgid "Binary file cannot be shown as text diff."
-msgstr ""
+msgstr "Binærfilen kan ikke vises som tekstdiff."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:653
 msgid "No changes in this file."
-msgstr ""
+msgstr "Ingen endringer i denne filen."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:669
 msgid "… (diff truncated: too many lines)\n"
-msgstr ""
+msgstr "… (diffen er avkortet: for mange linjer)\n"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:706
 msgid "Labeling version…"
-msgstr ""
+msgstr "Setter etikett på versjonen…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:712
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1090
 msgid "Commit Large Files?"
-msgstr ""
+msgstr "Committe store filer?"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:713
 #, python-brace-format
@@ -12499,6 +12499,10 @@ msgid ""
 "\n"
 "Commit them anyway?"
 msgstr ""
+"{count} stor(e) fil(er) vil bli committet:\n"
+"{files}\n"
+"\n"
+"Committe dem likevel?"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:715
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:272
@@ -12508,217 +12512,217 @@ msgstr "Commit"
 #: setzer/workspace/sidebar/collab_page/history_panel.py:719
 #, python-brace-format
 msgid "Label failed: {error}"
-msgstr ""
+msgstr "Kunne ikke sette etikett: {error}"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:742
 msgid "Revert Project to This Label?"
-msgstr ""
+msgstr "Tilbakestille prosjektet til denne etiketten?"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:743
 #, python-brace-format
 msgid "Put every file back to \"{label}\"? The current state stays in history and the revert is saved as a new label."
-msgstr ""
+msgstr "Sette alle filer tilbake til «{label}»? Nåværende tilstand blir værende i historikken, og tilbakestillingen lagres som en ny etikett."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:745
 #, python-brace-format
 msgid "Reverted to \"{label}\""
-msgstr ""
+msgstr "Tilbakestilt til «{label}»"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:762
 msgid "Restore This File?"
-msgstr ""
+msgstr "Gjenopprette denne filen?"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:763
 #, python-brace-format
 msgid "Set \"{path}\" back to this version? Everyone sees the change live, and it can be undone from history."
-msgstr ""
+msgstr "Sette «{path}» tilbake til denne versjonen? Alle ser endringen med en gang, og den kan angres fra historikken."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:765
 #, python-brace-format
 msgid "Restored {path}"
-msgstr ""
+msgstr "Gjenopprettet {path}"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:781
 msgid "Restore Project to This Point?"
-msgstr ""
+msgstr "Gjenopprette prosjektet til dette punktet?"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:782
 msgid "Put every file back to how it was at {}? The current state stays in history."
-msgstr ""
+msgstr "Sette alle filer tilbake til slik de var {}? Nåværende tilstand blir værende i historikken."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:784
 msgid "Project restored"
-msgstr ""
+msgstr "Prosjektet er gjenopprettet"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:788
 msgid "Working…"
-msgstr ""
+msgstr "Arbeider…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:792
 #, python-brace-format
 msgid "Operation failed: {error}"
-msgstr ""
+msgstr "Handlingen mislyktes: {error}"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:818
 msgid "Repository Status"
-msgstr ""
+msgstr "Repostatus"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:819
 msgid "Status"
-msgstr ""
+msgstr "Status"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:824
 msgid "Remote (origin)"
-msgstr ""
+msgstr "Fjernrepo (origin)"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:832
 #: setzer/workspace/sidebar/collab_page/history_panel.py:834
 msgid "Remote URL (https:// or git@…)"
-msgstr ""
+msgstr "URL til fjernrepo (https:// eller git@…)"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:833
 msgid "Remote URL"
-msgstr ""
+msgstr "URL til fjernrepo"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:837
 msgid "Save Remote"
-msgstr ""
+msgstr "Lagre fjernrepo"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:855
 msgid "Labels and Sync"
-msgstr ""
+msgstr "Etiketter og synkronisering"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:856
 msgid "Label version…"
-msgstr ""
+msgstr "Sett etikett på versjonen…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:856
 msgid "Save a named Git commit"
-msgstr ""
+msgstr "Lagre en Git-commit med navn"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:865
 msgid "Pull and push with labels"
-msgstr ""
+msgstr "Pull og push med etiketter"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:865
 msgid "Sync with Remote"
-msgstr ""
+msgstr "Synkroniser med fjernrepo"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:867
 msgid "Pull"
-msgstr ""
+msgstr "Pull"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:869
 msgid "Push"
-msgstr ""
+msgstr "Push"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:876
 msgid "Deploy Key"
-msgstr ""
+msgstr "Deploy-nøkkel"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:878
 msgid "Manage Deploy Key"
-msgstr ""
+msgstr "Administrer deploy-nøkkel"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:880
 msgid "Deploy Key Actions"
-msgstr ""
+msgstr "Handlinger for deploy-nøkkel"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:882
 msgid "Create Deploy Key"
-msgstr ""
+msgstr "Lag deploy-nøkkel"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:884
 msgid "Copy Public Key"
-msgstr ""
+msgstr "Kopier offentlig nøkkel"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:885
 msgid "Copy Instructions for an Agent"
-msgstr ""
+msgstr "Kopier instruks til en agent"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:887
 msgid "Test Connection"
-msgstr ""
+msgstr "Test tilkoblingen"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:899
 #: setzer/workspace/sidebar/collab_page/history_panel.py:902
 msgid "Download"
-msgstr ""
+msgstr "Last ned"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:900
 msgid "Download Project"
-msgstr ""
+msgstr "Last ned prosjektet"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:904
 msgid "Project as .zip"
-msgstr ""
+msgstr "Prosjektet som .zip"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:905
 msgid "Project as .zip + comments"
-msgstr ""
+msgstr "Prosjektet som .zip + kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:906
 msgid "Compiled PDF"
-msgstr ""
+msgstr "Kompilert PDF"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:907
 msgid "Compiled PDF with comments"
-msgstr ""
+msgstr "Kompilert PDF med kommentarer"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1004
 #, python-brace-format
 msgid "Download failed: {error}"
-msgstr ""
+msgstr "Nedlastingen mislyktes: {error}"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1047
 msgid "no labels yet"
-msgstr ""
+msgstr "ingen etiketter ennå"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1047
 msgid "nothing new since label"
-msgstr ""
+msgstr "ingenting nytt siden etiketten"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1047
 msgid "unlabelled changes"
-msgstr ""
+msgstr "endringer uten etikett"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1049
 msgid "no remote"
-msgstr ""
+msgstr "ikke noe fjernrepo"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1049
 msgid "not pushed yet"
-msgstr ""
+msgstr "ikke pushet ennå"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1050
 #, python-brace-format
 msgid "{branch} · {since} · {sync}"
-msgstr ""
+msgstr "{branch} · {since} · {sync}"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1058
 msgid "No deploy key yet"
-msgstr ""
+msgstr "Ingen deploy-nøkkel ennå"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1058
 msgid "Public key generated"
-msgstr ""
+msgstr "Offentlig nøkkel er laget"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1061
 msgid "Add this public key to the repository as a deploy key with write access."
-msgstr ""
+msgstr "Legg til denne offentlige nøkkelen i repoet som en deploy-nøkkel med skrivetilgang."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1063
 msgid "Use an SSH remote to push to a private repository with this project’s deploy key."
-msgstr ""
+msgstr "Bruk et SSH-fjernrepo for å pushe til et privat repo med deploy-nøkkelen til dette prosjektet."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1065
 msgid "This remote uses HTTPS: fine for pulling public repositories. To push, use an SSH remote."
-msgstr ""
+msgstr "Dette fjernrepoet bruker HTTPS: Det holder for å hente fra offentlige repoer. Bruk et SSH-fjernrepo for å pushe."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1084
 #, python-brace-format
 msgid "{label}…"
-msgstr ""
+msgstr "{label}…"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1091
 #, python-brace-format
@@ -12726,60 +12730,62 @@ msgid ""
 "{count} large file(s) would be committed:\n"
 "{files}"
 msgstr ""
+"{count} stor(e) fil(er) vil bli committet:\n"
+"{files}"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1092
 msgid "Commit & Continue"
-msgstr ""
+msgstr "Commit og fortsett"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1098
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1101
 #, python-brace-format
 msgid "{label}: done."
-msgstr ""
+msgstr "{label}: ferdig."
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1111
 msgid "Saving remote"
-msgstr ""
+msgstr "Lagrer fjernrepo"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1114
 msgid "Pulling"
-msgstr ""
+msgstr "Puller"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1117
 msgid "Pushing"
-msgstr ""
+msgstr "Pusher"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1147
 msgid "Key copied"
-msgstr ""
+msgstr "Nøkkelen er kopiert"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1161
 msgid "Instructions copied — paste them into your agent"
-msgstr ""
+msgstr "Instruksen er kopiert – lim den inn i agenten din"
 
 #: setzer/workspace/sidebar/collab_page/history_panel.py:1164
 msgid "Testing the connection"
-msgstr ""
+msgstr "Tester tilkoblingen"
 
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:562
 #, python-brace-format
 msgid "Save failed: {error}"
-msgstr ""
+msgstr "Lagringen mislyktes: {error}"
 
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:572
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:589
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:661
 #, python-brace-format
 msgid "Saved to {path}"
-msgstr ""
+msgstr "Lagret i {path}"
 
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:598
 msgid "Save File"
-msgstr ""
+msgstr "Lagre fil"
 
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:665
 msgid "no writable directory"
-msgstr ""
+msgstr "ingen skrivbar mappe"
 
 #: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:182
 #: setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py:199
@@ -13079,7 +13085,7 @@ msgstr "Diffen er avkortet: for mange linjer å vise"
 
 #: setzer/workspace/sidebar/git/diff_dialog.py:741
 msgid "Select changed file"
-msgstr ""
+msgstr "Velg endret fil"
 
 #: setzer/workspace/sidebar/git/git_page_viewgtk.py:83
 msgid "Changes"

@@ -419,10 +419,10 @@ class TestCollabSidebarUiGuidelines(unittest.TestCase):
     def test_minimum_width_not_inflated_by_hidden_subpages_or_detail(self):
         win, view, page = self._build_page_and_sidebar()
         try:
-            # 侧栏左栏工具栏测量基线：五档面板切换器工具栏为 ~214px，
-            # 任何子页（含隐藏的 History 详情、Git 视图）都不能把它推高。
-            self.assertLessEqual(view.measure_minimum_width(), 225)
+            # The active panel shows its name, so the toolbar is wider than with
+            # icons only. No subpage (hidden ones too) may make it any wider.
             baseline = view.measure_minimum_width()
+            self.assertLessEqual(baseline, 330)
 
             # 模拟选中一个带长路径的分组与长标签详情页，并切入可见状态
             for item in (
@@ -437,12 +437,12 @@ class TestCollabSidebarUiGuidelines(unittest.TestCase):
                 hv.history_stack.set_visible_child_name('detail')
             for name in ('history', 'git', 'comments', 'ai', 'chat'):
                 page.show_tab(name)
-                self.assertLessEqual(view.measure_minimum_width(), max(225, baseline),
+                self.assertLessEqual(view.measure_minimum_width(), baseline,
                                      'tab %s inflated sidebar minimum width' % name)
                 page_min = page.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
                 # Comments 子页工具行有过滤组 + 三枚 34px 操作按钮（评论 / Prompt / 更多），
                 # 最小宽 251px；其余子页仍应保持窄栏基线。
-                limit = 260 if name == 'comments' else 230
+                limit = max(baseline, 260 if name == 'comments' else 230)
                 self.assertLessEqual(page_min, limit, 'page %s min width too wide: %s' % (name, page_min))
         finally:
             win.close()
