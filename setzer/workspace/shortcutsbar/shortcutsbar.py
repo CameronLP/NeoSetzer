@@ -20,7 +20,10 @@ import gi
 gi.require_version('Gtk', '4.0')
 
 from setzer.app.service_locator import ServiceLocator
+from setzer.document.insert_targets import InsertTargets
 from setzer.helpers.folder_project import is_beamer_source
+from setzer.workspace.shortcutsbar.symbols_popover import SymbolsPopover
+from setzer.workspace.shortcutsbar.insert_target_popover import CitationPopover, ReferencePopover
 
 
 class ShortcutsBar(object):
@@ -28,6 +31,10 @@ class ShortcutsBar(object):
     def __init__(self, workspace):
         self.workspace = workspace
         self.view = ServiceLocator.get_main_window().shortcutsbar
+        targets = InsertTargets(workspace)
+        self.reference_popover = ReferencePopover(workspace, self.view, targets)
+        self.citation_popover = CitationPopover(workspace, self.view, targets)
+        self.symbols_popover = SymbolsPopover(workspace, self.view)
 
         self.view.button_build_log.set_active(self.workspace.get_show_build_log())
         self.view.button_build_log.connect('clicked', self.on_build_log_button_clicked)
@@ -146,11 +153,14 @@ class ShortcutsBar(object):
         # "reflow overflow 隐藏"——reflow 只 overflow base-visible 的按钮，
         # 不会意外显示被 update_buttons 隐藏的非 latex 按钮。
         for btn in [self.view.sectioning_button, self.view.crossref_button,
-                    self.view.bibliography_button, self.view.object_button,
+                    self.view.bibliography_button, self.view.list_button,
+                    self.view.image_button, self.view.table_button,
+                    self.view.symbols_button,
                     self.view.math_inline_button, self.view.comment_button,
                     self.view.bold_button, self.view.italic_button]:
             btn._base_visible = is_latex
             btn.set_visible(is_latex)
+        self.view.bibtex_box.set_visible(self.document.is_bibtex_document())
 
         root_or_active_buildable = self.workspace.get_root_or_active_buildable_document()
         self.view.button_build_log.set_active(self.workspace.get_show_build_log())

@@ -76,6 +76,8 @@
 ./setzer/dialogs/document_properties/document_properties.py
 ./setzer/dialogs/document_properties/document_properties_viewgtk.py
 ./setzer/dialogs/document_properties/__init__.py
+./setzer/dialogs/document_stats/document_stats.py
+./setzer/dialogs/document_stats/__init__.py
 ./setzer/dialogs/document_wizard/beamer_themes.py
 ./setzer/dialogs/document_wizard/creation_plan.py
 ./setzer/dialogs/document_wizard/document_wizard.py
@@ -126,6 +128,9 @@
 ./setzer/dialogs/interpreter_missing/interpreter_missing.py
 ./setzer/dialogs/keyboard_shortcuts/__init__.py
 ./setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py
+./setzer/dialogs/new_project_file/__init__.py
+./setzer/dialogs/new_project_file/new_project_file.py
+./setzer/dialogs/new_project_file/new_project_file_viewgtk.py
 ./setzer/dialogs/open_document/__init__.py
 ./setzer/dialogs/open_document/open_document.py
 ./setzer/dialogs/open_session/__init__.py
@@ -133,10 +138,12 @@
 ./setzer/dialogs/preamble_assistant.py
 ./setzer/dialogs/preferences/__init__.py
 ./setzer/dialogs/preferences/pages/__init__.py
+./setzer/dialogs/preferences/pages/page_ai_git.py
 ./setzer/dialogs/preferences/pages/page_appearance.py
 ./setzer/dialogs/preferences/pages/page_autocomplete.py
 ./setzer/dialogs/preferences/pages/page_build_system.py
 ./setzer/dialogs/preferences/pages/page_editor.py
+./setzer/dialogs/preferences/pages/page_preview.py
 ./setzer/dialogs/preferences/pages/page_shortcuts.py
 ./setzer/dialogs/preferences/pages/page_snippets.py
 ./setzer/dialogs/preferences/preferences.py
@@ -169,9 +176,11 @@
 ./setzer/document/autocomplete/__init__.py
 ./setzer/document/begin_end_highlight/begin_end_highlight.py
 ./setzer/document/begin_end_highlight/__init__.py
+./setzer/document/bibtex/citations.py
 ./setzer/document/bibtex/entry_store.py
 ./setzer/document/bibtex/file_session.py
 ./setzer/document/bibtex/__init__.py
+./setzer/document/bibtex/sort_entries.py
 ./setzer/document/bibtex/text_utils.py
 ./setzer/document/bookmarks/bookmarks.py
 ./setzer/document/bookmarks/__init__.py
@@ -227,11 +236,17 @@
 ./setzer/document/gutter/gutter.py
 ./setzer/document/gutter/__init__.py
 ./setzer/document/ime_preedit.py
+./setzer/document/include_edit.py
 ./setzer/document/__init__.py
+./setzer/document/insert_targets.py
 ./setzer/document/label_check.py
+./setzer/document/label_kinds.py
 ./setzer/document/magic_comments.py
 ./setzer/document/multicursor/__init__.py
 ./setzer/document/multicursor/multicursor.py
+./setzer/document/overview_map/__init__.py
+./setzer/document/overview_map/overview_map.py
+./setzer/document/overview_map/overview_map_viewgtk.py
 ./setzer/document/parser/beamer_frames.py
 ./setzer/document/parser/__init__.py
 ./setzer/document/parser/latex_braces.py
@@ -259,6 +274,10 @@
 ./setzer/document/preview/preview.py
 ./setzer/document/preview/preview_viewgtk.py
 ./setzer/document/preview/preview_zoom_manager.py
+./setzer/document/preview/single_page_scrolling.py
+./setzer/document/project_labels.py
+./setzer/document/same_word_highlight/__init__.py
+./setzer/document/same_word_highlight/same_word_highlight.py
 ./setzer/document/search/__init__.py
 ./setzer/document/search/search_history_popup.py
 ./setzer/document/search/search.py
@@ -303,6 +322,7 @@
 ./setzer/helpers/config_dir_migration.py
 ./setzer/helpers/debug_info.py
 ./setzer/helpers/decode_output.py
+./setzer/helpers/diff_line_boxes.py
 ./setzer/helpers/document_state_paths.py
 ./setzer/helpers/drawing.py
 ./setzer/helpers/ellipsize.py
@@ -371,9 +391,11 @@
 ./setzer/popovers/preview_zoom_level/preview_zoom_level_viewgtk.py
 ./setzer/popovers/shortcutsbar/beamer_menu.py
 ./setzer/popovers/shortcutsbar/bibliography_menu.py
+./setzer/popovers/shortcutsbar/bibtex_sort_menu.py
 ./setzer/popovers/shortcutsbar/cross_reference_menu.py
 ./setzer/popovers/shortcutsbar/document_menu.py
 ./setzer/popovers/shortcutsbar/__init__.py
+./setzer/popovers/shortcutsbar/list_menu.py
 ./setzer/popovers/shortcutsbar/math_menu.py
 ./setzer/popovers/shortcutsbar/object_menu.py
 ./setzer/popovers/shortcutsbar/quotes_menu.py
@@ -428,6 +450,7 @@
 ./setzer/workspace/auto_build/__init__.py
 ./setzer/workspace/auto_save/auto_save.py
 ./setzer/workspace/auto_save/__init__.py
+./setzer/workspace/build_log/above_build_log.py
 ./setzer/workspace/build_log/build_log_controller.py
 ./setzer/workspace/build_log/build_log_filter_popover.py
 ./setzer/workspace/build_log/build_log_panel.py
@@ -435,6 +458,7 @@
 ./setzer/workspace/build_log/build_log_placement.py
 ./setzer/workspace/build_log/build_log_presenter.py
 ./setzer/workspace/build_log/build_log.py
+./setzer/workspace/build_log/build_log_resize_handle.py
 ./setzer/workspace/build_log/build_log_states.py
 ./setzer/workspace/build_log/__init__.py
 ./setzer/workspace/context_menu/context_menu.py
@@ -453,6 +477,7 @@
 ./setzer/workspace/__init__.py
 ./setzer/workspace/pdf_preview_window/__init__.py
 ./setzer/workspace/pdf_preview_window/pdf_preview_window.py
+./setzer/workspace/preview_panel/controls_fader.py
 ./setzer/workspace/preview_panel/__init__.py
 ./setzer/workspace/preview_panel/preview_panel_controller.py
 ./setzer/workspace/preview_panel/preview_panel_presenter.py
@@ -460,8 +485,10 @@
 ./setzer/workspace/preview_panel/preview_panel_viewgtk.py
 ./setzer/workspace/preview_panel/snippet_preview_view.py
 ./setzer/workspace/shortcutsbar/__init__.py
+./setzer/workspace/shortcutsbar/insert_target_popover.py
 ./setzer/workspace/shortcutsbar/shortcutsbar.py
 ./setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py
+./setzer/workspace/shortcutsbar/symbols_popover.py
 ./setzer/workspace/sidebar/ai_page/ai_page.py
 ./setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py
 ./setzer/workspace/sidebar/ai_page/__init__.py
@@ -469,6 +496,8 @@
 ./setzer/workspace/sidebar/document_stats/document_stats_viewgtk.py
 ./setzer/workspace/sidebar/document_stats/__init__.py
 ./setzer/workspace/sidebar/document_stats/stats_text.py
+./setzer/workspace/sidebar/document_structure_page/bibliography.py
+./setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py
 ./setzer/workspace/sidebar/document_structure_page/bookmarks.py
 ./setzer/workspace/sidebar/document_structure_page/bookmarks_viewgtk.py
 ./setzer/workspace/sidebar/document_structure_page/data_provider.py
@@ -484,6 +513,7 @@
 ./setzer/workspace/sidebar/document_structure_page/structure_widget.py
 ./setzer/workspace/sidebar/document_structure_page/todos.py
 ./setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py
+./setzer/workspace/sidebar/files_page_viewgtk.py
 ./setzer/workspace/sidebar/git/diff_dialog.py
 ./setzer/workspace/sidebar/git/git_page_viewgtk.py
 ./setzer/workspace/sidebar/git/git_section.py

@@ -49,7 +49,7 @@ import tempfile
 import threading
 import time
 
-from setzer.helpers import sandbox
+from setzer.helpers import diff_line_boxes, sandbox
 from setzer.helpers.synctex_line_repair import normalize, visible_source_text
 
 # 构建临时目录的护栏：畸形项目不该把整棵大树拷进临时目录。
@@ -59,6 +59,15 @@ BIG_FILE_SYMLINK_THRESHOLD = 20 * 1024 * 1024
 # 引擎单遍超时与遍数（两遍给交叉引用收敛，第三遍确认 aux 稳定）。
 PASS_TIMEOUT_S = 180
 MAX_PASSES = 3
+# Files TeX writes in one pass and reads in the next. Starting from the ones of
+# an earlier run usually saves one or two of the passes above.
+_HELPER_SUFFIXES = ('.aux', '.toc', '.lof', '.lot', '.lol', '.loa', '.out',
+                    '.nav', '.snm')
+MAX_HELPER_BYTES = 8 * 1024 * 1024
+MAX_REMEMBERED_DOCUMENTS = 8
+# (main file, engine) -> {relative path: bytes} of the last finished diff.
+_remembered_helpers = {}
+_remembered_helpers_lock = threading.Lock()
 
 _SKIP_DIRS = ('.git', '.neosetzer', '.phitex', '.texwerk', '__pycache__',
               'node_modules', '.hg', '.svn')
@@ -72,7 +81,7 @@ _SECTION_RE = re.compile(
     r'\\(?:part|chapter|section|subsection|subsubsection)\*?\s*\{([^{}]*)\}')
 _LABEL_RE = re.compile(
     r'^\\zref@newlabel\{nsd:(\d+):([abz])\}\{(((?:\\[a-zA-Z@]+\{[^{}]*\})|[^{}])*)\}')
-_PROP_RE = re.compile(r'\\(posx|posy|abspage|nsdph|nsdpw|nsdlm|nsdtw|nsdfs)'
+_PROP_RE = re.compile(r'\\(posx|posy|abspage|nsdph|nsdpw|nsdlm|nsdtw|nsdfs|nsdlw|nsdcw|nsdcs)'
                       r'\{([^{}]*)\}')
 
 # 注入到主 diff 文档 preamble 的定位宏。`\NSDmark{0}{z}` 在文末记最后一页
@@ -86,7 +95,10 @@ MARKER_PREAMBLE = r'''
 \zref@newprop*{nsdlm}{\the\oddsidemargin}
 \zref@newprop*{nsdtw}{\the\textwidth}
 \zref@newprop*{nsdfs}{\f@size}
-\zref@addprops{savepos}{nsdph,nsdpw,nsdlm,nsdtw,nsdfs,abspage}
+\zref@newprop{nsdlw}{\the\linewidth}
+\zref@newprop{nsdcw}{\the\columnwidth}
+\zref@newprop{nsdcs}{\the\columnsep}
+\zref@addprops{savepos}{nsdph,nsdpw,nsdlm,nsdtw,nsdfs,nsdlw,nsdcw,nsdcs,abspage}
 \providecommand{\NSDmark}[2]{\zsavepos{nsd:#1:#2}}
 \AtEndDocument{\NSDmark{0}{z}}
 \makeatother
@@ -287,6 +299,33 @@ def mark_diff_text(text, occurrences):
         last = occurrence['end']
     parts.append(text[last:])
     return ''.join(parts)
+
+
+# Colours of (added, removed) text. Blue is what many papers use for links, so
+# it is only used where green and red are hard to tell apart.
+_TEXT_COLORS = ('0,0.52,0.18', '1,0,0')
+_TEXT_COLORS_COLOR_BLIND = ('0,0.35,0.75', '0.78,0.34,0')
+
+
+def color_changed_text(text, color_blind=False):
+    '''Replace latexdiff's own colours. Lines keep their number.'''
+    added, removed = _TEXT_COLORS_COLOR_BLIND if color_blind else _TEXT_COLORS
+    lines = text.split('\n')
+    for index, line in enumerate(lines):
+        if line.startswith('\\begin{document}'):
+            break
+        if line.rstrip().endswith('%DIF PREAMBLE'):
+            lines[index] = line.replace(
+                '\\definecolor{BLUE}',
+                '\\definecolor{DIFnew}{rgb}{%s}\\definecolor{DIFold}{rgb}{%s}'
+                '\\definecolor{BLUE}' % (added, removed)
+            ).replace('\\color{blue}', '\\color{DIFnew}'
+            ).replace('\\color{red}', '\\color{DIFold}')
+    text = '\n'.join(lines)
+    if '\\definecolor{DIFnew}' not in text:
+        return text.replace('\\color{DIFnew}', '\\color{blue}').replace(
+            '\\color{DIFold}', '\\color{red}')
+    return text
 
 
 def inject_preamble(text):
@@ -678,6 +717,46 @@ def parse_aux_labels(aux_text):
     return labels
 
 
+def read_helper_files(directory, stem=None):
+    '''Contents of TeX's helper files as {relative path: bytes}.
+
+    With ``stem`` only that document's own files directly in ``directory`` are
+    read; build folders can hold the files of other documents too.
+    '''
+    names = []
+    if stem is None:
+        for root, _dirs, files in os.walk(directory):
+            names.extend(os.path.relpath(os.path.join(root, name), directory)
+                         for name in files if name.endswith(_HELPER_SUFFIXES))
+    else:
+        names = [stem + suffix for suffix in _HELPER_SUFFIXES]
+    helpers = {}
+    total = 0
+    for name in names:
+        path = os.path.join(directory, name)
+        try:
+            total += os.path.getsize(path)
+            if total > MAX_HELPER_BYTES:
+                return {}
+            with open(path, 'rb') as handle:
+                helpers[name] = handle.read()
+        except OSError:
+            continue
+    return helpers
+
+
+def helper_fingerprint(helpers):
+    '''Helper files without our own position marks.
+
+    Nothing in the document reads the marks, so another pass is only needed
+    when something else changed (page numbers, references, contents).
+    '''
+    return {name: b'\n'.join(
+                line for line in data.split(b'\n')
+                if not line.startswith(b'\\zref@newlabel{nsd:'))
+            for name, data in helpers.items()}
+
+
 def _pt_to_bp(value):
     try:
         return float(str(value).replace('pt', '').strip()) * 72.0 / 72.27
@@ -735,6 +814,30 @@ def marker_bbox(start_props, end_props):
     except (TypeError, ValueError):
         return None, None
     return page_number, bbox
+
+
+def mark_position(props):
+    '''Properties of one mark as numbers (points, y down), or None.'''
+    if not props:
+        return None
+    x, y = _sp_to_bp(props.get('posx')), _sp_to_bp(props.get('posy'))
+    page_height = _pt_to_bp(props.get('nsdph'))
+    text_width = _pt_to_bp(props.get('nsdtw'))
+    try:
+        page = int(str(props.get('abspage')))
+    except (TypeError, ValueError):
+        return None
+    if None in (x, y, page_height) or not text_width:
+        return None
+    return {
+        'page': page, 'x': x, 'y': page_height - y,
+        'font_size': _pt_to_bp(props.get('nsdfs')) or 10.0,
+        'margin': 72.0 + (_pt_to_bp(props.get('nsdlm')) or 0.0),
+        'text_width': text_width,
+        'line_width': _pt_to_bp(props.get('nsdlw')),
+        'column_width': _pt_to_bp(props.get('nsdcw')) or 0.0,
+        'column_gap': _pt_to_bp(props.get('nsdcs')) or 0.0,
+    }
 
 
 def _clean_number(value):
@@ -928,12 +1031,13 @@ class LatexdiffComparator(object):
     '''一次 latexdiff 对比的完整实现；每次 compare() 产出一个独立临时目录。'''
 
     def __init__(self, tex_filename, engine='pdflatex', extra_arguments=(),
-                 timeout=600, output_directory=None):
+                 timeout=600, output_directory=None, color_blind=False):
         self.tex_filename = tex_filename
         self.engine = engine or 'pdflatex'
         self.extra_arguments = tuple(extra_arguments or ())
         self.timeout = timeout
         self.output_directory = output_directory
+        self.color_blind = bool(color_blind)
         self._lock = threading.Lock()
         self._process = None
         self._stopped = False
@@ -1121,7 +1225,8 @@ class LatexdiffComparator(object):
                 if result is not None and result[0] == 0 and result[1].strip():
                     # 只用 stdout：latexdiff 的 stderr 是警告，混进来会被
                     # 当成正文写进 .tex，编译报 Missing \begin{document}。
-                    diff_text = result[1]
+                    diff_text = color_changed_text(
+                        result[1], self.color_blind)
                 else:
                     detail = ''
                     if result is not None:
@@ -1184,13 +1289,16 @@ class LatexdiffComparator(object):
             for rel, text in marked_texts.items():
                 self._write_text(os.path.join(shadow, rel), text)
 
-            pdf_path, log_text = self._compile(shadow, out_dir, main_rel,
-                                               deadline)
+            pdf_path, log_text = self._compile(
+                shadow, out_dir, main_rel, deadline,
+                helpers=self._earlier_helpers(directory, main_abs))
             if self._stopped:
                 # 取消发生在编译期间：哪怕已经写出（可能不完整的）PDF，
                 # 也不能当成成功结果交付。
                 return {'error': 'cancelled', 'status': 4,
                         'changes': None, 'pdf': None}
+            if pdf_path is not None:
+                self._remember_helpers(main_abs, out_dir)
             synctex_maps = marked_line_maps
             labels = {}
             aux_path = os.path.join(out_dir, _stem(main_rel) + '.aux')
@@ -1269,16 +1377,56 @@ class LatexdiffComparator(object):
         except OSError:
             pass
 
-    def _compile(self, shadow, out_dir, main_rel, deadline):
+    def _earlier_helpers(self, directory, main_abs):
+        '''Helper files of the last diff, else those of the normal build.'''
+        with _remembered_helpers_lock:
+            helpers = _remembered_helpers.get((main_abs, self.engine))
+        if helpers:
+            return helpers
+        return read_helper_files(self.output_directory or directory,
+                                 _stem(main_abs))
+
+    def _remember_helpers(self, main_abs, out_dir):
+        helpers = read_helper_files(out_dir)
+        key = (main_abs, self.engine)
+        with _remembered_helpers_lock:
+            _remembered_helpers.pop(key, None)
+            if helpers:
+                _remembered_helpers[key] = helpers
+            while len(_remembered_helpers) > MAX_REMEMBERED_DOCUMENTS:
+                _remembered_helpers.pop(next(iter(_remembered_helpers)))
+
+    def _compile(self, shadow, out_dir, main_rel, deadline, helpers=None):
+        '''Run the engine until its helper files stop changing.
+
+        ``helpers`` are the files of an earlier run to start from. If that
+        gives no PDF, everything is run again from an empty folder.
+        '''
+        if helpers:
+            for name, data in helpers.items():
+                path = os.path.join(out_dir, name)
+                try:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, 'wb') as handle:
+                        handle.write(data)
+                except OSError:
+                    pass
+            result = self._run_passes(shadow, out_dir, main_rel, deadline,
+                                      helper_fingerprint(helpers))
+            if result[0] is not None or self._stopped:
+                return result
+            shutil.rmtree(out_dir, ignore_errors=True)
+            os.makedirs(out_dir, exist_ok=True)
+        return self._run_passes(shadow, out_dir, main_rel, deadline)
+
+    def _run_passes(self, shadow, out_dir, main_rel, deadline, previous=None):
         stem = _stem(main_rel)
         command = [self.engine, '-interaction=nonstopmode']
         command += list(self.extra_arguments)
         command += ['-synctex=1', '-output-directory=' + out_dir, main_rel]
-        aux_path = os.path.join(out_dir, stem + '.aux')
         log_path = os.path.join(out_dir, stem + '.log')
         pdf_path = os.path.join(out_dir, stem + '.pdf')
-        previous_aux = None
-        for pass_index in range(MAX_PASSES):
+        for _pass in range(MAX_PASSES):
             remaining = deadline - time.monotonic()
             if remaining <= 0 or self._stopped:
                 break
@@ -1286,15 +1434,11 @@ class LatexdiffComparator(object):
                                timeout=min(PASS_TIMEOUT_S, max(10, remaining)))
             if result is None:
                 break
-            # 第一遍建 aux，第二遍让引用收敛；aux 连续不变即停。
-            try:
-                with open(aux_path, 'rb') as handle:
-                    current_aux = handle.read()
-            except OSError:
-                current_aux = None
-            if pass_index >= 1 and current_aux == previous_aux:
+            # 第一遍建 aux，第二遍让引用收敛；辅助文件连续不变即停。
+            current = helper_fingerprint(read_helper_files(out_dir))
+            if current == previous:
                 break
-            previous_aux = current_aux
+            previous = current
         log_text = ''
         try:
             with open(log_path, 'r', encoding='utf-8',
@@ -1308,17 +1452,40 @@ class LatexdiffComparator(object):
 
     def _payload(self, reference, pdf_path, pages, changes, labels,
                  occurrences_by_file, errors, synctex=None):
-        for change in changes:
+        marks = {}
+        for index, change in enumerate(changes):
             start_id = change.get('occ_ids', [None])[0]
             end_id = change.get('occ_ids', [None])[-1]
             page, bbox = None, None
             if start_id is not None and end_id is not None:
                 page, bbox = marker_bbox(labels.get((start_id, 'a')),
                                          labels.get((end_id, 'b')))
+                start = mark_position(labels.get((start_id, 'a')))
+                end = mark_position(labels.get((end_id, 'b')))
+                if start and end:
+                    marks[index] = (start, end)
             change['page'] = page
             change['bbox'] = [_clean_number(value) for value in bbox] \
                 if bbox else None
             change.pop('occ_ids', None)
+        for index, (start, _end) in marks.items():
+            bbox = changes[index]['bbox']
+            size = start['font_size']
+            if bbox and bbox[3] - bbox[1] > 1.6 * size:
+                # Nothing to see but a changed line break or the like: mark
+                # the place instead of everything up to the end mark.
+                changes[index]['bbox'] = [_clean_number(value) for value in (
+                    start['x'], start['y'] - 0.78 * size,
+                    start['x'] + 0.6 * size, start['y'] + 0.25 * size)]
+        for index, lines in diff_line_boxes.line_boxes_for_pdf(
+                pdf_path, marks).items():
+            page = lines[0][0]
+            here = [line for line in lines if line[0] == page]
+            changes[index]['page'] = page
+            changes[index]['lines'] = [list(line) for line in lines]
+            changes[index]['bbox'] = [
+                min(line[1] for line in here), min(line[2] for line in here),
+                max(line[3] for line in here), max(line[4] for line in here)]
         for number, change in enumerate(changes, start=1):
             change['n'] = number
         for change in changes:
@@ -1338,6 +1505,7 @@ class LatexdiffComparator(object):
             'errors': errors,
             'backend': 'latexdiff',
             'synctex': synctex,
+            'color_blind': self.color_blind,
         }
 
 

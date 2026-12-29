@@ -223,6 +223,7 @@ class AnnotationSender(object):
             'es': 'Spanish',
             'fr': 'French',
             'it': 'Italian',
+            'nb': 'Norwegian Bokmål',
             'pt': 'Portuguese',
             'pt_BR': 'Brazilian Portuguese',
         }
@@ -381,7 +382,7 @@ class AnnotationSender(object):
 
     def _check_enabled(self):
         if not self.settings.get_value('preferences', 'ai_fix_enabled'):
-            self._toast(_('AI agent is disabled. Enable it in Preferences → General → AI Settings.'))
+            self._toast(_('AI agent is disabled. Enable it in Preferences → AI and Git.'))
             return False
         return True
 
@@ -471,7 +472,7 @@ class AnnotationSender(object):
                  on_complete=None):
         tool_config = self._tool_config()
         if tool_config is None:
-            self._toast(_('No agent tool configured. Add one in Preferences → General → AI Settings.'))
+            self._toast(_('No agent tool configured. Add one in Preferences → AI and Git.'))
             return
 
         self._last_prompt = prompt

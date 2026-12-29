@@ -255,13 +255,11 @@ class RefreshControllerTest(unittest.TestCase):
         sidebar = Sidebar.__new__(Sidebar)
         sidebar.document_structure_page = object()
         sidebar.git_page = object()
-        sidebar.document_stats_section = mock.Mock()
         sidebar.git_section = mock.Mock()
         stack = mock.Mock()
         stack.get_visible_child.return_value = sidebar.git_page
 
         sidebar.on_visible_child_changed(stack, None)
-        sidebar.document_stats_section.set_active.assert_called_once_with(False)
         sidebar.git_section.set_active.assert_called_once_with(True)
 
         stack.get_visible_child.return_value = sidebar.document_structure_page

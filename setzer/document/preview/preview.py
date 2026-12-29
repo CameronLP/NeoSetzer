@@ -131,6 +131,10 @@ class Preview(Observable):
         # PDF 加载失败路径置 True，成功提交新文档 / reset_pdf_data 置 False。
         self.pdf_is_stale = False
         self.recolor_pdf = self.document.settings.get_value('preferences', 'recolor_pdf')
+        self.color_blind_diff = bool(self.document.settings.get_value(
+            'preferences', 'diff_color_blind'))
+        self.single_page = bool(self.document.settings.get_value(
+            'preferences', 'pdf_single_page'))
         # 放大镜开关（预览工具栏切换按钮，preferences/use_magnifier）。
         self.use_magnifier = self.document.settings.get_value('preferences', 'use_magnifier')
 
@@ -248,6 +252,7 @@ class Preview(Observable):
         self._diff_refreshing = False
         # 当前生效的 diff 矩形（dict 列表，synctex 惯例 + kind）：仅 diff
         # 视图非空。layouter 重建布局时按它重放。
+        self.diff_hover_index = None
         self.diff_rectangles = list()
         # 导航器所指的改动下标（0-based，对应 diff_rectangles；None = 尚未
         # 定位）。进入 diff 视图落第一处，点击高亮会同步到被点的那处。
@@ -301,6 +306,11 @@ class Preview(Observable):
             self.recolor_pdf = value
             self.add_change_code('recolor_pdf_changed')
             self.view.drawing_area.queue_draw()
+        elif item == 'diff_color_blind':
+            self.color_blind_diff = bool(value)
+            self.view.drawing_area.queue_draw()
+        elif item == 'pdf_single_page':
+            self.set_single_page(value)
         elif item == 'use_magnifier':
             self.use_magnifier = value
             # 关闭时取消激活中的放大镜、恢复普通光标；开启时刷新悬停光标。
@@ -725,6 +735,11 @@ class Preview(Observable):
             return
         self.block_selection = None
         self.view.drawing_area.queue_draw()
+
+    def cancel_block_snap(self):
+        '''作废在途的块吸附解析并清掉块选择高亮（双击跳转源码时调用）。'''
+        self._block_request_id += 1
+        self.clear_block_selection()
 
     def page_point_from_doc_offsets(self, doc_x, doc_y):
         '''画布坐标 → (page 0-based, x, y 未旋转 PDF points)；页隙/越界 None。'''
@@ -1942,6 +1957,79 @@ class Preview(Observable):
         if self.layout == None: return
 
         self.view.content.scroll_to_position([x, y])
+        self.remember_single_page_offset(y)
+
+    # --- Single page view ------------------------------------------------------
+
+    def set_single_page(self, single_page):
+        single_page = bool(single_page)
+        if single_page == self.single_page:
+            return
+        self.single_page = single_page
+        self.zoom_manager.rebuild_layout()
+        self.view.drawing_area.queue_draw()
+
+    def remember_single_page_offset(self, offset=None):
+        '''Note the current offset, unless GTK is still resizing the view.'''
+        layout = self.layout
+        if layout is None or not layout.is_single_page():
+            return
+        adjustment = self.view.content.adjustment_y
+        if abs(adjustment.get_page_size() - layout.viewport_height) <= 0.5:
+            layout.settled_offset = adjustment.get_value()
+        elif offset is not None:
+            layout.settled_offset = layout.confine_offset(max(offset, 0))
+
+    def keep_single_page(self, previous_layout):
+        '''Stay on the same page after the layout was rebuilt.
+
+        Only needed when the single page view is on or was just switched; the
+        continuous view restores its position in the callers.'''
+        layout = self.layout
+        if layout is None or previous_layout is None:
+            return
+        if not layout.is_single_page() and not previous_layout.is_single_page():
+            return
+        content = self.view.content
+        offset = previous_layout.settled_offset
+        if offset is None:
+            offset = content.scrolling_offset_y
+        if previous_layout.is_single_page():
+            page = previous_layout.get_page_by_offset(offset) - 1
+        else:
+            # Several pages may be visible: keep the one in the middle.
+            page = previous_layout.get_page_by_offset(offset + content.height / 2) - 1
+        page_top = previous_layout.get_page_top(page)
+        if page_top is None:
+            return
+        ratio = (offset - page_top) / max(previous_layout.get_page_height(page), 1)
+        if layout.is_single_page() != previous_layout.is_single_page():
+            # Free space above a centered page means nothing in the other view.
+            ratio = max(ratio, 0)
+        y = layout.get_offset_for_anchor(page, ratio)
+        if not layout.is_single_page():
+            # Rounded down, the offset could belong to the page before.
+            y += 1
+        layout.settled_offset = y if layout.is_single_page() else None
+        content.adjustment_y.set_upper(
+            max(layout.canvas_height, content.adjustment_y.get_upper()))
+        content.scroll_to_position([content.scrolling_offset_x, y])
+
+    def get_zoomed_offset(self, previous_layout, offset, focus_y, default):
+        '''Offset that keeps the point at viewport height focus_y in place.
+
+        Returns default in the continuous view.'''
+        layout = self.layout
+        if (layout is None or previous_layout is None
+                or not layout.is_single_page()
+                or not previous_layout.is_single_page()):
+            return default
+        focus_y = focus_y or 0
+        page = previous_layout.get_page_by_offset(offset) - 1
+        factor = layout.scale_factor / previous_layout.scale_factor
+        y = (layout.get_page_top(page) - focus_y
+             + factor * (offset + focus_y - previous_layout.get_page_top(page)))
+        return layout.confine_to_page(page, y)
 
     def scroll_dest_on_screen(self, dest):
         if self.layout == None: return
@@ -1969,7 +2057,7 @@ class Preview(Observable):
             page_h_px = self.layout.get_page_height(page_number)
             if page_top is None or page_h_px is None:
                 return
-            y = page_top + (page_h_px - top)
+            y = self.layout.confine_to_page(page_number, page_top + (page_h_px - top))
             self.view.content.scroll_to_position([x, y])
         else:
             # dest coords are PDF (y-up). Convert the target to displayed canvas
@@ -1982,7 +2070,8 @@ class Preview(Observable):
             pos_r = self.original_to_canvas(page_number, dest.right, page_h_pdf - dest.bottom)
             width = max(abs(pos_r[0] - x_canvas), 0) if pos_r is not None else 0
             x = max(min(x_canvas, content.scrolling_offset_x), x_canvas + width - content.width + 18)
-            self.view.content.scroll_to_position([x, y_canvas])
+            y = self.layout.confine_to_page(page_number, y_canvas)
+            self.view.content.scroll_to_position([x, y])
 
     def original_to_canvas(self, page_number, x_pt, y_pt):
         '''Map an original (un-rotated) page point in PDF points (y-down, page
@@ -2014,7 +2103,9 @@ class Preview(Observable):
     def rotate(self, delta):
         self.rotation = (self.rotation + delta) % 360
         if self.layout is not None:
+            previous_layout = self.layout
             self.layout = self.layouter.create_layout()
+            self.keep_single_page(previous_layout)
             self.add_change_code('layout_changed')
         self.view.drawing_area.queue_draw()
 
@@ -2418,6 +2509,11 @@ class Preview(Observable):
         return {'page': page, 'h': anchor_left, 'v': bottom,
                 'width': anchor_width, 'height': max(bottom - top, 0.0)}
 
+    def repeat_synctex_jump(self):
+        '''Go to the target of the last forward sync again.'''
+        self._scroll_to_rectangles(
+            self.visible_synctex_rectangles, center_y=True, animate=True)
+
     def _scroll_to_rectangles(self, rectangles, center=False, center_y=False,
                                   animate=False):
         '''把一组命中矩形作为整体滚进视野（多行命中按整块居中）。
@@ -2473,6 +2569,7 @@ class Preview(Observable):
                 y = top + height / 2 - content.height / 2
             else:
                 y = top + max(0, height / 2 - content.height * 0.3)
+        y = self.layout.confine_to_page(page_number, y)
         if animate:
             # 平滑滚动：jump_to 场景要保留方向感。减弱动画偏好下
             # scroll_to_position_animated 会直接落位，等于瞬移。
@@ -2733,11 +2830,41 @@ class Preview(Observable):
                 item['v'] = bottom
                 item['width'] = right - left
                 item['height'] = bottom - upper
+                if rectangle.get('lines'):
+                    item['lines'] = self._clamp_diff_lines(
+                        rectangle['lines'], page_sizes)
             decorated.append(item)
         return decorated
 
+    @staticmethod
+    def _clamp_diff_lines(lines, page_sizes):
+        clamped = []
+        for page, *box in lines:
+            if not 0 < page <= len(page_sizes):
+                continue
+            box = annotation_geometry.clamp_rect_to_page(
+                box, *page_sizes[page - 1])
+            if box is not None:
+                clamped.append((page,) + box)
+        return clamped
+
     def diff_change_at(self, x_offset, y_offset):
         '''命中当前可见的改动矩形，返回对应 change dict。'''
+        index = self.diff_index_at(x_offset, y_offset)
+        if index is None:
+            return None
+        return self.get_diff_change_by_n(
+            self.visible_diff_rectangles()[index].get('n'))
+
+    def set_diff_hover_index(self, index):
+        '''The change under the pointer gets a box.'''
+        self.diff_hover_index = index
+        if self.layout is not None:
+            self.layouter.update_diff_rectangles(self.layout)
+        self.view.drawing_area.queue_draw()
+
+    def diff_index_at(self, x_offset, y_offset):
+        '''Index of the visible change at this canvas position, or None.'''
         if self.layout is None:
             return None
         try:
@@ -2749,7 +2876,14 @@ class Preview(Observable):
             return None
         page_0based, x_pt, y_pt = data
         tolerance = 2.0
-        for rectangle in self.visible_diff_rectangles():
+        for index, rectangle in enumerate(self.visible_diff_rectangles()):
+            if rectangle.get('lines'):
+                if any(page - 1 == page_0based
+                       and x0 - tolerance <= x_pt <= x1 + tolerance
+                       and y0 <= y_pt <= y1
+                       for page, x0, y0, x1, y1 in rectangle['lines']):
+                    return index
+                continue
             if rectangle['page'] - 1 != page_0based:
                 continue
             left = rectangle['h'] - tolerance
@@ -2757,7 +2891,7 @@ class Preview(Observable):
             top = rectangle['v'] - rectangle['height'] - tolerance
             bottom = rectangle['v'] + tolerance
             if left <= x_pt <= right and top <= y_pt <= bottom:
-                return self.get_diff_change_by_n(rectangle.get('n'))
+                return index
         return None
 
     def visible_diff_index(self, change_n):

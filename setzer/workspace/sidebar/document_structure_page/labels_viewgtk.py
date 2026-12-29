@@ -23,6 +23,7 @@ from gi.repository import Gtk, Gdk, Gio
 
 import setzer.workspace.sidebar.document_structure_page.sidebar_list_viewgtk as sidebar_list_view
 from setzer.app.service_locator import ServiceLocator
+from setzer.document.label_kinds import get_label_kind
 
 
 class LabelsSectionView(sidebar_list_view.SidebarListView):
@@ -47,24 +48,42 @@ class LabelsSectionView(sidebar_list_view.SidebarListView):
         # 签名 = id(document) + 全部 (label 名, 问题标记) 元组。仅动正文时
         # 命中跳过；新增 \ref 使徽章状态变化时签名改变，触发重建。
         doc = self.model.data_provider.document
-        signature = (id(doc), tuple((label[0], label[3]) for label in self.model.labels))
+        signature = (id(doc), tuple((label[0], label[3], label[2].get_displayname()) for label in self.model.labels))
+        # Grouped by what the label is for; the badges tell about problems.
+        # Within a group the order of the model is kept.
+        groups = dict()
+        for label in self.model.labels:
+            groups.setdefault(get_label_kind(label[0]), list()).append(label)
         if not self.populate_if_changed(signature):
+            # The same rows, but the labels can be at other places now.
+            for item in self._items:
+                item.item_data = groups[get_label_kind(item.item_data[0])].pop(0)
             return
         self.clear_items()
-        # 按来源文档分组：分组=来源维度，Unused/Duplicate 徽章=状态维度，
-        # 两者解耦；组内保持 collate 排序不变。分组的 key 用 id(document)，
-        # 组标题用 displayname。
-        seen_documents = list()
-        for label in self.model.labels:
-            document = label[2]
-            key = id(document)
-            if key not in self._sections:
-                self.add_section(key, document.get_displayname())
-                seen_documents.append(key)
-            item = self.make_item(label[0], icon_name='tag-symbolic')
-            self._apply_problem_badge(item, label)
-            item.item_data = label
-            self.append_item(key, item)
+        # Emptying the list also forgets the signature.
+        self._last_signature = signature
+        for kind, title, icon_name in (
+                ('figure', _('Figures'), 'image-x-generic-symbolic'),
+                ('table', _('Tables'), 'view-grid-symbolic'),
+                ('equation', _('Equations'), 'own-symbols-misc-math-symbolic'),
+                ('section', _('Sections'), 'view-list-symbolic'),
+                ('other', _('Other'), 'tag-symbolic')):
+            labels = groups.get(kind)
+            if labels is None:
+                continue
+            # Only one group and no known kind: a title would say nothing.
+            if kind == 'other' and len(groups) == 1:
+                title = ''
+            else:
+                title = f'{title} ({len(labels)})'
+            self.add_section(kind, title)
+            for label in labels:
+                item = self.make_item(
+                    label[0], icon_name=icon_name,
+                    tooltip=label[2].get_displayname())
+                self._apply_problem_badge(item, label)
+                item.item_data = label
+                self.append_item(kind, item)
         self.select_first()
 
     def _apply_problem_badge(self, item, label):

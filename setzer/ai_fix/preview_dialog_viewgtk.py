@@ -97,7 +97,7 @@ class PreviewDialogView(DialogView):
             title=_('Don\'t Ask Again for This Project'),
             subtitle=_('Skip future previews for the selected project location. '
                        'You can change its scope or revoke it in '
-                       'Preferences → General → AI Settings → Trusted Projects.'))
+                       'Preferences → AI and Git → Trusted Projects.'))
         dont_ask_group.add(self.dont_ask_switch)
         content_box.append(dont_ask_group)
 
@@ -129,7 +129,7 @@ class PreviewDialogView(DialogView):
             self.dont_ask_switch.set_subtitle(
                 _('Future previews will be skipped for this location:\n%s\n'
                   'You can include its subfolders, change its scope, or revoke '
-                  'it in Preferences → General → AI Settings → Trusted Projects.')
+                  'it in Preferences → AI and Git → Trusted Projects.')
                 % path)
 
     def set_dont_ask_visible(self, visible):

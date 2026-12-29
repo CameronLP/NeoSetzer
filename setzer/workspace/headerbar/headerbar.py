@@ -37,7 +37,6 @@ class HeaderBar(object):
         self.workspace.connect('document_removed', self.on_document_removed)
         self.workspace.connect('new_active_document', self.on_new_active_document)
         self.workspace.connect('new_inactive_document', self.on_new_inactive_document)
-        self.workspace.connect('update_recently_opened_documents', self.on_update_recently_opened_documents)
         self.workspace.connect('root_state_change', self.on_root_state_change)
         # Build log 标题栏副本：show_build_log 状态变化时同步 active 态。
         self.workspace.connect('show_build_log_state_change', self.on_show_build_log_state_change)
@@ -51,7 +50,6 @@ class HeaderBar(object):
         # Initialize the correct Open button visibility now. The signal may
         # have been emitted before this controller was constructed, leaving
         # both buttons visible by default.
-        self.on_update_recently_opened_documents(None, self.workspace.recently_opened_documents)
 
         self.activate_welcome_screen_mode()
 
@@ -162,31 +160,41 @@ class HeaderBar(object):
     def on_modified_changed(self, document):
         self.show_document_name(document)
 
-    def on_update_recently_opened_documents(self, workspace, recently_opened_documents):
-        if self.workspace.active_document is None:
-            self.view.open_document_button.set_visible(False)
-            return
-        self.view.open_document_button.set_visible(True)
-
     def set_build_button_state(self):
         document = self.workspace.get_root_or_active_buildable_document()
 
         if document != None:
-            current = self.view.build_wrapper.get_first_child()
+            wrapper, other = self._get_build_wrappers()
+            self._clear_build_wrapper(other)
             # 如果当前已显示的就是目标文档的 build_widget，跳过 remove+append。
             # 避免不必要的 widget 重建（每次根文档变化时都会调用此方法）。
-            if current is not document.build_widget.view:
-                if current is not None:
-                    self.view.build_wrapper.remove(current)
-                self.view.build_wrapper.append(document.build_widget.view)
+            if wrapper.get_first_child() is not document.build_widget.view:
+                self._clear_build_wrapper(wrapper)
+                wrapper.append(document.build_widget.view)
         else:
-            if self.view.build_wrapper.get_first_child() is not None:
-                self.view.build_wrapper.remove(self.view.build_wrapper.get_first_child())
+            for wrapper in self._get_build_wrappers():
+                self._clear_build_wrapper(wrapper)
+
+    def _get_build_wrappers(self):
+        '''The place for the build button, and the one that stays empty.
+
+        Next to the build log button: in the editor toolbar, or in the top
+        bar when the toolbar is hidden.'''
+        in_header = self.view.build_wrapper
+        in_toolbar = ServiceLocator.get_main_window().shortcutsbar.build_wrapper
+        if self.workspace.settings.get_value('preferences', 'show_shortcuts_bar'):
+            return in_toolbar, in_header
+        return in_header, in_toolbar
+
+    @staticmethod
+    def _clear_build_wrapper(wrapper):
+        child = wrapper.get_first_child()
+        if child is not None:
+            wrapper.remove(child)
 
     def activate_welcome_screen_mode(self):
         self.hide_sidebar_toggles()
         self.hide_preview_toggles()
-        self.view.open_document_button.set_visible(False)
         self.view.center_button.set_sensitive(False)
         self.view.center_widget.set_visible_child_name('welcome')
         self.view.widget.add_css_class('welcome')
@@ -199,7 +207,6 @@ class HeaderBar(object):
         self.view.agent_terminal_button.set_visible(False)
 
     def activate_document_mode(self):
-        self.on_update_recently_opened_documents(None, self.workspace.recently_opened_documents)
         self.view.center_button.set_sensitive(True)
         self.view.center_widget.set_visible_child_name('button')
         self.view.widget.remove_css_class('welcome')
@@ -223,7 +230,7 @@ class HeaderBar(object):
 
     def update_toggles(self):
         if document_capabilities.can_toggle_left_sidebar(
-                self.workspace.get_active_document()):
+                self.workspace.get_sidebar_document()):
             self.show_sidebar_toggles()
         else:
             self.hide_sidebar_toggles()
@@ -306,6 +313,7 @@ class HeaderBar(object):
         其他偏好变化无需本 presenter 关心，忽略。'''
         section, item, value = parameter
         if item == 'show_shortcuts_bar':
+            self.set_build_button_state()
             self.update_build_log_toggle_visibility()
         if item == 'ai_fix_enabled':
             # 关闭 AI Agent 时入口直接消失（不保留灰色/弹提示的按钮）。
@@ -445,7 +453,7 @@ class HeaderBar(object):
 
         # 1. 全局开关（与 AI Fix 共用）
         if not settings.get_value('preferences', 'ai_fix_enabled'):
-            self._toast(_('AI agent is disabled. Enable it in Preferences → General → AI Settings.'))
+            self._toast(_('AI agent is disabled. Enable it in Preferences → AI and Git.'))
             return
 
         # 2. 取活动文档；未保存的新文档无目录可打开
@@ -471,7 +479,7 @@ class HeaderBar(object):
         tools = settings.get_value('preferences', 'ai_fix_tools')
         tool_config = agent_runner.resolve_tool_config(tools, active_tool_name)
         if tool_config is None:
-            self._toast(_('No agent tool configured. Add one in Preferences → General → AI Settings.'))
+            self._toast(_('No agent tool configured. Add one in Preferences → AI and Git.'))
             return
 
         # 4. VTE 可用且内嵌终端开启：切到侧栏 AI 页并复用/启动共享会话

@@ -18,7 +18,8 @@
 
 import gi
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gtk, Gdk, Gio, GLib
+gi.require_version('Adw', '1')
+from gi.repository import Adw, Gtk, Gdk, Gio, GLib
 
 import os.path
 
@@ -43,6 +44,16 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
             _('The main document is always shown. Add \\input{...} or \\include{...} to include other files.')
         )
 
+        self.new_file_button = Gtk.Button(
+            child=Adw.ButtonContent(icon_name='list-add-symbolic', label=_('New File…')))
+        self.new_file_button.set_hexpand(True)
+        self.new_file_button.set_tooltip_text(_('Create a File in This Project'))
+        self.new_file_button.connect('clicked', self.model.new_file)
+        tools = Gtk.Box()
+        tools.add_css_class('sidebar-subview-tools')
+        tools.append(self.new_file_button)
+        self.header_box.append(tools)
+
         # 右键菜单上下文：被右键的 (kind, entry)，win.file-ctx-* action 读取。
         self._ctx_item = None
         # Adw.Sidebar 只有 :menu-model 非空时才响应右键：adw-sidebar.c 的
@@ -63,6 +74,7 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
         bibliographies = self.model.data_provider.get_bibliographies()
         signature = (
             main_entry['filename'],
+            doc.get_displayname() if doc is not None else None,
             main_entry['document'] is not None,
             tuple((include['filename'], include['document'] is not None)
                   for include in includes),
@@ -70,8 +82,17 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
                   for bib in bibliographies),
         )
         if not self.populate_if_changed(signature):
+            # The rows stay, but the entries are made anew on every update.
+            entries = [('main', main_entry)]
+            entries += [('include', entry) for entry in includes + bibliographies]
+            for item, entry in zip(self._items, entries):
+                item.item_data = entry
+            self.sync_accent_to_active_document()
             return
         self.clear_items()
+        # clear_items() forgets the signature; without this every edit would
+        # rebuild the list.
+        self._last_signature = signature
 
         # 副标题一律相对主文档目录（处于子文件时主文档仍是列表的根）。
         main_filename = main_entry['filename']

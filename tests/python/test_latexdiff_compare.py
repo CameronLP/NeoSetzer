@@ -552,7 +552,7 @@ class MissingFileAndFailureTest(unittest.TestCase):
         comparator = lc.LatexdiffComparator(main, engine='pdflatex')
         self.addCleanup(comparator.cleanup)
 
-        def fake_compile(shadow, out_dir, main_rel, deadline):
+        def fake_compile(shadow, out_dir, main_rel, deadline, helpers=None):
             pdf_path = os.path.join(out_dir, 'main.pdf')
             with open(pdf_path, 'wb') as handle:
                 handle.write(b'%PDF-1.4 partial')
@@ -588,7 +588,7 @@ class MissingFileAndFailureTest(unittest.TestCase):
         comparator = lc.LatexdiffComparator(main, engine='pdflatex')
         self.addCleanup(comparator.cleanup)
 
-        def fake_compile(shadow, out_dir, main_rel, deadline):
+        def fake_compile(shadow, out_dir, main_rel, deadline, helpers=None):
             pdf_path = os.path.join(out_dir, 'main.pdf')
             with open(pdf_path, 'wb') as handle:
                 handle.write(b'%PDF-1.4')

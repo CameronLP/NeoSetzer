@@ -359,7 +359,7 @@ def launch_direct_collab_agent(session, workspace=None, tool_name=None,
     if not collab_tool_available(tool_config):
         name = (tool_config or {}).get('name') or tool_name or 'agent'
         finish(False, 'Selected agent CLI ({}) was not found on this computer. '
-               'Choose an installed agent in NeoSetzer Preferences → AI Settings.'.format(name),
+               'Choose an installed agent in NeoSetzer Preferences → AI and Git.'.format(name),
                {'tool': name})
         return
 

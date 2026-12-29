@@ -16,6 +16,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>
 
+import os
+import time
+
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
@@ -27,6 +30,7 @@ from setzer.helpers.ellipsize import ellipsize_middle
 from setzer.helpers import scroll_anchor
 from setzer.settings.document_settings import DocumentSettings
 from setzer.document.update_matching_blocks.begin_end_match import is_in_line_comment
+from setzer.workspace.build_log.above_build_log import AboveBuildLog
 
 
 def _iter_is_literal(document, text_iter, line_text=None):
@@ -70,6 +74,69 @@ class _EditorBoxLayout(Gtk.BoxLayout):
             Gtk.BoxLayout.do_allocate(self, widget, width, height, baseline)
         finally:
             widget._after_editor_allocate(width)
+
+
+# Set to 1 to re-wrap the text on every frame while resizing, as before.
+_LIVE_REWRAP = os.environ.get('NEOSETZER_LIVE_REWRAP') == '1'
+
+
+class ResizeWidthHold(object):
+    '''Picks the width for the text while a window edge or divider is dragged.
+
+    Every width change makes GtkTextView lay out the whole document again,
+    even with line wrapping off, which saturates the main thread for long
+    documents. A single change (maximize, tiling) applies immediately. Changes
+    in quick succession count as a drag: the text then keeps its old width and
+    is laid out once, after the drag pauses.
+    '''
+
+    BURST_SECONDS = 0.15
+    SETTLE_SECONDS = 0.12
+
+    def __init__(self):
+        self.applied_width = None
+        self.held = False
+        self._last_width = None
+        self._last_change = None
+
+    def width_for(self, width, now, allowed=True):
+        changed = self._last_width is not None and width != self._last_width
+        if changed:
+            in_burst = (self._last_change is not None
+                        and now - self._last_change < self.BURST_SECONDS)
+            self._last_change = now
+            if in_burst:
+                self.held = True
+        self._last_width = width
+        if not allowed:
+            self.held = False
+        if not self.held:
+            self.applied_width = width
+        return self.applied_width
+
+    def release_if_settled(self, now):
+        '''Stop holding once the width has settled; return whether it has.'''
+        if self.held and now - self._last_change < self.SETTLE_SECONDS:
+            return False
+        self.held = False
+        return True
+
+
+class _EditorContentLayout(Gtk.BoxLayout):
+    '''Layout of the text row that keeps its old width during a drag.
+
+    With an unchanged width GTK reuses the existing text layout. Overflow is
+    clipped by .editor-card. The real editor stays in place, so focus, typing
+    and scrolling keep working.
+    '''
+
+    def __init__(self, view):
+        Gtk.BoxLayout.__init__(self)
+        self._view = view
+
+    def do_allocate(self, widget, width, height, baseline):
+        Gtk.BoxLayout.do_allocate(
+            self, widget, self._view._held_content_width(width), height, baseline)
 
 
 class DocumentView(Gtk.Box):
@@ -155,6 +222,9 @@ class DocumentView(Gtk.Box):
         self.hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.hbox.append(self.margin)
         self.hbox.append(self.scrolled_window)
+        self._resize_hold = ResizeWidthHold()
+        self._resize_hold_id = None
+        self.hbox.set_layout_manager(_EditorContentLayout(self))
 
         self.overlay = Gtk.Overlay()
         self.overlay.set_vexpand(True)
@@ -166,7 +236,12 @@ class DocumentView(Gtk.Box):
         # 标签也能保留它，切回时直接看到完整路径与恢复入口。
         self.content_stack = Gtk.Stack()
         self.content_stack.set_vexpand(True)
-        self.content_stack.add_named(self.overlay, 'editor')
+        self.overlay.set_hexpand(True)
+        # Text and side widget (overview map) next to each other.
+        self.editor_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.editor_row.append(self.overlay)
+        self._side_widget = None
+        self.content_stack.add_named(self.editor_row, 'editor')
         self.unavailable_page = Adw.StatusPage()
         self.unavailable_page.set_icon_name('dialog-warning-symbolic')
         self.unavailable_page.set_title(_('Document Unavailable'))
@@ -200,12 +275,16 @@ class DocumentView(Gtk.Box):
         self._content_unavailable = False
 
         # Build Log 宿主放在编辑器卡片内部（.editor-card）：sheet 与摘要条
-        # 只覆盖卡片范围，并被卡片圆角裁剪。每个文档一个宿主，共用面板由
-        # BuildLogPlacement 随活动文档/右栏状态搬到对应宿主上；宿主属性
+        # 只占卡片范围，并被卡片圆角裁剪。每个文档一个宿主，共用面板由
+        # BuildLogPlacement 随活动文档搬到对应宿主上；宿主属性
         # （非模态/无拖拽手柄/全宽）由 BuildLogPanel 在绑定前统一配置。
         self.build_log_host = Adw.BottomSheet()
         self.build_log_host.set_vexpand(True)
-        self.build_log_host.set_content(self.content_stack)
+        # The log pushes the text up instead of hiding it.
+        self.above_build_log = AboveBuildLog(
+            self.build_log_host, self.content_stack)
+        self.above_build_log.on_inset_changed = self._on_build_log_inset_changed
+        self.build_log_host.set_content(self.above_build_log)
 
         self.vbox.append(self.build_log_host)
         # 状态栏由 StatusBar presenter 创建，document.py 在构造 view 后注入。
@@ -232,6 +311,18 @@ class DocumentView(Gtk.Box):
             self._size_observers.remove(callback)
         except ValueError:
             pass
+
+    def set_side_widget(self, widget):
+        '''Show widget to the right of the text, None removes it.'''
+        if self._side_widget is not None:
+            self.editor_row.remove(self._side_widget)
+        self._side_widget = widget
+        if widget is not None:
+            self.editor_row.append(widget)
+        # The text can be wider than its space for a moment while the width
+        # changes. It must not be drawn over the side widget then.
+        self.overlay.set_overflow(
+            Gtk.Overflow.VISIBLE if widget is None else Gtk.Overflow.HIDDEN)
 
     def set_statusbar(self, statusbar_widget):
         '''由 document.py 在构造 StatusBar 后调用，将状态栏放在卡片下方。'''
@@ -301,6 +392,29 @@ class DocumentView(Gtk.Box):
         if (width_changed and wraps and self._scroll_anchor is None
                 and self._source_width_before > 0):
             self._anchor_candidate = self._capture_scroll_anchor()
+
+    def _held_content_width(self, width):
+        # Sidebar animations have their own freeze logic; leave them alone.
+        allowed = (not _LIVE_REWRAP
+                   and self._wrap_freeze_width is None
+                   and not animation_prefs.is_sidebar_animating())
+        content_width = self._resize_hold.width_for(
+            width, time.monotonic(), allowed)
+        if self._resize_hold.held and self._resize_hold_id is None:
+            self._resize_hold_id = GLib.timeout_add(30, self._poll_resize_hold)
+        return content_width
+
+    def _poll_resize_hold(self):
+        if not self._resize_hold.release_if_settled(time.monotonic()):
+            return True
+        self._resize_hold_id = None
+        # The outer width no longer changes at this point, so
+        # _before_editor_allocate would skip the scroll anchor. Mark the width
+        # as changed so that the final layout keeps the reading position.
+        self._allocation_last_width = -1
+        self.queue_allocate()
+        self.hbox.queue_allocate()
+        return False
 
     def begin_sidebar_opening_freeze(self):
         '''打开左侧栏（编辑器变窄）前冻结编辑器画面，避免逐帧折行掉帧。
@@ -580,6 +694,23 @@ class DocumentView(Gtk.Box):
         line_start = buffer.get_iter_at_line(line_number)[1]
         buffer.insert(line_start, new_ws)
 
+    def _on_build_log_inset_changed(self, difference):
+        '''Keep the cursor in view when the build log takes some height.'''
+        if difference <= 0:
+            return
+        buffer = self.source_view.get_buffer()
+        cursor = self.source_view.get_iter_location(
+            buffer.get_iter_at_mark(buffer.get_insert()))
+        visible = self.source_view.get_visible_rect()
+        bottom = visible.y + visible.height
+        if not visible.y <= cursor.y < bottom:
+            return
+        # One more line, so that the cursor is not at the very edge.
+        hidden = cursor.y + 2 * cursor.height - (bottom - difference)
+        if hidden > 0:
+            adjustment = self.source_view.get_vadjustment()
+            adjustment.set_value(adjustment.get_value() + hidden)
+
     def _update_bottom_margin(self, height):
         # 底部留白 = 编辑区高度的 30%，夹在 [60, 200] px 之间。
         # 30%：短文档（如 300px 高）得到 90px 余量足以滚动，长文档不会
@@ -641,7 +772,9 @@ class DocumentView(Gtk.Box):
         # 按行几何遍历，而不是 get_iter_at_location：后者在 x=0 处落在左侧
         # 边距里会返回 not found（有左边距时必现），而逐行取 get_iter_location
         # 的几何是稳定的。
-        line = 0
+        # Start at the line GTK finds there. Going through all lines above it
+        # took longer the further down the view was.
+        line = self.source_view.get_line_at_y(int(y))[0].get_line()
         line_count = self.source_buffer.get_line_count()
         while line < line_count:
             found, iter_at = self.source_buffer.get_iter_at_line(line)

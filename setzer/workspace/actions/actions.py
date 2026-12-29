@@ -23,6 +23,8 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import GLib, Gio, Gtk, Gdk, Adw
 
+from setzer.document.bibtex.entry_store import BibTeXEntryStore
+from setzer.document.bibtex.sort_entries import sort_entries
 from setzer.ai_fix.availability import is_ai_agent_enabled
 from setzer.app.service_locator import ServiceLocator
 from setzer.dialogs.dialog_locator import DialogLocator
@@ -76,6 +78,7 @@ class Actions(object):
         self.add_action('new-latex-document', self.new_latex_document)
         self.add_action('new-typst-document', self.new_typst_document)
         self.add_action('new-bibtex-document', self.new_bibtex_document)
+        self.add_action('new-project-file', self.new_project_file)
         self.add_action('new-from-file-template', self.new_from_file_template)
         self.add_action('save-document-as-template', self.save_document_as_template)
         self.add_action('new-from-document-wizard', self.new_from_document_wizard)
@@ -167,12 +170,17 @@ class Actions(object):
         self.add_action('add-packages', self.add_packages, GLib.VariantType('as'))
         self.add_action('include-bibtex-file', self.start_include_bibtex_file_dialog, None)
         self.add_action('manage-bibliography', self.start_bibliography_manager, None)
+        self.add_action('new-bibtex-entry', self.start_new_bibtex_entry, None)
+        self.add_action('sort-bibtex-entries', self.sort_bibtex_entries, GLib.VariantType('s'))
+        self.add_action('format-bibtex-entries', self.format_bibtex_entries, None)
         self.add_action('include-latex-file', self.start_include_latex_file_dialog, None)
         self.add_action('add-remove-packages-dialog', self.start_add_remove_packages_dialog, None)
         self.add_action('show-preamble-assistant', self.show_preamble_assistant, None)
         self.add_action('insert-image-dialog', self.start_insert_image_dialog, None)
         self.add_action('insert-snippet-dialog', self.start_insert_snippet_dialog, None)
         self.add_action('insert-table-dialog', self.start_insert_table_dialog, None)
+        self.add_action('insert-reference', self.insert_reference, None)
+        self.add_action('insert-citation', self.insert_citation, None)
         self.add_action('insert-matrix-dialog', self.start_insert_matrix_dialog, None)
         self.add_action('toggle-comment', self.toggle_comment)
         self.add_action('fold-all', self.fold_all)
@@ -290,6 +298,19 @@ class Actions(object):
         self.main_window.add_action(recolor_action)
         self.actions['preview-recolor'] = recolor_action
 
+        color_blind_action = Gio.SimpleAction.new_stateful(
+            'diff-color-blind', None, GLib.Variant.new_boolean(
+                bool(self.settings.get_value('preferences', 'diff_color_blind'))))
+        color_blind_action.connect('activate', self.toggle_diff_color_blind)
+        self.main_window.add_action(color_blind_action)
+        self.actions['diff-color-blind'] = color_blind_action
+
+        single_page_action = Gio.SimpleAction.new_stateful(
+            'preview-single-page', None, GLib.Variant.new_boolean(False))
+        single_page_action.connect('activate', self.preview_toggle_single_page)
+        self.main_window.add_action(single_page_action)
+        self.actions['preview-single-page'] = single_page_action
+
         # 预览栏两档（整篇 PDF / TikZ 片段图）。state 由 PreviewPanelPresenter
         # 依实际模式同步，命令面板据此显示条目；刻意不绑默认快捷键。
         snippet_mode_action = Gio.SimpleAction.new_stateful(
@@ -310,13 +331,15 @@ class Actions(object):
         self.add_action('diff-clear-baseline', self.clear_diff_baseline)
         self.add_action('diff-set-baseline', self.set_diff_baseline)
         # 全屏 PDF 预览。主窗口走 Workspace.preview_presentation（编辑器整列
-        # 收起）；独立预览窗口走其自身的系统全屏，路由在 Workspace 中分流。
+        # 收起）；独立预览窗口走其自身的最大化，路由在 Workspace 中分流。
         # 按钮/菜单/命令面板/快捷键共用这一动作。
         self.add_action(
             'toggle-preview-presentation', self.toggle_preview_presentation)
+        self.add_action('toggle-preview-roll-up', self.toggle_preview_roll_up)
 
         self.add_action('show-preferences-dialog', self.show_preferences_dialog)
         self.add_action('show-document-properties', self.show_document_properties)
+        self.add_action('show-document-stats', self.show_document_stats)
         # 换行符统一入口：混合换行符的文件此前会在保存时被按"见过一次 CRLF"
         # 整篇改写而毫无提示。这两个动作把选择权交回用户（命令面板可见，
         # 不进快捷键表——不是高频操作）。
@@ -369,6 +392,7 @@ class Actions(object):
         # root_document 解析目标文档）。原先无人监听该信号：解绑根文档后
         # build / preamble 菜单项会保持过期的启用态，点了毫无反应。
         self.workspace.connect('root_state_change', self.on_root_state_change)
+        self.workspace.connect('preview_pop_state_changed', self.on_preview_pop_state_changed)
 
         self.update_actions()
 
@@ -411,6 +435,9 @@ class Actions(object):
         document.source_buffer.disconnect_by_func(self.on_redo_changed)
         document.source_buffer.disconnect_by_func(self.on_has_selection_changed)
         document.view.scrolled_window.get_vadjustment().disconnect_by_func(self.on_adjustment_changed)
+
+    def on_preview_pop_state_changed(self, workspace, popped_out):
+        self.update_actions()
 
     def on_new_active_document(self, workspace, document):
         self.update_actions()
@@ -540,6 +567,7 @@ class Actions(object):
         # 欢迎页（无任何文档）模式下必须灰显：两者回调原本只是静默 return，
         # 菜单可点却毫无反应，属于误导。
         self.actions['show-document-properties'].set_enabled(document_active)
+        self.actions['show-document-stats'].set_enabled(document_active_is_latex)
         self.actions['convert-line-ending-lf'].set_enabled(document_active)
         self.actions['convert-line-ending-crlf'].set_enabled(document_active)
         # 导言区助手依赖已保存的 LaTeX 文档（未保存的 untitled 文档没有磁盘
@@ -565,6 +593,8 @@ class Actions(object):
         self.actions['add-remove-packages-dialog'].set_enabled(document_active_is_latex)
         self.actions['insert-snippet-dialog'].set_enabled(document_active_is_latex)
         self.actions['insert-table-dialog'].set_enabled(document_active_is_latex)
+        self.actions['insert-reference'].set_enabled(document_active_is_latex)
+        self.actions['insert-citation'].set_enabled(document_active_is_latex)
         self.actions['insert-matrix-dialog'].set_enabled(document_active_is_latex)
         collab = getattr(self.workspace, '_collab_session', None)
         if collab is not None and document is not None and collab.handles_document(document):
@@ -595,6 +625,8 @@ class Actions(object):
         self.actions['save-document-as-template'].set_enabled(document_active_is_latex)
         self.actions['include-bibtex-file'].set_enabled(document_active_is_latex)
         self.actions['manage-bibliography'].set_enabled(document_active_is_latex or document_active_is_bibtex)
+        for name in ('new-bibtex-entry', 'sort-bibtex-entries', 'format-bibtex-entries'):
+            self.actions[name].set_enabled(document_active_is_bibtex)
         self.actions['include-latex-file'].set_enabled(document_active_is_latex)
         self.actions['add-remove-packages-dialog'].set_enabled(document_active_is_latex)
         # 菜单对任意文档都显示「切换注释」（LaTeX/BibTeX 用 %，Typst 用 //），
@@ -632,14 +664,15 @@ class Actions(object):
         # lookup_action 取；尚未注册时（Actions 早于 ShortcutAccels 初始化）
         # 跳过，由 ShortcutAccels 创建完成后的首次刷新补齐。
         buildable_target = self.workspace.get_root_or_active_buildable_document()
+        sidebar_document = self.workspace.get_sidebar_document()
         git_panel_enabled = (can_build
                              and self.settings.get_value('preferences', 'git_sidebar_panel')
                              and git_available())
         view_toggle_states = {
             'toggle-preview': document_capabilities.can_show_preview(buildable_target),
-            'toggle-left-sidebar': document_capabilities.can_toggle_left_sidebar(document),
-            'show-document-structure': document_capabilities.can_show_document_structure(document),
-            'show-symbols': document_capabilities.can_show_symbols(document),
+            'toggle-left-sidebar': document_capabilities.can_toggle_left_sidebar(sidebar_document),
+            'show-document-structure': document_capabilities.can_show_document_structure(sidebar_document),
+            'show-symbols': document_capabilities.can_show_symbols(self.workspace.get_active_document()),
             'toggle-build-log': can_build,
             'toggle-ai-panel': can_build and is_ai_agent_enabled(self.settings),
             'toggle-git-panel': git_panel_enabled,
@@ -675,19 +708,24 @@ class Actions(object):
         if preview is not None:
             self.actions['preview-recolor'].set_state(
                 GLib.Variant.new_boolean(preview.recolor_pdf))
+            self.actions['preview-single-page'].set_state(
+                GLib.Variant.new_boolean(preview.single_page))
         self.actions['preview-recolor'].set_enabled(pdf_actions_enabled)
+        self.actions['preview-single-page'].set_enabled(pdf_actions_enabled)
         self.actions['preview-zoom-in'].set_enabled(pdf_actions_enabled)
         self.actions['preview-zoom-out'].set_enabled(pdf_actions_enabled)
         self.actions['preview-print'].set_enabled(pdf_actions_enabled)
         self.actions['preview-open-external-viewer'].set_enabled(pdf_actions_enabled)
         self.actions['preview-fit-mode'].set_enabled(self._preview_shows_pdf())
         self.actions['preview-set-zoom-level'].set_enabled(self._preview_shows_pdf())
-        # 主窗口演示或独立 PDF 窗口全屏时，即使构建暂时失败也要保持可退出
+        # 主窗口演示或独立 PDF 窗口最大化时，即使构建暂时失败也要保持可退出
         # （Esc/按钮另有路径）。
         presenting = getattr(self.workspace, 'is_preview_presentation', lambda: False)()
-        preview_fullscreen = getattr(self.workspace, 'is_preview_fullscreen', lambda: False)()
+        preview_maximized = getattr(self.workspace, 'is_preview_maximized', lambda: False)()
         self.actions['toggle-preview-presentation'].set_enabled(
-            pdf_actions_enabled or presenting or preview_fullscreen)
+            pdf_actions_enabled or presenting or preview_maximized)
+        self.actions['toggle-preview-roll-up'].set_enabled(
+            getattr(self.workspace, 'is_preview_popped_out', lambda: False)())
 
         # 每文档 LaTeX 解释器覆盖：活动文档为 LaTeX 时启用并反映当前选择。
         if document_active_is_latex:
@@ -884,6 +922,9 @@ Start writing here.
 
         dialog.connect('response', on_response)
         dialog.present(self.main_window)
+
+    def new_project_file(self, action=None, parameter=None):
+        self.workspace.sidebar.files_section.new_file()
 
     def new_bibtex_document(self, action=None, parameter=None):
         main_window = ServiceLocator.get_main_window()
@@ -1381,7 +1422,7 @@ Start writing here.
         if active_document is None:
             return
         if self.workspace.preview_popped_out and self.workspace.pdf_preview_window is not None:
-            self.workspace.pdf_preview_window.present()
+            self.workspace.pdf_preview_window.show_pdf()
         else:
             self.workspace.set_show_preview(True)
             presenter = getattr(self.workspace.preview_panel, 'preview_panel_presenter', None)
@@ -2379,6 +2420,41 @@ Start writing here.
             return
         DialogLocator.get_dialog('bibliography_manager').run(document)
 
+
+    def start_new_bibtex_entry(self, action=None, parameter=None):
+        document = self.workspace.get_active_document()
+        if document is not None and document.is_bibtex_document():
+            DialogLocator.get_dialog('bibliography_manager').run(
+                document, new_entry=True)
+
+    def sort_bibtex_entries(self, action=None, parameter=None):
+        sort_by = parameter.get_string()
+        self._rewrite_bibtex_document(
+            lambda text, cursor: sort_entries(text, sort_by, cursor),
+            _('The entries are already in this order'))
+
+    def format_bibtex_entries(self, action=None, parameter=None):
+        self._rewrite_bibtex_document(
+            lambda text, cursor: (
+                BibTeXEntryStore(text).format_bibliography(), cursor),
+            _('The bibliography already uses the canonical entry style'))
+
+    def _rewrite_bibtex_document(self, rewrite, unchanged_message):
+        '''Replace the text of the open .bib file, as one step to undo.'''
+        document = self.workspace.get_active_document()
+        if document is None or not document.is_bibtex_document():
+            return
+        buffer = document.source_buffer
+        text = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), True)
+        cursor = buffer.get_iter_at_mark(buffer.get_insert()).get_offset()
+        new_text, new_cursor = rewrite(text, cursor)
+        if new_text == text:
+            toast.show(unchanged_message)
+            return
+        with document.user_action_group():
+            buffer.set_text(new_text)
+            buffer.place_cursor(buffer.get_iter_at_offset(new_cursor))
+        document.scroll_cursor_onscreen()
 
     def start_include_latex_file_dialog(self, action=None, parameter=None):
         if self.workspace.get_active_document() == None: return
@@ -3496,6 +3572,12 @@ Start writing here.
         if document is None or not document.is_latex_document(): return
         DialogLocator.get_dialog('insert_table').open(document)
 
+    def insert_reference(self, action=None, parameter=None):
+        self.workspace.shortcutsbar.reference_popover.toggle()
+
+    def insert_citation(self, action=None, parameter=None):
+        self.workspace.shortcutsbar.citation_popover.toggle()
+
     def start_insert_snippet_dialog(self, action=None, parameter=None):
         document = self.workspace.get_active_document()
         if document is None or not document.is_latex_document(): return
@@ -3659,8 +3741,13 @@ Start writing here.
         presenter.set_mode('pdf' if presenter.get_mode() == 'diff' else 'diff')
 
     def toggle_preview_presentation(self, action=None, parameter=None):
-        '''切换主窗口 PDF 演示，或独立 PDF 窗口自身的系统全屏。'''
+        '''切换主窗口 PDF 演示，或独立 PDF 窗口自身的最大化。'''
         self.workspace.toggle_preview_presentation()
+
+    def toggle_preview_roll_up(self, action=None, parameter=None):
+        '''Reduce the separate PDF window to its title bar, or open it again.'''
+        if self.workspace.is_preview_popped_out():
+            self.workspace.pdf_preview_window.toggle_rolled_up()
 
     def refresh_diff_view(self, action=None, parameter=None):
         presenter = self._diff_presenter()
@@ -3716,12 +3803,24 @@ Start writing here.
         if preview is not None:
             preview.rotate(-90)
 
+    def toggle_diff_color_blind(self, action, parameter=None):
+        # The Diff view and the action state follow the setting.
+        self.settings.set_value(
+            'preferences', 'diff_color_blind',
+            not self.settings.get_value('preferences', 'diff_color_blind'))
+
     def preview_toggle_recolor(self, action, parameter=None):
         preview = self._get_preview()
         if preview is None:
             return
         preview.toggle_recolor()
         action.set_state(GLib.Variant.new_boolean(preview.recolor_pdf))
+
+    def preview_toggle_single_page(self, action, parameter=None):
+        # The previews follow the setting (Preview.on_settings_changed).
+        single_page = not self.settings.get_value('preferences', 'pdf_single_page')
+        self.settings.set_value('preferences', 'pdf_single_page', single_page)
+        action.set_state(GLib.Variant.new_boolean(single_page))
 
     def preview_open_link(self, action, parameter=None):
         preview = self._get_preview()
@@ -3839,6 +3938,12 @@ Start writing here.
 
     def show_preferences_dialog(self, action=None, parameter=''):
         DialogLocator.get_dialog('preferences').run()
+
+    def show_document_stats(self, action=None, parameter=''):
+        document = self.workspace.get_active_document()
+        if document is None or not document.is_latex_document():
+            return
+        DialogLocator.get_dialog('document_stats').run()
 
     def show_document_properties(self, action=None, parameter=''):
         if self.workspace.get_active_document() == None: return

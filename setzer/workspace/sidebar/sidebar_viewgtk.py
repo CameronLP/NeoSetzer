@@ -33,10 +33,36 @@ from setzer.helpers import animation_prefs
 # 因此无需在本文件重复写一遍字面量也能拿到译文。
 PANEL_SWITCH_OPTIONS = (
     ('document_structure', 'view-list-symbolic', 'Document Structure'),
-    ('symbols', 'emoji-symbols-symbolic', 'Symbols'),
+    ('files', 'folder-symbolic', 'Files'),
     ('git', 'xsi-git-symbolic', 'Git'),
     ('ai_agent', 'ai-slop-symbolic', 'AI Agent'),
 )
+
+
+def show_active_label(group, labels):
+    '''Show the name of the active toggle next to its icon.
+
+    The others stay icon-only, so a full row still fits a narrow sidebar.
+    ``labels`` maps toggle names to short, translated texts.
+    '''
+    # Not homogeneous: the active toggle needs more room than the others.
+    group.set_homogeneous(False)
+    # Never cut the name off: the sidebar is at least as wide as its rows.
+    group.set_can_shrink(False)
+
+    def update(*args):
+        active = group.get_active_name()
+        for index in range(group.get_n_toggles()):
+            toggle = group.get_toggle(index)
+            name = toggle.get_name()
+            toggle.set_label(labels.get(name) if name == active else None)
+        a11y.label_toggle_group(group)
+
+    group.connect('notify::active', update)
+    # set_switch_option_visible() rebuilds the toggles, which can leave the
+    # active index as it was.
+    group.connect('notify::n-toggles', update)
+    update()
 
 
 def build_panel_switch_group():
@@ -57,6 +83,12 @@ def build_panel_switch_group():
     # Adw.Toggle 是 model（没有 update_property），无障碍名要落到
     # ToggleGroup 内部生成的按钮子件上。
     a11y.label_toggle_group(group)
+    show_active_label(group, {
+        'document_structure': _('Document'),
+        'files': _('Files'),
+        'git': _('Git'),
+        'ai_agent': _('AI Agent'),
+    })
     return group
 
 

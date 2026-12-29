@@ -757,8 +757,10 @@ class BibliographyManagerDialog(DialogView):
 
     # --- 页面导航与来源/列表 --------------------------------------------------
 
-    def run(self, document):
-        '''Present the manager for the current LaTeX or BibTeX document.'''
+    def run(self, document, new_entry=False):
+        '''Present the manager for the current LaTeX or BibTeX document.
+
+        ``new_entry`` opens the form for a new entry right away.'''
         self.document = document
         self._pending_form_action = None
         self._pending_close_message = None
@@ -788,6 +790,8 @@ class BibliographyManagerDialog(DialogView):
         self._sync_can_close()
         self._populate_sources()
         Adw.Dialog.present(self, self.main_window)
+        if new_entry and self.store is not None:
+            self._start_new_entry()
 
     def _on_closed(self, dialog):
         self._deliver_pending_toast()

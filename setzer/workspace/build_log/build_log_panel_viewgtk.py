@@ -27,6 +27,7 @@ from setzer.helpers.build_status_text import format_build_status
 from setzer.helpers.ellipsize import ellipsize_row_subtitle
 from setzer.widgets.search_highlight import highlight
 from setzer.workspace.build_log.build_log_presenter import classify_warning_type
+from setzer.workspace.build_log.build_log_resize_handle import BuildLogResizeHandle
 import os.path
 
 
@@ -115,6 +116,31 @@ class BuildLogBottomBar(Gtk.Box):
         self.label.set_text(_('Build Log') + ' · ' + status)
 
 
+class BuildLogScroller(Gtk.ScrolledWindow):
+    '''ScrolledWindow whose natural height can be fixed by the user.
+
+    Only the natural height changes. min-content-height would also raise the
+    minimum, and the window could then not be made smaller again.
+    '''
+
+    def __init__(self):
+        Gtk.ScrolledWindow.__init__(self)
+        self._fixed_height = None
+
+    def set_fixed_height(self, height):
+        if height != self._fixed_height:
+            self._fixed_height = height
+            self.queue_resize()
+
+    def do_measure(self, orientation, for_size):
+        minimum, natural = Gtk.ScrolledWindow.do_measure(
+            self, orientation, for_size)[:2]
+        if (orientation == Gtk.Orientation.VERTICAL
+                and self._fixed_height is not None):
+            natural = max(minimum, self._fixed_height)
+        return minimum, natural, -1, -1
+
+
 class BuildLogPanelView(Gtk.Box):
     '''Build Log 底部面板的视图层。
 
@@ -130,7 +156,13 @@ class BuildLogPanelView(Gtk.Box):
 
         self.toolbar_view = Adw.ToolbarView()
         self.toolbar_view.set_vexpand(True)
-        self.append(self.toolbar_view)
+        overlay = Gtk.Overlay()
+        overlay.set_child(self.toolbar_view)
+        # Lies over the whole panel and is only visible while it flashes.
+        self.flash_layer = Gtk.Box()
+        self.flash_layer.set_can_target(False)
+        overlay.add_overlay(self.flash_layer)
+        self.append(overlay)
 
         # HeaderBar：宿主关闭了库自带的拖拽手柄，标题栏保持正常高度。
         # 关闭入口用底部摘要条 × / 面板内 × / Esc；收起用面板内的
@@ -146,7 +178,7 @@ class BuildLogPanelView(Gtk.Box):
         self.headerbar.set_title_widget(self.title_widget)
 
         # pack_end 的视觉顺序与调用顺序相反：先 pack 的靠近右缘。
-        # 目标（左→右）：restore / filter / ai / save / copy / collapse / close。
+        # 左侧：search / filter。右侧（左→右）：restore / ai / more / collapse / close。
         self.close_button = self._make_header_button(
             'window-close-symbolic', _('Close Build Log'))
         self.headerbar.pack_end(self.close_button)
@@ -155,13 +187,27 @@ class BuildLogPanelView(Gtk.Box):
             'pan-down-symbolic', _('Collapse to Summary Bar'))
         self.headerbar.pack_end(self.collapse_button)
 
-        self.copy_all_button = self._make_header_button(
-            'edit-copy-symbolic', _('Copy All Log Entries'))
-        self.headerbar.pack_end(self.copy_all_button)
+        # Used rarely, and the save icon looks like a second collapse button:
+        # both have a name in this menu instead.
+        self.more_button = Gtk.ToggleButton(icon_name='view-more-symbolic')
+        self.more_button.add_css_class('flat')
+        self.more_button.set_tooltip_text(_('More Options'))
+        a11y.label_widget(self.more_button, _('More Options'))
+        self.headerbar.pack_end(self.more_button)
 
-        self.save_log_button = self._make_header_button(
-            'document-save-symbolic', _('Save Log to File'))
-        self.headerbar.pack_end(self.save_log_button)
+        self.copy_all_action = Gio.SimpleAction.new('copy-all', None)
+        self.save_log_action = Gio.SimpleAction.new('save', None)
+        more_actions = Gio.SimpleActionGroup()
+        more_actions.add_action(self.copy_all_action)
+        more_actions.add_action(self.save_log_action)
+        self.more_button.insert_action_group('build-log', more_actions)
+        more_menu = Gio.Menu()
+        more_menu.append(_('Copy All Log Entries'), 'build-log.copy-all')
+        more_menu.append(_('Save Log to File'), 'build-log.save')
+        self.more_popover = Gtk.PopoverMenu.new_from_model(more_menu)
+        self.more_popover.set_parent(self.more_button)
+        self.more_button.connect('notify::active', self._on_more_button_active)
+        self.more_popover.connect('closed', self._on_more_popover_closed)
 
         self.ai_fix_all_button = self._make_header_button(
             'ai-slop-symbolic', _('Fix All Errors With AI'))
@@ -175,7 +221,6 @@ class BuildLogPanelView(Gtk.Box):
         self.filter_button.set_tooltip_text(_('Filter Log Entries'))
         a11y.label_widget(self.filter_button, _('Filter Log Entries'))
         self.filter_button.set_can_focus(True)
-        self.headerbar.pack_end(self.filter_button)
 
         self.restore_button = self._make_header_button(
             'edit-undo-symbolic', _('Restore Ignored Warnings'))
@@ -190,6 +235,7 @@ class BuildLogPanelView(Gtk.Box):
         a11y.label_widget(self.search_button, _('Search Build Log'))
         self.search_button.set_can_focus(True)
         self.headerbar.pack_start(self.search_button)
+        self.headerbar.pack_start(self.filter_button)
 
         self.filter_popover = self._create_filter_popover()
         self.filter_popover.set_parent(self.filter_button)
@@ -228,7 +274,7 @@ class BuildLogPanelView(Gtk.Box):
         # 而不是 Adw.PreferencesPage——后者的内部滚动会把面板撑满整列。
         # 360 只是首次分配前的兜底，实际值由 BuildLogPlacement 按宿主
         # 高度算出的预算覆盖（compute_sheet_budget）。
-        self.scroller = Gtk.ScrolledWindow()
+        self.scroller = BuildLogScroller()
         self.scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.scroller.set_propagate_natural_height(True)
         self.scroller.set_max_content_height(UIZoomManager.scale_px(360))
@@ -308,6 +354,9 @@ class BuildLogPanelView(Gtk.Box):
         self.empty_state.set_margin_bottom(UIZoomManager.scale_px(12))
         self.container.append(self.empty_state)
 
+        self.resize_handle = BuildLogResizeHandle(self.scroller.get_height)
+        overlay.add_overlay(self.resize_handle)
+
         # peek 摘要条（AdwBottomSheet.bottom-bar 的子件）。
         self.bottom_bar = BuildLogBottomBar()
 
@@ -331,11 +380,17 @@ class BuildLogPanelView(Gtk.Box):
         if height > 0:
             self.scroller.set_max_content_height(height)
 
+    def set_fixed_content_height(self, height):
+        '''Height chosen by the user, or None for automatic height.'''
+        self.scroller.set_fixed_height(height)
+
     def prepare_for_reparent(self):
         '''从旧宿主搬出前收起所有独立 popover，避免悬空 surface。'''
         self.filter_popover.popdown()
         self.search_button.set_active(False)
         self.filter_button.set_active(False)
+        self.more_popover.popdown()
+        self.more_button.set_active(False)
         for lst in self.lists.values():
             lst.popdown_row_menu()
 
@@ -347,6 +402,15 @@ class BuildLogPanelView(Gtk.Box):
 
     def _on_filter_popover_closed(self, popover):
         self.filter_button.set_active(False)
+
+    def _on_more_button_active(self, button, gparam):
+        if button.get_active():
+            self.more_popover.popup()
+        else:
+            self.more_popover.popdown()
+
+    def _on_more_popover_closed(self, popover):
+        self.more_button.set_active(False)
 
     def _on_group_toggle_clicked(self, button, item_type):
         revealer = self.revealers.get(item_type)

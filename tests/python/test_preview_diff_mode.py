@@ -393,6 +393,9 @@ class FakePresenter:
     def _sync_mode_action_state(self):
         pass
 
+    def _sync_diff_colors(self):
+        pass
+
 
 for _name, _fn in load_methods(PRESENTER, 'PreviewPanelPresenter', METHODS, {}).items():
     setattr(FakePresenter, _name, _fn)
@@ -776,14 +779,13 @@ class RealToggleGroupTest(unittest.TestCase):
         self.assertTrue(group.get_toggle_by_name('diff').get_enabled())
 
 
-class DiffBadgeGeometryTest(unittest.TestCase):
-    '''“有新改动”圆点必须落在 Diff 档图标的右上角。
+class DiffBadgeDrawTest(unittest.TestCase):
+    '''“有新改动”圆点画在 Diff 档图标的右上角。
 
-    历史缺陷：位置按 count - 2 推算（Help 迁出后剩三档，圆点落到了
-    snippet 的图片图标上），而且画在该档正上方而不是图标右上角。
+    图标的实际位置由 test_preview_tab_names.py 用真实控件验证。
     '''
 
-    def _draw(self, names, width=300, height=40):
+    def _draw(self, corner):
         namespace = {
             'UIZoomManager': types.SimpleNamespace(
                 scale_px=lambda value: value),
@@ -791,45 +793,17 @@ class DiffBadgeGeometryTest(unittest.TestCase):
         }
         load_methods(
             'setzer/workspace/preview_panel/preview_panel_viewgtk.py',
-            'PreviewPanelView', ['_draw_diff_badge', '_diff_toggle_index'],
-            namespace)
-        group = types.SimpleNamespace(
-            get_n_toggles=lambda: len(names),
-            get_toggle=lambda index: types.SimpleNamespace(
-                get_name=lambda: names[index]))
-        calls = []
+            'PreviewPanelView', ['_draw_diff_badge'], namespace)
+        context = mock.Mock()
+        view = types.SimpleNamespace(_diff_icon_corner=lambda: corner)
+        namespace['_draw_diff_badge'](view, None, context, 300, 40)
+        return [call.args[:3] for call in context.arc.call_args_list]
 
-        class FakeContext:
-            def arc(self, x, y, radius, start, end):
-                calls.append((x, y, radius))
+    def test_badge_is_drawn_at_the_icon_corner(self):
+        self.assertEqual(self._draw((258.0, 12.0)), [(258.0, 12.0, 4.0)])
 
-            def set_source_rgba(self, *args):
-                pass
-
-            def fill(self):
-                pass
-
-        view = types.SimpleNamespace(
-            mode_switch=group, _MODE_TOGGLE_ICON_SIZE=16)
-        view._diff_toggle_index = types.MethodType(
-            namespace['_diff_toggle_index'], view)
-        namespace['_draw_diff_badge'](
-            view, None, FakeContext(), width, height)
-        return calls
-
-    def test_badge_anchors_to_diff_icon_top_right(self):
-        # 三档等宽 100px：Diff 是第 3 档（中心 x=250），16px 图标右上角为
-        # (258, height/2 - 8) = (258, 12)。
-        self.assertEqual(self._draw(['pdf', 'snippet', 'diff']),
-                         [(258.0, 12.0, 4.0)])
-
-    def test_badge_follows_diff_by_name_not_index_from_end(self):
-        # Diff 排在第一档时圆点也要跟过去，不能仍按「倒数第二档」落点。
-        self.assertEqual(self._draw(['diff', 'pdf', 'snippet']),
-                         [(58.0, 12.0, 4.0)])
-
-    def test_no_diff_toggle_draws_nothing(self):
-        self.assertEqual(self._draw(['pdf', 'snippet']), [])
+    def test_nothing_is_drawn_before_layout(self):
+        self.assertEqual(self._draw(None), [])
 
 
 class PreviewDiffSaveScopeTest(unittest.TestCase):

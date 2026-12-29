@@ -32,6 +32,8 @@ class DataProvider(Observable):
 
         self.workspace = workspace
         self.document = None
+        # Main file on disk while no .tex / .typ is open to list files from.
+        self.closed_main_filename = None
 
         self.integrated_includes = dict()
         # includes 缓存：update_integrated_includes 与 get_includes 原各自遍历
@@ -46,7 +48,7 @@ class DataProvider(Observable):
         # 显式 root → root 文档；否则 magic comment / build.json root（只读，
         # 已打开用其增量 parser，未打开读盘离线扫描）；再退回活跃文档自身。
         self._files_cache = {
-            'main': None,
+            'main': {'filename': None, 'document': None},
             'includes': list(),
             'bibliographies': list(),
         }
@@ -131,7 +133,14 @@ class DataProvider(Observable):
             document = getter()
         else:
             document = self.workspace.get_root_or_active_latex_document()
-        if document != self.document:
+        closed_main_filename = None
+        if document is None:
+            getter = getattr(self.workspace, 'get_closed_main_filename', None)
+            if callable(getter):
+                closed_main_filename = getter()
+        closed_main_changed = closed_main_filename != self.closed_main_filename
+        self.closed_main_filename = closed_main_filename
+        if document != self.document or closed_main_changed:
             # 当前文档的根状态与光标信号同步切换，parser 订阅仍覆盖全部已打开文档。
             if self.document != None:
                 self.document.disconnect('is_root_changed', self.on_is_root_changed)
@@ -162,6 +171,8 @@ class DataProvider(Observable):
     def update_data(self, *params):
         if self.document is not None:
             self.update_integrated_includes()
+            self.update_files_cache()
+        elif self.closed_main_filename is not None:
             self.update_files_cache()
         # None 也要通知一次：各 section 的 rows/models 仍可能持有上一份
         # Document。仅显示统一的无文档状态页不会自动清空这些隐藏列表。
@@ -210,11 +221,29 @@ class DataProvider(Observable):
         main_filename = None
         offline = None
 
-        if self.document.get_is_root():
+        if self.document is None:
+            # Only e.g. the .bib is open: list the files of the closed main.
+            main_filename = self.closed_main_filename
+            try:
+                offline = self._get_offline_scan(main_filename)
+            except OSError:
+                # Deleted since it was found.
+                self._files_cache = {
+                    'main': {'filename': None, 'document': None},
+                    'includes': list(),
+                    'bibliographies': list(),
+                }
+                return
+        elif self.document.get_is_root():
             main_document = self.document
             main_filename = self.document.get_filename()
         else:
             root_filename = self.workspace.resolve_project_root_filename(self.document)
+            if root_filename is None:
+                getter = getattr(
+                    self.workspace, 'get_fragment_main_filename', None)
+                if callable(getter):
+                    root_filename = getter(self.document)
             active_filename = self.document.get_filename()
             if root_filename is not None and active_filename is not None \
                     and os.path.abspath(root_filename) != os.path.abspath(active_filename):

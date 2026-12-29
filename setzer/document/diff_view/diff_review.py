@@ -1020,6 +1020,10 @@ class DiffReview(object):
             GLib.idle_add(self._retry_after_build, self._accepted_pdf_filename,
                           deferred_manual)
 
+    def forget_comparison(self):
+        '''Let the next refresh typeset again, even if the text is the same.'''
+        self._last_compared_text = None
+
     def is_query_running(self):
         '''是否有在途 compare 查询（主线程读）。
 
@@ -1296,6 +1300,8 @@ class DiffReview(object):
             'accepted_view': bool(temporary),
             'backend': payload.get('backend') or 'phitex',
             'synctex': payload.get('synctex'),
+            # None: the text colours are not ours to choose (PhiTeX).
+            'color_blind': payload.get('color_blind'),
         }
 
     def _cache_full_result(self, result, signature):

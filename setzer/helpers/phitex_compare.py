@@ -187,6 +187,9 @@ def changes_to_rectangles(changes):
                            'height': y1 - y0,
                            'kind': change.get('kind') or 'change',
                            'n': change.get('n')})
+        if change.get('lines'):
+            # (page, x0, y0, x1, y1) for each line of the changed text.
+            rectangles[-1]['lines'] = change['lines']
     return rectangles
 
 
@@ -415,8 +418,9 @@ def write_git_snapshot(directory, overrides=None, whole_repo=False):
     tempdir = tempfile.mkdtemp(prefix='neosetzer-snapshot-',
                                dir=_snapshot_temp_root())
     index = os.path.join(tempdir, 'index')
-    env = dict(os.environ)
-    env['GIT_INDEX_FILE'] = index
+    # Without this variable git would use, and change, the user's own index.
+    index_env = {'GIT_INDEX_FILE': index}
+    env = dict(os.environ, **index_env)
     base_args = ['-C', root,
                  # read-tree/add 即便写的是临时 index 也会触发仓库自带的
                  # post-index-change hook；基线快照是纯内部读取，不能执行
@@ -428,7 +432,8 @@ def write_git_snapshot(directory, overrides=None, whole_repo=False):
     def run(*arguments, input_text=None):
         try:
             return subprocess.run(
-                sandbox.host_command('git', base_args + list(arguments)), env=env,
+                sandbox.host_command('git', base_args + list(arguments),
+                                     env=index_env), env=env,
                 input=input_text,
                 capture_output=True, text=True, timeout=30)
         except (OSError, subprocess.TimeoutExpired):

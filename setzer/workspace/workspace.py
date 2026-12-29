@@ -21,6 +21,7 @@ gi.require_version('Adw', '1')
 from gi.repository import GLib, Adw
 import os
 import os.path
+import re
 import sys
 import threading
 import time
@@ -38,6 +39,7 @@ from setzer.document.magic_comments import (
     resolve_root_filename,
 )
 from setzer.project.build_configuration import ProjectBuildConfiguration
+from setzer.project.files import ProjectFileResolver
 from setzer.workspace import document_capabilities
 import setzer.document.build_system.build_system as build_system
 import setzer.document.build_system.typst.typst_build_system as typst_build_system
@@ -49,6 +51,7 @@ import setzer.typst.preview.web_preview as typst_web_preview
 from setzer.helpers import gtk_containers
 from setzer.helpers import toast
 from setzer.helpers import path as path_helpers
+from setzer.helpers.folder_project import find_main_documents
 from setzer.helpers.observable import Observable
 from setzer.helpers.persistence import (
     atomic_write_text, load_json, save_json, migrate_pickle_to_json,
@@ -110,6 +113,7 @@ class Workspace(Observable):
         # main.tex 所在目录无法覆盖主文档位于 src/、章节位于 chapters/ 的布局。
         self.project_directories = list()
         self._project_folder_cache = dict()
+        self._project_main_cache = None
         # Typst 的显式主文档与 LaTeX root 分开保存：两种项目可以同时打开，
         # 共用一个 root_document 会互相覆盖。
         self.typst_root_document = None
@@ -152,9 +156,13 @@ class Workspace(Observable):
         # 置 False，后续成功构建不再自动关闭它。
         self.build_log_auto_shown = False
         self.show_preview = self.settings.get_value('window_state', 'show_preview')
-        self.show_symbols = self.settings.get_value('window_state', 'show_symbols')
-        self.show_document_structure = self.settings.get_value('window_state', 'show_document_structure')
-        # AI Agent 总开关（Preferences → AI Settings）关闭时，入口在界面上
+        # The symbols used to be a sidebar page. Where a saved state still says
+        # so, the document structure takes its place.
+        self.show_symbols = False
+        self.show_document_structure = (
+            self.settings.get_value('window_state', 'show_document_structure')
+            or self.settings.get_value('window_state', 'show_symbols'))
+        # AI Agent 总开关（Preferences → AI and Git）关闭时，入口在界面上
         # 全部消失：这里把持久化的面板状态一并压平，避免会话恢复把侧栏
         # 停在一个已不存在的面板上。
         self.show_ai_agent = (self.settings.get_value('window_state', 'show_ai_agent')
@@ -169,7 +177,7 @@ class Workspace(Observable):
         # 记忆上次侧栏面板（隐藏后再次显示时恢复）。与 show_*/show_document_structure
         # 解耦：后者在隐藏时被清成 False（仅用于驱动可见性），本属性持久化"上次选了哪个"。
         self.sidebar_page = self.settings.get_value('window_state', 'sidebar_page')
-        if self.sidebar_page not in ('symbols', 'document_structure', 'ai_agent', 'git'):
+        if self.sidebar_page not in ('document_structure', 'files', 'ai_agent', 'git'):
             # 值损坏 / 来自更早版本时的兜底，与 settings 默认保持一致。
             self.sidebar_page = 'document_structure'
         elif ((self.sidebar_page == 'ai_agent' and not is_ai_agent_enabled(self.settings))
@@ -569,6 +577,7 @@ class Workspace(Observable):
             document.set_displayname(_('Untitled Document {number}').format(number=str(increment)))
 
         self.open_documents.append(document)
+        self._project_main_cache = None
         if document.is_latex_document():
             self.open_latex_documents.append(document)
         elif getattr(document, 'is_typst_document', lambda: False)() is True:
@@ -604,6 +613,11 @@ class Workspace(Observable):
         filename = document.get_filename()
         if filename is not None:
             self.update_recently_opened_document(filename)
+        # 关闭的不是活跃文档、却是它正沿用的主文档：移除后要换目标。
+        was_borrowed_target = (
+            self.active_document is not None
+            and self.active_document is not document
+            and self.get_preview_target_document() is document)
         self._unwatch_document_state(document)
         if document.is_latex_document() or getattr(
                 document, 'is_typst_document', lambda: False)():
@@ -624,6 +638,7 @@ class Workspace(Observable):
             print(f'Warning: document.shutdown() failed: {e}', file=sys.stderr)
 
         self.open_documents.remove(document)
+        self._project_main_cache = None
         is_buildable = getattr(document, 'is_buildable_document', None)
         if not callable(is_buildable):
             is_buildable = document.is_latex_document
@@ -655,6 +670,13 @@ class Workspace(Observable):
                 self.set_active_document(None)
             else:
                 self.set_active_document(candidate)
+        elif (was_borrowed_target
+              and not self.active_document.is_typst_document()):
+            # 正在看 .bib / 片段时关掉了它沿用的 .tex：换到下一个，没有则收起。
+            self._attach_companion_toolchain(self.active_document)
+            self.update_preview_visibility()
+            self.add_change_code('root_state_change', 'document_removed')
+            self.set_build_log()
         # 清理未命名文档的临时内容文件
         self._cleanup_untitled_content(document)
         # 确认标记只服务于 document_removed 的同步观察者：presenter 据此
@@ -897,6 +919,8 @@ class Workspace(Observable):
                     document._load_content_if_pending()
                 finally:
                     self._loading_finish()
+            if not document.is_typst_document():
+                self._attach_companion_toolchain(document)
 
         if self.active_document != None:
             self.add_change_code('new_inactive_document', self.active_document)
@@ -912,10 +936,6 @@ class Workspace(Observable):
                 'root_state_change',
                 'one_document' if self.root_document is not None else 'no_root_document')
             self.set_build_log()
-
-        if self.show_symbols and not document_capabilities.can_show_symbols(
-                self.active_document):
-            self.set_show_symbols_or_document_structure(False, True)
 
         if self.active_document != None:
             self.active_document.set_last_activated(time.time())
@@ -1370,6 +1390,7 @@ class Workspace(Observable):
             if directory is not None and directory not in directories:
                 directories.append(directory)
         self._project_folder_cache = {}
+        self._project_main_cache = None
 
     @staticmethod
     def _session_root_filenames(data, list_key, legacy_key):
@@ -1528,8 +1549,9 @@ class Workspace(Observable):
             if not isinstance(window_state, dict):
                 window_state = {}
             if window_state:
-                self.show_symbols = window_state.get('show_symbols', self.show_symbols)
-                self.show_document_structure = window_state.get('show_document_structure', self.show_document_structure)
+                self.show_document_structure = (
+                    window_state.get('show_document_structure', self.show_document_structure)
+                    or window_state.get('show_symbols', False))
                 self.show_ai_agent = (window_state.get('show_ai_agent', self.show_ai_agent)
                                       and is_ai_agent_enabled(self.settings))
                 self.show_git = (window_state.get('show_git', self.show_git)
@@ -1915,6 +1937,7 @@ class Workspace(Observable):
     def _on_document_filename_changed(self, document, filename=None):
         '''Save As 后按新路径重建 Root 的工程键与配置缓存。'''
         self._project_folder_cache = {}
+        self._project_main_cache = None
         for roots in (self._root_documents, self._typst_root_documents):
             for key, value in list(roots.items()):
                 if value is document:
@@ -2125,6 +2148,7 @@ class Workspace(Observable):
     def _project_directories_changed(self):
         '''工程目录集合变化后重算当前 Root 与预览并落盘。'''
         self._project_folder_cache = {}
+        self._project_main_cache = None
         self._rebuild_root_scope_keys()
         changed = self._sync_root_documents_for_active()
         self._apply_active_root_states()
@@ -2137,6 +2161,7 @@ class Workspace(Observable):
     def invalidate_project_root_cache(self):
         '''build.json 新建/修改后丢弃工程边界缓存并重算当前 Root。'''
         self._project_folder_cache = {}
+        self._project_main_cache = None
         self._preview_root_cache = None
         self._root_magic_cache = None
         self._rebuild_root_scope_keys()
@@ -2346,6 +2371,7 @@ class Workspace(Observable):
             if value is root_document:
                 del roots[key]
         self._project_folder_cache = {}
+        self._project_main_cache = None
         scope_key = self._root_scope_key(root_document)
         if scope_key is not None:
             roots[scope_key] = root_document
@@ -2490,8 +2516,193 @@ class Workspace(Observable):
         if root_document is not None:
             return root_document
         if source_document.is_latex_document():
-            return source_document
+            return (self._get_including_main_document(source_document)
+                    or source_document)
+        if source_document is self.get_active_document():
+            return self._get_companion_latex_document(source_document)
         return None
+
+    @staticmethod
+    def _has_documentclass(document):
+        '''文件开头是否声明 \\documentclass（即能单独编译）。
+
+        滚动/光标移动时会高频调用，只取前几百行，不扫全文。'''
+        buffer = document.source_buffer
+        end_line = min(300, buffer.get_line_count())
+        head = buffer.get_text(buffer.get_start_iter(),
+                               buffer.get_iter_at_line(end_line)[1], True)
+        return re.search(r'^[^%\n]*\\document(class|style)\b',
+                         head, re.MULTILINE) is not None
+
+    def _get_including_main_document(self, document):
+        '''未声明 Root 的片段文件（无 \\documentclass）所属的主文档，或 None。
+
+        片段不能单独编译，也没有自己的 PDF：切过去时预览、侧栏与构建应
+        停在主文档上。只认已打开、有 PDF 的主文档——优先直接 \\input 了它
+        的，其次是所在目录包含它的，同级取最近激活的。用 magic comment /
+        build.json 声明过 Root 的文件按声明走，不在这里猜。'''
+        filename = document.get_filename()
+        if filename is None or getattr(document, '_content_pending', False):
+            return None
+        candidates = [
+            candidate for candidate in getattr(self, 'open_latex_documents', ())
+            if candidate is not document
+            and candidate.get_filename() is not None
+            and getattr(getattr(candidate, 'preview', None),
+                        'pdf_filename', None) is not None]
+        if not candidates or self._has_documentclass(document):
+            return None
+        if self._resolve_preview_root_filename(document) is not None:
+            return None
+
+        def rank(candidate):
+            dirname = os.path.dirname(candidate.get_filename())
+            parser = getattr(candidate, 'parser', None)
+            symbols = getattr(parser, 'symbols', None) or {}
+            included = any(
+                path_helpers.get_abspath(item[0], dirname) == filename
+                for item in symbols.get('included_latex_files', ()))
+            contains = path_helpers.location_contains(
+                dirname, os.path.dirname(filename))
+            return (included, contains, candidate.last_activated)
+
+        candidates = [candidate for candidate in candidates
+                      if any(rank(candidate)[:2])
+                      and self._has_documentclass(candidate)]
+        return max(candidates, key=rank) if candidates else None
+
+    def _get_companion_latex_document(self, document, attached_only=True):
+        '''活跃文档是 .bib 等非构建文件时，侧栏/预览/构建沿用的 LaTeX 文档。
+
+        取最近激活过的 .tex（它所属工程设了 Root 则取 Root），这样切到参考
+        文献时预览与侧栏保持原样，不必先手动设 Root。Typst 有自己的目标，
+        不参与。默认只认已挂工具链的文档：观察者会直接访问 build_widget /
+        preview；_attach_companion_toolchain 在激活/关闭文档时负责补挂。'''
+        if (document.is_latex_document()
+                or getattr(document, 'is_typst_document', lambda: False)()):
+            return None
+        candidates = [
+            candidate for candidate in getattr(self, 'open_latex_documents', ())
+            if not attached_only
+            or getattr(candidate, 'preview', None) is not None]
+        if not candidates:
+            return None
+        companion = max(candidates, key=lambda val: val.last_activated)
+        root_resolver = getattr(self, '_explicit_root_for_document', None)
+        root = (root_resolver(companion, typst=False)
+                if root_resolver is not None else None)
+        if (root is not None and attached_only
+                and getattr(root, 'preview', None) is None):
+            root = None
+        return (root or self._get_including_main_document(companion)
+                or companion)
+
+    def _attach_companion_toolchain(self, document):
+        '''会话恢复的非活跃文档没有工具链：补挂 document 要沿用的那一个。'''
+        if document.is_latex_document():
+            source = document
+        else:
+            source = self._get_companion_latex_document(
+                document, attached_only=False)
+            if source is None:
+                return
+            source._load_content_if_pending()
+            self._attach_latex_toolchain(source)
+        if (source.get_filename() is None or self._has_documentclass(source)
+                or self._get_including_main_document(source) is not None):
+            return
+        # 片段文件的主文档可能还没挂：状态文件里记着 PDF 的才值得试。
+        for candidate in sorted(self.open_latex_documents,
+                                key=lambda val: -val.last_activated):
+            pending = getattr(candidate, '_pending_document_data', None)
+            if (getattr(candidate, 'preview', None) is not None
+                    or not isinstance(pending, dict)
+                    or not pending.get('pdf_filename')):
+                continue
+            candidate._load_content_if_pending()
+            self._attach_latex_toolchain(candidate)
+            if self._get_including_main_document(source) is not None:
+                return
+
+    def get_sidebar_document(self):
+        '''决定左侧栏能否显示、有哪些页的文档。
+
+        活跃文档可构建时就是它自己；否则（.bib 等）沿用预览/构建的目标。'''
+        document = self.get_active_document()
+        if document is None or document.is_buildable_document():
+            return document
+        target = self.get_root_or_active_buildable_document()
+        if target is not None:
+            return target
+        main_filename = self.get_closed_main_filename()
+        if main_filename is not None:
+            return document_capabilities.ClosedMainDocument(main_filename)
+        return document
+
+    def get_closed_main_filename(self):
+        '''Main file on disk when only other files of its project are open.
+
+        Lets the sidebar list the project files after the last .tex was
+        closed.'''
+        document = self.get_active_document()
+        if (document is None or document.is_buildable_document()
+                or self.get_root_or_active_buildable_document() is not None):
+            return None
+        return self._find_project_main_filename(document)
+
+    def get_fragment_main_filename(self, document):
+        '''Main file of a .tex that has no \\documentclass and names no root.
+
+        The main document may be closed. None if the file stands alone.'''
+        if (not document.is_latex_document()
+                or self._has_documentclass(document)):
+            return None
+        return self._find_project_main_filename(document)
+
+    def _find_project_main_filename(self, document):
+        '''Main file of the project folder document is in, or None.
+
+        Only project folders (Open a Folder / build.json) are looked at. With
+        several main documents, one that includes the document is preferred,
+        then the last used one.'''
+        folder = self._project_configuration_folder(document)
+        if folder is None:
+            return None
+        # Asked on every cursor move, so the folder is only searched again
+        # after a document or project folder was opened or closed.
+        key = (folder, document.get_filename())
+        cached = getattr(self, '_project_main_cache', None)
+        if cached is None or cached[0] != key:
+            filename = self._get_project_root_filename(document)
+            if filename is None:
+                filename = self._choose_main_document(
+                    find_main_documents(folder), folder, document)
+            cached = (key, filename)
+            self._project_main_cache = cached
+        filename = cached[1]
+        if filename is None or not os.path.isfile(filename):
+            return None
+        return filename
+
+    def _choose_main_document(self, candidates, folder, document):
+        own_filename = self._canonical_filename(document.get_filename())
+        # The document can be a main document itself, or no file in the
+        # folder has a \documentclass and every .tex was returned.
+        if own_filename in map(self._canonical_filename, candidates):
+            return None
+        if len(candidates) < 2:
+            return candidates[0] if candidates else None
+        recent = {
+            self._canonical_filename(item['filename']): item['date']
+            for item in self.recently_opened_documents.values()}
+        # Stable: without a date the most likely one stays first.
+        candidates = sorted(candidates, reverse=True, key=lambda path:
+                            recent.get(self._canonical_filename(path), 0))
+        for candidate in candidates:
+            files = ProjectFileResolver(candidate, folder).collect().files
+            if own_filename in map(self._canonical_filename, files):
+                return candidate
+        return candidates[0]
 
     def get_annotation_entries(self):
         '''[(document, annotation), ...]：跨所有打开文档，按 AI 页的显示顺序。
@@ -2621,6 +2832,9 @@ class Workspace(Observable):
         document = self.get_root_or_active_latex_document(active)
         if active is not None and getattr(active, 'is_typst_document', lambda: False)():
             return self.get_root_or_active_typst_document(active)
+        if document is not None and not active.is_latex_document():
+            # 活跃文档是 .bib 等：按它沿用的 .tex 继续解析 magic root。
+            active = document
         root_getter = getattr(self, 'get_root_for_document', None)
         has_explicit_root = (
             root_getter(active) is not None if root_getter is not None
@@ -2715,6 +2929,8 @@ class Workspace(Observable):
         """
         active_document = source_document or self.active_document
         document = self.get_root_or_active_latex_document(active_document)
+        if document is not None and not active_document.is_latex_document():
+            active_document = document
         root_getter = getattr(self, 'get_root_for_document', None)
         has_explicit_root = (
             root_getter(active_document) is not None
@@ -2729,6 +2945,8 @@ class Workspace(Observable):
 
         magic = parse_magic_comments(active_document.get_all_text())
         root_filename = resolve_root_filename(active_document.get_filename(), magic.root)
+        if root_filename is None:
+            return document
         return self._open_build_root_if_needed(root_filename, active_document)
 
     def update_preview_visibility(self, document=None):
@@ -2816,11 +3034,11 @@ class Workspace(Observable):
         if self.preview_popped_out or self.preview_presentation:
             return
         if self.settings.get_value('window_state', 'preview_popped_out'):
-            restore_fullscreen = self.settings.get_value(
-                'window_state', 'preview_fullscreen')
+            restore_maximized = self.settings.get_value(
+                'window_state', 'preview_maximized')
             self.pop_out_preview()
-            if self.preview_popped_out and restore_fullscreen:
-                self.set_preview_fullscreen(True)
+            if self.preview_popped_out and restore_maximized:
+                self.set_preview_maximized(True)
             return
         if self.settings.get_value('window_state', 'preview_presentation'):
             self.set_preview_presentation(True)
@@ -2829,14 +3047,14 @@ class Workspace(Observable):
         '''是否处于主窗口的全窗口 PDF 预览演示（跨会话恢复布局）。'''
         return self.preview_presentation
 
-    def is_preview_fullscreen(self):
-        '''独立 PDF 窗口是否处于系统全屏。
+    def is_preview_maximized(self):
+        '''独立 PDF 窗口是否最大化。
 
         与 preview_presentation 分开：后者是主窗口内收起编辑器的演示层，
         不能用来驱动独立窗口的按钮，否则会把面板收回主窗口。'''
         return bool(self.preview_popped_out
                     and self.pdf_preview_window is not None
-                    and self.pdf_preview_window.is_fullscreen())
+                    and self.pdf_preview_window.is_maximized())
 
     def _can_start_preview_presentation(self):
         '''进入演示的前置条件：LaTeX 目标、已产出 PDF、当前不是片段档。'''
@@ -2875,23 +3093,23 @@ class Workspace(Observable):
         self.settings.set_value('window_state', 'preview_presentation', enabled)
         self.add_change_code('preview_presentation_changed', enabled)
 
-    def set_preview_fullscreen(self, enabled):
-        '''切换独立 PDF 窗口的系统全屏；主窗口及其演示状态不受影响。'''
+    def set_preview_maximized(self, enabled):
+        '''切换独立 PDF 窗口的最大化；主窗口及其演示状态不受影响。'''
         if not self.preview_popped_out or self.pdf_preview_window is None:
             return
         self.pdf_preview_window.present()
         if enabled:
-            self.pdf_preview_window.fullscreen()
+            self.pdf_preview_window.maximize()
         else:
-            self.pdf_preview_window.unfullscreen()
-        # 请求值先落盘；WM 异步确认后的实际值由 _on_fullscreened_changed 校正。
-        self.settings.set_value('window_state', 'preview_fullscreen', bool(enabled))
+            self.pdf_preview_window.unmaximize()
+        # 请求值先落盘；WM 异步确认后的实际值由 _on_maximized_changed 校正。
+        self.settings.set_value('window_state', 'preview_maximized', bool(enabled))
 
     def toggle_preview_presentation(self):
         # 快捷键可能在独立 PDF 窗口聚焦时触发。此时同一个「全屏 PDF」动作
         # 只切换独立窗口自身，绝不先走 pop_in 再进入主窗口演示。
         if self.preview_popped_out and self.pdf_preview_window is not None:
-            self.set_preview_fullscreen(not self.is_preview_fullscreen())
+            self.set_preview_maximized(not self.is_preview_maximized())
             return
         self.set_preview_presentation(not self.preview_presentation)
 
@@ -2958,13 +3176,15 @@ class Workspace(Observable):
         if self.main_window is None or self.pdf_preview_window is None:
             self.preview_popped_out = False
             self.settings.set_value('window_state', 'preview_popped_out', False)
-            self.settings.set_value('window_state', 'preview_fullscreen', False)
+            self.settings.set_value('window_state', 'preview_maximized', False)
             return
 
-        # 关窗收回前先退出系统全屏：下次弹出应恢复普通查看器尺寸，且
+        # 关窗收回前先退出最大化与系统全屏：下次弹出应恢复普通查看器尺寸，且
         # reparent 回主窗口时不能留下仍处于 fullscreened 状态的隐藏顶层窗口。
         if self.pdf_preview_window.is_fullscreen():
             self.pdf_preview_window.unfullscreen()
+        if self.pdf_preview_window.is_maximized():
+            self.pdf_preview_window.unmaximize()
 
         # 从独立窗口取回 panel。
         panel = self.pdf_preview_window.take_panel()
@@ -2983,8 +3203,8 @@ class Workspace(Observable):
 
         self.preview_popped_out = False
         self.settings.set_value('window_state', 'preview_popped_out', False)
-        # 独立窗口全屏随 detach 结束失效：下次弹出从普通尺寸开始。
-        self.settings.set_value('window_state', 'preview_fullscreen', False)
+        # 独立窗口最大化随 detach 结束失效：下次弹出从普通尺寸开始。
+        self.settings.set_value('window_state', 'preview_maximized', False)
 
         # 隐藏独立窗口（保留对象以便下次弹出复用几何状态）。
         self.pdf_preview_window.set_visible(False)
@@ -3431,7 +3651,10 @@ class Workspace(Observable):
         # presenter 的手动展开路径（suppress_unbuilt=False 强制展开）。
         self.add_change_code('set_show_preview')
 
-    def set_show_symbols_or_document_structure(self, show_symbols, show_document_structure):
+    def set_show_symbols_or_document_structure(self, show_symbols, show_document_structure,
+                                               page='document_structure'):
+        # Document structure and files share ``show_document_structure``;
+        # ``page`` ('document_structure' or 'files') says which of them.
         # 演示中打开左栏 = 回到分栏视图。仅对“打开某页”生效：收起路径
         # （set_show_sidebar(False) 传入 False, False）不应误退出演示。
         if self.preview_presentation and (show_symbols or show_document_structure):
@@ -3442,7 +3665,8 @@ class Workspace(Observable):
         git_cleared = self.show_git and (show_symbols or show_document_structure)
         if (show_symbols != self.show_symbols
                 or show_document_structure != self.show_document_structure
-                or ai_cleared or git_cleared):
+                or ai_cleared or git_cleared
+                or (show_document_structure and page != self.sidebar_page)):
             self.show_symbols = show_symbols
             self.show_document_structure = show_document_structure
             if ai_cleared:
@@ -3455,7 +3679,7 @@ class Workspace(Observable):
             if show_symbols:
                 self.set_sidebar_page('symbols')
             elif show_document_structure:
-                self.set_sidebar_page('document_structure')
+                self.set_sidebar_page(page)
             self._persist_pane_state('show_symbols', show_symbols)
             self._persist_pane_state('show_document_structure', show_document_structure)
             self.add_change_code('set_show_symbols_or_document_structure')
@@ -3525,14 +3749,12 @@ class Workspace(Observable):
             self.set_show_ai_agent(True)
         elif page == 'git':
             self.set_show_git(True)
-        elif page == 'symbols':
-            self.set_show_symbols_or_document_structure(True, False)
-        elif page == 'document_structure':
-            self.set_show_symbols_or_document_structure(False, True)
+        elif page in ('document_structure', 'files'):
+            self.set_show_symbols_or_document_structure(False, True, page)
 
     def set_sidebar_page(self, page):
         '''记忆侧栏当前选中的面板，隐藏后再次显示时恢复。'''
-        if page not in ('symbols', 'document_structure', 'ai_agent', 'git'):
+        if page not in ('document_structure', 'files', 'ai_agent', 'git'):
             return
         if page != self.sidebar_page:
             self.sidebar_page = page
@@ -3551,17 +3773,15 @@ class Workspace(Observable):
                 # 之前未选中任何面板（隐藏过）：恢复上次记忆的面板。
                 # 用显式白名单而非 else 兜底：sidebar_page 已被上面校验为合法
                 # 值之一，这样将来新增面板时不会静默落到某一页。
-                if (self.sidebar_page == 'symbols'
-                        and document_capabilities.can_show_symbols(
-                            self.get_active_document())):
-                    self.set_show_symbols_or_document_structure(True, False)
-                elif (self.sidebar_page == 'ai_agent'
-                      and is_ai_agent_enabled(self.settings)):
+                if (self.sidebar_page == 'ai_agent'
+                        and is_ai_agent_enabled(self.settings)):
                     self.set_show_ai_agent(True)
                 elif (self.sidebar_page == 'git'
                       and self.settings.get_value('preferences', 'git_sidebar_panel')
                       and git_available()):
                     self.set_show_git(True)
+                elif self.sidebar_page == 'files':
+                    self.set_show_symbols_or_document_structure(False, True, 'files')
                 else:
                     self.set_show_symbols_or_document_structure(False, True)
             elif self.show_ai_agent:
@@ -3569,7 +3789,9 @@ class Workspace(Observable):
             elif self.show_git:
                 self.set_show_git(True)
             else:
-                self.set_show_symbols_or_document_structure(self.show_symbols, self.show_document_structure)
+                self.set_show_symbols_or_document_structure(
+                    self.show_symbols, self.show_document_structure,
+                    'files' if self.sidebar_page == 'files' else 'document_structure')
 
     def request_build_log_state(self, state, origin='user'):
         '''底部面板三态的唯一写入口。

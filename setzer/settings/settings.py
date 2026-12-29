@@ -59,7 +59,7 @@ _IMPORT_ENUM_VALUES = {
     'snippet_completion_mode': ('automatic', 'manual'),
     'latex_interpreter': ('xelatex', 'pdflatex', 'lualatex', 'tectonic', 'phitex'),
     'language': (system_language.SYSTEM, 'en', 'zh_CN', 'zh_TW', 'de', 'es',
-                 'fr', 'it', 'pt_BR'),
+                 'fr', 'it', 'nb', 'pt_BR'),
 }
 
 # 数值型偏好的允许区间，与偏好页 SpinRow 的 adjustment 保持一致。
@@ -313,12 +313,15 @@ class Settings(Observable):
         # 预览布局：是否弹出独立窗口、独立窗口是否系统全屏、是否全窗口预览演示。
         # 只记状态（v1 不记独立窗口几何）；三者互斥。
         self.defaults['window_state']['preview_popped_out'] = False
-        self.defaults['window_state']['preview_fullscreen'] = False
+        self.defaults['window_state']['preview_maximized'] = False
         self.defaults['window_state']['preview_presentation'] = False
         self.defaults['window_state']['show_build_log'] = False
         # 构建日志底部面板三态：hidden / peek / expanded。旧布尔
         # show_build_log 由 _migrate_build_log_state() 迁移。
         self.defaults['window_state']['build_log_state'] = 'hidden'
+        # Height of the expanded build log as a share of the column it is
+        # shown in, set by dragging its top edge. 0 = automatic.
+        self.defaults['window_state']['build_log_height_fraction'] = 0
         # todos 侧栏：是否显示所有文档的 todos。True=全部文档, False=仅当前文档。
         self.defaults['window_state']['todos_show_all_documents'] = False
         self.defaults['window_state']['preview_paned_position'] = -1
@@ -362,6 +365,8 @@ class Settings(Observable):
         # 有错/警告时用户能立即看到计数并展开，成功构建后自动消失。
         self.defaults['preferences']['autoshow_build_log'] = 'errors_warnings'
         self.defaults['preferences']['auto_build_autoshow_log'] = 'errors_warnings'
+        # Also close a log the user opened, when a build has nothing to report.
+        self.defaults['preferences']['close_build_log_when_clean'] = False
         self.defaults['preferences']['latex_interpreter'] = 'xelatex'
         # Typst：空字符串表示从 PATH 探测 `typst`；可填绝对路径。
         # typst_arguments 追加到 `typst compile` 前（shell 风格分词）；
@@ -467,6 +472,10 @@ class Settings(Observable):
         # 只跑一次，之后显式选回英文的用户不会被反复掰回「跟随系统」。
         self.defaults['preferences']['language_system_migration_done'] = True
         self.defaults['preferences']['recolor_pdf'] = False
+        # Blue and orange instead of green and red in the Diff view.
+        self.defaults['preferences']['diff_color_blind'] = False
+        # Show one PDF page at a time instead of one continuous scroll.
+        self.defaults['preferences']['pdf_single_page'] = False
         # PDF 预览单击元素（图片 / 公式 / 浮动体）显示块选框。默认开启保持
         # 既有行为；关闭后单击不再触发块吸附高亮（拖动选字仍照常）。块吸附
         # 仍同时受 AI 总开关约束（唯一消费方是 AI 批注）。
@@ -507,6 +516,9 @@ class Settings(Observable):
         self.defaults['preferences']['line_spacing'] = 0
         self.defaults['preferences']['enable_code_folding'] = True
         self.defaults['preferences']['enable_sticky_scroll'] = True
+        self.defaults['preferences']['show_overview_map'] = False
+        # Points. The width of the map follows from it.
+        self.defaults['preferences']['overview_map_font_size'] = 1.0
         # 编辑器软换行只是显示层行为（document_presenter 调 set_wrap_mode），
         # 不会改写文件内容，也不影响 verbatim 等环境的实际文本。默认关闭以保持
         # 「显示行 = 源文件行」一一对应：构建日志/警告行号、SyncTeX 跳转与
@@ -516,6 +528,7 @@ class Settings(Observable):
         self.defaults['preferences']['highlight_current_line'] = True
         self.defaults['preferences']['highlight_matching_brackets'] = True
         self.defaults['preferences']['highlight_matching_begin_end'] = True
+        self.defaults['preferences']['highlight_same_word'] = True
         # 拼写检查（pyenchant 后端，缺库时偏好页置灰、功能整体停用）。
         # 仅检查 LaTeX 文档；数学/命令/verbatim 等语法区域自动跳过。
         # spellchecking_language 是 enchant/hunspell 词典 tag，系统无该
@@ -740,6 +753,7 @@ class Settings(Observable):
         self.defaults['keyboard_shortcuts']['preview'] = '<Control><Shift>p'
         # 全窗口 PDF 预览（编辑器收起）。Ctrl+Shift+F 与现有默认键不冲突。
         self.defaults['keyboard_shortcuts']['preview_presentation'] = '<Control><Shift>f'
+        self.defaults['keyboard_shortcuts']['preview_roll_up'] = '<Shift>F11'
         # 预览里「跳转到页面」：此前只在预览视图里硬编码 Ctrl+G，而 Ctrl+G 同时是
         # find_next 的 application accel（app accel 先于控件控制器命中），所以那个
         # 键在默认键位下按不出来。现提升为可配置键，默认不占键位（与 diff_view 同

@@ -496,7 +496,7 @@ class AiAnnotationSync(object):
             return
 
         if not self._ai_enabled():
-            message = _('AI agent is disabled in NeoSetzer (Preferences → General → AI Settings).')
+            message = _('AI agent is disabled in NeoSetzer (Preferences → AI and Git).')
             self._send_result(cid, False, message)
             try:
                 toast.show(message, timeout=5)
@@ -572,7 +572,7 @@ class AiAnnotationSync(object):
         if not entries:
             return False, _('No pending AI annotations to send.')
         if not self._ai_enabled():
-            return False, _('AI agent is disabled in NeoSetzer (Preferences → General → AI Settings).')
+            return False, _('AI agent is disabled in NeoSetzer (Preferences → AI and Git).')
         try:
             sender = self.session.workspace.get_annotation_sender()
         except Exception as exc:

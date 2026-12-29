@@ -38,6 +38,7 @@ import setzer.document.document_presenter as document_presenter
 import setzer.document.document_viewgtk as document_view
 import setzer.document.search.search as search
 import setzer.document.gutter.gutter as gutter
+import setzer.document.overview_map.overview_map as overview_map
 import setzer.document.sticky_scroll.sticky_scroll as sticky_scroll
 import setzer.document.statusbar.statusbar as statusbar
 import setzer.document.parser.parser_latex as parser_latex
@@ -56,6 +57,7 @@ import setzer.document.snippet_session as snippet_session
 from setzer.snippets.placeholders import (
     parse_snippet_body_with_selected_text, parse_template_body)
 import setzer.document.begin_end_highlight.begin_end_highlight as begin_end_highlight
+import setzer.document.same_word_highlight.same_word_highlight as same_word_highlight
 import setzer.document.spellchecking.spellchecking as spellchecking
 import setzer.document.build_diagnostics.build_diagnostics as build_diagnostics
 import setzer.document.chktex.chktex as chktex_linter
@@ -289,6 +291,8 @@ class Document(Observable):
         if not self._editor_features_ready:
             self.sticky_scroll = sticky_scroll.StickyScroll(self)
             self.multicursor = multicursor.MultiCursor(self)
+            self.same_word_highlight = same_word_highlight.SameWordHighlight(self)
+            self.overview_map = overview_map.OverviewMap(self)
             self._editor_features_ready = True
 
         if self.is_latex_document() and not self._latex_features_ready:
@@ -427,6 +431,20 @@ class Document(Observable):
         if sticky is not None:
             try:
                 sticky.shutdown()
+            except Exception:
+                pass
+
+        overview = getattr(self, 'overview_map', None)
+        if overview is not None:
+            try:
+                overview.shutdown()
+            except Exception:
+                pass
+
+        same_word = getattr(self, 'same_word_highlight', None)
+        if same_word is not None:
+            try:
+                same_word.shutdown()
             except Exception:
                 pass
 

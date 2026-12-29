@@ -61,8 +61,8 @@ class HamburgerMenu(object):
         self.menu_model.append_section(None, section_theme)
 
         # 新建文档：原顶栏 Adw.SplitButton（左键新建 LaTeX + 箭头发散菜单）已移除，
-        # 各入口统一收进这里。欢迎页模式下顶栏会迁移到 welcome_overlay 且不显示
-        # open 按钮，而汉堡菜单始终可见，故新建入口在此也不会丢失。
+        # 各入口统一收进这里。打开入口同样只在这里（顶栏不放 open 按钮）；
+        # 欢迎页模式下汉堡菜单也始终可见，故这些入口不会丢失。
         # win.new-latex-document 的默认快捷键为 Ctrl+N（可在偏好设置改）。
         # 除主创建入口（LaTeX）外，其余低频变体收进 New Document 子菜单，
         # 避免主菜单纵向堆叠（欢迎页的 More Options 也是同一口径）。
@@ -75,6 +75,7 @@ class HamburgerMenu(object):
         # 在欢迎页模式下不显示，这里必须保留菜单可达性。
         section_new.append(_('Open Documents'), 'win.show-open-docs')
         section_new.append(_('New LaTeX Document'), 'win.new-latex-document')
+        section_new.append(_('New File in Project…'), 'win.new-project-file')
         self.new_document_section = Gio.Menu()
         self.new_document_section.append(_('New Typst Document'), 'win.new-typst-document')
         self.new_document_section.append(_('New BibTeX Document'), 'win.new-bibtex-document')
@@ -145,6 +146,7 @@ class HamburgerMenu(object):
             _('Save as Template…'), 'win.save-document-as-template')
         self.document_section.append(_('Print…'), 'win.print')
         self.document_section.append(_('Document Properties'), 'win.show-document-properties')
+        self.document_section.append(_('Statistics'), 'win.show-document-stats')
         self.document_section.append(_('Preamble Assistant'), 'win.show-preamble-assistant')
         self.document_section.append(_('Set Root Document…'), 'win.set-root-document')
         self.document_section.append(_('Unset Root Document'), 'win.unset-root-document')

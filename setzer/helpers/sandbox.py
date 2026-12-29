@@ -222,15 +222,22 @@ def host_fallback_argv(argv):
     return spawn_argv([host_path] + argv[1:])
 
 
-def host_command(name, args=()):
+def host_command(name, args=(), env=None):
     '''启动一个「宿主优先」的工具，返回 Popen 用的 argv。
 
     非 Flatpak 下与 `[name, *args]` 完全等价（裸命令名走 PATH），因此
     所有调用点在 deb / Windows / macOS 上的行为一个字都没变。
+
+    env holds variables the command depends on. flatpak-spawn --host does not
+    pass its own environment on, so they have to be named on its command line.
+    Callers still set them for Popen, which covers every other case.
     '''
     if not is_flatpak():
         return [name] + list(args)
-    return spawn_argv([which_on_host(name) or name] + list(args))
+    argv = spawn_argv([which_on_host(name) or name] + list(args))
+    if env and argv[1:2] == ['--host']:
+        argv[2:2] = ['--env={}={}'.format(*item) for item in env.items()]
+    return argv
 
 
 _TEXLIVE_ROOT = '/app/texlive'
@@ -326,3 +333,31 @@ def is_document_portal_path(path, runtime_dir=None):
         except ValueError:
             continue
     return False
+
+
+def document_portal_host_path(path):
+    '''Real host path of a file or folder in the document portal, or None.'''
+    if not is_document_portal_path(path) or not hasattr(os, 'getxattr'):
+        return None
+    try:
+        value = os.getxattr(path, 'user.document-portal.host-path')
+    except OSError:
+        return None
+    return os.fsdecode(value).rstrip('\0') or None
+
+
+def spawn_in_directory(argv, cwd):
+    '''Return (argv, cwd) so that a host command starts in the right folder.
+
+    flatpak-spawn passes its own working directory on, but the portal mount
+    (/run/flatpak/doc) does not exist on the host. The host's view of it under
+    /run/user is no substitute: git loses its working directory there. So start
+    the command in the real folder. Any other command is returned unchanged.
+    '''
+    argv = list(argv)
+    if len(argv) < 2 or argv[1] != '--host' or cwd is None:
+        return argv, cwd
+    host_path = document_portal_host_path(cwd)
+    if host_path is None:
+        return argv, cwd
+    return argv[:2] + ['--directory=' + host_path] + argv[2:], '/'

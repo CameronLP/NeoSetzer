@@ -16,7 +16,7 @@
 
 """AI Agent 功能开关的单一查询点。
 
-`preferences.ai_fix_enabled`（Preferences → AI Settings → Enable AI agent）
+`preferences.ai_fix_enabled`（Preferences → AI and Git → Enable AI agent）
 是 AI 相关全部入口的总开关：关闭时这些入口不应只是「点了弹提示」，而应
 直接从界面上消失（标题栏按钮、侧栏 AI 面板、Build Log 的 AI 修复按钮、
 源码 / PDF 右键菜单里的批注项等）。

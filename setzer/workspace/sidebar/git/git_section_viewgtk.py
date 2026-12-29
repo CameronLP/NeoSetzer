@@ -40,6 +40,7 @@ from setzer.helpers.ellipsize import ellipsize_row, ellipsize_row_subtitle
 from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.keyboard_shortcuts.shortcut_accels import FIXED_SHORTCUTS
 from setzer.vcs.git_repository import display_git_text
+from setzer.widgets.search_entry.search_entry import SearchEntry
 from setzer.widgets.search_highlight import escape_markup
 
 
@@ -148,29 +149,28 @@ class GitSectionView(Gtk.Box):
 
         self.label_branch = Gtk.Label()
         self.label_branch.set_xalign(0)
-        # 分支名可能很长（feature/xxx-yyy），保留头尾。
-        self.label_branch.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
-        self.branch_box.append(self.label_branch)
+        # A long name (feature/xxx-yyy) continues on the next line, the state
+        # stands below it, so that the name gets all of the width.
+        self.label_branch.set_wrap(True)
+        self.label_branch.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        self.branch_labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.branch_labels.set_hexpand(True)
+        self.branch_labels.set_valign(Gtk.Align.CENTER)
+        self.branch_labels.append(self.label_branch)
+        self.branch_box.append(self.branch_labels)
 
         self.label_ahead_behind = Gtk.Label()
         self.label_ahead_behind.set_xalign(0)
-        # 2px：与左侧分支名之间的发丝间隙（caption 对 caption，6px 档视觉
-        # 过宽，§2.2 光学例外）。
-        self.label_ahead_behind.set_margin_start(UIZoomManager.scale_px(2))
         self.label_ahead_behind.add_css_class('dimmed')
         self.label_ahead_behind.add_css_class('caption')
-        self.branch_box.append(self.label_ahead_behind)
-
-        # 中间弹性空隙把右侧图标按钮推到行尾。
-        self.branch_spacer = Gtk.Box()
-        self.branch_spacer.set_hexpand(True)
-        self.branch_box.append(self.branch_spacer)
+        self.branch_labels.append(self.label_ahead_behind)
 
         # 手动刷新：重拉分支/历史/改动状态。放在 pull/push 左侧，与同组
         # 仓库动作相邻；只读操作，不经过信任门。
         self.button_refresh = Gtk.Button()
         self.button_refresh.add_css_class('flat')
         self.button_refresh.set_icon_name('view-refresh-symbolic')
+        self.button_refresh.set_valign(Gtk.Align.CENTER)
         refresh_tooltip = _('Refresh Git Status')
         self.button_refresh.set_tooltip_text(refresh_tooltip)
         a11y.label_widget(self.button_refresh, refresh_tooltip)
@@ -181,6 +181,7 @@ class GitSectionView(Gtk.Box):
         # 图标：应用自带 base-down/up-arrow-symbolic（用户提供），构建时随
         # gresource 打包；文件尚未入库时按钮显示空白图标，不报错。
         self.button_pull.set_icon_name('base-down-arrow-symbolic')
+        self.button_pull.set_valign(Gtk.Align.CENTER)
         self.button_pull.set_tooltip_text(_('Update this branch from the remote (fast-forward only)'))
         self.button_pull.update_property(
             [Gtk.AccessibleProperty.LABEL],
@@ -190,6 +191,7 @@ class GitSectionView(Gtk.Box):
         self.button_push = Gtk.Button()
         self.button_push.add_css_class('flat')
         self.button_push.set_icon_name('base-up-arrow-symbolic')
+        self.button_push.set_valign(Gtk.Align.CENTER)
         self.button_push.set_tooltip_text(_('Push Commits to the Remote'))
         self.button_push.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Push Commits to the Remote')])
@@ -376,6 +378,12 @@ class GitSectionView(Gtk.Box):
         self.commits_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=UIZoomManager.scale_px(6))
         self.commits_box.add_css_class('git-section-box')
 
+        # GitPageView shows it below the toolbar, like the search of other pages.
+        self.history_search = SearchEntry()
+        self.history_search.set_hexpand(True)
+        self.history_search.set_tooltip_text(
+            _('Search by message, author, file name or commit ID'))
+
         self.history_list = Gtk.ListBox()
         self.history_list.set_selection_mode(Gtk.SelectionMode.NONE)
         self.history_list.add_css_class('boxed-list')
@@ -404,6 +412,13 @@ class GitSectionView(Gtk.Box):
         self.history_empty.set_valign(Gtk.Align.CENTER)
         self.history_empty.set_visible(False)
         self.commits_box.append(self.history_empty)
+
+        self.history_no_results = self._make_status_page(
+            'edit-find-symbolic', _('No Results'))
+        self.history_no_results.set_vexpand(True)
+        self.history_no_results.set_valign(Gtk.Align.CENTER)
+        self.history_no_results.set_visible(False)
+        self.commits_box.append(self.history_no_results)
 
     def _build_init_box(self):
         self.init_status = self._make_status_page(
@@ -460,6 +475,10 @@ class GitSectionView(Gtk.Box):
             self.repo_view_stack.set_visible_child_name(name)
 
     # —— Changes 档填充 ——————————————————————————————
+
+    def set_commit_area_visible(self, visible):
+        self.message_overlay.set_visible(visible)
+        self.commit_row.set_visible(visible)
 
     def set_message_placeholder_visible(self, visible):
         self._message_empty = bool(visible)
@@ -708,14 +727,15 @@ class GitSectionView(Gtk.Box):
 
     # —— Commits 档填充 ——————————————————————————————
 
-    def populate_history(self, commits):
+    def populate_history(self, commits, searching=False):
         '''按仓库历史重建列表行。commits 为空（新仓库）时换成空状态占位。'''
         commits = commits or []
         self.history_list.remove_all()
         has_commits = len(commits) > 0
         self.history_list.set_visible(has_commits)
         self.history_scroller.set_visible(has_commits)
-        self.history_empty.set_visible(not has_commits)
+        self.history_empty.set_visible(not has_commits and not searching)
+        self.history_no_results.set_visible(not has_commits and searching)
         if not has_commits:
             return
         for commit in commits:

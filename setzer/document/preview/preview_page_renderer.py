@@ -46,6 +46,26 @@ def page_render_size(page_width, page_height, hidpi_factor, divisor=1):
     return None if fit is None else fit[:3]
 
 
+_TEXTURE_COPY_CHUNK = 1 << 20
+
+
+def surface_to_texture(surface):
+    '''ARGB32 ImageSurface → GdkTexture，供 GPU 预览路径在渲染线程调用。
+
+    4K 屏上一页约 50MB，拷贝要几十毫秒：放主线程会卡住整个窗口；在渲染
+    线程里一次 bytes(...) 也不行，它全程持有 GIL。改为按 1MB 分块拷贝
+    （块间可让出 GIL），再用 join 合并——大块 join 期间 CPython 释放 GIL。'''
+    surface.flush()
+    data = memoryview(surface.get_data()).cast('B')
+    pixels = b''.join([
+        bytes(data[start:start + _TEXTURE_COPY_CHUNK])
+        for start in range(0, len(data), _TEXTURE_COPY_CHUNK)])
+    return Gdk.MemoryTexture.new(
+        surface.get_width(), surface.get_height(),
+        Gdk.MemoryFormat.B8G8R8A8_PREMULTIPLIED,
+        GLib.Bytes.new(pixels), surface.get_stride())
+
+
 def bounded_page_width(page_width, page_height, hidpi_factor):
     '''整页纹理在当前缩放下应达到的像素宽，已按单张栅格预算封顶。'''
     size = page_render_size(page_width, page_height, hidpi_factor)
@@ -93,6 +113,12 @@ def page_texture_still_valid(page_data, page_number, pdf_version, page_width,
     current_hash = page_hashes[page_number]
     return current_hash is not None and page_data[5] == current_hash
 
+# Colors that are darker than this are hard to see on a dark page (0..255).
+MIN_COLOR_LUMA = np.uint8(96)
+# The brightest a color may become there, by its luma on the white page. Pale
+# colors are often behind text, which becomes white.
+MAX_COLOR_LUMA = np.interp(np.arange(256), (160, 226), (255, 96)).astype(np.uint8)
+
 
 class PreviewPageRenderer(Observable):
 
@@ -100,6 +126,8 @@ class PreviewPageRenderer(Observable):
         Observable.__init__(self)
         self.preview = preview
         self.maximum_rendered_pixels = 20000000
+        # GPU 预览路径启用时由 presenter 置 True：渲染线程顺带备好纹理。
+        self.build_textures = False
 
         self.visible_pages_lock = threading.Lock()
         self.visible_pages = list()
@@ -462,7 +490,15 @@ class PreviewPageRenderer(Observable):
                         # 的 B/G/R 加权和，最终视觉结果与旧 PIL 路径一致。
                         surface = self._apply_theme_recolor(surface, colors)
 
-                    self._queue_rendered_page({'page_number': todo['page_number'], 'render_count': todo['render_count'], 'item': [surface, todo['page_width'], todo['page_height'], todo['pdf_version'], colors, todo.get('content_hash')]})
+                    item = [surface, todo['page_width'], todo['page_height'], todo['pdf_version'], colors, todo.get('content_hash')]
+                    if getattr(self, 'build_textures', False):
+                        try:
+                            item.append(surface_to_texture(surface))
+                        except Exception:
+                            # 纹理只是加速：失败时由 presenter 现场生成，
+                            # 不能连带丢掉已经渲染好的页面。
+                            pass
+                    self._queue_rendered_page({'page_number': todo['page_number'], 'render_count': todo['render_count'], 'item': item})
                 except Exception:
                     # 释放失败的精修请求，后续布局/滚动通知可重试；draft
                     # 失败不释放，因为同一请求的全分辨率任务仍在队列里。
@@ -506,17 +542,14 @@ class PreviewPageRenderer(Observable):
         '''对 ARGB32 surface 做「深色化」处理并返回结果 surface。
 
         1) 按 BGRA 字节序把亮度映射进 alpha（白底变透明）；
-        2) Gdk 色 colors[0] 以 Operator.IN 着色（保留目标 alpha）。
-        整页渲染与放大镜局部渲染共用；colors[1] 与旧实现一致地不参与着色。
+        2) Gdk 色 colors[0] 以 Operator.IN 着色（保留目标 alpha）；
+        3) 彩色像素由 _recolor_keep_hue 改写为不透明色，图表不再变灰。
+           灰阶像素不受影响，文字渲染与原来一致。
+        整页渲染与放大镜局部渲染共用。
 
-        性能（放大镜瓦片 1920² ≈ 14.7MB 时旧实现要几百毫秒，直接决定
-        「软帧 → 清晰帧」的延迟）：
-        - 旧实现走 float64 权重（0.3/0.6/0.1），一次运算产生 3 个
-          float64 临时数组（峰值 ~90MB），外加 frombuffer+copy、astype、
-          tobytes、bytearray 四次整幅拷贝；
-        - 现改为 10 位定点整数（307/614/102 ≈ 0.3/0.6/0.1）+ 分块原地
-          写 alpha，峰值临时内存 ~250KB，全程零整幅拷贝。
-        定点权重与 float 版最多相差 1 个 alpha 灰阶，视觉不可辨。'''
+        性能（直接决定放大镜「软帧 → 清晰帧」的延迟）：整数运算，逐块
+        （32 行）完成全部三步，不跨块累积任何数据。1920² 瓦片实测：
+        灰阶 16 ms，30% 彩色 37 ms，全彩噪声 87 ms，峰值临时内存约 3 MB。'''
         width = surface.get_width()
         height = surface.get_height()
         img_data = np.frombuffer(surface.get_data(),
@@ -531,23 +564,104 @@ class PreviewPageRenderer(Observable):
                 data, cairo.FORMAT_ARGB32, width, height)
             img_data = np.frombuffer(data, dtype=np.uint8).reshape(
                 height, width, 4)
-        # 分块（32 行）控制 uint32 中间量峰值；块内原地写 alpha 通道，
-        # RGB 留给下面的 Operator.IN 着色覆盖。
+        foreground = colors[0]
+        color_range = self._get_color_range(colors)
         for y_start in range(0, height, 32):
             block = img_data[y_start:y_start + 32]
-            luma = (block[..., 0].astype(np.uint32) * 307
-                    + block[..., 1].astype(np.uint32) * 614
-                    + block[..., 2].astype(np.uint32) * 102 + 512) >> 10
-            block[..., 3] = 255 - luma
+            pixels = block.reshape(-1, 4).view(np.uint32).reshape(-1)
+            # Gray is where blue = green = red.
+            difference = pixels >> 8
+            difference ^= pixels
+            difference &= 0xffff
+            colored = np.flatnonzero(difference)
+            # Before the alpha channel changes and cairo overwrites the color.
+            recolored = self._recolor_keep_hue(pixels[colored], *color_range)
+
+            luma = (pixels & 255) * 102
+            luma += ((pixels >> 8) & 255) * 614
+            luma += ((pixels >> 16) & 255) * 307
+            luma += 512
+            luma >>= 10
+            block[..., 3] = 255 - luma.reshape(block.shape[:2])
+
+            strip = cairo.ImageSurface.create_for_data(
+                block, cairo.FORMAT_ARGB32, width, len(block))
+            temp_ctx = cairo.Context(strip)
+            Gdk.cairo_set_source_rgba(temp_ctx, foreground)
+            temp_ctx.set_operator(cairo.Operator.IN)
+            temp_ctx.paint()
+            strip.finish()
+            pixels[colored] = recolored
         # 像素是绕过 cairo 直接改的：必须 mark_dirty 让后续 Context 看到新数据。
         surface.mark_dirty()
-
-        temp_ctx = cairo.Context(surface)
-        Gdk.cairo_set_source_rgba(temp_ctx, colors[0])
-        temp_ctx.set_operator(cairo.Operator.IN)
-        temp_ctx.rectangle(0, 0, width, height)
-        temp_ctx.fill()
         return surface
+
+    @staticmethod
+    def _get_color_range(colors):
+        '''What black and white become: ``(ranges, flip)``.
+
+        ``ranges`` has the darkest and the brightest value for blue, green
+        and red. ``flip`` is True when text is brighter than the paper.'''
+        fg, bg = colors
+        ranges = list()
+        for text, paper in ((fg.blue, bg.blue), (fg.green, bg.green),
+                            (fg.red, bg.red)):
+            text = paper + (text - paper) * fg.alpha
+            ranges.append((round(paper * 255), round(text * 255)))
+        flip = sum(text for paper, text in ranges) > sum(paper for paper, text in ranges)
+        if not flip:
+            ranges = [(text, paper) for paper, text in ranges]
+        return ranges, flip
+
+    @staticmethod
+    def _recolor_keep_hue(pixels, ranges, flip):
+        '''Fit colored pixels (uint32, ARGB) to the theme, as opaque pixels.
+
+        On a dark theme the HSL lightness is flipped. That adds
+        255 - max - min to every channel, which keeps hue and saturation and
+        never leaves 0..255, so nothing is clipped. Gray would become what
+        text and paper become, so smooth edges have no seam.
+
+        Pure colors have the same lightness when flipped. Blue would be too
+        dark on a dark page, and a yellow highlight too bright behind white
+        text. They are mixed with white or black, which keeps the hue too.'''
+        channels = [(pixels >> shift).astype(np.uint8) for shift in (0, 8, 16)]
+        if flip:
+            blue, green, red = channels
+            # uint8 may wrap around here, the sums below wrap back.
+            offset = ~np.maximum(np.maximum(blue, green), red)
+            offset -= np.minimum(np.minimum(blue, green), red)
+            luma = blue.astype(np.uint16) * 25
+            luma += green.astype(np.uint16) * 154
+            luma += red.astype(np.uint16) * 77
+            luma = (luma >> 8).astype(np.uint8)
+            channels = [channel + offset for channel in channels]
+            # No brighter than gray of the same luma: paper has to stay dark.
+            wanted = np.minimum(~luma, MIN_COLOR_LUMA)
+            limit = MAX_COLOR_LUMA[luma]
+            luma += offset
+            dark = np.flatnonzero(luma < wanted)
+            bright = np.flatnonzero(luma > limit)
+            white = (wanted[dark] - luma[dark]).astype(np.uint16) << 8
+            white //= 255 - luma[dark]
+            keep = (limit[bright].astype(np.uint16) << 8) // luma[bright]
+            for channel in channels:
+                rest = 255 - channel[dark]
+                channel[dark] += ((rest * white) >> 8).astype(np.uint8)
+                channel[bright] = (channel[bright] * keep) >> 8
+
+        result = np.full(len(pixels), 0xff000000, np.uint32)
+        for channel, (darkest, brightest), shift in zip(channels, ranges, (0, 8, 16)):
+            if brightest < darkest:
+                channel, darkest, brightest = 255 - channel, brightest, darkest
+            # value * (brightest - darkest) / 255, rounded, within 16 bits.
+            value = channel.astype(np.uint16) * (brightest - darkest)
+            value += 128
+            value += value >> 8
+            value >>= 8
+            value += darkest
+            result |= value.astype(np.uint32) << shift
+        return result
 
     # ---- 放大镜页级瓦片缓存 ----
 

@@ -1341,6 +1341,113 @@ class ImeGateTest(unittest.TestCase):
         self.assertEqual(buffer_text(buffer), 'x()')
 
 
+class KeyListAfterPlainCommandTest(unittest.TestCase):
+    '''Accepting the plain \\cite or \\ref goes straight on to the keys.'''
+
+    KEYS = {'gordon1983', 'gordon1994', 'morel1977', 'bi2024', 'boyle2023', 'zibordi2009'}
+
+    def setUp(self):
+        saved = (LaTeXDB.files, LaTeXDB.static_proposals,
+                 LaTeXDB._ref_regex, LaTeXDB._cite_regex)
+        self.addCleanup(self._restore, saved)
+        LaTeXDB._compile_dynamic_regexes()
+        LaTeXDB.files = {'a.tex': {'bibitems': self.KEYS, 'labels': {'fig:map'}}}
+        proposals = {}
+        for name in ('\\cite', '\\ref', '\\section'):
+            item = {'command': name + '{•}', 'lowpriority': False}
+            for end in range(2, len(item['command']) + 1):
+                proposals.setdefault(item['command'][:end], []).append(item)
+        LaTeXDB.static_proposals = proposals
+
+    @staticmethod
+    def _restore(saved):
+        (LaTeXDB.files, LaTeXDB.static_proposals,
+         LaTeXDB._ref_regex, LaTeXDB._cite_regex) = saved
+
+    def start(self, typed, after=''):
+        buffer = math_buffer(typed + after)
+        buffer.place_cursor(buffer.get_iter_at_offset(len(typed)))
+        ac = Autocomplete.__new__(Autocomplete)
+        ac.source_buffer = buffer
+        ac.document = _FakeDocument(buffer)
+        ac.is_enabled = True
+        ac.snippet_completion_mode = 'manual'
+        ac.snippet_store = SimpleNamespace(revision=0, proposals_for=lambda word: [])
+        ac._update_suggestions_idle_id = None
+        ac.widget = SimpleNamespace(queue_draw=lambda: None)
+        ac.deactivate()
+        buffer.connect('notify::cursor-position', ac.on_cursor_position_change)
+        ac.activate_if_possible()
+        return ac, buffer
+
+    def type(self, ac, buffer, text):
+        buffer.insert_at_cursor(text)
+        ac.update_suggestions()
+
+    def test_enter_on_plain_cite_lists_the_keys(self):
+        ac, buffer = self.start('see \\cite')
+        self.assertEqual(ac.items[0]['command'], '\\cite{•}')
+        ac.submit()
+        self.assertEqual(buffer_text(buffer), 'see \\cite{}')
+        self.assertTrue(ac.is_active)
+        listed = {item['command'][6:-1] for item in ac.items[:5]}
+        self.assertTrue(listed <= self.KEYS)
+
+    def test_accepting_a_key_keeps_one_closing_brace(self):
+        ac, buffer = self.start('\\footnote{see \\cite', '} end')
+        ac.submit()
+        self.type(ac, buffer, 'more')
+        self.assertEqual(ac.items[0]['command'], '\\cite{morel1977}')
+        ac.submit()
+        self.assertEqual(buffer_text(buffer), '\\footnote{see \\cite{morel1977}} end')
+        self.assertFalse(ac.is_active)
+        cursor = buffer.get_property('cursor-position')
+        self.assertEqual(buffer_text(buffer)[cursor:], '} end')
+
+    def test_tab_works_like_enter(self):
+        ac, buffer = self.start('\\cite')
+        ac.tab()
+        self.assertEqual(buffer_text(buffer), '\\cite{}')
+        self.assertTrue(ac.is_active)
+        self.type(ac, buffer, 'gordon')
+        ac.tab()
+        self.assertEqual(buffer_text(buffer).count('}'), 1)
+        ac.submit()
+        self.assertRegex(buffer_text(buffer), r'\A\\cite\{gordon19(83|94)\}\Z')
+
+    def test_second_key_after_a_comma(self):
+        ac, buffer = self.start('\\cite')
+        ac.submit()
+        self.type(ac, buffer, 'bi2024,mor')
+        ac.submit()
+        self.assertEqual(buffer_text(buffer), '\\cite{bi2024,morel1977}')
+
+    def test_ref_lists_labels(self):
+        ac, buffer = self.start('\\ref')
+        ac.submit()
+        ac.submit()
+        self.assertEqual(buffer_text(buffer), '\\ref{fig:map}')
+
+    def test_list_stays_closed_without_keys(self):
+        LaTeXDB.files = {}
+        ac, buffer = self.start('\\cite')
+        ac.submit()
+        self.assertEqual(buffer_text(buffer), '\\cite{}')
+        self.assertFalse(ac.is_active)
+
+    def test_other_commands_still_close_the_list(self):
+        ac, buffer = self.start('\\section')
+        ac.submit()
+        self.assertEqual(buffer_text(buffer), '\\section{}')
+        self.assertFalse(ac.is_active)
+
+    def test_typed_brace_never_eats_the_next_one(self):
+        ac, buffer = self.start('\\footnote{\\cite', '}')
+        self.type(ac, buffer, '{morel')
+        ac.submit()
+        self.assertEqual(buffer_text(buffer), '\\footnote{\\cite{morel1977}}')
+
+
 class PopupJumpOutTest(unittest.TestCase):
     r'''补全弹窗激活时，按闭合括号仍要能跳出自动补出的括号对。
 

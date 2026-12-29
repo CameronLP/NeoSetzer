@@ -57,6 +57,7 @@ class HeaderBar(object):
         self.widget.add_css_class('setzer-headerbar')
 
         # build button wrapper (contains Build / stop / clean / timer)
+        # Only used while the editor toolbar, its normal place, is hidden.
         # 编译按钮放在右侧组最左位（pack_end 调用在最后，见下方 agent 按钮之后）。
         self.build_wrapper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.build_wrapper.add_css_class('header-build-group')
@@ -72,19 +73,8 @@ class HeaderBar(object):
 
         self.widget.pack_start(self.sidebar_toggle)
 
-        # open document: 点击打开文件选择对话框（Ctrl+O）。
-        # 最近文档已融合进标题栏大标题的 DocumentSwitcher 对话框中。
-        self.open_document_button = Gtk.Button()
-        self.open_document_button.set_child(Gtk.Image(icon_name='document-open-symbolic'))
-        shortcut_tooltips.set_tooltip(self.open_document_button, _('Open a Document'), 'open_document')
-        self.open_document_button.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_('Open a Document')])
-        self.open_document_button.set_action_name('win.open-document-dialog')
-
-        # 新建文档不再占用顶栏：LaTeX / BibTeX / 模板三种入口统一收进
-        # 汉堡菜单（见 HamburgerMenu.build_static_items 的 New Document 段）。
-        # 顶栏只保留 open 按钮，减少按钮数量、避免窄窗溢出。
-        self.widget.pack_start(self.open_document_button)
+        # 打开与新建文档都不占用顶栏：统一收进汉堡菜单（见
+        # HamburgerMenu.build_static_items），打开另有 Ctrl+O 与文档切换器。
 
         # AI 按钮：两态，由 presenter 按批注条数切换图标与提示——无批注时裸启动
         # AI Fix 配置的 Agent CLI（不预填 prompt，用户自行输入，工作目录 = 活动
@@ -179,7 +169,7 @@ class HeaderBar(object):
         # pack 进去的按钮，统一打标后由 CSS 清除重复的上下 padding。动态
         # 创建的 build/clean 按钮由 .header-build-group 后代选择器覆盖。
         for toolbar_button in (
-                self.sidebar_toggle, self.open_document_button,
+                self.sidebar_toggle,
                 self.agent_terminal_button, self.preview_toggle,
                 self.build_log_toggle, self.center_button):
             toolbar_button.add_css_class('headerbar-toolbar-button')

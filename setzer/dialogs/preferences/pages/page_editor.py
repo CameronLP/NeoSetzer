@@ -133,6 +133,9 @@ class PageEditor(object):
         self.view.option_show_line_numbers.set_active(self.settings.get_value('preferences', 'show_line_numbers'))
         self.view.option_show_line_numbers.connect('notify::active', self.on_switch_toggled, 'show_line_numbers')
 
+        self.view.option_show_overview_map.set_active(self.settings.get_value('preferences', 'show_overview_map'))
+        self.view.option_show_overview_map.connect('notify::active', self.on_switch_toggled, 'show_overview_map')
+
         self.view.option_show_right_margin.set_active(self.settings.get_value('preferences', 'show_right_margin'))
         self.view.option_show_right_margin.connect('notify::active', self.on_switch_toggled, 'show_right_margin')
 
@@ -171,6 +174,9 @@ class PageEditor(object):
 
         self.view.option_highlight_matching_begin_end.set_active(self.settings.get_value('preferences', 'highlight_matching_begin_end'))
         self.view.option_highlight_matching_begin_end.connect('notify::active', self.on_switch_toggled, 'highlight_matching_begin_end')
+
+        self.view.option_highlight_same_word.set_active(self.settings.get_value('preferences', 'highlight_same_word'))
+        self.view.option_highlight_same_word.connect('notify::active', self.on_switch_toggled, 'highlight_same_word')
 
         self.view.option_show_line_endings.set_active(self.settings.get_value('preferences', 'show_line_endings'))
         self.view.option_show_line_endings.connect('notify::active', self.on_switch_toggled, 'show_line_endings')
@@ -761,8 +767,8 @@ class PageEditor(object):
         # 与其余三页一致：重置前确认（这是批量不可逆操作，不能点了就抹）。
         dialog = Adw.AlertDialog(
             heading=_('Reset Editor Settings?'),
-            body=_('This restores the settings on this page. Keyboard shortcuts, '
-                   'build settings, trusted repositories and AI data are not affected.'))
+            body=_('This restores the settings on this page. The other pages '
+                   'are not affected.'))
         dialog.add_response('cancel', _('Cancel'))
         dialog.add_response('reset', _('Reset'))
         dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE)
@@ -784,10 +790,9 @@ class PageEditor(object):
         self.view.tab_width_spinbutton.set_property('value', defaults['tab_width'])
         self.view.max_undo_levels_row.set_property('value', defaults['max_undo_levels'])
         self.view.option_show_line_numbers.set_active(defaults['show_line_numbers'])
+        self.view.option_show_overview_map.set_active(defaults['show_overview_map'])
         self.view.option_show_right_margin.set_active(defaults['show_right_margin'])
         self.view.right_margin_position_row.set_value(defaults['right_margin_position'])
-        self.view.option_show_shortcuts_bar.set_active(defaults['show_shortcuts_bar'])
-        self.view.option_show_tab_bar.set_active(defaults['show_tab_bar'])
         self.view.option_line_wrapping.set_active(defaults['enable_line_wrapping'])
         self.view.option_code_folding.set_active(defaults['enable_code_folding'])
         self.view.option_math_hover_preview.set_active(defaults['math_hover_preview'])
@@ -795,6 +800,7 @@ class PageEditor(object):
         self.view.option_highlight_current_line.set_active(defaults['highlight_current_line'])
         self.view.option_highlight_matching_brackets.set_active(defaults['highlight_matching_brackets'])
         self.view.option_highlight_matching_begin_end.set_active(defaults['highlight_matching_begin_end'])
+        self.view.option_highlight_same_word.set_active(defaults['highlight_same_word'])
         self.view.option_show_line_endings.set_active(defaults['show_line_endings'])
         self.view.option_show_whitespace.set_active(defaults['show_whitespace'])
         self._apply_preview_space_drawer()
@@ -806,30 +812,12 @@ class PageEditor(object):
         # chktex：缺依赖时回调断开、开关已为 False，单靠 set_active 不一定
         # 会写回设置，因此由辅助方法比较底层值并显式持久化默认值。
         self._reset_chktex_preference(defaults['chktex_enabled'])
-        self.view.option_tikz_live_preview.set_active(defaults['tikz_live_preview'])
-        self.view.tikz_preview_delay_row.set_value(defaults['tikz_preview_delay'])
-        self._sync_tikz_preview_delay_sensitivity()
-        self.view.option_auto_save_enabled.set_active(defaults['auto_save_enabled'])
-        self.view.auto_save_delay_row.set_property('value', defaults['auto_save_delay'])
-        self._sync_auto_save_delay_sensitivity()
-        self.view.option_auto_reload_on_external_change.set_active(
-            defaults['auto_reload_on_external_change'])
-        # Git 集成：先复位总开关，再复位两个子开关，最后同步子开关的
-        # 可用状态（总开关的 notify 回调也会同步一次，这里兜底）。
-        self.view.option_git_integration.set_active(defaults['git_integration'])
-        self.view.option_git_gutter_diff.set_active(defaults['git_gutter_diff'])
-        self.view.option_git_sidebar_panel.set_active(defaults['git_sidebar_panel'])
-        self._sync_git_sub_sensitivity()
         try:
             strategy_index = self.view.search_scope_values.index(
                 defaults['auto_find_in_selection'])
         except ValueError:
             strategy_index = 0
         self.view.option_auto_find_in_selection.set_selected(strategy_index)
-        self.view.option_default_encoding.set_selected(
-            self.view.encoding_values.index(defaults['default_encoding']))
-        self.view.option_default_line_ending.set_selected(
-            self.view.line_ending_values.index(defaults['default_line_ending']))
         # 字体（从 Appearance 页移入，随此处一并重置）。
         self.view.option_use_system_font.set_active(defaults['use_system_font'])
         self.view.font_chooser_button.set_font_desc(
@@ -860,6 +848,37 @@ class PageEditor(object):
         for setting_name, switch in self.view.multicursor_switches.items():
             switch.set_active(defaults[setting_name])
         self._sync_multicursor_sub_sensitivity()
+
+    # The rows of these are on other pages, whose reset buttons call them.
+
+    def reset_general_settings(self):
+        defaults = self.settings.defaults['preferences']
+        self.view.option_show_shortcuts_bar.set_active(defaults['show_shortcuts_bar'])
+        self.view.option_show_tab_bar.set_active(defaults['show_tab_bar'])
+        self.view.option_auto_save_enabled.set_active(defaults['auto_save_enabled'])
+        self.view.auto_save_delay_row.set_property('value', defaults['auto_save_delay'])
+        self._sync_auto_save_delay_sensitivity()
+        self.view.option_auto_reload_on_external_change.set_active(
+            defaults['auto_reload_on_external_change'])
+        self.view.option_default_encoding.set_selected(
+            self.view.encoding_values.index(defaults['default_encoding']))
+        self.view.option_default_line_ending.set_selected(
+            self.view.line_ending_values.index(defaults['default_line_ending']))
+
+    def reset_preview_settings(self):
+        defaults = self.settings.defaults['preferences']
+        self.view.option_tikz_live_preview.set_active(defaults['tikz_live_preview'])
+        self.view.tikz_preview_delay_row.set_value(defaults['tikz_preview_delay'])
+        self._sync_tikz_preview_delay_sensitivity()
+
+    def reset_git_settings(self):
+        defaults = self.settings.defaults['preferences']
+        # Git 集成：先复位总开关，再复位两个子开关，最后同步子开关的
+        # 可用状态（总开关的 notify 回调也会同步一次，这里兜底）。
+        self.view.option_git_integration.set_active(defaults['git_integration'])
+        self.view.option_git_gutter_diff.set_active(defaults['git_gutter_diff'])
+        self.view.option_git_sidebar_panel.set_active(defaults['git_sidebar_panel'])
+        self._sync_git_sub_sensitivity()
 
 
 def _create_scaled_scheme_preview(scheme):
@@ -895,13 +914,7 @@ class PageEditorView(Adw.PreferencesPage):
         scale_adw_clamps(self)
         self.set_title(_('Editor'))
         self.set_icon_name('accessories-text-editor-symbolic')
-
-        # Appearance 分组（复刻 gnome-text-editor）：顶部 Markdown 预览 +
-        # 下方 Gtk.FlowBox 的编辑器配色方案平铺网格。置于 Editor 页最前，
-        # 与参考项目一致——配色选择属于编辑器外观设置。
-        group_appearance = Adw.PreferencesGroup()
-        group_appearance.set_title(_('Appearance'))
-        self.add(group_appearance)
+        self._create_groups()
 
         # Markdown 预览：只读、等宽、显示行号、card 类（参考项目 preview+card），
         # 并显式设置与参考一致的边距（上下 8、左右 12，底部额外 24 与网格分隔）。
@@ -919,7 +932,7 @@ class PageEditorView(Adw.PreferencesPage):
         self.preview_source_view.add_css_class('scheme-preview')
         self.preview_source_view.add_css_class('preview')
         self.preview_source_view.set_size_request(-1, UIZoomManager.scale_px(140))
-        group_appearance.add(self.preview_source_view)
+        self.group_appearance.add(self.preview_source_view)
 
         # 方案平铺网格：每行最多 4 个，不可框选（点击直接应用）。
         self.scheme_flowbox = Gtk.FlowBox()
@@ -929,42 +942,32 @@ class PageEditorView(Adw.PreferencesPage):
         self.scheme_flowbox.set_row_spacing(UIZoomManager.scale_px(12))
         self.scheme_flowbox.set_max_children_per_line(4)
         self.scheme_flowbox.set_selection_mode(Gtk.SelectionMode.NONE)
-        group_appearance.add(self.scheme_flowbox)
-
-        # 字体：从 Appearance 页移入 Editor 页，配合上方预览 SourceView 提供
-        # 实时预览（字体随全局 CSS 生效，行距在 on_line_spacing_changed 手动作用）。
-        group_font = Adw.PreferencesGroup()
-        group_font.set_title(_('Font'))
-        self.add(group_font)
+        self.group_appearance.add(self.scheme_flowbox)
 
         font_string = FontManager.get_system_font() or 'Monospace'
         self.option_use_system_font = Adw.SwitchRow()
         self.option_use_system_font.set_title(_('Use the System Fixed Width Font'))
         self.option_use_system_font.set_subtitle(font_string)
-        group_font.add(self.option_use_system_font)
+        self.group_font.add(self.option_use_system_font)
 
         self.font_chooser_button = Gtk.FontDialogButton(dialog=Gtk.FontDialog())
         self.font_chooser_button.set_valign(Gtk.Align.CENTER)
         self.font_chooser_row = Adw.ActionRow()
         self.font_chooser_row.set_title(_('Set Editor Font'))
         self.font_chooser_row.add_suffix(self.font_chooser_button)
-        group_font.add(self.font_chooser_row)
+        self.group_font.add(self.font_chooser_row)
 
         self.line_spacing_spin = Adw.SpinRow()
         self.line_spacing_spin.set_title(_('Line spacing'))
         self.line_spacing_spin.set_subtitle(_('Extra vertical space between lines in pixels'))
         adjustment_line_spacing = Gtk.Adjustment(value=0, lower=0, upper=12, step_increment=1)
         self.line_spacing_spin.set_adjustment(adjustment_line_spacing)
-        group_font.add(self.line_spacing_spin)
-
-        group_tab_stops = Adw.PreferencesGroup()
-        group_tab_stops.set_title(_('Tab Stops'))
-        self.add(group_tab_stops)
+        self.group_font.add(self.line_spacing_spin)
 
         self.option_spaces_instead_of_tabs = Adw.SwitchRow()
         self.option_spaces_instead_of_tabs.set_title(_('Insert Spaces Instead of Tabs'))
         self.option_spaces_instead_of_tabs.set_subtitle(_('Use spaces when pressing Tab, instead of a tab character'))
-        group_tab_stops.add(self.option_spaces_instead_of_tabs)
+        self.group_indentation.add(self.option_spaces_instead_of_tabs)
 
         self.tab_width_row = Adw.SpinRow()
         self.tab_width_row.set_title(_('Tab width'))
@@ -974,15 +977,11 @@ class PageEditorView(Adw.PreferencesPage):
         # （document_controller / document_presenter 两处读取），旧 tooltip 的
         # "when spaces-instead-of-tabs enabled" 条件是错的。
         self.tab_width_row.set_subtitle(_('Width of a tab character, in spaces'))
-        group_tab_stops.add(self.tab_width_row)
+        self.group_indentation.add(self.tab_width_row)
         self.tab_width_spinbutton = self.tab_width_row
 
         # 撤销栈深度：限制 GtkSource.Buffer 的 max-undo-levels，避免超大文档
         # 撤销栈无界增长占用过多内存。0 = 不限制（沿用旧版行为）。
-        group_undo = Adw.PreferencesGroup()
-        group_undo.set_title(_('Undo'))
-        self.add(group_undo)
-
         self.max_undo_levels_row = Adw.SpinRow()
         self.max_undo_levels_row.set_title(_('Maximum undo depth'))
         # 首句与标题复述，只留补充信息（0 的含义 + 内存考量，原 tooltip 并入）。
@@ -990,23 +989,20 @@ class PageEditorView(Adw.PreferencesPage):
             '0 = unlimited. Lower values save memory for very large documents.'))
         adjustment_undo = Gtk.Adjustment(value=200, lower=0, upper=10000, step_increment=10)
         self.max_undo_levels_row.set_adjustment(adjustment_undo)
-        group_undo.add(self.max_undo_levels_row)
-
-        # Display 组：行号、右边距导引、高亮与可见字符都是文本区/gutter 的
-        # 视觉显示。原先拆成 4 个单项组（Line numbers / Right margin /
-        # Highlighting / Visible characters），单项组等于没有分组语义，
-        # 反而稀释扫描锚点（HIG：把相关设置编为一组）。
-        group_display = Adw.PreferencesGroup()
-        group_display.set_title(_('Display'))
-        self.add(group_display)
+        self.group_indentation.add(self.max_undo_levels_row)
 
         self.option_show_line_numbers = Adw.SwitchRow()
         self.option_show_line_numbers.set_title(_('Show Line Numbers'))
-        group_display.add(self.option_show_line_numbers)
+        self.group_display.add(self.option_show_line_numbers)
+
+        self.option_show_overview_map = Adw.SwitchRow()
+        self.option_show_overview_map.set_title(_('Show Overview Map'))
+        self.option_show_overview_map.set_subtitle(_('Show a small version of the file beside the text, to move around in it'))
+        self.group_display.add(self.option_show_overview_map)
 
         self.option_show_right_margin = Adw.SwitchRow()
         self.option_show_right_margin.set_title(_('Show Right Margin Guide'))
-        group_display.add(self.option_show_right_margin)
+        self.group_display.add(self.option_show_right_margin)
 
         self.right_margin_position_row = Adw.SpinRow()
         self.right_margin_position_row.set_title(_('Right margin column'))
@@ -1015,56 +1011,50 @@ class PageEditorView(Adw.PreferencesPage):
             _('LaTeX documents are typically kept within 80 columns'))
         adjustment_right_margin = Gtk.Adjustment(value=80, lower=40, upper=200, step_increment=1)
         self.right_margin_position_row.set_adjustment(adjustment_right_margin)
-        group_display.add(self.right_margin_position_row)
+        self.group_display.add(self.right_margin_position_row)
 
         self.option_highlight_current_line = Adw.SwitchRow()
         self.option_highlight_current_line.set_title(_('Highlight Current Line'))
         self.option_highlight_current_line.set_subtitle(_('Visually emphasize the line containing the cursor'))
-        group_display.add(self.option_highlight_current_line)
+        self.group_display.add(self.option_highlight_current_line)
 
         self.option_highlight_matching_brackets = Adw.SwitchRow()
         self.option_highlight_matching_brackets.set_title(_('Highlight Matching Brackets'))
-        group_display.add(self.option_highlight_matching_brackets)
+        self.group_display.add(self.option_highlight_matching_brackets)
 
         self.option_highlight_matching_begin_end = Adw.SwitchRow()
         self.option_highlight_matching_begin_end.set_title(_('Highlight Matching \\begin/\\end'))
-        group_display.add(self.option_highlight_matching_begin_end)
+        self.group_display.add(self.option_highlight_matching_begin_end)
+
+        self.option_highlight_same_word = Adw.SwitchRow()
+        self.option_highlight_same_word.set_title(_('Highlight Same Word'))
+        self.option_highlight_same_word.set_subtitle(_('Double-click a word to highlight it everywhere in the file'))
+        self.group_display.add(self.option_highlight_same_word)
 
         self.option_show_line_endings = Adw.SwitchRow()
         self.option_show_line_endings.set_title(_('Show Line Endings'))
         self.option_show_line_endings.set_subtitle(_('Show ¶ at the end of each line'))
-        group_display.add(self.option_show_line_endings)
+        self.group_display.add(self.option_show_line_endings)
 
         self.option_show_whitespace = Adw.SwitchRow()
         self.option_show_whitespace.set_title(_('Show Whitespace'))
         self.option_show_whitespace.set_subtitle(_('Show · for spaces and → for tabs'))
-        group_display.add(self.option_show_whitespace)
-
-        # Text flow 组：换行、折叠与 sticky scroll 同属长文档的阅读/导航行为。
-        group_text_flow = Adw.PreferencesGroup()
-        group_text_flow.set_title(_('Text Flow'))
-        self.add(group_text_flow)
+        self.group_display.add(self.option_show_whitespace)
 
         self.option_line_wrapping = Adw.SwitchRow()
         self.option_line_wrapping.set_title(_('Enable Line Wrapping'))
         self.option_line_wrapping.set_subtitle(_('Wrap long lines instead of scrolling horizontally'))
-        group_text_flow.add(self.option_line_wrapping)
+        self.group_display.add(self.option_line_wrapping)
 
         self.option_code_folding = Adw.SwitchRow()
         self.option_code_folding.set_title(_('Enable Code Folding'))
         self.option_code_folding.set_subtitle(_('Allow collapsing blocks of code such as environments'))
-        group_text_flow.add(self.option_code_folding)
+        self.group_display.add(self.option_code_folding)
 
         self.option_sticky_scroll = Adw.SwitchRow()
         self.option_sticky_scroll.set_title(_('Enable Sticky Scroll for Sections'))
         self.option_sticky_scroll.set_subtitle(_('Show the current section header at the top of the editor while scrolling'))
-        group_text_flow.add(self.option_sticky_scroll)
-
-        # Search 组：查找栏的「在选区中搜索」自动策略。与 VS Code 的
-        # editor.find.autoFindInSelection 对应；默认 never。
-        group_search = Adw.PreferencesGroup()
-        group_search.set_title(_('Find and Replace'))
-        self.add(group_search)
+        self.group_display.add(self.option_sticky_scroll)
 
         self.search_scope_values = ('never', 'always', 'multiline')
         self.option_auto_find_in_selection = Adw.ComboRow()
@@ -1076,11 +1066,7 @@ class PageEditorView(Adw.PreferencesPage):
             _('Always'),
             _('Multiple lines only'),
         ]))
-        group_search.add(self.option_auto_find_in_selection)
-
-        group_math_preview = Adw.PreferencesGroup()
-        group_math_preview.set_title(_('Math Preview'))
-        self.add(group_math_preview)
+        self.group_other.add(self.option_auto_find_in_selection)
 
         self.option_math_hover_preview = Adw.SwitchRow()
         self.option_math_hover_preview.set_title(_('Math Preview on Hover'))
@@ -1089,13 +1075,7 @@ class PageEditorView(Adw.PreferencesPage):
             'Hover over a formula without holding any modifier key. Compiled '
             'with the configured LaTeX interpreter using this document\'s '
             'preamble; results are cached.'))
-        group_math_preview.add(self.option_math_hover_preview)
-
-        # 图形预览：TikZ 实时预览与它自己的编译延迟。与上面的「数学预览」
-        # 分开成组——一个是悬停浮窗、一个是侧栏常驻视图，触发与宿主都不同。
-        group_figure_preview = Adw.PreferencesGroup()
-        group_figure_preview.set_title(_('Figure Preview'))
-        self.add(group_figure_preview)
+        self.group_other.add(self.option_math_hover_preview)
 
         self.option_tikz_live_preview = Adw.SwitchRow()
         self.option_tikz_live_preview.set_title(_('Live TikZ Preview'))
@@ -1105,7 +1085,7 @@ class PageEditorView(Adw.PreferencesPage):
             'figure is compiled with the root document\'s preamble and shown in '
             'the preview sidebar. The sidebar\'s file icon switches to this '
             'mode; results are cached, so repeated edits are fast.'))
-        group_figure_preview.add(self.option_tikz_live_preview)
+        self.group_figure_preview.add(self.option_tikz_live_preview)
 
         self.tikz_preview_delay_row = Adw.SpinRow()
         self.tikz_preview_delay_row.set_title(_('Delay before compiling (seconds)'))
@@ -1113,23 +1093,7 @@ class PageEditorView(Adw.PreferencesPage):
         adjustment_tikz_delay = Gtk.Adjustment(value=0.6, lower=0.3, upper=10.0, step_increment=0.1)
         self.tikz_preview_delay_row.set_adjustment(adjustment_tikz_delay)
         self.tikz_preview_delay_row.set_digits(1)
-        group_figure_preview.add(self.tikz_preview_delay_row)
-
-        # 拼写检查：pyenchant 后端；缺库或系统无词典时整组置灰。
-        # chktex 是 linter 不是拼写检查，独立成 Linting 组（原先混在拼写组里）。
-        group_linting = Adw.PreferencesGroup()
-        group_linting.set_title(_('Linting'))
-        self.add(group_linting)
-
-        self.option_chktex = Adw.SwitchRow()
-        self.option_chktex.set_title(_('Real-Time Linting (chktex)'))
-        self.option_chktex.set_subtitle(_(
-            'Run chktex in the background and underline possible problems'))
-        group_linting.add(self.option_chktex)
-
-        group_spellchecking = Adw.PreferencesGroup()
-        group_spellchecking.set_title(_('Spell Checking'))
-        self.add(group_spellchecking)
+        self.group_figure_preview.add(self.tikz_preview_delay_row)
 
         self.option_spellchecking = Adw.SwitchRow()
         self.option_spellchecking.set_title(_('Check Spelling as You Type'))
@@ -1137,14 +1101,14 @@ class PageEditorView(Adw.PreferencesPage):
         self.option_spellchecking.set_subtitle(_(
             'Commands, math and verbatim regions are skipped. '
             'Right-click a marked word for suggestions.'))
-        group_spellchecking.add(self.option_spellchecking)
+        self.group_checking.add(self.option_spellchecking)
 
         self.spellchecking_language_row = Adw.ComboRow()
         self.spellchecking_language_row.set_title(_('Language'))
         self.spellchecking_language_row.set_subtitle(_('Dictionary used for spell checking'))
         self.spellchecking_language_row.set_tooltip_text(_(
             'Additional languages can be installed via hunspell/aspell packages'))
-        group_spellchecking.add(self.spellchecking_language_row)
+        self.group_checking.add(self.spellchecking_language_row)
 
         self.spellchecking_words_row = Adw.ActionRow()
         self.spellchecking_words_row.set_title(_('Manage Words'))
@@ -1155,46 +1119,33 @@ class PageEditorView(Adw.PreferencesPage):
         arrow.set_valign(Gtk.Align.CENTER)
         arrow.add_css_class('dimmed')
         self.spellchecking_words_row.add_suffix(arrow)
-        group_spellchecking.add(self.spellchecking_words_row)
+        self.group_checking.add(self.spellchecking_words_row)
 
-        # 界面元素显隐：编辑器上方的快捷键栏与多文档标签栏（原先两个单项组
-        # 合并为一组）。
-        group_interface = Adw.PreferencesGroup()
-        group_interface.set_title(_('Interface Elements'))
-        self.add(group_interface)
+        self.option_chktex = Adw.SwitchRow()
+        self.option_chktex.set_title(_('Real-Time Linting (chktex)'))
+        self.option_chktex.set_subtitle(_(
+            'Run chktex in the background and underline possible problems'))
+        self.group_checking.add(self.option_chktex)
 
         self.option_show_shortcuts_bar = Adw.SwitchRow()
         self.option_show_shortcuts_bar.set_title(_('Show Shortcuts Bar'))
-        group_interface.add(self.option_show_shortcuts_bar)
 
         self.option_show_tab_bar = Adw.SwitchRow()
         self.option_show_tab_bar.set_title(_('Show Tab Bar'))
         # 非显然的行为（单文档自动隐藏）原在 tooltip，上提为常显副标题。
         self.option_show_tab_bar.set_subtitle(
             _('Hidden automatically when only one document is open'))
-        group_interface.add(self.option_show_tab_bar)
-
-        # 自动保存（崩溃恢复）：把缓冲区内容定时写入临时文件，
-        # 应用崩溃后下次启动可恢复未保存的编辑。
-        group_auto_save = Adw.PreferencesGroup()
-        group_auto_save.set_title(_('Auto Save'))
-        self.add(group_auto_save)
 
         self.option_auto_save_enabled = Adw.SwitchRow()
         self.option_auto_save_enabled.set_title(_('Enable Auto Save (Crash Recovery)'))
         self.option_auto_save_enabled.set_subtitle(_('Periodically save buffer to a temp file for crash recovery'))
-        group_auto_save.add(self.option_auto_save_enabled)
+        self.group_files.add(self.option_auto_save_enabled)
 
         self.auto_save_delay_row = Adw.SpinRow()
         self.auto_save_delay_row.set_title(_('Auto save interval (seconds)'))
         adjustment_auto_save = Gtk.Adjustment(value=60, lower=10, upper=600, step_increment=5)
         self.auto_save_delay_row.set_adjustment(adjustment_auto_save)
-        group_auto_save.add(self.auto_save_delay_row)
-
-        # 外部变更：自动静默重载磁盘上被其他程序修改的文件。
-        group_external_changes = Adw.PreferencesGroup()
-        group_external_changes.set_title(_('External Changes'))
-        self.add(group_external_changes)
+        self.group_files.add(self.auto_save_delay_row)
 
         self.option_auto_reload_on_external_change = Adw.SwitchRow()
         self.option_auto_reload_on_external_change.set_title(_('Automatically Reload Changed Files'))
@@ -1204,24 +1155,17 @@ class PageEditorView(Adw.PreferencesPage):
         self.option_auto_reload_on_external_change.set_subtitle(
             _('Reload files modified by external applications without prompting. '
               'Files with unsaved changes always ask first.'))
-        group_external_changes.add(self.option_auto_reload_on_external_change)
-
-        # Git 集成（#216 gutter diff + #443 侧栏面板）：总开关关闭后
-        # 不再执行任何 git 子进程，两个子开关可分别关闭 gutter 行级标记
-        # 与侧栏面板。
-        group_git = Adw.PreferencesGroup()
-        group_git.set_title(_('Git Integration'))
-        self.add(group_git)
+        self.group_files.add(self.option_auto_reload_on_external_change)
 
         self.option_git_integration = Adw.SwitchRow()
         self.option_git_integration.set_title(_('Enable Git Integration'))
         self.option_git_integration.set_subtitle(_('Detect repositories and run git commands for open documents'))
-        group_git.add(self.option_git_integration)
+        self.group_git.add(self.option_git_integration)
 
         self.option_git_gutter_diff = Adw.SwitchRow()
         self.option_git_gutter_diff.set_title(_('Show Change Marks in the Line Number Column'))
         self.option_git_gutter_diff.set_subtitle(_('Added, modified and deleted lines relative to HEAD'))
-        group_git.add(self.option_git_gutter_diff)
+        self.group_git.add(self.option_git_gutter_diff)
 
         self.option_git_sidebar_panel = Adw.SwitchRow()
         self.option_git_sidebar_panel.set_title(_('Show the Git Sidebar Panel'))
@@ -1229,12 +1173,7 @@ class PageEditorView(Adw.PreferencesPage):
         # （与 insert_image_viewgtk 的 "Caption &amp; Label" 同一约定），
         # 裸 & 会触发 "Entity did not end with a semicolon" Gtk 警告。
         self.option_git_sidebar_panel.set_subtitle(_('Branch status, recent commits, and pull / commit / push actions'))
-        group_git.add(self.option_git_sidebar_panel)
-
-        # 新建文档默认设置：编码与行尾格式
-        group_new_doc = Adw.PreferencesGroup()
-        group_new_doc.set_title(_('New Document'))
-        self.add(group_new_doc)
+        self.group_git.add(self.option_git_sidebar_panel)
 
         self.option_default_encoding = Adw.ComboRow()
         self.option_default_encoding.set_title(_('Default encoding'))
@@ -1248,7 +1187,7 @@ class PageEditorView(Adw.PreferencesPage):
             _('UTF-16'),
         ])
         self.option_default_encoding.set_model(encoding_list)
-        group_new_doc.add(self.option_default_encoding)
+        self.group_files.add(self.option_default_encoding)
 
         self.option_default_line_ending = Adw.ComboRow()
         self.option_default_line_ending.set_title(_('Default line ending'))
@@ -1258,46 +1197,27 @@ class PageEditorView(Adw.PreferencesPage):
             _('CR (old macOS)'),
         ])
         self.option_default_line_ending.set_model(line_ending_list)
-        group_new_doc.add(self.option_default_line_ending)
-
-        # 自动补全：开关留在 Editor 页；触发键与弹窗导航键在
-        # Keyboard shortcuts 页的 Autocomplete 分组里。
-        group_autocomplete = Adw.PreferencesGroup()
-        group_autocomplete.set_title(_('Autocomplete'))
-        self.add(group_autocomplete)
+        self.group_files.add(self.option_default_line_ending)
 
         self.option_autocomplete = Adw.SwitchRow()
         self.option_autocomplete.set_title(_('Suggest Matching LaTeX Commands'))
         self.option_autocomplete.set_subtitle(_('Show a completion popup as you type LaTeX commands'))
-        group_autocomplete.add(self.option_autocomplete)
-
-        # LaTeX Snippets：Editor 页只保留 Tab 开关与「管理片段」入口；
-        # 完整列表在 PageSnippets 的二级页里，避免长列表撑高设置页。
-        self.snippets_group = SnippetsGroupView()
-        self.add(self.snippets_group)
-
-        group_smart_typing = Adw.PreferencesGroup()
-        group_smart_typing.set_title(_('Smart Typing'))
-        self.add(group_smart_typing)
+        self.group_typing.add(self.option_autocomplete)
 
         self.option_smart_quotes = Adw.SwitchRow()
         self.option_smart_quotes.set_title(_('Automatically Add LaTeX Quotation Marks'))
         self.option_smart_quotes.set_subtitle(_("Replace a typed \" with `` or '', depending on what precedes the cursor"))
-        group_smart_typing.add(self.option_smart_quotes)
+        self.group_typing.add(self.option_smart_quotes)
 
         self.option_auto_subscript = Adw.SwitchRow()
         self.option_auto_subscript.set_title(_('Automatically Brace Subscripts and Superscripts'))
         self.option_auto_subscript.set_subtitle(_('Turn x_12 into x_{12} while typing in math'))
-        group_smart_typing.add(self.option_auto_subscript)
-
-        group_brackets = Adw.PreferencesGroup()
-        group_brackets.set_title(_('Brackets and Blocks'))
-        self.add(group_brackets)
+        self.group_typing.add(self.option_auto_subscript)
 
         self.option_bracket_completion = Adw.SwitchRow()
         self.option_bracket_completion.set_title(_('Automatically Add Closing Brackets'))
         self.option_bracket_completion.set_subtitle(_('Insert a matching closing bracket when you type an opening one'))
-        group_brackets.add(self.option_bracket_completion)
+        self.group_typing.add(self.option_bracket_completion)
 
         self.option_selection_brackets = Adw.SwitchRow()
         # 旧标题 "Add brackets to selected text, instead of replacing it with
@@ -1305,28 +1225,22 @@ class PageEditorView(Adw.PreferencesPage):
         self.option_selection_brackets.set_title(_('Wrap Selection in Brackets'))
         self.option_selection_brackets.set_subtitle(_(
             'When you type an opening bracket with text selected, wrap the selection instead of replacing it'))
-        group_brackets.add(self.option_selection_brackets)
+        self.group_typing.add(self.option_selection_brackets)
 
         self.option_tab_jump_brackets = Adw.SwitchRow()
         self.option_tab_jump_brackets.set_title(_('Jump Over Closing Brackets With Tab'))
         self.option_tab_jump_brackets.set_subtitle(_('Press Tab to move past a closing bracket'))
-        group_brackets.add(self.option_tab_jump_brackets)
+        self.group_typing.add(self.option_tab_jump_brackets)
 
         self.option_update_matching_blocks = Adw.SwitchRow()
         self.option_update_matching_blocks.set_title(_('Update Matching Begin / End Blocks'))
         self.option_update_matching_blocks.set_subtitle(_('Keep matching \\begin{} / \\end{} blocks in sync when you edit one'))
-        group_brackets.add(self.option_update_matching_blocks)
+        self.group_typing.add(self.option_update_matching_blocks)
 
         self.option_environment_autocomplete = Adw.SwitchRow()
         self.option_environment_autocomplete.set_title(_('Automatically Add Matching \\end{}'))
         self.option_environment_autocomplete.set_subtitle(_('When you type \\begin{, automatically insert the matching \\end{} (use Tab to jump to the content placeholder)'))
-        group_brackets.add(self.option_environment_autocomplete)
-
-        # 多光标编辑（标准编辑功能）：ExpanderRow 自带的启用开关作总开关，
-        # 各手势/快捷键可单独关闭。
-        group_multicursor = Adw.PreferencesGroup()
-        group_multicursor.set_title(_('Multi-Cursor'))
-        self.add(group_multicursor)
+        self.group_typing.add(self.option_environment_autocomplete)
 
         self.option_multicursor = Adw.ExpanderRow()
         self.option_multicursor.set_title(_('Multi-Cursor Editing'))
@@ -1334,7 +1248,7 @@ class PageEditorView(Adw.PreferencesPage):
             'Place multiple cursors and edit them simultaneously'))
         self.option_multicursor.set_show_enable_switch(True)
         self.option_multicursor.set_expanded(True)
-        group_multicursor.add(self.option_multicursor)
+        self.group_typing.add(self.option_multicursor)
 
         # 子开关标题即完整手势描述，复述性副标题一律删（8 行 × 一句改写只会
         # 增加扫描负担）。
@@ -1361,3 +1275,30 @@ class PageEditorView(Adw.PreferencesPage):
         self.reset_button = Gtk.Button(label=_('Reset Editor Settings'))
         self.reset_button.set_halign(Gtk.Align.END)
         group_reset.add(self.reset_button)
+
+    def _create_groups(self):
+        def group(title):
+            result = Adw.PreferencesGroup()
+            result.set_title(title)
+            return result
+
+        self.group_appearance = group(_('Appearance'))
+        self.group_font = group(_('Font'))
+        self.group_display = group(_('Display'))
+        self.group_typing = group(_('Typing'))
+        # The Editor page only has the Tab switch and the entry to the list,
+        # which is a page of its own (PageSnippets).
+        self.snippets_group = SnippetsGroupView()
+        self.group_indentation = group(_('Indentation and Undo'))
+        self.group_checking = group(_('Checking'))
+        self.group_other = group(_('Other'))
+        for item in (self.group_appearance, self.group_font,
+                     self.group_display, self.group_typing,
+                     self.snippets_group, self.group_indentation,
+                     self.group_checking, self.group_other):
+            self.add(item)
+
+        # Shown on other pages (see PreferencesDialog.setup).
+        self.group_files = group(_('Files'))
+        self.group_figure_preview = group(_('Figure Preview'))
+        self.group_git = group(_('Git Integration'))
