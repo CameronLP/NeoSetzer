@@ -133,10 +133,12 @@
 ./setzer/dialogs/preamble_assistant.py
 ./setzer/dialogs/preferences/__init__.py
 ./setzer/dialogs/preferences/pages/__init__.py
+./setzer/dialogs/preferences/pages/page_ai_git.py
 ./setzer/dialogs/preferences/pages/page_appearance.py
 ./setzer/dialogs/preferences/pages/page_autocomplete.py
 ./setzer/dialogs/preferences/pages/page_build_system.py
 ./setzer/dialogs/preferences/pages/page_editor.py
+./setzer/dialogs/preferences/pages/page_preview.py
 ./setzer/dialogs/preferences/pages/page_shortcuts.py
 ./setzer/dialogs/preferences/pages/page_snippets.py
 ./setzer/dialogs/preferences/preferences.py

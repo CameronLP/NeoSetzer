@@ -587,10 +587,10 @@ def run_headed_bare(tool_config, cwd, terminal_cmd=None):
     tool_name = tool_config.get('name', 'agent')
     if not executable:
         return (False, _('{tool} has no executable configured. '
-                          'Set one in Preferences → General → AI Settings.').format(tool=tool_name))
+                          'Set one in Preferences → AI and Git.').format(tool=tool_name))
     if _which_on_host(executable) is None:
         return (False, _('{tool} is not available on this system. '
-                          'Check the executable name in Preferences → General → AI Settings.').format(tool=tool_name))
+                          'Check the executable name in Preferences → AI and Git.').format(tool=tool_name))
 
     success, message = _launch_in_terminal([executable], cwd, terminal_cmd)
     if not success:
@@ -631,13 +631,13 @@ def run_once(tool_config, prompt, cwd, timeout=120, cancel_event=None):
     executable = tool_config.get('executable')
     if not executable:
         return (False, '', _('{tool} has no executable configured. '
-                             'Set one in Preferences → General → AI Settings.')
+                             'Set one in Preferences → AI and Git.')
                 .format(tool=tool_config.get('name', 'agent')))
     resolved = _which_on_host(executable)
     if resolved is None:
         return (False, '', _('{tool} is not available on this system. '
                              'Check the executable name in Preferences → '
-                             'General → AI Settings.')
+                             'AI and Git.')
                 .format(tool=tool_config.get('name', 'agent')))
 
     rendered = render_template(

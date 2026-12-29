@@ -1504,10 +1504,10 @@ class PreviewPanelPresenter(object):
             self._tracked_tikz.retry()
 
     def _on_snippet_open_preferences_clicked(self, button):
-        '''空状态里的「去开启」：打开设置并直接落在 Editor 页的开关上。
+        '''空状态里的「去开启」：打开设置并直接落在 Preview 页的开关上。
 
         与汉堡菜单、命令面板共用 win.show-preferences-dialog 动作，打开
-        后再切到 Editor 页；页名未被识别时对话框停在主页，不会报错。
+        后再切到 Preview 页；页名未被识别时对话框停在主页，不会报错。
         '''
         # 局部导入：dialog_locator 会连带构造所有对话框的模块，不适合
         # 放在面板 presenter 的顶层（与文件侧栏的用法一致）。
@@ -1515,7 +1515,7 @@ class PreviewPanelPresenter(object):
 
         self.main_window.activate_action('show-preferences-dialog', None)
         dialog = DialogLocator.get_dialog('preferences')
-        dialog.reveal_page('editor')
+        dialog.reveal_page('preview')
 
     def zoom_in(self):
         '''工具栏 zoom+ 的公共入口：片段模式路由到片段视图。'''

@@ -456,7 +456,7 @@ class BuildLogPanelController(object):
 
         # 1. 全局开关
         if not settings.get_value('preferences', 'ai_fix_enabled'):
-            self._toast(_('AI agent is disabled. Enable it in Preferences → General → AI Settings.'))
+            self._toast(_('AI agent is disabled. Enable it in Preferences → AI and Git.'))
             return
 
         # 2. 取构建根文档（构建日志所属文档优先于当前活动文档）
@@ -485,7 +485,7 @@ class BuildLogPanelController(object):
         tools = settings.get_value('preferences', 'ai_fix_tools')
         tool_config = agent_runner.resolve_tool_config(tools, active_tool_name)
         if tool_config is None:
-            self._toast(_('No agent tool configured. Add one in Preferences → General → AI Settings.'))
+            self._toast(_('No agent tool configured. Add one in Preferences → AI and Git.'))
             return
 
         # 4. 组装 prompt（所有已打开文档读缓冲区，cwd 固定为构建根目录）

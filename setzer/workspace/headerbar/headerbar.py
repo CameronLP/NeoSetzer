@@ -445,7 +445,7 @@ class HeaderBar(object):
 
         # 1. 全局开关（与 AI Fix 共用）
         if not settings.get_value('preferences', 'ai_fix_enabled'):
-            self._toast(_('AI agent is disabled. Enable it in Preferences → General → AI Settings.'))
+            self._toast(_('AI agent is disabled. Enable it in Preferences → AI and Git.'))
             return
 
         # 2. 取活动文档；未保存的新文档无目录可打开
@@ -471,7 +471,7 @@ class HeaderBar(object):
         tools = settings.get_value('preferences', 'ai_fix_tools')
         tool_config = agent_runner.resolve_tool_config(tools, active_tool_name)
         if tool_config is None:
-            self._toast(_('No agent tool configured. Add one in Preferences → General → AI Settings.'))
+            self._toast(_('No agent tool configured. Add one in Preferences → AI and Git.'))
             return
 
         # 4. VTE 可用且内嵌终端开启：切到侧栏 AI 页并复用/启动共享会话

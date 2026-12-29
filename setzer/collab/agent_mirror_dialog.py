@@ -325,7 +325,7 @@ class AgentMirrorDialog(DialogView):
             subtitle = _('{tool} is installed and will open in the project folder without a preset prompt').format(tool=name)
             self.open_prefs_button.set_visible(False)
         else:
-            subtitle = _('{tool} was not found on this computer. Choose an installed agent in Preferences → General → AI Settings.').format(tool=name)
+            subtitle = _('{tool} was not found on this computer. Choose an installed agent in Preferences → AI and Git.').format(tool=name)
             self.open_prefs_button.set_visible(True)
         self._sync_secondary_row()
         self.tool_row.set_subtitle(subtitle)

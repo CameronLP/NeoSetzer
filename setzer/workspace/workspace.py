@@ -154,7 +154,7 @@ class Workspace(Observable):
         self.show_preview = self.settings.get_value('window_state', 'show_preview')
         self.show_symbols = self.settings.get_value('window_state', 'show_symbols')
         self.show_document_structure = self.settings.get_value('window_state', 'show_document_structure')
-        # AI Agent 总开关（Preferences → AI Settings）关闭时，入口在界面上
+        # AI Agent 总开关（Preferences → AI and Git）关闭时，入口在界面上
         # 全部消失：这里把持久化的面板状态一并压平，避免会话恢复把侧栏
         # 停在一个已不存在的面板上。
         self.show_ai_agent = (self.settings.get_value('window_state', 'show_ai_agent')

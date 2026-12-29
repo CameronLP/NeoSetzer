@@ -200,6 +200,7 @@ foreach t : [
   ['test_phitex_where_at_e2e', 'test_phitex_where_at_e2e.py'],
   ['test_phitex_update_ui', 'test_phitex_update_ui.py'],
   ['test_pinch_zoom_gesture', 'test_pinch_zoom_gesture.py'],
+  ['test_preferences_pages', 'test_preferences_pages.py'],
   ['test_preview_annotations', 'test_preview_annotations.py'],
   ['test_preview_build_no_scroll', 'test_preview_build_no_scroll.py'],
   ['test_preview_context_menu', 'test_preview_context_menu.py'],

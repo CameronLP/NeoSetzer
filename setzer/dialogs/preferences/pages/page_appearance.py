@@ -585,8 +585,8 @@ class PageGeneral(object):
         # 口径不同（这里含窗口布局宽度、不含 AI），不写清楚用户无法区分
         # 两个同名按钮各自重置什么。
         dialog.set_body(_(
-            'This resets the settings on this page, including the preview and '
-            'sidebar widths. AI settings and keyboard shortcuts are not affected.'))
+            'This restores the settings on this page. The other pages '
+            'are not affected.'))
         dialog.add_response('cancel', _('Cancel'))
         dialog.add_response('reset', _('Reset'))
         dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE)
@@ -603,9 +603,6 @@ class PageGeneral(object):
             theme_index = next((i for i, m in enumerate(THEME_MODES) if m[1] == current_theme), 0)
             self.view.theme_combo.set_selected(theme_index)
             self.view.option_reduce_animations.set_active(defaults['reduce_animations'])
-            # editor_style_scheme 默认 '' = 跟随系统主题。写回设置即可，
-            # Editor 页监听 settings_changed 会重建方案网格并刷新预览配色。
-            ServiceLocator.set_style_scheme_name('')
             current_lang = defaults['language']
             lang_index = next((i for i, l in enumerate(LANGUAGES) if l[1] == current_lang), 0)
             # 程序性回填语言要 block 掉 on_language_changed：否则 reset 会
@@ -624,24 +621,31 @@ class PageGeneral(object):
                 bool(defaults.get('show_recent_documents', True)))
             # 直接写设置并驱动分栏：拖动保存的是连续小数，即使滑杆整数
             # 显示恰好不变、不触发 value-changed，也必须恢复精确默认值。
-            preview_default = self.settings.defaults['window_state']['preview_width_fraction']
             sidebar_default = self.settings.defaults['window_state']['sidebar_width_fraction']
-            self._sync_width_scale(self.view.preview_width_scale, preview_default)
             self._sync_width_scale(self.view.sidebar_width_scale, sidebar_default)
-            self.settings.set_value('window_state', 'preview_width_fraction', preview_default)
             self.settings.set_value('window_state', 'sidebar_width_fraction', sidebar_default)
             if self.main_window is not None:
-                self.main_window.preview_split.set_sidebar_width_fraction(preview_default)
                 self.main_window.sidebar_split.set_sidebar_width_fraction(sidebar_default)
-            self.view.option_recolor_pdf.set_active(defaults['recolor_pdf'])
-            self.view.option_pdf_block_selection.set_active(
-                bool(defaults.get('pdf_block_selection', True)))
-            self.view.option_preview_zoom.set_selected(
-                self.view.preview_zoom_values.index(defaults['preview_zoom']))
+            self.preferences.page_editor.reset_general_settings()
             if defaults['language'] != previous_language:
                 self._show_toast(_('Preferences reset. Restart the application to apply the language change.'))
             else:
                 self._show_toast(_('Preferences reset. Reopen preferences to see all changes.'))
+
+    def reset_preview_settings(self):
+        '''For the reset button of the Preview page.'''
+        defaults = self.settings.defaults['preferences']
+        # As with the sidebar: the slider only knows whole percents.
+        width = self.settings.defaults['window_state']['preview_width_fraction']
+        self._sync_width_scale(self.view.preview_width_scale, width)
+        self.settings.set_value('window_state', 'preview_width_fraction', width)
+        if self.main_window is not None:
+            self.main_window.preview_split.set_sidebar_width_fraction(width)
+        self.view.option_recolor_pdf.set_active(defaults['recolor_pdf'])
+        self.view.option_pdf_block_selection.set_active(
+            bool(defaults.get('pdf_block_selection', True)))
+        self.view.option_preview_zoom.set_selected(
+            self.view.preview_zoom_values.index(defaults['preview_zoom']))
 
     def on_switch_toggled(self, switch, pspec, preference_name):
         self.settings.set_value('preferences', preference_name, switch.get_active())
@@ -1251,11 +1255,7 @@ class PageGeneralView(Adw.PreferencesPage):
         self.set_title(_('General'))
         self.set_icon_name('preferences-system-symbolic')
         self.toast_overlay = None
-
-        # theme mode
-        group_theme = Adw.PreferencesGroup()
-        group_theme.set_title(_('Theme'))
-        self.add(group_theme)
+        self._create_groups()
 
         self.theme_combo = Adw.ComboRow()
         self.theme_combo.set_title(_('Color scheme'))
@@ -1263,24 +1263,14 @@ class PageGeneralView(Adw.PreferencesPage):
         for name, mode_value, _scheme in THEME_MODES:
             theme_model.append(_theme_mode_label(mode_value, name))
         self.theme_combo.set_model(theme_model)
-        group_theme.add(self.theme_combo)
-
-        # animations
-        group_animations = Adw.PreferencesGroup()
-        group_animations.set_title(_('Animations'))
-        self.add(group_animations)
+        self.group_appearance.add(self.theme_combo)
 
         self.option_reduce_animations = Adw.SwitchRow()
         self.option_reduce_animations.set_title(_('Reduce Animations'))
         self.option_reduce_animations.set_subtitle(
             _('Turn off sidebar sliding, fading and list scrolling animations. '
               'Window opening and closing animations are not affected.'))
-        group_animations.add(self.option_reduce_animations)
-
-        # language
-        group_language = Adw.PreferencesGroup()
-        group_language.set_title(_('Language'))
-        self.add(group_language)
+        self.group_appearance.add(self.option_reduce_animations)
 
         self.language_combo = Adw.ComboRow()
         self.language_combo.set_title(_('Interface language'))
@@ -1299,40 +1289,19 @@ class PageGeneralView(Adw.PreferencesPage):
             else:
                 language_model.append(_(name))
         self.language_combo.set_model(language_model)
-        group_language.add(self.language_combo)
-
-        # on startup（应用级/界面设置，归属此通用页）
-        # GNOME 惯例是直接恢复上次的工作状态，没有「会话模式」可选。这里只
-        # 留一个开关覆盖唯一的例外：想留着文档但下次启动不重开（关掉所有
-        # 文档再退出本来就是空工作区，不需要为此再设一个模式）。
-        group_startup = Adw.PreferencesGroup()
-        group_startup.set_title(_('On Startup'))
-        self.add(group_startup)
+        self.group_appearance.add(self.language_combo)
 
         self.option_restore_last_session = Adw.SwitchRow()
         self.option_restore_last_session.set_title(_('Reopen Documents from Last Time'))
         self.option_restore_last_session.set_subtitle(
             _('Otherwise NeoSetzer starts with an empty workspace'))
-        group_startup.add(self.option_restore_last_session)
-
-        # 欢迎页「最近文档」区块的显隐开关。原先它是汉堡菜单 Recent Documents
-        # 子菜单里的一个勾选项——一个持久显示偏好挤在文件列表里，既不好找也
-        # 不属于那个列表的语境。欢迎页标题行保留就地切换按钮，这里补上
-        # 偏好设置里的常驻入口（标签页模式下也能改）。
-        group_welcome = Adw.PreferencesGroup()
-        group_welcome.set_title(_('Welcome Page'))
-        self.add(group_welcome)
+        self.group_startup.add(self.option_restore_last_session)
 
         self.option_show_recent_documents = Adw.SwitchRow()
         self.option_show_recent_documents.set_title(_('Show Recent Documents'))
         self.option_show_recent_documents.set_subtitle(
             _('List recently opened documents on the welcome page'))
-        group_welcome.add(self.option_show_recent_documents)
-
-        # preview width
-        group_preview = Adw.PreferencesGroup()
-        group_preview.set_title(_('Preview'))
-        self.add(group_preview)
+        self.group_startup.add(self.option_show_recent_documents)
 
         self.preview_width_scale = Gtk.Scale.new_with_range(
             Gtk.Orientation.HORIZONTAL,
@@ -1346,7 +1315,7 @@ class PageGeneralView(Adw.PreferencesPage):
         self.preview_width_row.set_title(_('Preview Sidebar Width'))
         self.preview_width_row.set_subtitle(_('Percentage of the window width allocated to the PDF preview'))
         self.preview_width_row.add_suffix(self.preview_width_scale)
-        group_preview.add(self.preview_width_row)
+        self.group_preview.add(self.preview_width_row)
 
         # 预览 PDF 配色随主题：深色模式下把 PDF 前景/背景重着色以匹配编辑器
         # 深浅色（recolor_pdf）。该值在 preview 工具栏有快速切换按钮，此处暴露
@@ -1354,14 +1323,14 @@ class PageGeneralView(Adw.PreferencesPage):
         self.option_recolor_pdf = Adw.SwitchRow()
         # 副标题与标题同一句话，纯复述，删（HIG：不为开关写复述性副标题）。
         self.option_recolor_pdf.set_title(_('Match PDF Colors to Theme'))
-        group_preview.add(self.option_recolor_pdf)
+        self.group_preview.add(self.option_recolor_pdf)
 
         # 单击 PDF 预览里的元素（图片 / 公式 / 浮动体）显示块选框。
         self.option_pdf_block_selection = Adw.SwitchRow()
         self.option_pdf_block_selection.set_title(_('Select PDF Elements on Click'))
         self.option_pdf_block_selection.set_subtitle(
             _('Highlight a figure, formula, or table when clicked in the preview'))
-        group_preview.add(self.option_pdf_block_selection)
+        self.group_preview.add(self.option_pdf_block_selection)
 
         self.option_preview_zoom = Adw.ComboRow()
         # 标题限定新文档，副标题说明已有文档的独立记忆；四档模式的差异
@@ -1380,12 +1349,7 @@ class PageGeneralView(Adw.PreferencesPage):
             _('Manual (100%)'),
         ])
         self.option_preview_zoom.set_model(zoom_model)
-        group_preview.add(self.option_preview_zoom)
-
-        # sidebar width
-        group_sidebar = Adw.PreferencesGroup()
-        group_sidebar.set_title(_('Sidebar'))
-        self.add(group_sidebar)
+        self.group_preview.add(self.option_preview_zoom)
 
         self.sidebar_width_scale = Gtk.Scale.new_with_range(
             Gtk.Orientation.HORIZONTAL,
@@ -1399,19 +1363,11 @@ class PageGeneralView(Adw.PreferencesPage):
         self.sidebar_width_row.set_title(_('Sidebar Width'))
         self.sidebar_width_row.set_subtitle(_('Percentage of the window width allocated to the sidebar'))
         self.sidebar_width_row.add_suffix(self.sidebar_width_scale)
-        group_sidebar.add(self.sidebar_width_row)
-
-        # ---- AI 代理设置（自 Build System 页迁入：AI Fix / Agent 终端按钮等
-        #      多个入口共用的配置）。置于 Tutorial/Backup 之前——功能配置区
-        #      在前，备份/重置等档案性操作统一放页面末尾。----
-        group_ai_main = Adw.PreferencesGroup()
-        group_ai_main.set_title(_('AI Settings'))
-        self.add(group_ai_main)
 
         self.option_enabled = Adw.SwitchRow()
         self.option_enabled.set_title(_('Enable AI Agent'))
         self.option_enabled.set_subtitle(_('Enables AI Fix in the build log dialog and the agent terminal button in the header bar'))
-        group_ai_main.add(self.option_enabled)
+        self.group_ai.add(self.option_enabled)
 
         self.option_embedded_terminal = Adw.SwitchRow()
         self.option_embedded_terminal.set_title(_('Embed Agent Terminal in the Sidebar'))
@@ -1422,19 +1378,19 @@ class PageGeneralView(Adw.PreferencesPage):
         else:
             self.option_embedded_terminal.set_subtitle(
                 _('Embedded terminal (VTE) is not available on this system; an external terminal is used instead'))
-        group_ai_main.add(self.option_embedded_terminal)
+        self.group_ai.add(self.option_embedded_terminal)
 
         self.option_tool = Adw.ComboRow()
         self.option_tool.set_title(_('Active agent tool'))
         self.option_tool.set_subtitle(_('Used by AI Fix and the agent terminal'))
-        group_ai_main.add(self.option_tool)
+        self.group_ai.add(self.option_tool)
 
         self.option_terminal_cmd = Adw.EntryRow()
         # EntryRow 没有 subtitle 槽位："(optional)" 与自动检测说明只能走
         # tooltip（合并为一条，避免拆两条悬停提示）。
         self.option_terminal_cmd.set_title(_('Terminal command'))
         self.option_terminal_cmd.set_tooltip_text(install_guide.terminal_command_tooltip())
-        group_ai_main.add(self.option_terminal_cmd)
+        self.group_ai.add(self.option_terminal_cmd)
 
         self.agent_tools_row = Adw.ActionRow()
         self.agent_tools_row.set_title(_('Agent Tools'))
@@ -1443,7 +1399,7 @@ class PageGeneralView(Adw.PreferencesPage):
         arrow.set_valign(Gtk.Align.CENTER)
         arrow.add_css_class('dimmed')
         self.agent_tools_row.add_suffix(arrow)
-        group_ai_main.add(self.agent_tools_row)
+        self.group_ai.add(self.agent_tools_row)
 
         self.annotation_presets_row = Adw.ActionRow()
         self.annotation_presets_row.set_title(_('Annotation Presets'))
@@ -1454,7 +1410,7 @@ class PageGeneralView(Adw.PreferencesPage):
         preset_arrow.set_valign(Gtk.Align.CENTER)
         preset_arrow.add_css_class('dimmed')
         self.annotation_presets_row.add_suffix(preset_arrow)
-        group_ai_main.add(self.annotation_presets_row)
+        self.group_ai.add(self.annotation_presets_row)
 
         self.pdf_annotation_images_row = Adw.ComboRow()
         self.pdf_annotation_images_row.set_title(_('PDF Annotation Images'))
@@ -1465,23 +1421,17 @@ class PageGeneralView(Adw.PreferencesPage):
                       _('All PDF selections')):
             pdf_image_model.append(label)
         self.pdf_annotation_images_row.set_model(pdf_image_model)
-        group_ai_main.add(self.pdf_annotation_images_row)
+        self.group_ai.add(self.pdf_annotation_images_row)
 
         # AI 设置独立重置按钮（通用页自身的 reset_button 不含 AI 项）。
         # 标签写明范围：页面上还有第二个 "Reset to defaults"（本页项），
         # 两个同名按钮不同范围会让人分不清哪个重置什么。
-        group_ai_reset = Adw.PreferencesGroup()
-        self.add(group_ai_reset)
+        self.group_ai_reset = Adw.PreferencesGroup()
 
         self.ai_reset_button = Gtk.Button(label=_('Reset AI Settings'))
         self.ai_reset_button.set_halign(Gtk.Align.END)
         # 重置不是立即执行的破坏操作；确认对话框中的最终响应再使用 destructive。
-        group_ai_reset.add(self.ai_reset_button)
-
-        # 受信任项目独立成组：其 Git Write Operations 与 AI 无关，不应归入 AI 设置。
-        group_security = Adw.PreferencesGroup()
-        group_security.set_title(_('Security'))
-        self.add(group_security)
+        self.group_ai_reset.add(self.ai_reset_button)
 
         self.trusted_dirs_row = Adw.ActionRow()
         self.trusted_dirs_row.set_title(_('Trusted Projects'))
@@ -1492,34 +1442,32 @@ class PageGeneralView(Adw.PreferencesPage):
         arrow.set_valign(Gtk.Align.CENTER)
         arrow.add_css_class('dimmed')
         self.trusted_dirs_row.add_suffix(arrow)
-        group_security.add(self.trusted_dirs_row)
+        self.group_security.add(self.trusted_dirs_row)
 
         # ---- 引导入口（首次引导 / Flatpak 设置与疑难解答）----
-        group_tutorial = Adw.PreferencesGroup()
-        self.add(group_tutorial)
+        self.group_tutorial = Adw.PreferencesGroup()
 
         self.show_again_row = Adw.ActionRow()
         if sandbox.is_flatpak():
             # 名字带 Flatpak 暗示：老用户手动重开时，这里不是“再看一遍
             # 欢迎词”，而是安装与排障入口。
-            group_tutorial.set_title(_('Flatpak Setup and Troubleshooting'))
+            self.group_tutorial.set_title(_('Flatpak Setup and Troubleshooting'))
             self.show_again_row.set_title(_('Open the Flatpak Setup Guide'))
             self.show_again_row.set_subtitle(_(
                 'TeX Live, PhiTeX, project folders, host tools and known differences'))
         else:
-            group_tutorial.set_title(_('Getting Started'))
+            self.group_tutorial.set_title(_('Getting Started'))
             self.show_again_row.set_title(_('Open the Getting-Started Guide'))
         self.show_again_button = Gtk.Button(label=_('Open'))
         self.show_again_button.set_valign(Gtk.Align.CENTER)
         self.show_again_row.add_suffix(self.show_again_button)
         self.show_again_row.set_activatable_widget(self.show_again_button)
-        group_tutorial.add(self.show_again_row)
+        self.group_tutorial.add(self.show_again_row)
 
         # backup and restore（来自 Settings Data 页）
-        group_backup = Adw.PreferencesGroup()
-        group_backup.set_title(_('Backup and Restore'))
-        group_backup.set_description(_('Export your preferences and keyboard shortcuts to a file, or import them on another machine'))
-        self.add(group_backup)
+        self.group_backup = Adw.PreferencesGroup()
+        self.group_backup.set_title(_('Backup and Restore'))
+        self.group_backup.set_description(_('Export your preferences and keyboard shortcuts to a file, or import them on another machine'))
 
         self.export_row = Adw.ActionRow()
         self.export_row.set_title(_('Export Settings'))
@@ -1527,7 +1475,7 @@ class PageGeneralView(Adw.PreferencesPage):
         self.option_export.set_valign(Gtk.Align.CENTER)
         self.export_row.add_suffix(self.option_export)
         self.export_row.set_activatable_widget(self.option_export)
-        group_backup.add(self.export_row)
+        self.group_backup.add(self.export_row)
 
         self.import_row = Adw.ActionRow()
         self.import_row.set_title(_('Import Settings'))
@@ -1535,7 +1483,7 @@ class PageGeneralView(Adw.PreferencesPage):
         self.option_import.set_valign(Gtk.Align.CENTER)
         self.import_row.add_suffix(self.option_import)
         self.import_row.set_activatable_widget(self.option_import)
-        group_backup.add(self.import_row)
+        self.group_backup.add(self.import_row)
 
         self.reset_all_row = Adw.ActionRow()
         self.reset_all_row.set_title(_('Reset All Preferences'))
@@ -1543,15 +1491,40 @@ class PageGeneralView(Adw.PreferencesPage):
         self.option_reset_all.set_valign(Gtk.Align.CENTER)
         self.reset_all_row.add_suffix(self.option_reset_all)
         self.reset_all_row.set_activatable_widget(self.option_reset_all)
-        group_backup.add(self.reset_all_row)
+        self.group_backup.add(self.reset_all_row)
 
         # reset（通用页偏好）：页面最末尾，紧随 Backup and Restore
-        group_reset = Adw.PreferencesGroup()
-        self.add(group_reset)
+        self.group_reset = Adw.PreferencesGroup()
 
         self.reset_button = Gtk.Button(label=_('Reset to Defaults'))
         self.reset_button.set_halign(Gtk.Align.END)
-        group_reset.add(self.reset_button)
+        self.group_reset.add(self.reset_button)
+
+    def _create_groups(self):
+        def group(title):
+            result = Adw.PreferencesGroup()
+            result.set_title(title)
+            return result
+
+        self.group_appearance = group(_('Appearance'))
+        self.group_window = group(_('Window'))
+        self.group_startup = group(_('On Startup'))
+
+        # Shown on other pages (see PreferencesDialog.setup).
+        self.group_preview = group(_('PDF Preview'))
+        self.group_ai = group(_('AI Settings'))
+        self.group_security = group(_('Security'))
+
+    def add_groups(self, editor_view):
+        '''Fill the page. Some of its rows belong to the editor's settings.'''
+        self.group_window.add(editor_view.option_show_shortcuts_bar)
+        self.group_window.add(editor_view.option_show_tab_bar)
+        self.group_window.add(self.sidebar_width_row)
+        for group in (self.group_appearance, self.group_window,
+                      self.group_startup, editor_view.group_files,
+                      self.group_backup, self.group_tutorial,
+                      self.group_reset):
+            self.add(group)
 
     def set_agent_tools_summary(self, count):
         self.agent_tools_row.set_subtitle(

@@ -850,12 +850,12 @@ class GitSection(object):
             self.settings.get_value('preferences', 'ai_fix_active_tool'))
         if tool_config is None:
             self._toast(_('No agent tool configured. '
-                          'Add one in Preferences → General → AI Settings.'))
+                          'Add one in Preferences → AI and Git.'))
             return
         if message_template_for(tool_config) is None:
             self._toast(_('{tool} cannot generate commit messages. '
                           'Choose another tool or set a message template in '
-                          'Preferences → General → AI Settings.')
+                          'Preferences → AI and Git.')
                         .format(tool=tool_config.get('name', 'agent')))
             return
         files, stage_all = self._commit_selection()
@@ -1042,7 +1042,7 @@ class GitSection(object):
             self.settings.get_value('preferences', 'ai_fix_active_tool'))
         if tool_config is None:
             self._toast(_('No agent tool configured. '
-                          'Add one in Preferences → General → AI Settings.'))
+                          'Add one in Preferences → AI and Git.'))
             return
         # 仅提交 index 时不再保存缓冲区，以免把未暂存修改写入磁盘、
         # 破坏用户刻意拆分的提交；smart commit 的保存与暂存推迟到确认后。

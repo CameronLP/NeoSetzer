@@ -24,6 +24,8 @@ import setzer.dialogs.preferences.preferences_viewgtk as view
 import setzer.dialogs.preferences.pages.page_build_system as page_build_system
 import setzer.dialogs.preferences.pages.page_editor as page_editor
 import setzer.dialogs.preferences.pages.page_appearance as page_appearance
+import setzer.dialogs.preferences.pages.page_preview as page_preview
+import setzer.dialogs.preferences.pages.page_ai_git as page_ai_git
 import setzer.dialogs.preferences.pages.page_shortcuts as page_shortcuts
 import setzer.dialogs.preferences.pages.page_snippets as page_snippets
 from setzer.app.service_locator import ServiceLocator
@@ -80,6 +82,8 @@ class PreferencesDialog(object):
     _PAGE_ATTRS = {
         'appearance': 'page_appearance',
         'editor': 'page_editor',
+        'preview': 'page_preview',
+        'ai_git': 'page_ai_git',
         'build_system': 'page_build_system',
         'shortcuts': 'page_shortcuts',
     }
@@ -112,6 +116,8 @@ class PreferencesDialog(object):
         self.page_shortcuts.teardown()
         self.page_appearance = None
         self.page_editor = None
+        self.page_preview = None
+        self.page_ai_git = None
         self.page_build_system = None
         self.page_shortcuts = None
         self.page_snippets = None
@@ -133,13 +139,22 @@ class PreferencesDialog(object):
         self.page_snippets = page_snippets.PageSnippets(
             self, self.settings, view=self.page_editor.view.snippets_group)
 
+        # Rows of the first two are spread over four pages.
+        self.page_appearance.view.add_groups(self.page_editor.view)
+        self.page_preview = page_preview.PagePreview(self)
+        self.page_ai_git = page_ai_git.PageAiGit(self)
+
         self.view.add(self.page_appearance.view)
         self.view.add(self.page_editor.view)
+        self.view.add(self.page_preview.view)
         self.view.add(self.page_build_system.view)
+        self.view.add(self.page_ai_git.view)
         self.view.add(self.page_shortcuts.view)
 
         self.page_appearance.init()
         self.page_editor.init()
+        self.page_preview.init()
+        self.page_ai_git.init()
         self.page_build_system.init()
         self.page_shortcuts.init()
         self.page_snippets.init()
