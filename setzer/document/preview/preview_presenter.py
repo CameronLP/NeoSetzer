@@ -18,7 +18,7 @@
 
 import gi
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gdk, Graphene, Gtk, GLib
+from gi.repository import Gdk, Graphene, Gsk, Gtk, GLib
 import cairo
 
 import os
@@ -103,6 +103,14 @@ def _diff_kind_rgb(kind):
     name = _DIFF_KIND_COLOR_NAMES.get(kind, 'warning_color')
     rgba = ColorManager.get_ui_color(name)
     return (rgba.red, rgba.green, rgba.blue)
+
+
+def _rgba(rgb, alpha):
+    # Older PyGObject ignores the arguments of Gdk.RGBA(...).
+    rgba = Gdk.RGBA()
+    rgba.red, rgba.green, rgba.blue = rgb
+    rgba.alpha = alpha
+    return rgba
 
 
 def _diff_alphas():
@@ -753,7 +761,7 @@ class PreviewPresenter(object):
                 ctx.fill()
 
     def _needs_cairo_drawing(self):
-        '''GPU 路径只画页面本身；旋转与任何高亮都交回 draw()。'''
+        '''GPU 路径画页面本身与 diff 高亮；旋转与其他高亮都交回 draw()。'''
         preview = self.preview
         return bool(
             preview.rotation != 0
@@ -764,7 +772,6 @@ class PreviewPresenter(object):
             or preview.text_selection_regions
             or preview.block_selection
             or preview.get_area_draw_data() is not None
-            or (preview.showing_diff_pdf and preview.diff_result is not None)
             or getattr(preview.controller, '_magnifier_debug_pos', None)
             is not None)
 
@@ -837,12 +844,52 @@ class PreviewPresenter(object):
             texture = self._get_page_texture(page_number)
             if texture is not None:
                 snapshot.append_texture(texture, page_rect)
+            self._snapshot_diff_rectangles(
+                snapshot, page_number, margin, top, width)
 
         for page_number in list(self._page_textures):
             if page_number not in self.page_renderer.rendered_pages:
                 del self._page_textures[page_number]
         self._drawn_page_range = (first_page, last_page, layout)
         return True
+
+    def _snapshot_diff_rectangles(self, snapshot, page_number, left, top,
+                                  page_width):
+        '''GPU version of draw_diff_rectangles().'''
+        preview = self.preview
+        if not preview.showing_diff_pdf or preview.diff_result is None:
+            return
+        layout = preview.layout
+        rectangles = layout.diff_rectangles.get(page_number)
+        if not rectangles:
+            return
+        rendered = self.page_renderer.rendered_pages.get(page_number)
+        surface = rendered[0] if rendered is not None else None
+        if isinstance(surface, cairo.ImageSurface):
+            # One canvas pixel, but never thinner than one texture pixel.
+            line = max(1.0, page_width / surface.get_width())
+        else:
+            line = max(layout.scale_factor, 1.0)
+        fill_alpha, stroke_alpha = _diff_alphas()
+        colors = dict()
+        for rectangle in rectangles:
+            if rectangle.kind not in colors:
+                rgb = _diff_kind_rgb(rectangle.kind)
+                colors[rectangle.kind] = (_rgba(rgb, fill_alpha),
+                                          _rgba(rgb, stroke_alpha))
+            fill, stroke = colors[rectangle.kind]
+            x, y = left + rectangle.x, top + rectangle.y
+            width, height = rectangle.width, rectangle.height
+            snapshot.append_color(
+                fill, Graphene.Rect().init(x, y, width, height))
+            # Like a cairo stroke, the outline is centred on the edge.
+            outline = Gsk.RoundedRect()
+            outline.init_from_rect(Graphene.Rect().init(
+                x - line / 2, y - line / 2, width + line, height + line), 0)
+            side = min(line, (width + line) / 2)
+            end = min(line, (height + line) / 2)
+            snapshot.append_border(
+                outline, [end, side, end, side], [stroke] * 4)
 
     def draw_background(self, ctx, drawing_area, bg_color):
         # 画布（"桌面"）背景始终跟随视图背景色（view_bg_color），与页面

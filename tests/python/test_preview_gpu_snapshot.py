@@ -32,6 +32,10 @@ WIDTH, HEIGHT, HIDPI = 200, 700, 2
 COLORS = {
     'borders': Gdk.RGBA(red=0.8, green=0.2, blue=0.2, alpha=1),
     'view_bg_color': Gdk.RGBA(red=0.2, green=0.2, blue=0.4, alpha=1),
+    'success_color': Gdk.RGBA(red=0, green=0.6, blue=0.2, alpha=1),
+    'destructive_color': Gdk.RGBA(red=0.8, green=0, blue=0.1, alpha=1),
+    'accent_color': Gdk.RGBA(red=0.1, green=0.3, blue=0.9, alpha=1),
+    'warning_color': Gdk.RGBA(red=0.8, green=0.5, blue=0, alpha=1),
     'highlight_tag_preview': Gdk.RGBA(red=0, green=0, blue=1, alpha=1),
 }
 
@@ -121,6 +125,38 @@ class GpuSnapshotTest(unittest.TestCase):
 
     def test_matches_cairo_drawing_when_recolored(self):
         self._assert_same_pixels(_presenter(recolor=True))
+
+    def _diff_presenter(self):
+        presenter = _presenter()
+        presenter.preview.showing_diff_pdf = True
+        presenter.preview.diff_result = {'changes': []}
+        presenter._diff_overlay_cache = {}
+        layout = presenter.preview.layout
+        layout.scale_factor = 1.0
+        layout.diff_rectangles_version = 1
+        layout.diff_rectangles = {
+            0: [SimpleNamespace(x=10, y=20, width=50, height=12, kind='add'),
+                SimpleNamespace(x=40, y=26, width=60, height=30, kind='del')],
+            1: [SimpleNamespace(x=5, y=5, width=20, height=10, kind='moved'),
+                SimpleNamespace(x=30, y=50, width=1, height=10,
+                                kind='change')],
+            # Not rendered yet: the boxes still show on the empty page.
+            2: [SimpleNamespace(x=5, y=5, width=20, height=10, kind='add')]}
+        return presenter
+
+    def test_diff_boxes_match_cairo_drawing(self):
+        self._assert_same_pixels(self._diff_presenter())
+
+    def test_diff_boxes_are_only_drawn_in_the_diff_view(self):
+        presenter = self._diff_presenter()
+        with_boxes = Gtk.Snapshot()
+        presenter.snapshot_pages(with_boxes)
+        presenter.preview.showing_diff_pdf = False
+        without = Gtk.Snapshot()
+        presenter.snapshot_pages(without)
+        self.assertNotEqual(_render(with_boxes.to_node().draw),
+                            _render(without.to_node().draw))
+        self._assert_same_pixels(presenter)
 
     def test_texture_is_reused_until_surface_changes(self):
         presenter = _presenter()
