@@ -100,6 +100,7 @@ foreach t : [
   ['test_code_folding_reveal', 'test_code_folding_reveal.py'],
   ['test_command_palette_catalog', 'test_command_palette_catalog.py'],
   ['test_command_palette_scroll', 'test_command_palette_scroll.py'],
+  ['test_comment_todos', 'test_comment_todos.py'],
   ['test_commit_message_generation', 'test_commit_message_generation.py'],
   ['test_config_dir_migration', 'test_config_dir_migration.py'],
   ['test_context_menu_compliance', 'test_context_menu_compliance.py'],

@@ -66,6 +66,12 @@ _MASK_VERBATIM_ENV_REGEX = re.compile(
     r'\\(?:begin)\{(verbatim\*?|Verbatim\*?|lstlisting|minted|comment|alltt)\}')
 _MASK_VERB_REGEX = re.compile(r'\\verb\*?(?![A-Za-z])')
 
+# To-dos in comments: a keyword at the start of the comment ("% TODO write
+# this"), or later on in capitals with a colon ("% see above -> TODO: define").
+# Other mentions, like "(TODO below)", are ordinary text.
+_COMMENT_TODO_REGEX = re.compile(
+    r'^[%\s]*(?P<start>(?i:TODO|FIXME|XXX)\b.*)|\b(?P<later>(?:TODO|FIXME|XXX):.*)')
+
 # 供 LaTeXDB / 项目依赖扫描复用的已编译提取器（与 parser 的符号正则同源，
 # 保证「已打开文档按缓冲区解析」与「未打开文件按磁盘解析」结果一致）。
 _SOURCE_SYMBOLS_REGEX = re.compile(_OTHER_SYMBOLS_REGEX_PATTERN)
@@ -106,6 +112,7 @@ class ParserLaTeX(Observable):
         self.other_symbols = list()
         self.two_arg_import_matches = list()
         self.project_dependency_matches = list()
+        self.comment_todos = list()
 
         self.symbols = dict()
         self.symbols['bibitems'] = set()
@@ -521,6 +528,11 @@ class ParserLaTeX(Observable):
             elif match.group(5) == 'bibitem':
                 bibitems.add(match.group(6).strip())
 
+        for todo, offset in self.comment_todos:
+            todos.add(todo)
+            todos_with_offset.append([todo, offset])
+        todos_with_offset.sort(key=lambda item: item[1])
+
         # 两参数导入：目录 + 文件名必须拼成一个路径，否则多文件工程的
         # 保存范围 / 引用数据库 / 侧栏依赖都会指错文件。
         for match, offset in self.two_arg_import_matches:
@@ -575,6 +587,23 @@ class ParserLaTeX(Observable):
         return refs
 
     @staticmethod
+    def _parse_comment_todos(text, comments):
+        '''Return (text, offset) for the to-dos in the given comment spans.
+
+        The offset is where the comment starts, or the keyword if other text
+        comes before it: "Mark as Done" removes the line from there on.'''
+        todos = list()
+        for start, end in comments:
+            match = _COMMENT_TODO_REGEX.search(text[start:end])
+            if match is None:
+                continue
+            if match.group('start') is not None:
+                todos.append((match.group('start').strip(), start))
+            else:
+                todos.append((match.group('later').strip(), start + match.start('later')))
+        return todos
+
+    @staticmethod
     def _is_in_comment(text, pos):
         r'''pos 前方（同一行）是否存在未转义的 %。
 
@@ -610,13 +639,16 @@ class ParserLaTeX(Observable):
         return combined
 
     @staticmethod
-    def mask_comments_and_verbatim(text):
+    def mask_comments_and_verbatim(text, comments=None):
         r'''把注释、\verb 与 verbatim 类环境体替换成空格（长度与换行不变）。
 
         label/include 提取、LaTeXDB 的 \ref/\cite 数据库与项目依赖扫描共用
         这一入口：被注释掉的 \label 不该进入补全，verbatim/lstlisting 里的
         示例命令也不该制造「缺失文件」诊断。返回值与原文等长，offset 因此
         仍然有效。
+
+        If a list is passed as ``comments``, the (start, end) of every comment
+        is added to it.
         '''
         if not text:
             return ''
@@ -635,6 +667,8 @@ class ParserLaTeX(Observable):
                 if end == -1:
                     end = length
                 spans.append((start, end))
+                if comments is not None:
+                    comments.append((start, end))
                 position = end
                 continue
 
@@ -799,7 +833,9 @@ class ParserLaTeX(Observable):
         self.block_symbol_matches = matches
         # 注释与 verbatim 内的 \label/\input 不是真命令：符号提取只看屏蔽后的
         # 等长文本，match 偏移保持不变。
-        masked_text = self.mask_comments_and_verbatim(text)
+        comments = list()
+        masked_text = self.mask_comments_and_verbatim(text, comments)
+        self.comment_todos = self._parse_comment_todos(text, comments)
         # 当前解析流程在防抖后对全文重算；同时重建普通符号与项目配置依赖的
         # 匹配列表，保证初次打开与后续编辑具有一致的解析结果。
         self.other_symbols = [(match, match.start()) for match in self._other_symbols_regex.finditer(masked_text)]

@@ -65,6 +65,12 @@ class TodosSection(object):
 
         start_iter = document.source_buffer.get_iter_at_offset(offset)
 
+        command_end = start_iter.copy()
+        command_end.forward_chars(len('\\todo'))
+        if start_iter.get_slice(command_end) != '\\todo':
+            self._delete_comment_todo(document, text, offset)
+            return
+
         # Find the opening brace after \todo
         brace_iter = start_iter.copy()
         result = brace_iter.forward_search('{', Gtk.TextSearchFlags.VISIBLE_ONLY, None)
@@ -110,6 +116,33 @@ class TodosSection(object):
                     end_offset = start_offset + 1
                 buffer.delete(buffer.get_iter_at_offset(start_offset),
                               buffer.get_iter_at_offset(end_offset))
+
+    def _delete_comment_todo(self, document, text, offset):
+        '''Remove a to-do in a comment, up to the end of its line.
+
+        A line that is empty afterwards is removed too. A % right after other
+        text stays: it keeps LaTeX from adding a space there.'''
+        buffer = document.source_buffer
+        start = buffer.get_iter_at_offset(offset)
+        end = start.copy()
+        if not end.ends_line():
+            end.forward_to_line_end()
+        # The text may have changed since the list was made.
+        if not start.get_slice(end).rstrip().endswith(text):
+            return
+
+        line_start = start.copy()
+        line_start.set_line_offset(0)
+        before = line_start.get_slice(start)
+        if not before.strip():
+            start = line_start
+            end.forward_line()
+        elif before[-1].isspace():
+            start.backward_chars(len(before) - len(before.rstrip()))
+        elif start.get_char() == '%':
+            start.forward_char()
+        with document.user_action_group():
+            buffer.delete(start, end)
 
     def toggle_show_all(self, show_all):
         '''切换是否显示所有打开文档的 todos。同时持久化到 settings。'''
