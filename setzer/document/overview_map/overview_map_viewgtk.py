@@ -34,6 +34,8 @@ MARK_WIDTH = 3
 # Lines in the map can be lower than a pixel, their marks should still show.
 MINIMUM_MARK_HEIGHT = 2
 DELETED_MARK_SIZE = 5
+# A click that moves less than this does not scroll.
+SCROLL_DRAG_THRESHOLD = 5
 
 
 class OverviewMapView(Gtk.Overlay):
@@ -53,6 +55,7 @@ class OverviewMapView(Gtk.Overlay):
 
         self.map = GtkSource.Map()
         self.map.set_view(source_view)
+        self._source_view = source_view
         # Taken over from the editor. The editor font is set in CSS for
         # textview.monospace and would replace the tiny font of the map.
         self.map.set_monospace(False)
@@ -81,11 +84,104 @@ class OverviewMapView(Gtk.Overlay):
         self.handle = OverviewMapResizeHandle(self)
         self.add_overlay(self.handle)
 
+        # GtkSourceMap (up to 5.22) scales a drag with the height of the map
+        # instead of the way the slider can go. Grabbed near its lower edge,
+        # the slider does not reach the end of the file before the pointer
+        # leaves the window. This gesture gets the events first.
+        self._slider_grab = None
+        self._scroll_drag_moved = False
+        drag = Gtk.GestureDrag()
+        drag.set_button(1)
+        drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        drag.connect('drag-begin', self._on_scroll_drag_begin)
+        drag.connect('drag-update', self._on_scroll_drag_update)
+        drag.connect('drag-end', self._on_scroll_drag_end)
+        drag.connect('cancel', self._on_scroll_drag_end)
+        self.add_controller(drag)
+
     def shutdown(self):
         # The buffer lives longer than the map.
         if self._buffer_handler is not None:
             self._buffer.disconnect(self._buffer_handler)
             self._buffer_handler = None
+
+    # --- Scrolling with the map ---
+
+    def _get_slider(self):
+        child = self.map.get_first_child()
+        while child is not None and child.get_css_name() != 'slider':
+            child = child.get_next_sibling()
+        return child
+
+    def _get_slider_area(self):
+        '''(top, height) of the shaded area, in the map.'''
+        slider = self._get_slider()
+        if slider is None:
+            return None
+        found, bounds = slider.compute_bounds(self.map)
+        if not found or bounds.get_height() <= 0:
+            return None
+        return bounds.get_y(), bounds.get_height()
+
+    def _get_slider_grab(self, y):
+        '''Distance from the top of the slider to the pointer.'''
+        top, height = self._get_slider_area()
+        if top <= y <= top + height:
+            return y - top
+        return height / 2
+
+    def _on_scroll_drag_begin(self, gesture, start_x, start_y):
+        picked = self.pick(start_x, start_y, Gtk.PickFlags.DEFAULT)
+        area = self._get_slider_area()
+        if picked is self.handle or area is None:
+            gesture.set_state(Gtk.EventSequenceState.DENIED)
+            return
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+        self._scroll_drag_moved = False
+        self._slider_grab = self._get_slider_grab(start_y)
+        self._get_slider().add_css_class('dragging')
+        if not area[0] <= start_y <= area[0] + area[1]:
+            self._jump_to(start_y)
+
+    def _jump_to(self, y):
+        '''Show the text at this height of the map, like GtkSourceMap.'''
+        _x, buffer_y = self.map.window_to_buffer_coords(
+            Gtk.TextWindowType.WIDGET, 0, int(y))
+        _found, text_iter = self.map.get_iter_at_location(0, buffer_y)
+        self._source_view.scroll_to_iter(text_iter, 0, True, 1.0, 0.5)
+
+    def _on_scroll_drag_update(self, gesture, offset_x, offset_y):
+        if self._slider_grab is None:
+            return
+        if not self._scroll_drag_moved:
+            if abs(offset_y) < SCROLL_DRAG_THRESHOLD:
+                return
+            self._scroll_drag_moved = True
+        found, _start_x, start_y = gesture.get_start_point()
+        area = self._get_slider_area()
+        if not found or area is None:
+            return
+        adjustment = self._source_view.get_vadjustment()
+        lower, page = adjustment.get_lower(), adjustment.get_page_size()
+        content = adjustment.get_upper() - lower
+        if page <= 0 or content <= page:
+            return
+        # A short file does not fill the map; its slider stops earlier.
+        height = area[1]
+        travel = min(self.map.get_height(), height * content / page) - height
+        if travel <= 0:
+            return
+        position = (start_y + offset_y - self._slider_grab) / travel
+        adjustment.set_value(
+            lower + min(max(position, 0), 1) * (content - page))
+
+    def _on_scroll_drag_end(self, *args):
+        if self._slider_grab is None:
+            return
+        self._slider_grab = None
+        slider = self._get_slider()
+        if slider is not None:
+            slider.remove_css_class('dragging')
 
     def queue_draw_marks(self, *args):
         self.marks.queue_draw()

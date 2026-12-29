@@ -136,5 +136,46 @@ class OverviewMapTest(unittest.TestCase):
         self.assertIsNone(overview.view)
 
 
+
+class ScrollDragTest(unittest.TestCase):
+    '''Dragging the shaded area reaches both ends of the file.'''
+
+    MAP_HEIGHT = 1000
+    PAGE = 1000
+
+    def drag(self, grab, content, slider, distance=10000):
+        '''Drag from grab (0..1) of the shaded area; gives the position.'''
+        from setzer.document.overview_map.overview_map_viewgtk import (
+            OverviewMapView)
+        value = []
+        adjustment = SimpleNamespace(
+            get_lower=lambda: 0, get_upper=lambda: content,
+            get_page_size=lambda: self.PAGE, set_value=value.append)
+        view = SimpleNamespace(
+            map=SimpleNamespace(get_height=lambda: self.MAP_HEIGHT),
+            _source_view=SimpleNamespace(get_vadjustment=lambda: adjustment),
+            _get_slider_area=lambda: (0, slider), _scroll_drag_moved=False)
+        start = grab * slider
+        view._slider_grab = OverviewMapView._get_slider_grab(view, start)
+        gesture = SimpleNamespace(get_start_point=lambda: (True, 5, start))
+        # The pointer stops at the lower edge of the map.
+        OverviewMapView._on_scroll_drag_update(
+            view, gesture, 0, min(distance, self.MAP_HEIGHT - start))
+        return value[0] / (content - self.PAGE) if value else None
+
+    def test_end_is_reached_wherever_the_slider_is_grabbed(self):
+        for content, slider in ((40000, 190), (1500, 190)):
+            for grab in (0, 0.5, 0.95, 1):
+                self.assertEqual(self.drag(grab, content, slider), 1)
+
+    def test_slider_follows_the_pointer(self):
+        # It can go 1000 - 200 points.
+        self.assertAlmostEqual(self.drag(0.9, 40000, 200, 80), 0.1)
+
+    def test_nothing_to_scroll_or_only_a_click(self):
+        self.assertIsNone(self.drag(0.5, 900, 200))
+        self.assertIsNone(self.drag(0.5, 40000, 200, 3))
+
+
 if __name__ == '__main__':
     unittest.main()
