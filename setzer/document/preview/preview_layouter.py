@@ -30,7 +30,11 @@ SynctexRect = namedtuple('SynctexRect', ['page', 'x', 'y', 'width', 'height'])
 
 # Diff 高亮矩形（diff PDF 视图）：坐标换算同 SynctexRect，多带 kind 供
 # presenter 按 add/del/change 着色。
-DiffRect = namedtuple('DiffRect', ['page', 'x', 'y', 'width', 'height', 'kind'])
+# ``line``: one line of the changed words. ``current``: belongs to the change
+# the navigator is at, which gets an outline.
+DiffRect = namedtuple(
+    'DiffRect', ['page', 'x', 'y', 'width', 'height', 'kind', 'line',
+                 'current'], defaults=(False, False))
 
 # diff 矩形集合的版本号（进程内单调递增，跨 layout 对象也不重复）。
 # presenter 的 overlay 缓存用它当键：原来每帧每页都要把整页矩形重建成一个
@@ -38,6 +42,10 @@ DiffRect = namedtuple('DiffRect', ['page', 'x', 'y', 'width', 'height', 'kind'])
 # 用模块级计数器而不是 layout 上的自增值：layout 每次重建都会回到 0，
 # 同一 scale 下重建会与旧 layout 撞版本号而误命中缓存。
 _diff_rectangles_version = 0
+
+# Kind of the words of changes that are filtered out (accepted, in the full
+# view): the page colour is drawn over them so that they step back.
+FADED_KIND = 'faded'
 
 
 def _next_diff_rectangles_version():
@@ -192,10 +200,32 @@ class PreviewLayouter(Observable):
         visible = getattr(self.preview, 'visible_diff_rectangles', None)
         rectangles = (visible() if callable(visible)
                       else getattr(self.preview, 'diff_rectangles', None))
-        for rectangle in rectangles or ():
+        rectangles = list(rectangles or ())
+        # latexdiff already colours, underlines and strikes the changed words.
+        # A box on top only helps for the change in question and for moved
+        # text, which looks like any other added or removed text.
+        current = getattr(self.preview, 'diff_change_index', None)
+        hovered = getattr(self.preview, 'diff_hover_index', None)
+
+        def add_lines(rectangle, kind, is_current=False):
+            for page, x0, y0, x1, y1 in rectangle['lines']:
+                layout.diff_rectangles.setdefault(page - 1, []).append(
+                    DiffRect(page, x0 * sf, y0 * sf, (x1 - x0) * sf,
+                             (y1 - y0) * sf, kind, True, is_current))
+
+        shown = {id(rectangle) for rectangle in rectangles}
+        for rectangle in getattr(self.preview, 'diff_rectangles', None) or ():
+            if rectangle.get('lines') and id(rectangle) not in shown:
+                add_lines(rectangle, FADED_KIND)
+        for index, rectangle in enumerate(rectangles):
             page = rectangle.get('page')
             if (not isinstance(page, int) or isinstance(page, bool)
                     or page < 1):
+                continue
+            kind = rectangle.get('kind') or 'change'
+            if rectangle.get('lines'):
+                if kind == 'moved' or index in (current, hovered):
+                    add_lines(rectangle, kind, index == current)
                 continue
             new_rectangle = DiffRect(
                 rectangle['page'],
@@ -203,7 +233,7 @@ class PreviewLayouter(Observable):
                 (rectangle['v'] - rectangle['height']) * sf,
                 rectangle['width'] * sf,
                 rectangle['height'] * sf,
-                rectangle.get('kind') or 'change',
+                kind, False, index == current,
             )
             layout.diff_rectangles.setdefault(rectangle['page'] - 1, []).append(new_rectangle)
         # 内容变了就换版本号：presenter 的 overlay 缓存据此失效，不必每帧

@@ -1460,10 +1460,28 @@ class PreviewController(object):
                 return link
         return None
 
+    def _hovered_diff_change(self):
+        '''Index of the change under the pointer: its number or its words.'''
+        content = self.view.content
+        if (not getattr(self.preview, 'showing_diff_pdf', False)
+                or self.preview.layout is None
+                or self.preview.area_select_mode
+                or content.cursor_x is None or content.cursor_y is None):
+            return None
+        x = content.scrolling_offset_x + content.cursor_x
+        y = content.scrolling_offset_y + content.cursor_y
+        badge = self._diff_badge_at(x, y)
+        if badge is not None:
+            return badge['index']
+        return self.preview.diff_index_at(x, y)
+
     def update_cursor(self):
         badges = getattr(self.preview, 'diff_badges', None)
         if badges is not None:
-            badges.set_hovered(None)
+            hovered = self._hovered_diff_change()
+            badges.set_hovered(hovered)
+            if hovered != getattr(self.preview, 'diff_hover_index', None):
+                self.preview.set_diff_hover_index(hovered)
         if self.preview.layout == None:
             self._set_hover_feedback(self.cursor_default)
             return True
@@ -1492,8 +1510,6 @@ class PreviewController(object):
 
         badge = self._diff_badge_at(x_offset, y_offset)
         if badge is not None:
-            if badges is not None:
-                badges.set_hovered(badge['index'])
             self._set_hover_feedback(
                 self.cursor_pointer, '',
                 _('Change {}').format(badge.get('text', '')))

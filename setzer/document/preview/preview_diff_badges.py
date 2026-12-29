@@ -22,6 +22,9 @@ from setzer.document.preview import annotation_geometry
 
 _DIMMED_CLASS = 'diff-badge-dimmed'
 _HOVERED_CLASS = 'diff-badge-hovered'
+# With more changes than this on a page, the numbers would cover the text:
+# only the current one and the one under the pointer are shown there.
+_CROWDED_PAGE = 12
 
 
 def badge_entry(rectangle, index):
@@ -62,6 +65,8 @@ class PreviewDiffBadges(object):
         # Hidden buttons of pages that scrolled away, ready for the next page.
         self._spare_buttons = list()
         self._page_range = None
+        # A visible page has too many changes to show every number.
+        self._crowded = False
         self._index_by_button = dict()
         self._hit_markers = list()
         self._hover_index = None
@@ -98,6 +103,8 @@ class PreviewDiffBadges(object):
     def on_diff_position_changed(self, *arguments):
         # 位置变化只切角标明暗，不重新测量/排版。
         self._update_current_states()
+        if self._crowded:
+            self._schedule_sync(GLib.PRIORITY_HIGH_IDLE)
 
     # ---- 同步 ----
 
@@ -143,6 +150,7 @@ class PreviewDiffBadges(object):
         entries = [entry for entry in map(badge_entry, visible,
                                           range(len(visible)))
                    if first_page <= entry['page'] <= last_page]
+        entries = self._without_crowd(entries, visible)
         current_keys = {entry['key'] for entry in entries}
         for key in list(self._buttons):
             if key not in current_keys:
@@ -206,7 +214,6 @@ class PreviewDiffBadges(object):
         positioned = set()
         self._index_by_button = dict()
         self._hit_markers = list()
-        self._hover_index = None
         for marker in laid_out:
             page_top = layout.get_page_top(marker['page'])
             if page_top is None:
@@ -227,6 +234,31 @@ class PreviewDiffBadges(object):
             if key not in positioned:
                 button.set_visible(False)
         self._update_current_states()
+        self._update_hovered_states()
+
+    def _without_crowd(self, entries, visible):
+        '''Drop the numbers of crowded pages, except the ones that matter.'''
+        counts = dict()
+        for entry in entries:
+            counts[entry['page']] = counts.get(entry['page'], 0) + 1
+        self._crowded = any(count > _CROWDED_PAGE for count in counts.values())
+        if not self._crowded:
+            return entries
+        undecided = getattr(self.preview, 'diff_undecided_blocks', None) or ()
+        wanted = {self._current_index(), self._hover_index}
+        return [entry for entry in entries
+                if counts[entry['page']] <= _CROWDED_PAGE
+                or entry['index'] in wanted
+                or visible[entry['index']].get('block_id') in undecided]
+
+    def _current_index(self):
+        total = getattr(self, '_visible_total', None)
+        if total is None:
+            total = len(self._index_by_button)
+        index = getattr(self.preview, 'diff_change_index', None)
+        if not isinstance(index, int) or not 0 <= index < total:
+            index = 0 if total else None
+        return index
 
     def _name_button(self, button, text):
         label = _('Change {}').format(text)
@@ -239,13 +271,7 @@ class PreviewDiffBadges(object):
         return width, height
 
     def _update_current_states(self):
-        preview = self.preview
-        total = getattr(self, '_visible_total', None)
-        if total is None:
-            total = len(self._index_by_button)
-        index = getattr(preview, 'diff_change_index', None)
-        if not isinstance(index, int) or not 0 <= index < total:
-            index = 0 if total else None
+        index = self._current_index()
         for button, position in self._index_by_button.items():
             if position == index:
                 button.remove_css_class(_DIMMED_CLASS)
@@ -258,6 +284,12 @@ class PreviewDiffBadges(object):
         if index == self._hover_index:
             return
         self._hover_index = index
+        self._update_hovered_states()
+        if self._crowded:
+            self._schedule_sync(GLib.PRIORITY_HIGH_IDLE)
+
+    def _update_hovered_states(self):
+        index = self._hover_index
         for button, position in self._index_by_button.items():
             if position == index:
                 button.add_css_class(_HOVERED_CLASS)

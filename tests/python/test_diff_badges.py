@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE_PATH = ROOT / 'setzer/document/preview/preview_diff_badges.py'
 SOURCE = SOURCE_PATH.read_text(encoding='utf-8')
 
-METHODS = ['_update_current_states', '_clear_buttons',
+METHODS = ['_update_current_states', '_current_index', '_clear_buttons',
            'hit_test']
 
 
@@ -236,7 +236,7 @@ class SyncButton(FakeButton):
 class NearbyPagesTest(unittest.TestCase):
     '''Badges exist only for the pages around the viewport.'''
 
-    PAGE, PER_PAGE, PAGES = 1000, 30, 20
+    PAGE, PER_PAGE, PAGES = 1000, 10, 20
 
     def setUp(self):
         from types import SimpleNamespace as NS_
@@ -261,6 +261,7 @@ class NearbyPagesTest(unittest.TestCase):
         namespace = {'GLib': glib, 'Gtk': gtk, 'BADGE_HEIGHT': 18,
                      '_': lambda text: text,
                      '_DIMMED_CLASS': 'dim', '_HOVERED_CLASS': 'hover',
+                     '_CROWDED_PAGE': 12,
                      'badge_entry': NS['badge_entry'],
                      'annotation_geometry': annotation_geometry}
         exec(compile(ast.Module(body=[cls], type_ignores=[]),
@@ -285,7 +286,7 @@ class NearbyPagesTest(unittest.TestCase):
         self.layer.__dict__.update(
             _buttons={}, _spare_buttons=[], _page_range=None,
             _index_by_button={}, _hit_markers=[], _hover_index=None,
-            _sync_idle_id=None, _shutdown=False,
+            _sync_idle_id=None, _shutdown=False, _crowded=False,
             preview=NS_(showing_diff_pdf=True, diff_change_index=0,
                         layout=layout, page_sizes=[(600, 980)] * self.PAGES,
                         visible_diff_rectangles=lambda: self.rectangles,
@@ -321,19 +322,55 @@ class NearbyPagesTest(unittest.TestCase):
 
     def test_click_after_scrolling_gives_the_right_change(self):
         self._scroll(7000)
-        x, y = self._shown()['215'].position
+        x, y = self._shown()['75'].position
         marker = self.layer.hit_test(x + 2, y + 2)
-        self.assertEqual((marker['text'], marker['index']), ('215', 214))
+        self.assertEqual((marker['text'], marker['index']), ('75', 74))
 
     def test_current_and_hovered_badge_after_scrolling(self):
         self.layer.set_hovered(5)
-        self.layer.preview.diff_change_index = 214
+        self.layer.preview.diff_change_index = 74
         self._scroll(7000)
         shown = self._shown()
         self.assertEqual([label for label, button in shown.items()
-                          if 'dim' not in button.css_classes], ['215'])
+                          if 'dim' not in button.css_classes], ['75'])
         self.assertFalse(any('hover' in button.css_classes
                              for button in shown.values()))
+
+    def _crowd_page_1(self):
+        self.rectangles[:0] = [
+            {'page': 1, 'h': 200, 'v': 20 + 10 * row, 'width': 30,
+             'height': 10, 'n': 1000 + row, 'block_id': 'crowd%d' % row}
+            for row in range(20)]
+        self.layer._sync()
+
+    def _run_idle(self):
+        while self.idle:
+            self.idle.pop(0)()
+
+    def test_crowded_page_shows_only_the_current_number(self):
+        self._crowd_page_1()
+        page_2 = {str(n) for n in range(11, 21)}
+        self.assertEqual(set(self._shown()), page_2 | {'1000'})
+        self.layer.preview.diff_change_index = 5
+        self.layer.on_diff_position_changed()
+        self._run_idle()
+        self.assertEqual(set(self._shown()), page_2 | {'1005'})
+
+    def test_crowded_page_shows_the_number_under_the_pointer(self):
+        self._crowd_page_1()
+        self.layer.set_hovered(7)
+        self._run_idle()
+        shown = self._shown()
+        self.assertIn('1007', shown)
+        self.assertIn('hover', shown['1007'].css_classes)
+        self.layer.set_hovered(None)
+        self._run_idle()
+        self.assertNotIn('1007', self._shown())
+
+    def test_crowded_page_keeps_undecided_numbers(self):
+        self.layer.preview.diff_undecided_blocks = {'crowd9'}
+        self._crowd_page_1()
+        self.assertIn('1009', self._shown())
 
     def test_small_scroll_does_no_work(self):
         self.content.scrolling_offset_y = 100

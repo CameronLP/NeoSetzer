@@ -248,6 +248,7 @@ class Preview(Observable):
         self._diff_refreshing = False
         # 当前生效的 diff 矩形（dict 列表，synctex 惯例 + kind）：仅 diff
         # 视图非空。layouter 重建布局时按它重放。
+        self.diff_hover_index = None
         self.diff_rectangles = list()
         # 导航器所指的改动下标（0-based，对应 diff_rectangles；None = 尚未
         # 定位）。进入 diff 视图落第一处，点击高亮会同步到被点的那处。
@@ -2733,11 +2734,41 @@ class Preview(Observable):
                 item['v'] = bottom
                 item['width'] = right - left
                 item['height'] = bottom - upper
+                if rectangle.get('lines'):
+                    item['lines'] = self._clamp_diff_lines(
+                        rectangle['lines'], page_sizes)
             decorated.append(item)
         return decorated
 
+    @staticmethod
+    def _clamp_diff_lines(lines, page_sizes):
+        clamped = []
+        for page, *box in lines:
+            if not 0 < page <= len(page_sizes):
+                continue
+            box = annotation_geometry.clamp_rect_to_page(
+                box, *page_sizes[page - 1])
+            if box is not None:
+                clamped.append((page,) + box)
+        return clamped
+
     def diff_change_at(self, x_offset, y_offset):
         '''命中当前可见的改动矩形，返回对应 change dict。'''
+        index = self.diff_index_at(x_offset, y_offset)
+        if index is None:
+            return None
+        return self.get_diff_change_by_n(
+            self.visible_diff_rectangles()[index].get('n'))
+
+    def set_diff_hover_index(self, index):
+        '''The change under the pointer gets a box.'''
+        self.diff_hover_index = index
+        if self.layout is not None:
+            self.layouter.update_diff_rectangles(self.layout)
+        self.view.drawing_area.queue_draw()
+
+    def diff_index_at(self, x_offset, y_offset):
+        '''Index of the visible change at this canvas position, or None.'''
         if self.layout is None:
             return None
         try:
@@ -2749,7 +2780,14 @@ class Preview(Observable):
             return None
         page_0based, x_pt, y_pt = data
         tolerance = 2.0
-        for rectangle in self.visible_diff_rectangles():
+        for index, rectangle in enumerate(self.visible_diff_rectangles()):
+            if rectangle.get('lines'):
+                if any(page - 1 == page_0based
+                       and x0 - tolerance <= x_pt <= x1 + tolerance
+                       and y0 <= y_pt <= y1
+                       for page, x0, y0, x1, y1 in rectangle['lines']):
+                    return index
+                continue
             if rectangle['page'] - 1 != page_0based:
                 continue
             left = rectangle['h'] - tolerance
@@ -2757,7 +2795,7 @@ class Preview(Observable):
             top = rectangle['v'] - rectangle['height'] - tolerance
             bottom = rectangle['v'] + tolerance
             if left <= x_pt <= right and top <= y_pt <= bottom:
-                return self.get_diff_change_by_n(rectangle.get('n'))
+                return index
         return None
 
     def visible_diff_index(self, change_n):

@@ -303,6 +303,7 @@
 ./setzer/helpers/config_dir_migration.py
 ./setzer/helpers/debug_info.py
 ./setzer/helpers/decode_output.py
+./setzer/helpers/diff_line_boxes.py
 ./setzer/helpers/document_state_paths.py
 ./setzer/helpers/drawing.py
 ./setzer/helpers/ellipsize.py

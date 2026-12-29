@@ -16,6 +16,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>
 
+import colorsys
+
 import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gdk, Gtk, GLib
@@ -27,6 +29,7 @@ import math
 import tempfile
 
 from setzer.app.color_manager import ColorManager
+from setzer.document.preview.preview_layouter import FADED_KIND
 from setzer.helpers import animation_prefs
 from setzer.helpers import toast as toast_helpers
 from setzer.document.preview import annotation_geometry
@@ -89,6 +92,11 @@ _DIFF_KIND_FALLBACK = {
     'moved': (0.15, 0.39, 0.79),    # #2563c9
     'change': (0.72, 0.47, 0.12),   # #b7791f
 }
+# Colours of a dark theme on a white page (and the other way round) are hard to
+# see, so their lightness is brought into this range.
+_DIFF_MAX_LIGHTNESS_ON_LIGHT = 0.42
+_DIFF_MIN_LIGHTNESS_ON_DARK = 0.62
+_DIFF_FADE_ALPHA = 0.60
 _DIFF_FILL_ALPHA = 0.20
 _DIFF_STROKE_ALPHA = 0.65
 # 高对比度下白纸页面上 20% 填充几乎不可辨，提到可见强度。
@@ -103,6 +111,53 @@ def _diff_kind_rgb(kind):
     name = _DIFF_KIND_COLOR_NAMES.get(kind, 'warning_color')
     rgba = ColorManager.get_ui_color(name)
     return (rgba.red, rgba.green, rgba.blue)
+
+
+def _page_is_dark(recolored):
+    '''``recolored``: the page has the theme's background, not white.'''
+    if not recolored or ColorManager.main_window is None:
+        return False
+    return _theme_is_dark()
+
+
+def _theme_is_dark():
+    background = ColorManager.get_ui_color('view_bg_color')
+    return (background.red + background.green + background.blue) / 3 <= 0.5
+
+
+def _diff_rgb_on_page(kind, recolored):
+    '''_diff_kind_rgb() with the lightness fitted to the page.'''
+    if kind == FADED_KIND:
+        if not recolored:
+            return (1.0, 1.0, 1.0)
+        background = ColorManager.get_ui_color('view_bg_color')
+        return (background.red, background.green, background.blue)
+    # libadwaita's own colours can lie outside of 0..1.
+    rgb = tuple(min(max(channel, 0.0), 1.0)
+                for channel in _diff_kind_rgb(kind))
+    if ColorManager.main_window is None:
+        return rgb
+    if not _theme_is_dark():
+        return rgb
+    hue, lightness, saturation = colorsys.rgb_to_hls(*rgb)
+    if recolored:
+        lightness = max(lightness, _DIFF_MIN_LIGHTNESS_ON_DARK)
+    else:
+        lightness = min(lightness, _DIFF_MAX_LIGHTNESS_ON_LIGHT)
+    return colorsys.hls_to_rgb(hue, lightness, saturation)
+
+
+def _diff_rectangle_alphas(rectangle, alphas, dark_page=False):
+    '''(fill, outline) opacity; words get an outline only when current.'''
+    fill, stroke = alphas
+    if rectangle.kind == FADED_KIND:
+        return _DIFF_FADE_ALPHA, 0.0
+    if getattr(rectangle, 'line', False):
+        # The box is drawn over the words, so it must not tint them much.
+        fill *= 0.5 if dark_page else 0.7
+        if not getattr(rectangle, 'current', False):
+            stroke = 0.0
+    return fill, stroke
 
 
 def _diff_alphas():
@@ -138,6 +193,7 @@ class PreviewPresenter(object):
         self.preview.connect('pdf_load_failed', self.on_pdf_load_failed)
         self.preview.connect('external_pdf_state_changed', self.on_external_pdf_state_changed)
         self.preview.connect('diff_state_changed', self.on_diff_state_changed)
+        self.preview.connect('diff_position_changed', self.on_diff_position_changed)
         self.preview.connect('diff_view_load_failed', self.on_diff_view_load_failed)
         self.view.set_external_pdf_reload_handler(self.on_external_pdf_reload_requested)
         self.page_renderer.connect('rendered_pages_changed', self.on_rendered_pages_changed)
@@ -224,6 +280,12 @@ class PreviewPresenter(object):
 
     def on_external_pdf_state_changed(self, preview, state):
         self.view.set_external_pdf_state(state)
+
+    def on_diff_position_changed(self, preview):
+        # Only the current change and the one under the pointer have a box.
+        if preview.layout is not None and preview.showing_diff_pdf:
+            preview.layouter.update_diff_rectangles(preview.layout)
+            self.view.drawing_area.queue_draw()
 
     def on_diff_state_changed(self, preview):
         '''Diff 结果变化 → 重绘画布；只在 diff 排版失败时弹 toast。
@@ -954,9 +1016,12 @@ class PreviewPresenter(object):
                 return
         # 回退：纹理未就绪时的矢量矩形（fill + stroke，同缓存路径的样式）。
         # 线宽只能按 css 尺度估（无 surface 密度可换算）：短暂占位期可接受。
-        fill_alpha, stroke_alpha = _diff_alphas()
+        alphas = _diff_alphas()
+        dark_page = _page_is_dark(preview.recolor_pdf)
         for rectangle in rectangles:
-            color = _diff_kind_rgb(rectangle.kind)
+            fill_alpha, stroke_alpha = _diff_rectangle_alphas(
+                rectangle, alphas, dark_page)
+            color = _diff_rgb_on_page(rectangle.kind, preview.recolor_pdf)
             ctx.rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height)
             ctx.set_source_rgba(color[0], color[1], color[2], fill_alpha)
             ctx.fill_preserve()
@@ -1028,8 +1093,11 @@ class PreviewPresenter(object):
         original_width, original_height = layout.get_page_original_size(page)
         dx = sw / int(original_width)
         dy = sh / int(original_height)
-        fill_alpha, stroke_alpha = _diff_alphas()
-        colors = tuple(_diff_kind_rgb(kind) for kind in _DIFF_KIND_FALLBACK)
+        alphas = fill_alpha, stroke_alpha = _diff_alphas()
+        recolored = self.preview.recolor_pdf
+        dark_page = _page_is_dark(recolored)
+        colors = tuple(_diff_rgb_on_page(kind, recolored)
+                       for kind in (*_DIFF_KIND_FALLBACK, FADED_KIND))
         version = getattr(layout, 'diff_rectangles_version', None)
         if version is None:
             # 测试桩 / 精简 layout 没有版本号：退回按内容键控（行为不变）。
@@ -1049,7 +1117,9 @@ class PreviewPresenter(object):
         ctx.paint()
         ctx.set_operator(cairo.Operator.OVER)
         for rectangle in rectangles:
-            color = _diff_kind_rgb(rectangle.kind)
+            fill_alpha, stroke_alpha = _diff_rectangle_alphas(
+                rectangle, alphas, dark_page)
+            color = _diff_rgb_on_page(rectangle.kind, recolored)
             ctx.rectangle(rectangle.x * dx, rectangle.y * dy,
                           rectangle.width * dx, rectangle.height * dy)
             ctx.set_source_rgba(color[0], color[1], color[2], fill_alpha)

@@ -49,7 +49,7 @@ import tempfile
 import threading
 import time
 
-from setzer.helpers import sandbox
+from setzer.helpers import diff_line_boxes, sandbox
 from setzer.helpers.synctex_line_repair import normalize, visible_source_text
 
 # 构建临时目录的护栏：畸形项目不该把整棵大树拷进临时目录。
@@ -81,7 +81,7 @@ _SECTION_RE = re.compile(
     r'\\(?:part|chapter|section|subsection|subsubsection)\*?\s*\{([^{}]*)\}')
 _LABEL_RE = re.compile(
     r'^\\zref@newlabel\{nsd:(\d+):([abz])\}\{(((?:\\[a-zA-Z@]+\{[^{}]*\})|[^{}])*)\}')
-_PROP_RE = re.compile(r'\\(posx|posy|abspage|nsdph|nsdpw|nsdlm|nsdtw|nsdfs)'
+_PROP_RE = re.compile(r'\\(posx|posy|abspage|nsdph|nsdpw|nsdlm|nsdtw|nsdfs|nsdlw|nsdcw|nsdcs)'
                       r'\{([^{}]*)\}')
 
 # 注入到主 diff 文档 preamble 的定位宏。`\NSDmark{0}{z}` 在文末记最后一页
@@ -95,7 +95,10 @@ MARKER_PREAMBLE = r'''
 \zref@newprop*{nsdlm}{\the\oddsidemargin}
 \zref@newprop*{nsdtw}{\the\textwidth}
 \zref@newprop*{nsdfs}{\f@size}
-\zref@addprops{savepos}{nsdph,nsdpw,nsdlm,nsdtw,nsdfs,abspage}
+\zref@newprop{nsdlw}{\the\linewidth}
+\zref@newprop{nsdcw}{\the\columnwidth}
+\zref@newprop{nsdcs}{\the\columnsep}
+\zref@addprops{savepos}{nsdph,nsdpw,nsdlm,nsdtw,nsdfs,nsdlw,nsdcw,nsdcs,abspage}
 \providecommand{\NSDmark}[2]{\zsavepos{nsd:#1:#2}}
 \AtEndDocument{\NSDmark{0}{z}}
 \makeatother
@@ -296,6 +299,26 @@ def mark_diff_text(text, occurrences):
         last = occurrence['end']
     parts.append(text[last:])
     return ''.join(parts)
+
+
+def color_added_text(text):
+    '''Make latexdiff write added text in green instead of blue.
+
+    Blue is what many papers use for links. Lines keep their number.
+    '''
+    lines = text.split('\n')
+    for index, line in enumerate(lines):
+        if line.startswith('\\begin{document}'):
+            break
+        if line.rstrip().endswith('%DIF PREAMBLE'):
+            lines[index] = line.replace(
+                '\\definecolor{BLUE}',
+                '\\definecolor{DIFgreen}{rgb}{0,0.52,0.18}\\definecolor{BLUE}'
+            ).replace('\\color{blue}', '\\color{DIFgreen}')
+    text = '\n'.join(lines)
+    if '\\definecolor{DIFgreen}' not in text:
+        return text.replace('\\color{DIFgreen}', '\\color{blue}')
+    return text
 
 
 def inject_preamble(text):
@@ -786,6 +809,30 @@ def marker_bbox(start_props, end_props):
     return page_number, bbox
 
 
+def mark_position(props):
+    '''Properties of one mark as numbers (points, y down), or None.'''
+    if not props:
+        return None
+    x, y = _sp_to_bp(props.get('posx')), _sp_to_bp(props.get('posy'))
+    page_height = _pt_to_bp(props.get('nsdph'))
+    text_width = _pt_to_bp(props.get('nsdtw'))
+    try:
+        page = int(str(props.get('abspage')))
+    except (TypeError, ValueError):
+        return None
+    if None in (x, y, page_height) or not text_width:
+        return None
+    return {
+        'page': page, 'x': x, 'y': page_height - y,
+        'font_size': _pt_to_bp(props.get('nsdfs')) or 10.0,
+        'margin': 72.0 + (_pt_to_bp(props.get('nsdlm')) or 0.0),
+        'text_width': text_width,
+        'line_width': _pt_to_bp(props.get('nsdlw')),
+        'column_width': _pt_to_bp(props.get('nsdcw')) or 0.0,
+        'column_gap': _pt_to_bp(props.get('nsdcs')) or 0.0,
+    }
+
+
 def _clean_number(value):
     return round(float(value), 3)
 
@@ -1170,7 +1217,7 @@ class LatexdiffComparator(object):
                 if result is not None and result[0] == 0 and result[1].strip():
                     # 只用 stdout：latexdiff 的 stderr 是警告，混进来会被
                     # 当成正文写进 .tex，编译报 Missing \begin{document}。
-                    diff_text = result[1]
+                    diff_text = color_added_text(result[1])
                 else:
                     detail = ''
                     if result is not None:
@@ -1396,17 +1443,40 @@ class LatexdiffComparator(object):
 
     def _payload(self, reference, pdf_path, pages, changes, labels,
                  occurrences_by_file, errors, synctex=None):
-        for change in changes:
+        marks = {}
+        for index, change in enumerate(changes):
             start_id = change.get('occ_ids', [None])[0]
             end_id = change.get('occ_ids', [None])[-1]
             page, bbox = None, None
             if start_id is not None and end_id is not None:
                 page, bbox = marker_bbox(labels.get((start_id, 'a')),
                                          labels.get((end_id, 'b')))
+                start = mark_position(labels.get((start_id, 'a')))
+                end = mark_position(labels.get((end_id, 'b')))
+                if start and end:
+                    marks[index] = (start, end)
             change['page'] = page
             change['bbox'] = [_clean_number(value) for value in bbox] \
                 if bbox else None
             change.pop('occ_ids', None)
+        for index, (start, _end) in marks.items():
+            bbox = changes[index]['bbox']
+            size = start['font_size']
+            if bbox and bbox[3] - bbox[1] > 1.6 * size:
+                # Nothing to see but a changed line break or the like: mark
+                # the place instead of everything up to the end mark.
+                changes[index]['bbox'] = [_clean_number(value) for value in (
+                    start['x'], start['y'] - 0.78 * size,
+                    start['x'] + 0.6 * size, start['y'] + 0.25 * size)]
+        for index, lines in diff_line_boxes.line_boxes_for_pdf(
+                pdf_path, marks).items():
+            page = lines[0][0]
+            here = [line for line in lines if line[0] == page]
+            changes[index]['page'] = page
+            changes[index]['lines'] = [list(line) for line in lines]
+            changes[index]['bbox'] = [
+                min(line[1] for line in here), min(line[2] for line in here),
+                max(line[3] for line in here), max(line[4] for line in here)]
         for number, change in enumerate(changes, start=1):
             change['n'] = number
         for change in changes:

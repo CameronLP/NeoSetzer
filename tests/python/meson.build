@@ -190,6 +190,7 @@ foreach t : [
   ['test_pdf_area_selection', 'test_pdf_area_selection.py'],
   ['test_latexdiff_compare', 'test_latexdiff_compare.py'],
   ['test_latexdiff_passes', 'test_latexdiff_passes.py'],
+  ['test_diff_line_boxes', 'test_diff_line_boxes.py'],
   ['test_persistence', 'test_persistence.py'],
   ['test_phitex_build_command', 'test_phitex_build_command.py'],
   ['test_phitex_engine_setting', 'test_phitex_engine_setting.py'],

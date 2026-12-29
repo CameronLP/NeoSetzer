@@ -255,6 +255,11 @@ class ContextMenu(Observable):
             _('Search in PDF'), 'win.preview-search-pdf'))
         model.append_section(None, find_section)
 
+        view_section = Gio.Menu()
+        view_section.append_item(_action_item(
+            _('Match Theme Colors'), 'win.preview-recolor'))
+        model.append_section(None, view_section)
+
         source_section = Gio.Menu()
         source_section.append_item(_action_item(
             _('Show Source'), 'win.preview-show-source'))
