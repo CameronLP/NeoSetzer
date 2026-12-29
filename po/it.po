@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-29 19:13+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/setzer/application/it/>\n"
@@ -413,7 +413,7 @@ msgid "Embedded terminal is not available on this system"
 msgstr "Il terminale integrato non è disponibile su questo sistema."
 
 #: setzer/ai_fix/agent_session.py:213 setzer/ai_fix/annotation_sender.py:474
-#: setzer/workspace/build_log/build_log_controller.py:488
+#: setzer/workspace/build_log/build_log_controller.py:486
 #: setzer/workspace/headerbar/headerbar.py:474
 #: setzer/workspace/sidebar/git/git_section.py:852
 #: setzer/workspace/sidebar/git/git_section.py:1044
@@ -423,9 +423,9 @@ msgstr "Nessuno strumento agente configurato. Aggiungine uno in Impostazioni →
 #: setzer/ai_fix/agent_session.py:221 setzer/ai_fix/annotation_sender.py:254
 #: setzer/ai_fix/annotation_sender.py:390
 #: setzer/ai_fix/annotation_sender.py:407
-#: setzer/workspace/build_log/build_log_controller.py:473
-#: setzer/workspace/build_log/build_log_controller.py:606
-#: setzer/workspace/build_log/build_log_controller.py:611
+#: setzer/workspace/build_log/build_log_controller.py:471
+#: setzer/workspace/build_log/build_log_controller.py:604
+#: setzer/workspace/build_log/build_log_controller.py:609
 #: setzer/workspace/headerbar/headerbar.py:458
 #: setzer/workspace/sidebar/ai_page/ai_page.py:678
 msgid "Please save the document first"
@@ -610,7 +610,7 @@ msgstr "Nessuna annotazione da inviare"
 
 #: setzer/ai_fix/annotation_sender.py:126
 #: setzer/ai_fix/annotation_sender.py:165
-#: setzer/workspace/build_log/build_log_controller.py:468
+#: setzer/workspace/build_log/build_log_controller.py:466
 #: setzer/workspace/headerbar/headerbar.py:454
 msgid "No active document"
 msgstr "Nessun documento attivo"
@@ -627,8 +627,8 @@ msgid "The selected task is no longer available. Choose another task and try aga
 msgstr "L’attività selezionata non è più disponibile. Scegline un’altra e riprova."
 
 #: setzer/ai_fix/annotation_sender.py:269
-#: setzer/workspace/build_log/build_log_controller.py:190
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:534
+#: setzer/workspace/build_log/build_log_controller.py:188
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:559
 #: setzer/workspace/sidebar/ai_page/ai_page.py:637
 #: setzer/workspace/sidebar/symbols_page/symbols_page.py:607
 msgid "Copied to clipboard"
@@ -639,13 +639,13 @@ msgid "No annotations to resend"
 msgstr "Nessuna annotazione da reinviare"
 
 #: setzer/ai_fix/annotation_sender.py:384
-#: setzer/workspace/build_log/build_log_controller.py:459
+#: setzer/workspace/build_log/build_log_controller.py:457
 #: setzer/workspace/headerbar/headerbar.py:448
 msgid "AI agent is disabled. Enable it in Preferences → General → AI Settings."
 msgstr "L’agente IA è disattivato. Attivalo in Impostazioni → Generale → Impostazioni IA."
 
 #: setzer/ai_fix/annotation_sender.py:461
-#: setzer/workspace/build_log/build_log_controller.py:590
+#: setzer/workspace/build_log/build_log_controller.py:588
 #: setzer/workspace/sidebar/git/git_section.py:1090
 msgid "Added to trusted projects"
 msgstr "Aggiunto ai progetti attendibili"
@@ -1187,8 +1187,8 @@ msgid "Comments & Chat"
 msgstr "Commenti e chat"
 
 #: setzer/collab/discuss_window.py:259
-#: setzer/workspace/build_log/build_log_controller.py:271
-#: setzer/workspace/build_log/build_log_controller.py:278
+#: setzer/workspace/build_log/build_log_controller.py:269
+#: setzer/workspace/build_log/build_log_controller.py:276
 #: setzer/workspace/build_log/build_log_filter_popover.py:102
 #: setzer/workspace/build_log/build_log_filter_popover.py:106
 #: setzer/workspace/build_log/build_log_filter_popover.py:182
@@ -1947,7 +1947,7 @@ msgstr "Modifica"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:330
 #: setzer/dialogs/project_search_replace.py:373
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:186
-#: setzer/workspace/build_log/build_log_controller.py:372
+#: setzer/workspace/build_log/build_log_controller.py:370
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1366
 #: setzer/workspace/sidebar/ai_page/ai_page.py:552
 msgid "Undo"
@@ -2844,7 +2844,7 @@ msgstr "Impossibile caricare la bibliografia"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "Riprova"
 
@@ -5745,7 +5745,7 @@ msgid "LaTeX, BibTeX and Typst files"
 msgstr "File LaTeX, BibTeX e Typst"
 
 #: setzer/dialogs/open_document/open_document.py:58
-#: setzer/workspace/build_log/build_log_controller.py:207
+#: setzer/workspace/build_log/build_log_controller.py:205
 msgid "All files"
 msgstr "Tutti i file"
 
@@ -5755,7 +5755,7 @@ msgstr "Questo documento fa riferimento a file che NeoSetzer non può leggere. S
 
 #: setzer/dialogs/open_document/open_document.py:127
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:71
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:260
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:274
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:399
 msgid "Open a Folder…"
 msgstr "Apri una cartella…"
@@ -9780,6 +9780,8 @@ msgstr "Parola intera"
 
 #: setzer/document/search/search_viewgtk.py:232
 #: setzer/document/search/search_viewgtk.py:234
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:162
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:163
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:495
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:496
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:660
@@ -11007,77 +11009,77 @@ msgstr "Per un uso intensivo di Typst, usa <a href=\"https://flathub.org/apps/ne
 msgid "Open preview in browser"
 msgstr "Apri anteprima nel browser"
 
-#: setzer/vcs/git_repository.py:554
+#: setzer/vcs/git_repository.py:556
 msgid "Could not initialize the git repository"
 msgstr "Impossibile inizializzare il repository Git."
 
-#: setzer/vcs/git_repository.py:562
+#: setzer/vcs/git_repository.py:564
 msgid "Repository created but could not be opened"
 msgstr "Repository creato ma non è stato possibile aprirlo."
 
-#: setzer/vcs/git_repository.py:835
+#: setzer/vcs/git_repository.py:837
 msgid "git diff failed"
 msgstr "git diff non riuscito"
 
-#: setzer/vcs/git_repository.py:874
+#: setzer/vcs/git_repository.py:876
 msgid "git pull failed"
 msgstr "git pull non riuscito."
 
-#: setzer/vcs/git_repository.py:946 setzer/vcs/git_repository.py:974
+#: setzer/vcs/git_repository.py:948 setzer/vcs/git_repository.py:976
 msgid "Staging files failed"
 msgstr "Preparazione dei file non riuscita."
 
-#: setzer/vcs/git_repository.py:956
+#: setzer/vcs/git_repository.py:958
 msgid "Unstaging files failed"
 msgstr "Rimozione dei file dall'area di staging non riuscita."
 
-#: setzer/vcs/git_repository.py:960 setzer/vcs/git_repository.py:979
+#: setzer/vcs/git_repository.py:962 setzer/vcs/git_repository.py:981
 #: setzer/workspace/sidebar/git/git_section.py:786
 #: setzer/workspace/sidebar/git/git_section.py:1115
 msgid "Commit failed"
 msgstr "Commit non riuscito."
 
-#: setzer/vcs/git_repository.py:1006
+#: setzer/vcs/git_repository.py:1008
 msgid "Push failed"
 msgstr "Push non riuscito."
 
-#: setzer/vcs/git_repository.py:1050
+#: setzer/vcs/git_repository.py:1052
 msgid "Binary files cannot be displayed as text"
 msgstr "I file binari non possono essere mostrati come testo."
 
-#: setzer/vcs/git_repository.py:1087 setzer/vcs/git_repository.py:1108
+#: setzer/vcs/git_repository.py:1089 setzer/vcs/git_repository.py:1110
 msgid "Discard failed"
 msgstr "Scarto non riuscito."
 
-#: setzer/vcs/git_repository.py:1151
+#: setzer/vcs/git_repository.py:1153
 msgid "Local and remote histories diverged. NeoSetzer only supports fast-forward pulls — please resolve this in a terminal (git pull / rebase)."
 msgstr "Le cronologie locale e remota sono diverse. NeoSetzer supporta solo pull fast-forward — risolvere in un terminale (git pull / rebase)."
 
-#: setzer/vcs/git_repository.py:1155
+#: setzer/vcs/git_repository.py:1157
 msgid "Working tree has uncommitted changes. Commit them first or use a terminal to stash."
 msgstr "L’albero di lavoro ha modifiche di cui non è stato fatto il commit. Eseguire prima il commit o usare un terminale per lo stash."
 
-#: setzer/vcs/git_repository.py:1158
+#: setzer/vcs/git_repository.py:1160
 msgid "Could not reach the remote repository. Check your network connection."
 msgstr "Impossibile raggiungere il repository remoto. Verificare la connessione di rete."
 
-#: setzer/vcs/git_repository.py:1166
+#: setzer/vcs/git_repository.py:1168
 msgid "No remote repository is set up for this project. Add one in a terminal: git remote add origin <url>"
 msgstr "Nessun repository remoto configurato per questo progetto. Aggiungine uno in un terminale: git remote add origin <url>"
 
-#: setzer/vcs/git_repository.py:1169
+#: setzer/vcs/git_repository.py:1171
 msgid "Push failed: no stored credentials for this remote. Please configure a credential helper in a terminal (git config credential.helper). NeoSetzer never stores tokens or passwords."
 msgstr "Push non riuscito: nessuna credenziale salvata per questo remoto. Configurare un credential helper in un terminale (git config credential.helper). NeoSetzer non memorizza mai token né password."
 
-#: setzer/vcs/git_repository.py:1174
+#: setzer/vcs/git_repository.py:1176
 msgid "Push rejected: the remote has new commits. Pull first."
 msgstr "Push rifiutato: il remoto ha nuovi commit. Eseguire prima il pull."
 
-#: setzer/vcs/git_repository.py:1177
+#: setzer/vcs/git_repository.py:1179
 msgid "Git user name and email are not configured. Set them with: git config --global user.name / user.email"
 msgstr "Nome utente e email Git non sono configurati. Impostarli con: git config --global user.name / user.email"
 
-#: setzer/vcs/git_repository.py:1180
+#: setzer/vcs/git_repository.py:1182
 msgid "Nothing to commit: no files were selected"
 msgstr "Niente di cui fare il commit: nessun file selezionato."
 
@@ -11218,63 +11220,63 @@ msgstr "Terminale dell'agente"
 msgid "Keep This Window on Top"
 msgstr "Mantieni questa finestra in primo piano"
 
-#: setzer/workspace/auto_build/auto_build.py:184
+#: setzer/workspace/auto_build/auto_build.py:192
 msgid "Auto-build is not available for unsaved documents. Save the document to enable it."
 msgstr "La compilazione automatica non è disponibile per documenti non salvati. Salva il documento per abilitarla."
 
-#: setzer/workspace/build_log/build_log_controller.py:162
+#: setzer/workspace/build_log/build_log_controller.py:160
 msgid "Could not open file"
 msgstr "Impossibile aprire il file"
 
-#: setzer/workspace/build_log/build_log_controller.py:186
+#: setzer/workspace/build_log/build_log_controller.py:184
 msgid "The log is empty, nothing to copy"
 msgstr "Il log è vuoto, niente da copiare"
 
-#: setzer/workspace/build_log/build_log_controller.py:195
+#: setzer/workspace/build_log/build_log_controller.py:193
 msgid "The log is empty, nothing to save"
 msgstr "Il log è vuoto, niente da salvare"
 
-#: setzer/workspace/build_log/build_log_controller.py:198
+#: setzer/workspace/build_log/build_log_controller.py:196
 msgid "Save Build Log As"
 msgstr "Salva registro di compilazione con nome"
 
-#: setzer/workspace/build_log/build_log_controller.py:203
+#: setzer/workspace/build_log/build_log_controller.py:201
 msgid "Text files"
 msgstr "File di testo"
 
-#: setzer/workspace/build_log/build_log_controller.py:233
+#: setzer/workspace/build_log/build_log_controller.py:231
 msgid "Failed to save build log"
 msgstr "Salvataggio del registro di compilazione non riuscito"
 
-#: setzer/workspace/build_log/build_log_controller.py:290
+#: setzer/workspace/build_log/build_log_controller.py:288
 #: setzer/workspace/build_log/build_log_presenter.py:94
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:457
 msgid "Undefined reference"
 msgstr "Riferimento non definito"
 
-#: setzer/workspace/build_log/build_log_controller.py:292
+#: setzer/workspace/build_log/build_log_controller.py:290
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:459
 msgid "Missing package"
 msgstr "Pacchetto mancante"
 
-#: setzer/workspace/build_log/build_log_controller.py:294
+#: setzer/workspace/build_log/build_log_controller.py:292
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:461
 msgid "Syntax error"
 msgstr "Errore di sintassi"
 
-#: setzer/workspace/build_log/build_log_controller.py:296
+#: setzer/workspace/build_log/build_log_controller.py:294
 msgid "All types"
 msgstr "Tutti i tipi"
 
-#: setzer/workspace/build_log/build_log_controller.py:370
+#: setzer/workspace/build_log/build_log_controller.py:368
 #, python-brace-format
 msgid "Ignored “{label}” warnings"
 msgstr "Avvisi “{label}” ignorati"
 
-#: setzer/workspace/build_log/build_log_controller.py:443
+#: setzer/workspace/build_log/build_log_controller.py:441
 msgid "No visible log items to send"
 msgstr "Nessun elemento del log visibile da inviare"
 
@@ -11296,17 +11298,17 @@ msgid "Show Types"
 msgstr "Mostra tipi"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:125
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:273
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:287
 msgid "Errors"
 msgstr "Errori"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:126
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:274
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:288
 msgid "Warnings"
 msgstr "Avvisi"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:127
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:275
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:289
 msgid "Badboxes"
 msgstr "Badbox"
 
@@ -11318,58 +11320,58 @@ msgstr "Espandi registro di compilazione"
 msgid "Collapse to Summary Bar"
 msgstr "Riduci alla barra di riepilogo"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:159
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:173
 msgid "Copy All Log Entries"
 msgstr "Copia tutte le voci del registro"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:163
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:174
 msgid "Save Log to File"
 msgstr "Salva il registro su file"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:167
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:181
 msgid "Fix All Errors With AI"
 msgstr "Correggi tutti gli errori con l'IA"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:175
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:176
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:189
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:190
 msgid "Filter Log Entries"
 msgstr "Filtra le voci del registro"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:181
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:194
 msgid "Restore Ignored Warnings"
 msgstr "Ripristina gli avvisi ignorati"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:189
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:190
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:202
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:203
 msgid "Search Build Log"
 msgstr "Cerca nel registro di compilazione"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:288
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:302
 msgid "Collapse or Expand Group"
 msgstr "Comprimi o espandi il gruppo"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:304
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:318
 msgid "No Build Log Items to Show"
 msgstr "Nessun elemento del registro di compilazione da mostrare."
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:398
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:401
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:423
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:426
 #, python-brace-format
 msgid "Restore {count} ignored warning type(s)"
 msgstr "Ripristina {count} tipo di avviso ignorato"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:505
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:506
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:550
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:530
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:531
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:575
 msgid "Copy to Clipboard"
 msgstr "Copia negli appunti"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:515
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:516
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:540
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:541
 msgid "Fix This Error With AI"
 msgstr "Correggi questo errore con l'IA"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:555
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:580
 #, python-brace-format
 msgid "Ignore “{label}” warnings"
 msgstr "Ignora gli avvisi “{label}”"
@@ -12526,34 +12528,34 @@ msgstr "Esamina…"
 msgid "Documents you open will appear here for quick access"
 msgstr "I documenti che apri appariranno qui per un accesso rapido."
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} è già aperto"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Documento senza nome {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "Area di lavoro non aperta: {count} documento non è stato trovato."
 msgstr[1] "Area di lavoro non aperta: {count} documenti non sono stati trovati."
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "L’area di lavoro non è stata aperta: nessuno dei suoi documenti è stato caricato (i file potrebbero essere stati spostati o eliminati): {name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Impossibile aprire l'area di lavoro: {name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Impossibile salvare lo stato dell'area di lavoro: {error}"

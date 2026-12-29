@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-29 19:13+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -415,7 +415,7 @@ msgid "Embedded terminal is not available on this system"
 msgstr "此系统不支持内嵌终端"
 
 #: setzer/ai_fix/agent_session.py:213 setzer/ai_fix/annotation_sender.py:474
-#: setzer/workspace/build_log/build_log_controller.py:488
+#: setzer/workspace/build_log/build_log_controller.py:486
 #: setzer/workspace/headerbar/headerbar.py:474
 #: setzer/workspace/sidebar/git/git_section.py:852
 #: setzer/workspace/sidebar/git/git_section.py:1044
@@ -425,9 +425,9 @@ msgstr "未配置 Agent 工具。请在首选项 → 常规 → AI 设置中添�
 #: setzer/ai_fix/agent_session.py:221 setzer/ai_fix/annotation_sender.py:254
 #: setzer/ai_fix/annotation_sender.py:390
 #: setzer/ai_fix/annotation_sender.py:407
-#: setzer/workspace/build_log/build_log_controller.py:473
-#: setzer/workspace/build_log/build_log_controller.py:606
-#: setzer/workspace/build_log/build_log_controller.py:611
+#: setzer/workspace/build_log/build_log_controller.py:471
+#: setzer/workspace/build_log/build_log_controller.py:604
+#: setzer/workspace/build_log/build_log_controller.py:609
 #: setzer/workspace/headerbar/headerbar.py:458
 #: setzer/workspace/sidebar/ai_page/ai_page.py:678
 msgid "Please save the document first"
@@ -612,7 +612,7 @@ msgstr "没有可发送的批注"
 
 #: setzer/ai_fix/annotation_sender.py:126
 #: setzer/ai_fix/annotation_sender.py:165
-#: setzer/workspace/build_log/build_log_controller.py:468
+#: setzer/workspace/build_log/build_log_controller.py:466
 #: setzer/workspace/headerbar/headerbar.py:454
 msgid "No active document"
 msgstr "当前没有打开的文档"
@@ -629,8 +629,8 @@ msgid "The selected task is no longer available. Choose another task and try aga
 msgstr "所选任务已不可用。请选择其他任务后重试。"
 
 #: setzer/ai_fix/annotation_sender.py:269
-#: setzer/workspace/build_log/build_log_controller.py:190
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:534
+#: setzer/workspace/build_log/build_log_controller.py:188
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:559
 #: setzer/workspace/sidebar/ai_page/ai_page.py:637
 #: setzer/workspace/sidebar/symbols_page/symbols_page.py:607
 msgid "Copied to clipboard"
@@ -641,13 +641,13 @@ msgid "No annotations to resend"
 msgstr "没有可重发的批注"
 
 #: setzer/ai_fix/annotation_sender.py:384
-#: setzer/workspace/build_log/build_log_controller.py:459
+#: setzer/workspace/build_log/build_log_controller.py:457
 #: setzer/workspace/headerbar/headerbar.py:448
 msgid "AI agent is disabled. Enable it in Preferences → General → AI Settings."
 msgstr "AI 代理已禁用。请在首选项 → 常规 → AI 设置中启用。"
 
 #: setzer/ai_fix/annotation_sender.py:461
-#: setzer/workspace/build_log/build_log_controller.py:590
+#: setzer/workspace/build_log/build_log_controller.py:588
 #: setzer/workspace/sidebar/git/git_section.py:1090
 msgid "Added to trusted projects"
 msgstr "已加入受信任项目"
@@ -1189,8 +1189,8 @@ msgid "Comments & Chat"
 msgstr "评论与聊天"
 
 #: setzer/collab/discuss_window.py:259
-#: setzer/workspace/build_log/build_log_controller.py:271
-#: setzer/workspace/build_log/build_log_controller.py:278
+#: setzer/workspace/build_log/build_log_controller.py:269
+#: setzer/workspace/build_log/build_log_controller.py:276
 #: setzer/workspace/build_log/build_log_filter_popover.py:102
 #: setzer/workspace/build_log/build_log_filter_popover.py:106
 #: setzer/workspace/build_log/build_log_filter_popover.py:182
@@ -1949,7 +1949,7 @@ msgstr "编辑"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:330
 #: setzer/dialogs/project_search_replace.py:373
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:186
-#: setzer/workspace/build_log/build_log_controller.py:372
+#: setzer/workspace/build_log/build_log_controller.py:370
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1366
 #: setzer/workspace/sidebar/ai_page/ai_page.py:552
 msgid "Undo"
@@ -2844,7 +2844,7 @@ msgstr "无法加载参考文献"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:188
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重试"
 
@@ -5742,7 +5742,7 @@ msgid "LaTeX, BibTeX and Typst files"
 msgstr "LaTeX、BibTeX 与 Typst 文件"
 
 #: setzer/dialogs/open_document/open_document.py:58
-#: setzer/workspace/build_log/build_log_controller.py:207
+#: setzer/workspace/build_log/build_log_controller.py:205
 msgid "All files"
 msgstr "所有文件"
 
@@ -5752,7 +5752,7 @@ msgstr "此文档引用了 NeoSetzer 无法读取的文件。如果它们在同�
 
 #: setzer/dialogs/open_document/open_document.py:127
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:71
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:260
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:274
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:399
 msgid "Open a Folder…"
 msgstr "打开文件夹…"
@@ -9766,6 +9766,8 @@ msgstr "全词匹配"
 
 #: setzer/document/search/search_viewgtk.py:232
 #: setzer/document/search/search_viewgtk.py:234
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:162
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:163
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:495
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:496
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:660
@@ -10990,77 +10992,77 @@ msgstr "重度使用 Typst 时，建议改用 <a href=\"https://flathub.org/apps
 msgid "Open preview in browser"
 msgstr "在浏览器中打开预览"
 
-#: setzer/vcs/git_repository.py:554
+#: setzer/vcs/git_repository.py:556
 msgid "Could not initialize the git repository"
 msgstr "无法初始化 Git 仓库"
 
-#: setzer/vcs/git_repository.py:562
+#: setzer/vcs/git_repository.py:564
 msgid "Repository created but could not be opened"
 msgstr "仓库已创建，但无法打开"
 
-#: setzer/vcs/git_repository.py:835
+#: setzer/vcs/git_repository.py:837
 msgid "git diff failed"
 msgstr "git diff 失败"
 
-#: setzer/vcs/git_repository.py:874
+#: setzer/vcs/git_repository.py:876
 msgid "git pull failed"
 msgstr "git pull 失败"
 
-#: setzer/vcs/git_repository.py:946 setzer/vcs/git_repository.py:974
+#: setzer/vcs/git_repository.py:948 setzer/vcs/git_repository.py:976
 msgid "Staging files failed"
 msgstr "暂存文件失败"
 
-#: setzer/vcs/git_repository.py:956
+#: setzer/vcs/git_repository.py:958
 msgid "Unstaging files failed"
 msgstr "取消暂存文件失败"
 
-#: setzer/vcs/git_repository.py:960 setzer/vcs/git_repository.py:979
+#: setzer/vcs/git_repository.py:962 setzer/vcs/git_repository.py:981
 #: setzer/workspace/sidebar/git/git_section.py:786
 #: setzer/workspace/sidebar/git/git_section.py:1115
 msgid "Commit failed"
 msgstr "提交失败"
 
-#: setzer/vcs/git_repository.py:1006
+#: setzer/vcs/git_repository.py:1008
 msgid "Push failed"
 msgstr "推送失败"
 
-#: setzer/vcs/git_repository.py:1050
+#: setzer/vcs/git_repository.py:1052
 msgid "Binary files cannot be displayed as text"
 msgstr "二进制文件无法以文本形式显示"
 
-#: setzer/vcs/git_repository.py:1087 setzer/vcs/git_repository.py:1108
+#: setzer/vcs/git_repository.py:1089 setzer/vcs/git_repository.py:1110
 msgid "Discard failed"
 msgstr "丢弃失败"
 
-#: setzer/vcs/git_repository.py:1151
+#: setzer/vcs/git_repository.py:1153
 msgid "Local and remote histories diverged. NeoSetzer only supports fast-forward pulls — please resolve this in a terminal (git pull / rebase)."
 msgstr "本地与远程历史已分叉。NeoSetzer 仅支持快进式拉取——请在终端中处理（git pull / rebase）。"
 
-#: setzer/vcs/git_repository.py:1155
+#: setzer/vcs/git_repository.py:1157
 msgid "Working tree has uncommitted changes. Commit them first or use a terminal to stash."
 msgstr "工作区有未提交的更改。请先提交，或在终端中用 git stash 暂存。"
 
-#: setzer/vcs/git_repository.py:1158
+#: setzer/vcs/git_repository.py:1160
 msgid "Could not reach the remote repository. Check your network connection."
 msgstr "无法连接远程仓库。请检查网络连接。"
 
-#: setzer/vcs/git_repository.py:1166
+#: setzer/vcs/git_repository.py:1168
 msgid "No remote repository is set up for this project. Add one in a terminal: git remote add origin <url>"
 msgstr "此项目没有配置远程仓库。请在终端中添加：git remote add origin <url>"
 
-#: setzer/vcs/git_repository.py:1169
+#: setzer/vcs/git_repository.py:1171
 msgid "Push failed: no stored credentials for this remote. Please configure a credential helper in a terminal (git config credential.helper). NeoSetzer never stores tokens or passwords."
 msgstr "推送失败：此远程没有已存储的凭据。请在终端中配置凭据助手（git config credential.helper）。NeoSetzer 绝不会存储令牌或密码。"
 
-#: setzer/vcs/git_repository.py:1174
+#: setzer/vcs/git_repository.py:1176
 msgid "Push rejected: the remote has new commits. Pull first."
 msgstr "推送被拒绝：远程有新提交。请先拉取。"
 
-#: setzer/vcs/git_repository.py:1177
+#: setzer/vcs/git_repository.py:1179
 msgid "Git user name and email are not configured. Set them with: git config --global user.name / user.email"
 msgstr "尚未配置 Git 用户名和邮箱。请用以下命令设置：git config --global user.name / user.email"
 
-#: setzer/vcs/git_repository.py:1180
+#: setzer/vcs/git_repository.py:1182
 msgid "Nothing to commit: no files were selected"
 msgstr "没有可提交的内容：未选择任何文件"
 
@@ -11199,63 +11201,63 @@ msgstr "Agent 终端"
 msgid "Keep This Window on Top"
 msgstr "保持窗口置顶"
 
-#: setzer/workspace/auto_build/auto_build.py:184
+#: setzer/workspace/auto_build/auto_build.py:192
 msgid "Auto-build is not available for unsaved documents. Save the document to enable it."
 msgstr "自动构建不适用于未保存的文档。请保存文档以启用该功能。"
 
-#: setzer/workspace/build_log/build_log_controller.py:162
+#: setzer/workspace/build_log/build_log_controller.py:160
 msgid "Could not open file"
 msgstr "无法打开文件"
 
-#: setzer/workspace/build_log/build_log_controller.py:186
+#: setzer/workspace/build_log/build_log_controller.py:184
 msgid "The log is empty, nothing to copy"
 msgstr "日志为空，无可复制内容"
 
-#: setzer/workspace/build_log/build_log_controller.py:195
+#: setzer/workspace/build_log/build_log_controller.py:193
 msgid "The log is empty, nothing to save"
 msgstr "日志为空，无可保存内容"
 
-#: setzer/workspace/build_log/build_log_controller.py:198
+#: setzer/workspace/build_log/build_log_controller.py:196
 msgid "Save Build Log As"
 msgstr "构建日志另存为"
 
-#: setzer/workspace/build_log/build_log_controller.py:203
+#: setzer/workspace/build_log/build_log_controller.py:201
 msgid "Text files"
 msgstr "文本文件"
 
-#: setzer/workspace/build_log/build_log_controller.py:233
+#: setzer/workspace/build_log/build_log_controller.py:231
 msgid "Failed to save build log"
 msgstr "保存构建日志失败"
 
-#: setzer/workspace/build_log/build_log_controller.py:290
+#: setzer/workspace/build_log/build_log_controller.py:288
 #: setzer/workspace/build_log/build_log_presenter.py:94
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:457
 msgid "Undefined reference"
 msgstr "未定义的引用"
 
-#: setzer/workspace/build_log/build_log_controller.py:292
+#: setzer/workspace/build_log/build_log_controller.py:290
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:459
 msgid "Missing package"
 msgstr "缺失宏包"
 
-#: setzer/workspace/build_log/build_log_controller.py:294
+#: setzer/workspace/build_log/build_log_controller.py:292
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:461
 msgid "Syntax error"
 msgstr "语法错误"
 
-#: setzer/workspace/build_log/build_log_controller.py:296
+#: setzer/workspace/build_log/build_log_controller.py:294
 msgid "All types"
 msgstr "全部类型"
 
-#: setzer/workspace/build_log/build_log_controller.py:370
+#: setzer/workspace/build_log/build_log_controller.py:368
 #, python-brace-format
 msgid "Ignored “{label}” warnings"
 msgstr "已忽略 “{label}” 个警告"
 
-#: setzer/workspace/build_log/build_log_controller.py:443
+#: setzer/workspace/build_log/build_log_controller.py:441
 msgid "No visible log items to send"
 msgstr "没有可发送的构建日志项"
 
@@ -11277,17 +11279,17 @@ msgid "Show Types"
 msgstr "显示类型"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:125
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:273
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:287
 msgid "Errors"
 msgstr "错误"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:126
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:274
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:288
 msgid "Warnings"
 msgstr "警告"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:127
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:275
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:289
 msgid "Badboxes"
 msgstr "坏盒子"
 
@@ -11299,58 +11301,58 @@ msgstr "展开构建日志"
 msgid "Collapse to Summary Bar"
 msgstr "收起到摘要条"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:159
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:173
 msgid "Copy All Log Entries"
 msgstr "复制所有日志条目"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:163
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:174
 msgid "Save Log to File"
 msgstr "保存日志到文件"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:167
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:181
 msgid "Fix All Errors With AI"
 msgstr "用 AI 修复全部错误"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:175
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:176
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:189
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:190
 msgid "Filter Log Entries"
 msgstr "筛选日志条目"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:181
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:194
 msgid "Restore Ignored Warnings"
 msgstr "恢复已忽略的警告"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:189
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:190
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:202
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:203
 msgid "Search Build Log"
 msgstr "搜索构建日志"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:288
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:302
 msgid "Collapse or Expand Group"
 msgstr "折叠或展开分组"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:304
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:318
 msgid "No Build Log Items to Show"
 msgstr "没有可显示的构建日志项"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:398
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:401
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:423
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:426
 #, python-brace-format
 msgid "Restore {count} ignored warning type(s)"
 msgstr "已恢复 {count} 个已忽略的警告类型"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:505
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:506
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:550
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:530
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:531
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:575
 msgid "Copy to Clipboard"
 msgstr "复制到剪贴板"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:515
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:516
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:540
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:541
 msgid "Fix This Error With AI"
 msgstr "用 AI 修复此错误"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:555
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:580
 #, python-brace-format
 msgid "Ignore “{label}” warnings"
 msgstr "忽略 “{label}” 个警告"
@@ -12501,33 +12503,33 @@ msgstr "查看…"
 msgid "Documents you open will appear here for quick access"
 msgstr "你打开的文档会显示在此处以便快速访问"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已经打开"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文档 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未打开工作区：{count} 个文档找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未打开工作区：其文档均无法载入（文件可能已被移动或删除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "无法打开工作区：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "无法保存工作区状态：{error}"
