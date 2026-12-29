@@ -196,7 +196,7 @@ class TestTexwerkServerHelpers(unittest.TestCase):
     def test_clean_project_id_rejects_unsafe_names(self):
         for bad in ('', '   ', '.hidden', 'a/b', 'a\\b', 'x\x00y', 'a' * 121, None, 123):
             self.assertEqual(server.clean_project_id(bad), 'project')
-        self.assertEqual(server.clean_project_id(' 我的论文 v2 '), '我的论文 v2')
+        self.assertEqual(server.clean_project_id(' 示例论文 v2 '), '示例论文 v2')
 
     def test_check_texwerk_dir_reason_codes(self):
         self.assertEqual(server.check_texwerk_dir(''), (False, 'empty'))
@@ -215,7 +215,7 @@ class TestTexwerkServerHelpers(unittest.TestCase):
     def test_build_bwrap_argv_security_boundaries(self):
         argv = server.build_bwrap_argv(
             '/usr/bin/bwrap', '/usr/bin/node', '/opt/texwerk',
-            '/home/sam/我的论文', '我的论文', '/tmp/ns-test', '127.0.0.1', 43210)
+            '/home/user/示例论文', '示例论文', '/tmp/ns-test', '127.0.0.1', 43210)
         self.assertIn('--unshare-pid', argv)
         self.assertIn('--die-with-parent', argv)
         self.assertIn('--proc', argv)
@@ -229,10 +229,10 @@ class TestTexwerkServerHelpers(unittest.TestCase):
         # 原项目可写 bind 到 rootDir 下的一级真实目录，而不是复制或覆盖别处
         self.assertIn('--bind', argv)
         bind_pairs = [(argv[i + 1], argv[i + 2]) for i in range(len(argv) - 2) if argv[i] == '--bind']
-        self.assertIn(('/home/sam/我的论文', '/tmp/ns-test/root/我的论文'), bind_pairs)
+        self.assertIn(('/home/user/示例论文', '/tmp/ns-test/root/示例论文'), bind_pairs)
         ro_pairs = [(argv[i + 1], argv[i + 2]) for i in range(len(argv) - 2) if argv[i] == '--ro-bind']
         self.assertIn(('/opt/texwerk', '/opt/texwerk'), ro_pairs)
-        self.assertNotIn(('/home/sam/我的论文', '/opt/texwerk'), ro_pairs)
+        self.assertNotIn(('/home/user/示例论文', '/opt/texwerk'), ro_pairs)
         self.assertIn('--unsetenv', argv)
         for env_key in ('NODE_OPTIONS', 'ELECTRON_RUN_AS_NODE'):
             self.assertTrue(any(argv[i] == '--unsetenv' and argv[i + 1] == env_key
@@ -325,7 +325,8 @@ class TestTexwerkServerHelpers(unittest.TestCase):
         self.assertEqual(prefs['texwerk_node_path'], '')
         self.assertEqual(prefs['texwerk_user_name'], '')
         self.assertEqual(prefs['texwerk_share_scope'], 'lan')
-        self.assertIs(prefs['show_collab_share_button'], False)
+        self.assertIs(prefs['collab_enabled'], False)
+        self.assertNotIn('show_collab_share_button', prefs)
 
     def test_share_entry_in_hamburger_menu_and_settings_switch(self):
         import ast
@@ -334,19 +335,21 @@ class TestTexwerkServerHelpers(unittest.TestCase):
                   encoding='utf-8') as handle:
             hamburger_src = handle.read()
         self.assertIn("'win.share-project'", hamburger_src)
+        self.assertIn("'hidden-when'", hamburger_src)
 
         with open(os.path.join(root, 'setzer/workspace/actions/actions.py'),
                   encoding='utf-8') as handle:
             actions_src = handle.read()
         self.assertIn("add_action('share-project', self.share_project)", actions_src)
 
-        with open(os.path.join(root, 'setzer/dialogs/preferences/pages/page_build_system.py'),
+        with open(os.path.join(root, 'setzer/dialogs/preferences/pages/page_appearance.py'),
                   encoding='utf-8') as handle:
             page_src = handle.read()
         tree = ast.parse(page_src)
         self.assertIsInstance(tree, ast.Module)
-        self.assertIn('option_show_collab_share_button', page_src)
-        self.assertIn("'show_collab_share_button'", page_src)
+        self.assertIn('option_collab_enabled', page_src)
+        self.assertIn("'collab_enabled'", page_src)
+        self.assertNotIn('show_collab_share_button', page_src)
 
 
 class TestTexwerkPromptContract(unittest.TestCase):
@@ -660,6 +663,7 @@ class TestGtkCollabIntegration(unittest.TestCase):
             def __init__(self):
                 super().__init__()
                 self.values = {
+                    'collab_enabled': True,
                     'texwerk_user_name': 'HostUser',
                     'texwerk_directory': '',
                     'texwerk_node_path': '',
@@ -846,6 +850,177 @@ class TestGtkCollabIntegration(unittest.TestCase):
             self.assertEqual(ws.connected_functions.get('new_active_document'), None)
 
     @unittest.skipUnless(GTK_DISPLAY_AVAILABLE, 'GTK display not available')
+    def test_new_document_joins_after_save_and_rebinds_on_save_as(self):
+        from setzer.collab.session import CollabSession
+
+        with tempfile.TemporaryDirectory() as root:
+            doc = self._make_document(None, 'hello')
+            doc._content_unavailable = False
+            ws = self._make_workspace(root, doc)
+
+            class FakeBridge:
+                def __init__(self):
+                    self.sent = []
+
+                def send(self, cmd):
+                    self.sent.append(cmd)
+                    return True
+
+                def is_running(self):
+                    return True
+
+            session = CollabSession(ws, root, project_id='p1')
+            session.bridge = FakeBridge()
+            session.state = 'active'
+
+            # 新建的未命名文档本身没有路径：不建绑定，但开始监听 filename_change
+            session._on_workspace_new_document(ws, doc)
+            self.assertEqual(session.bindings, {})
+            self.assertIn('filename_change', doc.connected_functions)
+
+            # 首次保存到共享目录：自动绑定并通知 sidecar attach
+            saved_path = os.path.join(root, 'new.tex')
+            with open(saved_path, 'w', encoding='utf-8') as handle:
+                handle.write('hello')
+            doc.set_filename(saved_path)
+            self.assertIn('new.tex', session.bindings)
+            self.assertEqual(session.bindings['new.tex'].document, doc)
+            self.assertTrue(doc._collab_managed)
+            self.assertFalse(doc.source_buffer.get_enable_undo())
+            self.assertIn({'cmd': 'attach', 'path': 'new.tex'}, session.bridge.sent)
+            session._handle_bridge_message(
+                {'type': 'attached', 'path': 'new.tex', 'text': 'hello'})
+            self.assertTrue(session.bindings['new.tex'].attached)
+
+            # 另存为共享目录内的新路径：解绑旧路径并绑定新路径
+            renamed_path = os.path.join(root, 'renamed.tex')
+            with open(renamed_path, 'w', encoding='utf-8') as handle:
+                handle.write('hello')
+            doc.set_filename(renamed_path)
+            self.assertEqual(list(session.bindings), ['renamed.tex'])
+            self.assertEqual(session.bindings['renamed.tex'].document, doc)
+            self.assertIn({'cmd': 'detach', 'path': 'new.tex'}, session.bridge.sent)
+            self.assertIn({'cmd': 'attach', 'path': 'renamed.tex'}, session.bridge.sent)
+
+            # 另存为共享目录外：解绑并恢复本地管理状态
+            with tempfile.TemporaryDirectory() as outside_root:
+                outside_path = os.path.join(outside_root, 'outside.tex')
+                doc.set_filename(outside_path)
+                self.assertEqual(session.bindings, {})
+                self.assertFalse(doc._collab_managed)
+                self.assertTrue(doc.source_buffer.get_enable_undo())
+
+            session.stop(block=True)
+            self.assertIsNone(doc.connected_functions.get('filename_change'))
+
+    @unittest.skipUnless(GTK_DISPLAY_AVAILABLE, 'GTK display not available')
+    def test_extra_shared_project_document_binds_and_routes_to_its_channel(self):
+        from setzer.collab.session import CollabSession, _ProjectChannel
+
+        class FakeBridge:
+            def __init__(self):
+                self.sent = []
+
+            def send(self, cmd):
+                self.sent.append(cmd)
+                return True
+
+            def is_running(self):
+                return True
+
+            def drain_pending(self, handler, max_items=2000):
+                return 0
+
+        with tempfile.TemporaryDirectory() as root_tmp:
+            d1 = os.path.join(root_tmp, 'one')
+            d2 = os.path.join(root_tmp, 'two')
+            os.makedirs(d1)
+            os.makedirs(d2)
+            p1 = os.path.join(d1, 'main.tex')
+            p2 = os.path.join(d2, 'main.tex')
+            with open(p1, 'w', encoding='utf-8') as handle:
+                handle.write('one')
+            with open(p2, 'w', encoding='utf-8') as handle:
+                handle.write('two')
+
+            doc1 = self._make_document(p1, 'one')
+            doc2 = self._make_document(p2, 'two')
+            doc1._content_unavailable = False
+            doc2._content_unavailable = False
+            ws = self._make_workspace(d1, doc1)
+            ws.open_documents = [doc1, doc2]
+            ws.project_directories = [d1, d2]
+
+            session = CollabSession(ws, d1, project_id='p1')
+            session.state = 'active'
+            session.shared_projects = [('p1', os.path.realpath(d1)),
+                                       ('p2', os.path.realpath(d2))]
+            session.bridge = FakeBridge()
+            channel = _ProjectChannel('p2', d2)
+            channel.bridge = FakeBridge()
+            channel.synced = True
+            session._extra_channels = {'p2': channel}
+
+            self.assertTrue(session.is_filename_in_shared_scope(p2))
+            self.assertIs(session.get_project_bridge('p2'), channel.bridge)
+
+            session._attach_open_documents()
+            self.assertIn('main.tex', session.bindings)
+            self.assertIn('main.tex', channel.bindings)
+            self.assertIs(channel.bindings['main.tex'].document, doc2)
+            self.assertTrue(doc2._collab_managed)
+            self.assertEqual(
+                {'cmd': 'attach', 'path': 'main.tex'}, channel.bridge.sent[-1])
+            self.assertEqual(len(session.bridge.sent), 1)
+
+            session._handle_extra_bridge_message(
+                channel, {'type': 'attached', 'path': 'main.tex', 'text': 'two'})
+            binding2 = channel.bindings['main.tex']
+            self.assertTrue(binding2.attached)
+
+            # 远端编辑只落到对应项目的文档
+            session._handle_extra_bridge_message(channel, {
+                'type': 'text_edits', 'path': 'main.tex',
+                'edits': [{'from': 0, 'to': 3, 'text': 'TWO'}]})
+            self.assertEqual(doc2.get_all_text(), 'TWO')
+            self.assertEqual(doc1.get_all_text(), 'one')
+            self.assertEqual(binding2.shadow_text, 'TWO')
+
+            # 本地编辑通过该项目的 sidecar 发送，不串到主项目
+            channel.bridge.sent.clear()
+            session.bridge.sent.clear()
+            buf2 = doc2.source_buffer
+            buf2.insert(buf2.get_end_iter(), '!')
+            self.assertIn('!', [c.get('text') for c in channel.bridge.sent
+                                if c.get('cmd') == 'local_replace'])
+            self.assertEqual(session.bridge.sent, [])
+
+            # 新建未命名文档首次保存进额外共享项目目录 → 绑定到该项目
+            doc3 = self._make_document(None, 'new')
+            doc3._content_unavailable = False
+            ws.open_documents = [doc1, doc2, doc3]
+            session._on_workspace_new_document(ws, doc3)
+            extra_path = os.path.join(d2, 'extra.tex')
+            with open(extra_path, 'w', encoding='utf-8') as handle:
+                handle.write('new')
+            doc3.set_filename(extra_path)
+            self.assertIn('extra.tex', channel.bindings)
+            self.assertIs(channel.bindings['extra.tex'].document, doc3)
+
+            # 额外项目文档另存为到主项目目录 → 从额外通道解绑并换绑主项目
+            moved_path = os.path.join(d1, 'moved.tex')
+            with open(moved_path, 'w', encoding='utf-8') as handle:
+                handle.write('TWO')
+            doc2.set_filename(moved_path)
+            self.assertNotIn('main.tex', channel.bindings)
+            self.assertIn('moved.tex', session.bindings)
+            self.assertIs(session.bindings['moved.tex'].document, doc2)
+
+            session.stop(block=True)
+            self.assertEqual(session.bindings, {})
+            self.assertEqual(channel.bindings, {})
+
+    @unittest.skipUnless(GTK_DISPLAY_AVAILABLE, 'GTK display not available')
     def test_shareable_filter_and_project_dir_resolution(self):
         from setzer.collab.session import is_shareable_text_file, project_directory_for_document
 
@@ -992,6 +1167,96 @@ class TestGtkCollabIntegration(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
     @unittest.skipUnless(GTK_DISPLAY_AVAILABLE, 'GTK display not available')
+    def test_extra_project_local_sync_with_browser_peer(self):
+        ready, reason = runtime_ready_for_integration()
+        if not ready:
+            self.skipTest(reason)
+        from gi.repository import GLib
+        from urllib.parse import quote
+        from setzer.collab.session import CollabSession
+
+        checkout = os.path.realpath(texwerk_checkout_for_tests())
+        root_tmp = tempfile.mkdtemp(prefix='tw-gtk-extra-')
+        d1 = os.path.join(root_tmp, 'primary')
+        d2 = os.path.join(root_tmp, 'extra')
+        os.makedirs(d1)
+        os.makedirs(d2)
+        p1 = os.path.join(d1, 'main.tex')
+        p2 = os.path.join(d2, 'main.tex')
+        with open(p1, 'w', encoding='utf-8') as handle:
+            handle.write('one')
+        with open(p2, 'w', encoding='utf-8') as handle:
+            handle.write('two')
+        doc1 = self._make_document(p1, 'one')
+        doc2 = self._make_document(p2, 'two')
+        ws = self._make_workspace(d1, doc1)
+        ws.open_documents = [doc1, doc2]
+        ws.project_directories = [d1, d2]
+        ws.settings.values['texwerk_directory'] = checkout
+        ws.settings.values['texwerk_share_scope'] = 'local'
+
+        def pump(duration):
+            end = time.monotonic() + duration
+            while time.monotonic() < end:
+                while GLib.MainContext.default().iteration(False):
+                    pass
+                time.sleep(0.015)
+
+        session = CollabSession(ws, d1, project_id='hostp1')
+        peer = _SidecarClient(checkout, 'BrowserPeer')
+        try:
+            self.assertTrue(session.start())
+            deadline = time.monotonic() + 25
+            while time.monotonic() < deadline and session.state != 'active':
+                pump(0.05)
+            self.assertEqual(session.state, 'active',
+                             f'expected active, got {session.state} ({session.state_detail})')
+            self.assertEqual(len(session._extra_channels), 1)
+            extra_pid, extra_channel = next(iter(session._extra_channels.items()))
+            self.assertEqual(extra_pid, 'extra')
+            binding = session.get_binding_for_document(doc2)
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline and (binding is None or not binding.attached):
+                pump(0.05)
+                binding = session.get_binding_for_document(doc2)
+            self.assertIsNotNone(binding)
+            self.assertIs(binding.channel, extra_channel)
+            self.assertTrue(binding.attached)
+            self.assertTrue(session.is_document_managed(doc2))
+
+            peer.start()
+            peer_url = (session.base_url.replace('http://', 'ws://', 1)
+                        + '/ws?project=' + quote(extra_pid, safe='') + '&name=BrowserPeer')
+            peer.send({'cmd': 'connect', 'url': peer_url})
+            peer.wait_for(lambda m: m.get('type') == 'synced', timeout=10, description='peer synced')
+            peer.send({'cmd': 'attach', 'path': 'main.tex'})
+            peer.wait_for(lambda m: m.get('type') == 'attached' and m.get('path') == 'main.tex',
+                          timeout=8, description='peer attached')
+
+            # 浏览器编辑额外共享项目 → 本机 NeoSetzer 文档收到增量
+            peer.send({'cmd': 'local_replace', 'path': 'main.tex',
+                       'from': 3, 'to': 3, 'text': ' phone', 'seq': 1})
+            deadline = time.monotonic() + 8
+            while time.monotonic() < deadline and doc2.get_all_text() != 'two phone':
+                pump(0.05)
+            self.assertEqual(doc2.get_all_text(), 'two phone')
+            self.assertEqual(doc1.get_all_text(), 'one')
+
+            # 本机编辑额外共享项目 → 浏览器收到增量
+            buf2 = doc2.source_buffer
+            buf2.insert(buf2.get_end_iter(), '!')
+            deadline = time.monotonic() + 8
+            while time.monotonic() < deadline and peer.texts.get('main.tex') != 'two phone!':
+                pump(0.05)
+            self.assertEqual(peer.texts.get('main.tex'), 'two phone!')
+        finally:
+            try:
+                peer.stop()
+            except Exception:
+                pass
+            session.stop(block=True)
+
+    @unittest.skipUnless(GTK_DISPLAY_AVAILABLE, 'GTK display not available')
     def test_cursor_overlay_draws_remote_peers_offscreen(self):
         import cairo
         from gi.repository import GLib, GtkSource
@@ -1098,14 +1363,14 @@ class TestGtkCollabIntegration(unittest.TestCase):
             self.assertIsInstance(controller.dialog, Adw.Dialog)
             self.assertFalse(hasattr(controller, 'popover'))
             self.assertEqual(controller.dialog.get_content_width(), UIZoomManager.scale_px(600))
-            # 顶栏按钮默认隐藏（主入口在汉堡菜单）；开启设置且有活动已保存文档时可见。
-            self.assertFalse(controller.button.get_visible())
-            ws.settings.set_value('preferences', 'show_collab_share_button', True)
+            # 总开关开启且有活动已保存文档时顶栏按钮可见；关闭后入口隐藏。
             self.assertTrue(controller.button.get_visible())
-            ws.settings.set_value('preferences', 'show_collab_share_button', False)
+            ws.settings.set_value('preferences', 'collab_enabled', False)
             self.assertFalse(controller.button.get_visible())
+            ws.settings.set_value('preferences', 'collab_enabled', True)
+            self.assertTrue(controller.button.get_visible())
 
-            # 隐藏顶栏按钮时，工作区共享对话框入口仍然委托给同一控制器。
+            # 工作区共享对话框入口委托给同一控制器。
             from setzer.workspace.workspace import Workspace
             from unittest import mock
             opened = mock.Mock()
@@ -1371,6 +1636,109 @@ class TestGtkCollabIntegration(unittest.TestCase):
                 'Waiting for collaborators to open the link…')
             ws.stop_collab_session()
             controller._sync_session_subscription()
+
+    @unittest.skipUnless(GTK_DISPLAY_AVAILABLE, 'GTK display not available')
+    def test_member_list_keeps_stale_snapshot_while_reconnecting(self):
+        import tempfile
+        from setzer.collab.session import CollabSession
+        from setzer.collab.ui import CollabHeaderController
+
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, 'main.tex')
+            with open(path, 'w', encoding='utf-8') as handle:
+                handle.write('x')
+            doc = self._make_document(path, 'x')
+            ws = self._make_workspace(root, doc)
+            Gtk = self.Gtk
+
+            class FakeHeaderView:
+                def __init__(self):
+                    self.share_button = Gtk.Button()
+
+            controller = CollabHeaderController(ws, FakeHeaderView())
+            dummy = _DummySession(ws)
+            dummy.state = 'active'
+            dummy.share_url = 'http://192.168.31.107:43210/?project=p1'
+            dummy.root_dir = root
+            dummy.peers = [{'clientId': 7, 'name': 'Alice', 'device': 'dev-a'}]
+            dummy.peers_stale = False
+            ws._collab_session = dummy
+            controller._sync_session_subscription()
+            controller._build_content(('ready', 'active'))
+            controller._update_dynamic_labels()
+            self.assertTrue(controller._members_group.get_visible())
+            self.assertFalse(controller._members_label.get_visible())
+            self.assertNotIn('dimmed', controller._members_list.get_css_classes())
+
+            def list_rows():
+                out = []
+                row = controller._members_list.get_first_child()
+                while row is not None:
+                    out.append(row)
+                    row = row.get_next_sibling()
+                return out
+
+            rows_before = list_rows()
+            self.assertEqual(len(rows_before), 1)
+
+            # 掉线：保留旧成员列表并压暗 + 过期提示，而不是清空成 Waiting。
+            dummy.state = 'connecting'
+            dummy.peers_stale = True
+            controller._update_dynamic_labels()
+            self.assertTrue(controller._members_group.get_visible())
+            self.assertIn('dimmed', controller._members_list.get_css_classes())
+            self.assertTrue(controller._members_label.get_visible())
+            self.assertEqual(
+                controller._members_label.get_label(),
+                'Collaborator list may be out of date')
+            self.assertIn('dimmed', controller._members_label.get_css_classes())
+            self.assertEqual(len(list_rows()), 1)
+            self.assertEqual(list_rows()[0].get_title(), 'Alice')
+
+            # 重连并收到新 awareness：恢复正常显示、去掉过期标记。
+            dummy.state = 'active'
+            dummy.peers_stale = False
+            controller._update_dynamic_labels()
+            self.assertTrue(controller._members_group.get_visible())
+            self.assertNotIn('dimmed', controller._members_list.get_css_classes())
+            self.assertFalse(controller._members_label.get_visible())
+
+            # 在线状态下成员确实离开：回到 Waiting，不保留过期标记。
+            dummy.peers = []
+            controller._update_dynamic_labels()
+            self.assertFalse(controller._members_group.get_visible())
+            self.assertTrue(controller._members_label.get_visible())
+            self.assertEqual(
+                controller._members_label.get_label(),
+                'Waiting for collaborators to open the link…')
+
+            # 会话侧：断线时保留最后一次在线快照，synced 后空快照才真的清空。
+            session = CollabSession(ws, os.path.join(root, 'proj'), project_id='proj')
+            session.state = 'active'
+            session._handle_bridge_message(
+                {'type': 'awareness', 'peers': [{'clientId': 1, 'name': 'Alice'}]})
+            self.assertEqual([p['name'] for p in session.peers], ['Alice'])
+            self.assertFalse(session.peers_stale)
+
+            session._handle_bridge_message({'type': 'status', 'status': 'disconnected'})
+            self.assertTrue(session.peers_stale)
+            # sidecar 掉线时会清掉远端 awareness 并发来空列表。
+            session._handle_bridge_message({'type': 'awareness', 'peers': []})
+            self.assertTrue(session.peers_stale)
+            self.assertEqual([p['name'] for p in session.peers], ['Alice'])
+
+            # 重连完成 sync 后服务端重推整份 awareness：此时空列表才是真实状态。
+            session.state = 'active'
+            session._handle_bridge_message({'type': 'awareness', 'peers': []})
+            self.assertFalse(session.peers_stale)
+            self.assertEqual(session.peers, [])
+
+            # 从未连上过（没有快照）时，空 awareness 不得伪造成员。
+            session._handle_bridge_message({'type': 'status', 'status': 'disconnected'})
+            self.assertFalse(session.peers_stale)
+            self.assertEqual(session.peers, [])
+
+            ws._collab_session = None
 
     @unittest.skipUnless(GTK_DISPLAY_AVAILABLE, 'GTK display not available')
     def test_collab_collaborator_roles_ui_and_session_api(self):
@@ -1659,7 +2027,10 @@ class TestGtkCollabIntegration(unittest.TestCase):
             def stop(self, block=False):
                 self.state = 'stopping'
 
-        host = types.SimpleNamespace(_collab_session=FakeSession())
+        host = types.SimpleNamespace(
+            _collab_session=FakeSession(),
+            # Collaboration is off by default.
+            settings=types.SimpleNamespace(get_value=lambda section, item: True))
         host_type = type(host)
         start_fn = Workspace.start_collab_session.__get__(host, host_type)
         stop_fn = Workspace.stop_collab_session.__get__(host, host_type)
@@ -2221,7 +2592,7 @@ class TestGtkCollabIntegration(unittest.TestCase):
 
 def fork_checkout_for_tests():
     return os.environ.get(
-        'NEOSETZER_TEXWERK_FORK_TEST_DIR', '/home/sam/Desktop/texwerk-neosetzer')
+        'NEOSETZER_TEXWERK_FORK_TEST_DIR', '/home/user/Desktop/texwerk-neosetzer')
 
 
 def fork_runtime_ready():

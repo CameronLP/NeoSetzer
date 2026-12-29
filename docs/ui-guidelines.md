@@ -8,7 +8,7 @@
 | 2 设计令牌 | 不透明度、间距 |
 | 3 排版与色彩 | 字号、颜色层级、图标、描边、高对比度、长文本省略、内容高亮、列表搜索命中高亮 |
 | 4 控件规范 | 输入框、窗口失焦、无障碍名称、选择控件语义、快捷键标注 |
-| 5 布局与容器 | 通用布局、限宽、状态反馈、侧栏、滚动与响应式、Diff 审阅 |
+| 5 布局与容器 | 通用布局、限宽、状态反馈、侧栏、滚动与响应式、Diff 审阅、时间序列列表 |
 | 6 弹窗与浮层 | 弹窗、HeaderBar 按钮、分段控件、偏好行 |
 | 7 轻反馈与打断 | 打扰阶梯、节流与静默 |
 | 8 工程约定 | 翻译调用时机、动画、文案、界面缩放 |
@@ -27,13 +27,13 @@
 
 | 类别 | 令牌 | 数值 | 用途 |
 |------|------|------|------|
-| 表面 / 状态 | `fill` | 0.06 | 输入框填充 |
+| 表面 / 状态 | `fill` | 0.06 | 通用浅填充（缩略图底等非输入框场景；输入框不用它） |
 | 表面 / 状态 | `overlay-accent` | 0.10 | 强调色提示浮层（拖放高亮） |
 | 表面 / 状态 | `overlay-error` | 0.10 | 错误色提示浮层（拖放拒绝） |
 | 表面 / 状态 | `flash-error` | 0.35 | 错误色闪烁（构建出错时的日志面板） |
 | 表面 / 状态 | `accent-subtle` | 0.12 | 当前项（列表无焦点） |
 | 表面 / 状态 | `accent-selected` | 0.25 | 选中项 |
-| 表面 / 状态 | `focus-ring` | 0.60 | 输入框聚焦内环 |
+| 表面 / 状态 | `focus-ring` | 0.60 | 强调色 60% 环（Cairo 框选描边等；输入框聚焦环不用它） |
 | 比例条 | `share-neutral` | 0.50 | 文档统计比例条：标题词数（中性色） |
 | 比例条 | `share-accent` | 0.45 | 文档统计比例条：正文以外词数（强调色浅档） |
 | 阴影 | `soft` | 0.03 | 环境层 |
@@ -46,7 +46,7 @@
 
 - 颜色优先 libadwaita 语义色（`@window_bg_color` 等）；半透明表面与状态色只用 `@setzer_*` 令牌，例如 `@setzer_input_fill`、`@setzer_focus_ring`、`@setzer_accent_selected`、`@setzer_shadow_strong`。
 - 新增半透明样式时先复用现有令牌；确需新档位时在令牌区扩展并同步本表，不在使用处写 `alpha(..., 0.xx)` 或 `opacity: 0.xx`。
-- **`accent-subtle` 与 `accent-selected` 的分工**：列表的「当前项」底色一律用 `accent-subtle`（0.12）——命令面板 `.command-palette-list`、弹窗列表 `.accent-selection`、Open Documents `row.accent` 三者同值；`accent-selected`（0.25）只留给**焦点就在列表内**的即时选择（补全弹层 `.autocomplete-widget`）。弹窗里选中只是当前项指示，焦点随时会移到别处，用 0.25 会把一行实底糊在文字下。
+- **`accent-subtle` 与 `accent-selected` 的分工**：列表的「当前项」底色一律用 `accent-subtle`（0.12）——命令面板 `.command-palette-list`、弹窗列表 `.accent-selection`、Open Documents `row.accent` 三者同值；`accent-selected`（0.25）只留给**键盘即时选择**的补全弹层（编辑器代码补全与 Chat `@` 提及补全共用 `.autocomplete-widget`，选中行即回车/Tab 接受项）。弹窗里选中只是当前项指示，焦点随时会移到别处，用 0.25 会把一行实底糊在文字下。
 - 0/1 的 `opacity` 不属于半透明档位：仅用于显隐/淡入淡出动画（先例：搜索历史删除按钮 hover 淡入、拖放时欢迎页 `.dnd-blank` 淡出），不受上条约束。
 - Python 侧（Cairo 绘制）使用 `ColorManager.OPACITY_DIM` 等常量，与 CSS 层级保持一致。
 
@@ -133,6 +133,7 @@
 - 不使用 14 / 18 / 28 / 48 等中间尺寸（`set_pixel_size()` 与 `-gtk-icon-size` 都算），避免高 DPI 下模糊。
 - **行号区小图标专用档（字号档）**：行号栏里的 symbolic 小图标——自动换行续行符号、代码折叠箭头、书签——属编辑器内容渲染，尺寸统一取编辑器字体 em 像素值的 0.9 倍（`FontManager.get_gutter_icon_size()`，四舍五入到整数 px；默认 11pt ≈ 13px），随字号、DPI 与编辑器 Ctrl+滚轮缩放等比变化。三者共用同一个值，不再按行高比例各自计算（旧 0.45 / 0.62 比例已废除），也不套 16 / 32 / 64 / 128 固定档。先例：`document/gutter/gutter.py` 的 `gutter_icon_size`、`git/diff_dialog.py` 的 `_gutter_icon_size`。
 - UI 图标一律用 symbolic 图标，颜色交给语义色，不写死。
+- **三点菜单按钮一律用竖向 `view-more-symbolic`（⋮），不用横向 `view-more-horizontal-symbolic`（…）**：三点按钮在全应用只表达「打开更多操作菜单」，竖向是应用自带图标资产，横向依赖系统主题且会与 §8.3.3 的动作省略号、§3.6 的文本截断省略号混淆。`open-menu-symbolic`（三横线）仅用于主窗口标题栏的主菜单。
 - 自定义 symbolic 图标从 GNOME Icon Library（[gitlab.gnome.org/GNOME/icon-library](https://gitlab.gnome.org/GNOME/icon-library) 的 icon-development-kit 集合；本机克隆路径只是缓存位置）挑选，复制到 `data/resources/icons/hicolor/scalable/actions/`（gresource 自动打包）；缺图标先向用户确认来源，不自造。
 - 符号面板网格中的符号字形（按原始宽高等比渲染）与悬停放大预览属内容渲染，不受本节尺寸档约束；悬停预览常量仍对齐档位取值（先例：`PREVIEW_PIXEL_SIZE = 64`）。
 
@@ -276,20 +277,45 @@ PDF 页面上的高亮叠加在不可控的纸面、文字和图片上，不是�
 
 ### 4.1 输入框
 
+**全局统一口径：所有用户可编辑的输入框（单行与多行）外观、聚焦行为与展示方式一律对齐原生 `Gtk.Entry`**。单行输入优先直接用原生 `Gtk.Entry` / `Gtk.SearchEntry` / `Adw.EntryRow`；多行输入（`Gtk.TextView`）必须走下方统一的自绘多行输入样式，逐项复刻 `Gtk.Entry` 的外观，不再另造卡片式输入框样式。
+
 | 类型 | 做法 |
 |------|------|
-| 原生 `Gtk.Entry` / `Gtk.SearchEntry` / `Gtk.SpinButton` / `Adw.EntryRow` | 沿用 Adwaita 内建外观，不覆盖背景，避免与高位主题、高对比模式冲突 |
-| 自绘输入框 | 不画常驻描边；填充用 `@setzer_input_fill`（6% 前景色，浅色主题下略深、深色主题下略亮），只有聚焦时才用 `@setzer_focus_ring` 画 2px 内环 |
+| 原生 `Gtk.Entry` / `Gtk.SearchEntry` / `Gtk.SpinButton` / `Adw.EntryRow` | **首选**。沿用 Adwaita / GTK 主题内建外观，不覆盖背景、圆角、边框或聚焦样式，避免与主题、高对比模式冲突 |
+| 多行输入（`Gtk.TextView`） | 统一调用 [text_input_card.py](../setzer/helpers/text_input_card.py) 的 `create_text_input_card()` 或 `style_text_input()`，样式类 `.setzer-text-input-scroll` / `.setzer-text-input`，**不得**再挂 `.card`、`.boxed-list` 或各写一份背景/圆角 CSS |
 
-自绘输入框清单：
+**自绘多行输入框的样式参数（与原生 `Gtk.Entry` 完全同源）**：
+
+| 属性 | 统一取值 | 说明 |
+|------|----------|------|
+| 常态底色 | `var(--setzer-entry-fill)`（`color-mix(in srgb, currentColor 10%, transparent)`，即 10% 前景色填充） | 定义在 `style_gtk.css` 的 `window` 变量中，与 libadwaita 内建 `entry` 底色公式一致 |
+| 常驻描边 | 无（`border: none`） | 不画 1px `@borders` 边框（高对比度例外见 §3.5） |
+| 圆角 | **9px**（基准值，随界面缩放由 `zoom_css` 镜像放大） | 对齐 Adwaita / GTK 默认输入框圆角；**禁止** 12px（卡片圆角）、6px 或直角 |
+| 聚焦内环 | 聚焦（`:focus` / `:focus-within`）时画 `inset 0 0 0 2px var(--setzer-entry-focus-ring)`（50% `var(--accent-color)`） | 未聚焦不画环；颜色用 `var(--setzer-entry-focus-ring)`，不用 `@setzer_focus_ring`（60%）或硬编码色 |
+| 文字内缩 | 默认 `text_margin=9`（四边 9px，与原生 Entry 左右 `padding: 0 9px` 对齐） | 调用方应尽量用默认值（不传 `text_margin`）；窄表单行内后缀、宽屏代码输入等确需偏离时可显式传值（左右优先对齐 9px 或其整数关系），但禁止改成与相邻原生输入框明显错位的值。占位文字/状态提示左缘与文字内缩一致 |
+| 高对比度兜底 | `prefers-contrast: more` 下常态 `inset 0 0 0 1px @borders`，聚焦 `inset 0 0 0 2px @theme_selected_bg_color` | 已在 `text_input_card.py` 与 `style_gtk.css` 末尾统一实现 |
+
+**绘制结构（避免圆角被盖住的关键）**：
+
+- 多行输入框把 `.setzer-text-input-scroll`（含背景、圆角、聚焦环）挂在外层 **`Gtk.ScrolledWindow`** 上，并设 `overflow = HIDDEN`；内层 `TextView`（含 `> text` 节点）背景必须透明、`border: none`、`box-shadow: none`。把圆角样式直接挂在 `TextView` 上时，其直角背景或滚动视口背景会溢出圆角外框。
+- 多行输入框的 **占位文字（placeholder）**：原生 `Gtk.Entry` 自带 `set_placeholder_text()` 与聚焦时占位隐藏行为；`Gtk.TextView` 无原生 placeholder，如业务确需占位提示，叠在 `Gtk.Overlay` 中并使用 `.dimmed` 标签，设 `set_can_target(False)` 让点击直接落到输入框上，并随 buffer 非空隐藏。非必要不添加额外工具提示条。
+- **行为与展示**：
+  - 点击输入框任意空白处（含占位文字区域）即聚焦并显示光标；获焦时出现 2px accent 内环，失焦恢复纯填充。
+  - 多行输入默认支持回车换行、自动换行（`WrapMode.WORD_CHAR`）、文字超出最大高度后在框内垂直滚动（不出现横向滚动条，代码预览等 `hscroll=True` 场景除外）；Tab 键默认离开输入框切换焦点（`set_accepts_tab(False)`），除非该输入框专门用于代码/缩进编辑。
+  - 需要回车提交的场景（如单行聊天发送）用原生 `Gtk.Entry` 的 `activate` 信号；多行输入（如 Git commit message）保留回车换行，用 `Ctrl+Enter` 提交并在按钮 tooltip 标明快捷键。
+
+**自绘输入框清单（新增自绘输入框必须先归入本表）**：
 
 | 场景 | 位置 |
 |------|------|
-| 多行文本输入卡片（AI prompt、批注、只读代码预览） | [text_input_card.py](../setzer/helpers/text_input_card.py) |
-| 预览页码框 | `.preview-page-entry`（左下角悬浮页码胶囊内，底色由胶囊承载） |
-| Git commit message | `.git-commit-message` |
+| 多行输入统一入口（AI prompt、批注正文、评论输入、Commit/片段正文、信函地址、BibTeX 额外字段等） | [text_input_card.py](../setzer/helpers/text_input_card.py) `create_text_input_card()` / `style_text_input()` |
+| Git commit message（多行，引用同一 `--setzer-entry-*` 变量） | `scrolledwindow.git-commit-message` |
+| 胶囊内嵌输入框（预览页码、PDF 查找胶囊） | `.preview-page-entry` / `.preview-search-entry`：底色由外层胶囊承载、圆角 999px 保持胶囊内圆形按钮形态，**聚焦环颜色仍统一用 `var(--setzer-entry-focus-ring)`** |
+| 只读预览块（LaTeX / BibTeX / 代码预览） | 复用 `create_text_input_card()` 外框视觉以保持一致，但 `set_editable(False)` + `set_cursor_visible(False)`，不视为输入框语义 |
 
-- 禁止给输入框单独指定其他灰底（固定 hex、自造灰值、按明暗主题各写一套）；需要边界时优先加深填充，而不是加描边。
+- 禁止给输入框单独指定其他灰底（固定 hex、自造灰值、`@card_bg_color`、`@view_bg_color`、按明暗主题各写一套）；也禁止复用 PDF/编辑器卡片的 `.card` / `.preview-card` / `.editor-card` 作为输入框样式。
+- 语义状态（`.error` / `.warning` 校验失败）优先走 libadwaita 原生状态类，不自造红色背景或红框。
+- 检查测试：新增/改动自绘输入框后，用 headless 测试核对样式类挂在 `ScrolledWindow` 外层而非 `TextView` 上，并跑 `test_project_manifests`。
 
 ### 4.2 窗口失焦（backdrop）
 
@@ -416,7 +442,11 @@ accelerator 字符串对大小写和 keysym 名敏感，写错不报错、只是
 ### 5.1 通用布局
 
 - 圆角、间距、按钮尺寸使用组件默认值，不手写固定数值；同一界面内等价区块的间距保持一致。
-- 自绘输入类控件的圆角**逐处对齐相邻组件**（Adwaita 默认 button/entry 9px、boxed-list 卡片 12px），不做全局统一覆盖；主题默认值不显式覆盖。
+- 自绘输入类控件的圆角**统一对齐原生 `Gtk.Entry`（9px）**，不再随相邻卡片取 12px（见 §4.1）；原生组件的主题默认圆角不显式覆盖。
+- **圆角卡片内的内容不得露出直角**：带圆角背景的容器（`.card`、`boxed-list`、`.editor-card`、`.preview-card`、`.diff-card`、`.agent-terminal-card`）只负责画圆角底，子控件自己画的不透明底色/图像（`Gtk.TextView` / `GtkSourceView`、`ScrolledWindow` / `Viewport`、`Gtk.Picture`、WebView、`DrawingArea` 等）默认是直角，会盖住或溢出父级圆角，使四角看起来是方的。必须二选一处理：
+  - 由容器裁剪：`container.set_overflow(Gtk.Overflow.HIDDEN)`，把子级绘制整体裁进圆角（先例 `.editor-card` / `.preview-card` / `.diff-card` / `.agent-terminal-card`）；`Gtk.Picture` 挂圆角必须同时设 `overflow = HIDDEN`，图像不会自动贴圆角（先例 `.ai-annotation-thumb` / `.ai-annotation-preview`）。
+  - 由外层承载外观、子件透明：不能裁或需要保留子件自身圆角/焦点环时，把底色与 `border-radius` 画在外层容器上，内层视图及 `viewport` / `> text` 背景设透明、`border: none`、`box-shadow: none`（先例 `create_text_input_card()` 的 `.setzer-text-input-scroll`、`.git-commit-message`、`.git-output-card`）。
+  - 禁止把裸 `Gtk.TextView` / `Gtk.Picture` 直接塞进带圆角的容器而在两者上都不做上述处理；多行文本输入/只读预览一律走 §4.1 的 `create_text_input_card()`。此条只约束单个卡片容器，包裹 boxed-list 的滚动容器**不要**加 overflow 裁剪投影（见 §5.5、[dev/gtk-pitfalls.md](dev/gtk-pitfalls.md) 3.2）。
 - 纯说明文字不要包在卡片/带底框的容器里，避免制造可交互的错觉。
 - 文本密集区不引入带边框的普通按钮；轻量入口用 flat 按钮 + `dimmed`。
 - 按钮尺寸与交互反馈遵循 Adwaita 默认规范，不手工硬编码尺寸或关闭原生点击动画。
@@ -534,6 +564,15 @@ Diff 面板（PDF 矩形高亮与文本详情共用一套管线）按「审阅�
 - **Accepted 视图**：不再生成合成临时 PDF，而是在完整 diff PDF 上把叠加层反向过滤为只显示已接受块；点击已接受块打开同一详情弹窗，提供 `Restore` 取回，取回后自动切回 Full 并定位到该块。
 - 更新中保留旧结果（状态表现见 5.3）；Git 基线在检测到新提交后自动前移；未跟踪文件的「整篇新增」必须解释原因，不能只显示一片红。
 - 结果码要区分：identical（无改动）、no-baseline（无基线）、queued（等待结果）、引擎不可用——不能都显示成「没有改动」。
+
+### 5.8 时间序列列表（最新在最上）
+
+按时间追加的列表与消息流统一**最新在最上、最旧在最下**（同 `git log` 的默认顺序）：新条目从顶部插入，初始滚动位置与自动跟随都朝顶部。
+
+- **输入区在列表上方**：消息流的输入行（含引用 / 提及按钮与 `@` 补全弹层）固定在消息列表**上方**，不放在页面底部——发送后输入框与刚发出的消息同屏可见。补全弹层从输入框下沿展开，避免展开时把输入框顶离原位。
+- **适用范围**：Chat 消息流、Git Commits 列表、History 与 Labels 时间线，以及后续新增的按时间追加的动态 / 通知 / 消息列表。先例：[chat_panel.py](../setzer/workspace/sidebar/collab_page/chat_panel.py)（输入区 → 消息列表，最新置顶）。
+- **不适用**：按名称、路径、行号等稳定键排序的列表保持自然顺序（如 Comments 按未解决优先、路径、行号排序）；持续追加的日志 / 终端输出（构建日志、Agent 终端）是「流」，保持旧在上、新在下并自动滚到底，便于按阅读顺序追读。
+- **自动跟随**：新条目到达时，只有用户已停在顶部（正在看最新内容附近）才自动滚回顶部；用户向下翻阅较早消息时不打断其位置。新条目只插入顶部，不移动旧条目的相对顺序。
 
 ## 6 弹窗与浮层
 

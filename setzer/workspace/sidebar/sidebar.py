@@ -43,11 +43,13 @@ class Sidebar(object):
         self.create_document_structure_page()
         self.create_ai_page()
         self.create_git_page()
+        self.create_collab_page()
 
         self.view.add_named(self.document_structure_page, 'document_structure')
         self.view.add_named(self.files_page, 'files')
         self.view.add_named(self.git_page, 'git')
         self.view.add_named(self.ai_page.view, 'ai_agent')
+        self.view.add_named(self.collab_page, 'collaboration')
 
         # 各页工具栏各有一个面板切换器（图标档 + 当前档高亮），登记到 view
         # 由它统一同步；点击后把选中面板写回 workspace（供隐藏侧栏后恢复）。
@@ -55,10 +57,12 @@ class Sidebar(object):
         self.view.register_switch_group('files', self.files_page.switch_group)
         self.view.register_switch_group('git', self.git_page.switch_group)
         self.view.register_switch_group('ai_agent', self.ai_page.view.switch_group)
+        self.view.register_switch_group('collaboration', self.collab_page.switch_group)
         for group in (self.document_structure_page.switch_group,
                       self.files_page.switch_group,
                       self.git_page.switch_group,
-                      self.ai_page.view.switch_group):
+                      self.ai_page.view.switch_group,
+                      self.collab_page.switch_group):
             group.connect('notify::active', self.on_panel_switch_changed)
 
         # 一次性连接：原先这三行写在 on_switch_button_clicked() 里，每次点击都会
@@ -71,6 +75,7 @@ class Sidebar(object):
         self.workspace.settings.connect('settings_changed', self.on_settings_changed)
         self.update_ai_panel_availability()
         self.update_git_panel_availability()
+        self.update_collab_panel_availability()
 
     def on_settings_changed(self, settings, parameter):
         section, item, value = parameter
@@ -78,6 +83,19 @@ class Sidebar(object):
             self.update_ai_panel_availability()
         if item in ('git_integration', 'git_sidebar_panel') or item is None:
             self.update_git_panel_availability()
+        if item == 'collab_enabled' or item is None:
+            self.update_collab_panel_availability()
+
+    def update_collab_panel_availability(self):
+        '''按实时协作总开关同步侧栏 Collaboration 档位的可见性。
+
+        关闭时档位直接消失；若此刻正停在该页，落回 Document Structure，
+        避免侧栏停在一个已不存在的面板上。'''
+        from setzer.collab.availability import is_collab_enabled
+        enabled = is_collab_enabled(self.workspace.settings)
+        self.view.set_switch_option_visible('collaboration', enabled)
+        if not enabled and getattr(self.workspace, 'show_collab', False):
+            self.workspace.set_show_symbols_or_document_structure(False, True)
 
     def update_ai_panel_availability(self):
         '''按 AI Agent 开关同步侧栏 AI 面板的可见性。
@@ -119,7 +137,10 @@ class Sidebar(object):
     def on_visible_child_changed(self, stack, pspec):
         # Git 页可见性：切回该页时主动刷新一次，覆盖离开期间工作区里的
         # 外部改动（没有定时器轮询，只在可见性翻转时触发）。
-        self.git_section.set_active(stack.get_visible_child() is self.git_page)
+        git_active = stack.get_visible_child() is self.git_page
+        self.git_section.set_active(git_active)
+        collab_active = stack.get_visible_child() is self.collab_page
+        self.collab_page.set_active(collab_active)
 
     def on_document_changed(self, data_provider, document=None):
         # Observable 的 parameter 为 None 时只回调 self，最后一个文档关闭
@@ -162,5 +183,9 @@ class Sidebar(object):
         document_structure_page 同样直接作为 stack 子页。'''
         self.git_section = git_section.GitSection(self.workspace)
         self.git_page = git_page_viewgtk.GitPageView(self.git_section.view)
+
+    def create_collab_page(self):
+        from setzer.workspace.sidebar.collab_page.collab_page import CollabPage
+        self.collab_page = CollabPage(self.workspace)
 
 

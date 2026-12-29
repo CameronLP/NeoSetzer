@@ -558,7 +558,7 @@ class PreviewPageRenderer(Observable):
             # 极少数 surface 后端只给只读缓冲：退回自有缓冲（bytearray 需
             # 保活，pycairo 的 create_for_data 持有 base 对象引用）。必须
             # 重新从同一块 bytearray 取视图——直接沿用 .copy() 的数组会让
-            # 下面写的 alpha 与 cairo 实际读的后端内存脱钩。
+            # 下面写的像素与 cairo 实际读的后端内存脱钩。
             data = bytearray(img_data.tobytes())
             surface = cairo.ImageSurface.create_for_data(
                 data, cairo.FORMAT_ARGB32, width, height)

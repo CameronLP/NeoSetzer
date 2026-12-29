@@ -26,6 +26,7 @@ from gi.repository import GLib, Gio, Gtk, Gdk, Adw
 from setzer.document.bibtex.entry_store import BibTeXEntryStore
 from setzer.document.bibtex.sort_entries import sort_entries
 from setzer.ai_fix.availability import is_ai_agent_enabled
+from setzer.collab.availability import is_collab_enabled
 from setzer.app.service_locator import ServiceLocator
 from setzer.dialogs.dialog_locator import DialogLocator
 from setzer.app.ui_zoom import UIZoomManager
@@ -212,6 +213,7 @@ class Actions(object):
         # _update_actions_now 按文档与偏好同步（与侧栏切换器档位的显示一致）。
         self.add_action('toggle-ai-panel', self.toggle_ai_panel)
         self.add_action('toggle-git-panel', self.toggle_git_panel)
+        self.add_action('toggle-collab-panel', self.toggle_collab_panel)
         # Git 面板刷新：分支行刷新按钮、命令面板与可配置快捷键共用
         # （git_refresh 默认不占键位，用户在偏好设置里自行绑定）。
         self.add_action('git-refresh', self.refresh_git_panel)
@@ -561,7 +563,8 @@ class Actions(object):
         self.actions['print'].set_enabled(has_pdf)
         self.actions['export-pdf-as'].set_enabled(has_pdf)
         self.actions['share-project'].set_enabled(
-            document_active and bool(document.get_filename()))
+            document_active and bool(document.get_filename())
+            and is_collab_enabled(self.settings))
         self.actions['save-all'].set_enabled(len(self.workspace.get_unsaved_documents()) > 0)
         # 文档分析对话框（文档属性 / 导言区助手）只对打开的文档有意义。
         # 欢迎页（无任何文档）模式下必须灰显：两者回调原本只是静默 return，
@@ -579,7 +582,8 @@ class Actions(object):
         # 帮助不需要任何文档前提：LaTeX 手册是全局参考资料，欢迎页、
         # 纯 BibTeX / Typst 会话里都该能用。动作常驻启用。
         self.actions['show-help'].set_enabled(True)
-        self.actions['show-collab-discuss'].set_enabled(True)
+        self.actions['show-collab-discuss'].set_enabled(
+            is_collab_enabled(self.settings))
         self.actions['show-typst-help'].set_enabled(True)
         has_root_candidates = any(
             document_capabilities.is_root_candidate(doc)
@@ -676,6 +680,7 @@ class Actions(object):
             'toggle-build-log': can_build,
             'toggle-ai-panel': can_build and is_ai_agent_enabled(self.settings),
             'toggle-git-panel': git_panel_enabled,
+            'toggle-collab-panel': is_collab_enabled(self.settings),
             'git-refresh': git_panel_enabled,
         }
         for view_action_name, view_action_enabled in view_toggle_states.items():
@@ -1146,8 +1151,8 @@ Start writing here.
         section, item, value = parameter
         if section != 'preferences':
             return
-        # AI 总开关 / Git 侧栏面板偏好变化：立即刷新相关动作的 enabled 状态。
-        if item in ('ai_fix_enabled', 'git_sidebar_panel', None):
+        # AI / 协作总开关与 Git 侧栏面板偏好变化：立即刷新相关动作的 enabled 状态。
+        if item in ('ai_fix_enabled', 'collab_enabled', 'git_sidebar_panel', None):
             self.update_actions()
         # reset_preferences() broadcasts item=None after replacing the whole
         # section; read the current value instead of trusting that payload.
@@ -1475,6 +1480,13 @@ Start writing here.
             self.workspace.set_show_sidebar(False)
         else:
             self.workspace.set_show_git(True)
+
+    def toggle_collab_panel(self, action=None, parameter=''):
+        '''命令面板的「Collaboration」：已在协作页则收起侧栏，否则切到该页。'''
+        if getattr(self.workspace, 'show_collab', False):
+            self.workspace.set_show_sidebar(False)
+        else:
+            self.workspace.set_show_collab(True)
 
     def refresh_git_panel(self, action=None, parameter=None):
         '''刷新 Git 面板状态（分支行刷新按钮、命令面板、快捷键共用）。'''
@@ -4001,7 +4013,7 @@ Start writing here.
         self.workspace.open_help_window(self.TYPST_HELP_PAGE)
 
     def show_collab_discuss(self, action=None, parameter=None):
-        self.workspace.open_collab_discuss_window()
+        self.workspace.open_collab_discuss_window('comments')
 
     def share_project(self, action=None, parameter=None):
         active = self.workspace.get_active_document()

@@ -28,6 +28,7 @@ from gi.repository import Adw, Gdk, GLib, Gtk
 
 from setzer.app.service_locator import ServiceLocator
 from setzer.app.ui_zoom import UIZoomManager
+from setzer.collab.availability import is_collab_enabled
 from setzer.collab.collab_capsule import (
     CollabPresenceCapsule, is_path_in_root, jump_to_peer)
 from setzer.collab.qr import QRCodeWidget
@@ -90,6 +91,11 @@ class CollabShareDialog(DialogView):
         scrolled_window.set_vexpand(True)
         scrolled_window.set_child(content_clamp)
         self.topbox.append(scrolled_window)
+
+
+def _collab_api_base(session):
+    return (getattr(session, 'base_url', None)
+            or (getattr(session, 'share_url', '') or '').split('?', 1)[0].rstrip('/'))
 
 
 class CollabHeaderController(object):
@@ -159,9 +165,8 @@ class CollabHeaderController(object):
     def update_visibility(self):
         active = self.workspace.get_active_document()
         has_file = bool(active is not None and active.get_filename())
-        show_in_header = bool(
-            self.settings.get_value('preferences', 'show_collab_share_button'))
-        self.button.set_visible(has_file and show_in_header)
+        enabled = is_collab_enabled(self.settings)
+        self.button.set_visible(has_file and enabled)
         self._refresh_button_appearance()
         self._sync_session_subscription()
         self._update_capsule()
@@ -181,19 +186,53 @@ class CollabHeaderController(object):
         self.button.set_tooltip_text(tip)
         self.button.update_property([Gtk.AccessibleProperty.LABEL], [tip])
 
-    def _on_settings_changed(self, *_args):
+    def _on_settings_changed(self, settings, parameter=None):
         if UIZoomManager.zoom_level != self._capsule_zoom:
             self._capsule_zoom = UIZoomManager.zoom_level
             self.capsule.apply_metrics()
+        if isinstance(parameter, tuple) and len(parameter) == 3:
+            section, item, _value = parameter
+            if section == 'preferences' and item in ('collab_enabled', None):
+                if not is_collab_enabled(self.settings):
+                    self._shutdown_feature_ui()
         self.update_visibility()
         return False
+
+    def _shutdown_feature_ui(self):
+        '''总开关关闭时收回所有仍在显示/运行的协作 UI 与后台会话。'''
+        try:
+            if self.dialog.get_mapped():
+                self.dialog.close()
+        except Exception:
+            pass
+        stop = getattr(self.workspace, 'stop_collab_session', None)
+        if callable(stop):
+            try:
+                stop()
+            except Exception:
+                pass
+        close_discuss = getattr(self.workspace, 'close_collab_discuss_window', None)
+        if callable(close_discuss):
+            try:
+                close_discuss()
+            except Exception:
+                pass
 
     def _on_share_button_clicked(self, button):
         self.open_dialog()
 
     def open_dialog(self):
-        '''居中弹出共享对话框（已打开时再次点击顶栏按钮把对话框提到前台）。'''
+        '''居中弹出原来的 Live Collaboration 独立共享窗口（Start Sharing 等配置保留在弹窗中）。'''
+        if not is_collab_enabled(self.settings):
+            return
         self._probe_texwerk_async(force=True)
+        session = self.workspace.get_collab_session()
+        refresh = getattr(session, 'refresh_awareness', None)
+        if callable(refresh):
+            try:
+                refresh()
+            except Exception:
+                pass
         self._rebuild_if_needed(force=True)
         self._update_dynamic_labels()
         parent = self.button.get_root()
@@ -581,7 +620,6 @@ class CollabHeaderController(object):
         # 网页端编译策略在共享进行中也可切换，因此不放进 disabled 循环。
         self._web_compile_row = Adw.ComboRow()
         self._web_compile_row.set_title(_('Web Compile Requests'))
-        self._web_compile_row.set_subtitle(_('Compiler is always NeoSetzer on this computer'))
         wc_model = Gtk.StringList()
         wc_model.append(_('Auto: NeoSetzer Compiles'))
         wc_model.append(_('Ask Me Before Compiling'))
@@ -589,14 +627,24 @@ class CollabHeaderController(object):
         self._web_compile_row.set_model(wc_model)
         wc_values = ('auto', 'ask', 'deny')
         wc = self.settings.get_value('preferences', 'texwerk_web_compile')
-        self._web_compile_row.set_selected(
-            wc_values.index(wc) if wc in wc_values else 0)
+        if wc not in wc_values:
+            wc = 'auto'
+        self._web_compile_row.set_selected(wc_values.index(wc))
+        self._web_compile_row.set_subtitle(self._web_compile_subtitle(wc))
         self._web_compile_row.connect('notify::selected', self._on_web_compile_changed)
         listbox.append(self._web_compile_row)
 
         for row in (self._user_entry, self._scope_row, self._port_row):
             row.set_sensitive(not disabled)
         self._content.append(listbox)
+
+    @staticmethod
+    def _web_compile_subtitle(policy):
+        if policy == 'ask':
+            return _('You approve or reject each compile request from browsers')
+        if policy == 'deny':
+            return _('Browser compile requests are rejected; only NeoSetzer on this computer compiles')
+        return _('NeoSetzer on this computer compiles automatically for browser requests')
 
     @staticmethod
     def _new_boxed_list():
@@ -645,10 +693,24 @@ class CollabHeaderController(object):
                 self._qr_box.set_visible(False)
         if self._members_label is not None and session is not None:
             members = self._session_members(session)
-            self._members_label.set_label(_('Waiting for collaborators to open the link…'))
-            self._members_label.set_visible(not members)
+            stale = bool(getattr(session, 'peers_stale', False))
+            if stale:
+                # 断线但曾经连上过：保留旧成员列表并标注可能过期，重连收到
+                # 新 awareness 后恢复；从未连上过则仍显示等待提示。
+                self._members_label.set_label(
+                    _('Collaborator list may be out of date'))
+                self._members_label.add_css_class('dimmed')
+                self._members_label.set_visible(True)
+            elif members:
+                self._members_label.set_label('')
+                self._members_label.remove_css_class('dimmed')
+                self._members_label.set_visible(False)
+            else:
+                self._members_label.set_label(_('Waiting for collaborators to open the link…'))
+                self._members_label.remove_css_class('dimmed')
+                self._members_label.set_visible(True)
             if self._members_list is not None:
-                self._update_member_avatars(members, session)
+                self._update_member_avatars(members, session, stale=stale)
 
         if self._comments_label is not None and session is not None:
             count = session.open_comment_count
@@ -685,6 +747,11 @@ class CollabHeaderController(object):
                     'Upstream TeXWerk detected: compilation runs on the TeXWerk server. '
                     'Install the Sam-Fic/texwerk fork to compile locally with PhiTeX.'))
             self._compiler_info_label.set_visible(True)
+        if self._web_compile_row is not None:
+            policy = self.settings.get_value('preferences', 'texwerk_web_compile')
+            if policy not in ('auto', 'ask', 'deny'):
+                policy = 'auto'
+            self._web_compile_row.set_subtitle(self._web_compile_subtitle(policy))
         if self._pending_box is not None and session is not None:
             pending = (session.get_pending_compile_requests()
                        if hasattr(session, 'get_pending_compile_requests') else [])
@@ -741,6 +808,11 @@ class CollabHeaderController(object):
     # ---------- 右上角协作者胶囊 ----------
 
     def _update_capsule(self):
+        if not is_collab_enabled(self.settings):
+            self.capsule.set_visible(False)
+            self._detach_capsule()
+            self._update_discuss_badge(False)
+            return
         session = self.workspace.get_collab_session()
         active_session = session is not None and getattr(session, 'state', None) == 'active'
         doc = self.workspace.get_active_document()
@@ -761,7 +833,14 @@ class CollabHeaderController(object):
             except Exception:
                 editor_visible = True
         filename = doc.get_filename() if (doc is not None and hasattr(doc, 'get_filename')) else None
-        in_root = is_path_in_root(filename, getattr(session, 'root_dir', None)) if active_session else False
+        if active_session:
+            in_scope = getattr(session, 'is_filename_in_shared_scope', None)
+            if callable(in_scope):
+                in_root = bool(in_scope(filename))
+            else:
+                in_root = is_path_in_root(filename, getattr(session, 'root_dir', None))
+        else:
+            in_root = False
 
         if not (active_session and doc is not None and in_root and overlay is not None
                 and editor_visible and not is_presentation):
@@ -881,11 +960,17 @@ class CollabHeaderController(object):
         finally:
             self._syncing_member_role = False
 
-    def _update_member_avatars(self, members, session):
+    def _update_member_avatars(self, members, session, stale=False):
         listbox = self._members_list
         group = self._members_group
         if listbox is None or group is None:
             return
+        # 过期快照：整组压暗（.dimmed 为 libadwaita 官方 dim 层级），提示文案另在
+        # _update_dynamic_labels 中给出。
+        if stale:
+            listbox.add_css_class('dimmed')
+        else:
+            listbox.remove_css_class('dimmed')
         roles_supported = bool(getattr(session, 'host_roles_supported', False))
         key = (roles_supported, tuple((m['key'], m['name'], m['device'] or '') for m in members))
         if key == self._members_key:
@@ -1016,6 +1101,7 @@ class CollabHeaderController(object):
         index = row.get_selected()
         if 0 <= index < len(values):
             policy = values[index]
+            row.set_subtitle(self._web_compile_subtitle(policy))
             self.settings.set_value('preferences', 'texwerk_web_compile', policy)
             session = self._observed_session
             if session is not None and hasattr(session, 'set_web_compile_policy'):
