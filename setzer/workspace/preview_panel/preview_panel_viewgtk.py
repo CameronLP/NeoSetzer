@@ -596,20 +596,12 @@ class PreviewPanelView(Gtk.Box):
         # 同样不参与工具栏宽度分配。
         self.stack_overlay.add_overlay(self.page_indicator)
 
-        # Build Log 底部宿主放进预览内容区：BottomSheet 的覆盖范围就是
-        # 圆角卡片内部（而不是整个右栏），面板使用库默认外观。外框卡片
-        # 由 content_frame 承担，内层各页卡片不再重复边距/底色/圆角
-        # （见 style_gtk.css 的 .preview-content-frame .preview-card）。
-        self.build_log_host = Adw.BottomSheet()
-        self.build_log_host.set_vexpand(True)
-        self.build_log_host.set_content(self.stack_overlay)
-
         # 面板级 ToastOverlay 包住整个内容区（含缩放/页码胶囊所在的
         # stack_overlay），保证 toast 画在所有悬浮胶囊之上；此前 ToastOverlay
         # 挂在内层 PreviewView 里，toast 会被这两枚胶囊压住。
         self.toast_overlay = Adw.ToastOverlay()
         self.toast_overlay.set_vexpand(True)
-        self.toast_overlay.set_child(self.build_log_host)
+        self.toast_overlay.set_child(self.stack_overlay)
 
         self.content_frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.content_frame.add_css_class('preview-card')

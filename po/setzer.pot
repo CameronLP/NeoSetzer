@@ -9,7 +9,7 @@ msgstr ""
 "#-#-#-#-#  sources.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-29 21:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "#-#-#-#-#  latexdb.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2023-06-14 15:35+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2353,7 +2353,7 @@ msgstr ""
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:135
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1917
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:369
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1121
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1113
 msgid "Fullscreen PDF Preview"
 msgstr ""
 
@@ -2361,7 +2361,7 @@ msgstr ""
 #: setzer/document/preview/context_menu/context_menu.py:235
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:387
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:389
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1109
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1101
 msgid "Refresh Diff"
 msgstr ""
 
@@ -2909,9 +2909,9 @@ msgstr ""
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1101
 #: setzer/dialogs/save_document/save_document.py:444
-#: setzer/document/document_viewgtk.py:188
+#: setzer/document/document_viewgtk.py:189
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr ""
 
@@ -9212,7 +9212,7 @@ msgid "Open Available ({count})"
 msgstr ""
 
 #: setzer/dialogs/workspace_missing_documents/workspace_missing_documents.py:100
-#: setzer/document/document_viewgtk.py:190
+#: setzer/document/document_viewgtk.py:191
 msgid "Locate…"
 msgstr ""
 
@@ -9645,11 +9645,11 @@ msgstr ""
 msgid "Could not save document: {error}"
 msgstr ""
 
-#: setzer/document/document_viewgtk.py:172
+#: setzer/document/document_viewgtk.py:173
 msgid "Document Unavailable"
 msgstr ""
 
-#: setzer/document/document_viewgtk.py:174
+#: setzer/document/document_viewgtk.py:175
 msgid ""
 "The file could not be loaded. It may have been moved, deleted, or is "
 "temporarily inaccessible."
@@ -11403,88 +11403,88 @@ msgstr ""
 msgid "Open preview in browser"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:554
+#: setzer/vcs/git_repository.py:556
 msgid "Could not initialize the git repository"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:562
+#: setzer/vcs/git_repository.py:564
 msgid "Repository created but could not be opened"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:835
+#: setzer/vcs/git_repository.py:837
 msgid "git diff failed"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:874
+#: setzer/vcs/git_repository.py:876
 msgid "git pull failed"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:946 setzer/vcs/git_repository.py:974
+#: setzer/vcs/git_repository.py:948 setzer/vcs/git_repository.py:976
 msgid "Staging files failed"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:956
+#: setzer/vcs/git_repository.py:958
 msgid "Unstaging files failed"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:960 setzer/vcs/git_repository.py:979
+#: setzer/vcs/git_repository.py:962 setzer/vcs/git_repository.py:981
 #: setzer/workspace/sidebar/git/git_section.py:786
 #: setzer/workspace/sidebar/git/git_section.py:1115
 msgid "Commit failed"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1006
+#: setzer/vcs/git_repository.py:1008
 msgid "Push failed"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1050
+#: setzer/vcs/git_repository.py:1052
 msgid "Binary files cannot be displayed as text"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1087 setzer/vcs/git_repository.py:1108
+#: setzer/vcs/git_repository.py:1089 setzer/vcs/git_repository.py:1110
 msgid "Discard failed"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1151
+#: setzer/vcs/git_repository.py:1153
 msgid ""
 "Local and remote histories diverged. NeoSetzer only supports fast-forward "
 "pulls — please resolve this in a terminal (git pull / rebase)."
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1155
+#: setzer/vcs/git_repository.py:1157
 msgid ""
 "Working tree has uncommitted changes. Commit them first or use a terminal to "
 "stash."
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1158
+#: setzer/vcs/git_repository.py:1160
 msgid "Could not reach the remote repository. Check your network connection."
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1166
+#: setzer/vcs/git_repository.py:1168
 msgid ""
 "No remote repository is set up for this project. Add one in a terminal: git "
 "remote add origin <url>"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1169
+#: setzer/vcs/git_repository.py:1171
 msgid ""
 "Push failed: no stored credentials for this remote. Please configure a "
 "credential helper in a terminal (git config credential.helper). NeoSetzer "
 "never stores tokens or passwords."
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1174
+#: setzer/vcs/git_repository.py:1176
 msgid "Push rejected: the remote has new commits. Pull first."
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1177
+#: setzer/vcs/git_repository.py:1179
 msgid ""
 "Git user name and email are not configured. Set them with: git config --"
 "global user.name / user.email"
 msgstr ""
 
-#: setzer/vcs/git_repository.py:1180
+#: setzer/vcs/git_repository.py:1182
 msgid "Nothing to commit: no files were selected"
 msgstr ""
 
@@ -11631,7 +11631,7 @@ msgstr ""
 msgid "Keep This Window on Top"
 msgstr ""
 
-#: setzer/workspace/auto_build/auto_build.py:184
+#: setzer/workspace/auto_build/auto_build.py:192
 msgid ""
 "Auto-build is not available for unsaved documents. Save the document to "
 "enable it."
@@ -12051,7 +12051,7 @@ msgid "Accept all pending changes except those marked as undecided"
 msgstr ""
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1193
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1352
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1344
 msgid "Accept All"
 msgstr ""
 
@@ -12105,7 +12105,7 @@ msgid "No Preview"
 msgstr ""
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1916
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1120
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1112
 msgid "Exit Fullscreen PDF Preview"
 msgstr ""
 
@@ -12120,7 +12120,7 @@ msgid "TikZ Snippet Preview"
 msgstr ""
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:192
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1289
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1281
 msgid "Review Changes Since the Baseline"
 msgstr ""
 
@@ -12147,18 +12147,18 @@ msgstr ""
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:344
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:347
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1106
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1098
 msgid "Magnifier: hold left mouse button on the PDF to zoom"
 msgstr ""
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:355
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1107
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1099
 msgid "Select an Area for AI Annotation"
 msgstr ""
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:379
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:381
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1108
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1100
 msgid "Detach Preview to Separate Window"
 msgstr ""
 
@@ -12177,20 +12177,20 @@ msgstr ""
 msgid "Put the cursor inside a tikzpicture to preview it here"
 msgstr ""
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:971
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:963
 msgid "Updating…"
 msgstr ""
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1291
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1283
 #, python-brace-format
 msgid "{base} — new changes"
 msgstr ""
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1326
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1318
 msgid "{} accepted"
 msgstr ""
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1329
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1321
 msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] ""
@@ -12965,68 +12965,68 @@ msgstr ""
 msgid "Documents you open will appear here for quick access"
 msgstr ""
 
-#: setzer/workspace/workspace_presenter.py:1226
+#: setzer/workspace/workspace_presenter.py:1223
 msgid "Pinned tabs cannot be closed. Unpin the tab first."
 msgstr ""
 
-#: setzer/workspace/workspace_presenter.py:1231
+#: setzer/workspace/workspace_presenter.py:1228
 msgid "Unpin and Close"
 msgstr ""
 
-#: setzer/workspace/workspace_presenter.py:1429
+#: setzer/workspace/workspace_presenter.py:1426
 msgid "File unavailable"
 msgstr ""
 
-#: setzer/workspace/workspace_presenter.py:1432
+#: setzer/workspace/workspace_presenter.py:1429
 msgid "Unsaved changes"
 msgstr ""
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr ""
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid ""
 "Workspace was not opened: none of its documents could be loaded (files may "
 "have been moved or deleted): {name}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr ""
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr ""
 
-#: setzer/workspace/workspace_viewgtk.py:503
-#: setzer/workspace/workspace_viewgtk.py:770
-#: setzer/workspace/workspace_viewgtk.py:777
+#: setzer/workspace/workspace_viewgtk.py:499
+#: setzer/workspace/workspace_viewgtk.py:766
+#: setzer/workspace/workspace_viewgtk.py:773
 msgid "Drop to Open File"
 msgstr ""
 
-#: setzer/workspace/workspace_viewgtk.py:775
+#: setzer/workspace/workspace_viewgtk.py:771
 #, python-brace-format
 msgid "Will open {count} files"
 msgstr ""
 
-#: setzer/workspace/workspace_viewgtk.py:779
+#: setzer/workspace/workspace_viewgtk.py:775
 msgid "Cannot Open This File Type"
 msgstr ""
 

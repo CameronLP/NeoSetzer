@@ -27,6 +27,7 @@ from setzer.helpers.ellipsize import ellipsize_middle
 from setzer.helpers import scroll_anchor
 from setzer.settings.document_settings import DocumentSettings
 from setzer.document.update_matching_blocks.begin_end_match import is_in_line_comment
+from setzer.workspace.build_log.above_build_log import AboveBuildLog
 
 
 def _iter_is_literal(document, text_iter, line_text=None):
@@ -200,12 +201,16 @@ class DocumentView(Gtk.Box):
         self._content_unavailable = False
 
         # Build Log 宿主放在编辑器卡片内部（.editor-card）：sheet 与摘要条
-        # 只覆盖卡片范围，并被卡片圆角裁剪。每个文档一个宿主，共用面板由
-        # BuildLogPlacement 随活动文档/右栏状态搬到对应宿主上；宿主属性
+        # 只占卡片范围，并被卡片圆角裁剪。每个文档一个宿主，共用面板由
+        # BuildLogPlacement 随活动文档搬到对应宿主上；宿主属性
         # （非模态/无拖拽手柄/全宽）由 BuildLogPanel 在绑定前统一配置。
         self.build_log_host = Adw.BottomSheet()
         self.build_log_host.set_vexpand(True)
-        self.build_log_host.set_content(self.content_stack)
+        # The log pushes the text up instead of hiding it.
+        self.above_build_log = AboveBuildLog(
+            self.build_log_host, self.content_stack)
+        self.above_build_log.on_inset_changed = self._on_build_log_inset_changed
+        self.build_log_host.set_content(self.above_build_log)
 
         self.vbox.append(self.build_log_host)
         # 状态栏由 StatusBar presenter 创建，document.py 在构造 view 后注入。
@@ -579,6 +584,23 @@ class DocumentView(Gtk.Box):
         # delete 会失效 line_start，需重新获取
         line_start = buffer.get_iter_at_line(line_number)[1]
         buffer.insert(line_start, new_ws)
+
+    def _on_build_log_inset_changed(self, difference):
+        '''Keep the cursor in view when the build log takes some height.'''
+        if difference <= 0:
+            return
+        buffer = self.source_view.get_buffer()
+        cursor = self.source_view.get_iter_location(
+            buffer.get_iter_at_mark(buffer.get_insert()))
+        visible = self.source_view.get_visible_rect()
+        bottom = visible.y + visible.height
+        if not visible.y <= cursor.y < bottom:
+            return
+        # One more line, so that the cursor is not at the very edge.
+        hidden = cursor.y + 2 * cursor.height - (bottom - difference)
+        if hidden > 0:
+            adjustment = self.source_view.get_vadjustment()
+            adjustment.set_value(adjustment.get_value() + hidden)
 
     def _update_bottom_margin(self, height):
         # 底部留白 = 编辑区高度的 30%，夹在 [60, 200] px 之间。

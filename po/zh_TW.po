@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-28 03:48+0800\n"
+"POT-Creation-Date: 2026-12-29 21:07+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -2287,7 +2287,7 @@ msgstr "Diff 視圖"
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:135
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1917
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:369
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1121
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1113
 msgid "Fullscreen PDF Preview"
 msgstr "全螢幕 PDF 預覽"
 
@@ -2295,7 +2295,7 @@ msgstr "全螢幕 PDF 預覽"
 #: setzer/document/preview/context_menu/context_menu.py:235
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:387
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:389
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1109
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1101
 msgid "Refresh Diff"
 msgstr "重新整理 Diff"
 
@@ -2842,9 +2842,9 @@ msgstr "無法載入參考文獻"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1101
 #: setzer/dialogs/save_document/save_document.py:444
-#: setzer/document/document_viewgtk.py:188
+#: setzer/document/document_viewgtk.py:189
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:384 setzer/workspace/workspace.py:387
+#: setzer/workspace/workspace.py:383 setzer/workspace/workspace.py:386
 msgid "Retry"
 msgstr "重試"
 
@@ -8845,7 +8845,7 @@ msgid "Open Available ({count})"
 msgstr "開啟可用文件（{count}）"
 
 #: setzer/dialogs/workspace_missing_documents/workspace_missing_documents.py:100
-#: setzer/document/document_viewgtk.py:190
+#: setzer/document/document_viewgtk.py:191
 msgid "Locate…"
 msgstr "定位…"
 
@@ -9269,11 +9269,11 @@ msgstr "定位文件"
 msgid "The selected file could not be opened"
 msgstr "無法開啟所選檔案"
 
-#: setzer/document/document_viewgtk.py:172
+#: setzer/document/document_viewgtk.py:173
 msgid "Document Unavailable"
 msgstr "文件無法使用"
 
-#: setzer/document/document_viewgtk.py:174
+#: setzer/document/document_viewgtk.py:175
 msgid "The file could not be loaded. It may have been moved, deleted, or is temporarily inaccessible."
 msgstr "無法載入檔案。它可能已被移動、刪除，或暫時無法存取。"
 
@@ -10990,77 +10990,77 @@ msgstr "重度使用 Typst 時，建議改用 <a href=\"https://flathub.org/apps
 msgid "Open preview in browser"
 msgstr "在瀏覽器中開啟預覽"
 
-#: setzer/vcs/git_repository.py:554
+#: setzer/vcs/git_repository.py:556
 msgid "Could not initialize the git repository"
 msgstr "無法初始化 Git 倉庫"
 
-#: setzer/vcs/git_repository.py:562
+#: setzer/vcs/git_repository.py:564
 msgid "Repository created but could not be opened"
 msgstr "倉庫已建立，但無法開啟"
 
-#: setzer/vcs/git_repository.py:835
+#: setzer/vcs/git_repository.py:837
 msgid "git diff failed"
 msgstr "git diff 失敗"
 
-#: setzer/vcs/git_repository.py:874
+#: setzer/vcs/git_repository.py:876
 msgid "git pull failed"
 msgstr "git pull 失敗"
 
-#: setzer/vcs/git_repository.py:946 setzer/vcs/git_repository.py:974
+#: setzer/vcs/git_repository.py:948 setzer/vcs/git_repository.py:976
 msgid "Staging files failed"
 msgstr "暫存檔案失敗"
 
-#: setzer/vcs/git_repository.py:956
+#: setzer/vcs/git_repository.py:958
 msgid "Unstaging files failed"
 msgstr "取消暫存檔案失敗"
 
-#: setzer/vcs/git_repository.py:960 setzer/vcs/git_repository.py:979
+#: setzer/vcs/git_repository.py:962 setzer/vcs/git_repository.py:981
 #: setzer/workspace/sidebar/git/git_section.py:786
 #: setzer/workspace/sidebar/git/git_section.py:1115
 msgid "Commit failed"
 msgstr "提交失敗"
 
-#: setzer/vcs/git_repository.py:1006
+#: setzer/vcs/git_repository.py:1008
 msgid "Push failed"
 msgstr "推送失敗"
 
-#: setzer/vcs/git_repository.py:1050
+#: setzer/vcs/git_repository.py:1052
 msgid "Binary files cannot be displayed as text"
 msgstr "二進位檔案無法以文字形式顯示"
 
-#: setzer/vcs/git_repository.py:1087 setzer/vcs/git_repository.py:1108
+#: setzer/vcs/git_repository.py:1089 setzer/vcs/git_repository.py:1110
 msgid "Discard failed"
 msgstr "丟棄失敗"
 
-#: setzer/vcs/git_repository.py:1151
+#: setzer/vcs/git_repository.py:1153
 msgid "Local and remote histories diverged. NeoSetzer only supports fast-forward pulls — please resolve this in a terminal (git pull / rebase)."
 msgstr "本地與遠端歷史已分叉。NeoSetzer 僅支援快進式拉取——請在終端機中處理（git pull / rebase）。"
 
-#: setzer/vcs/git_repository.py:1155
+#: setzer/vcs/git_repository.py:1157
 msgid "Working tree has uncommitted changes. Commit them first or use a terminal to stash."
 msgstr "工作區有未提交的變更。請先提交，或在終端機中用 git stash 暫存。"
 
-#: setzer/vcs/git_repository.py:1158
+#: setzer/vcs/git_repository.py:1160
 msgid "Could not reach the remote repository. Check your network connection."
 msgstr "無法連線遠端儲存庫。請檢查網路連線。"
 
-#: setzer/vcs/git_repository.py:1166
+#: setzer/vcs/git_repository.py:1168
 msgid "No remote repository is set up for this project. Add one in a terminal: git remote add origin <url>"
 msgstr "此專案沒有設定遠端倉庫。請在終端機中加入：git remote add origin <url>"
 
-#: setzer/vcs/git_repository.py:1169
+#: setzer/vcs/git_repository.py:1171
 msgid "Push failed: no stored credentials for this remote. Please configure a credential helper in a terminal (git config credential.helper). NeoSetzer never stores tokens or passwords."
 msgstr "推送失敗：此遠端沒有已儲存的憑證。請在終端機中設定憑證助手（git config credential.helper）。NeoSetzer 絕不會儲存權杖或密碼。"
 
-#: setzer/vcs/git_repository.py:1174
+#: setzer/vcs/git_repository.py:1176
 msgid "Push rejected: the remote has new commits. Pull first."
 msgstr "推送被拒絕：遠端有新提交。請先拉取。"
 
-#: setzer/vcs/git_repository.py:1177
+#: setzer/vcs/git_repository.py:1179
 msgid "Git user name and email are not configured. Set them with: git config --global user.name / user.email"
 msgstr "尚未設定 Git 使用者名稱和信箱。請用以下命令設定：git config --global user.name / user.email"
 
-#: setzer/vcs/git_repository.py:1180
+#: setzer/vcs/git_repository.py:1182
 msgid "Nothing to commit: no files were selected"
 msgstr "沒有可提交的內容：未選取任何檔案"
 
@@ -11199,7 +11199,7 @@ msgstr "Agent 終端機"
 msgid "Keep This Window on Top"
 msgstr "保持視窗置頂"
 
-#: setzer/workspace/auto_build/auto_build.py:184
+#: setzer/workspace/auto_build/auto_build.py:192
 msgid "Auto-build is not available for unsaved documents. Save the document to enable it."
 msgstr "自動建構不適用於未儲存的文件。請儲存文件以啟用該功能。"
 
@@ -11605,7 +11605,7 @@ msgid "Accept all pending changes except those marked as undecided"
 msgstr "接受所有待處理變更，標記為「未定」的除外"
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1193
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1352
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1344
 msgid "Accept All"
 msgstr "全部接受"
 
@@ -11656,7 +11656,7 @@ msgid "No Preview"
 msgstr "無預覽"
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1916
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1120
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1112
 msgid "Exit Fullscreen PDF Preview"
 msgstr "退出全螢幕 PDF 預覽"
 
@@ -11671,7 +11671,7 @@ msgid "TikZ Snippet Preview"
 msgstr "TikZ 片段預覽"
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:192
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1289
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1281
 msgid "Review Changes Since the Baseline"
 msgstr "檢視自基準以來的變更"
 
@@ -11698,18 +11698,18 @@ msgstr "設定縮放等級"
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:344
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:347
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1106
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1098
 msgid "Magnifier: hold left mouse button on the PDF to zoom"
 msgstr "放大鏡：按住 PDF 上的滑鼠左鍵進行縮放"
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:355
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1107
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1099
 msgid "Select an Area for AI Annotation"
 msgstr "選擇用於 AI 註記的區域"
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:379
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:381
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1108
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1100
 msgid "Detach Preview to Separate Window"
 msgstr "將預覽卸離為獨立視窗"
 
@@ -11728,20 +11728,20 @@ msgstr "接受這處變更"
 msgid "Put the cursor inside a tikzpicture to preview it here"
 msgstr "把游標移入 tikzpicture 內即可在此預覽"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:971
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:963
 msgid "Updating…"
 msgstr "正在更新…"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1291
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1283
 #, python-brace-format
 msgid "{base} — new changes"
 msgstr "{base} — 有新變更"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1326
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1318
 msgid "{} accepted"
 msgstr "已接受 {} 處"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1329
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1321
 msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] "{} 處變更"
@@ -12501,64 +12501,64 @@ msgstr "檢視…"
 msgid "Documents you open will appear here for quick access"
 msgstr "您開啟的文件會顯示在此處以便快速存取"
 
-#: setzer/workspace/workspace.py:331
+#: setzer/workspace/workspace.py:330
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} 已經開啟"
 
-#: setzer/workspace/workspace.py:570
+#: setzer/workspace/workspace.py:569
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "未命名文件 {number}"
 
-#: setzer/workspace/workspace.py:1487
+#: setzer/workspace/workspace.py:1486
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "未開啟工作區：{count} 個文件找不到。"
 
-#: setzer/workspace/workspace.py:1495
+#: setzer/workspace/workspace.py:1494
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "未開啟工作區：其文件皆無法載入（檔案可能已被移動或刪除）：{name}"
 
-#: setzer/workspace/workspace.py:1559
+#: setzer/workspace/workspace.py:1558
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "無法開啟工作區：{name}"
 
-#: setzer/workspace/workspace.py:1987
+#: setzer/workspace/workspace.py:1989
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "無法儲存工作區狀態：{error}"
 
-#: setzer/workspace/workspace_presenter.py:1226
+#: setzer/workspace/workspace_presenter.py:1223
 msgid "Pinned tabs cannot be closed. Unpin the tab first."
 msgstr "已釘選的分頁無法關閉。請先取消釘選。"
 
-#: setzer/workspace/workspace_presenter.py:1231
+#: setzer/workspace/workspace_presenter.py:1228
 msgid "Unpin and Close"
 msgstr "取消釘選並關閉"
 
-#: setzer/workspace/workspace_presenter.py:1429
+#: setzer/workspace/workspace_presenter.py:1426
 msgid "File unavailable"
 msgstr "檔案無法使用"
 
-#: setzer/workspace/workspace_presenter.py:1432
+#: setzer/workspace/workspace_presenter.py:1429
 msgid "Unsaved changes"
 msgstr "未儲存的變更"
 
-#: setzer/workspace/workspace_viewgtk.py:503
-#: setzer/workspace/workspace_viewgtk.py:770
-#: setzer/workspace/workspace_viewgtk.py:777
+#: setzer/workspace/workspace_viewgtk.py:499
+#: setzer/workspace/workspace_viewgtk.py:766
+#: setzer/workspace/workspace_viewgtk.py:773
 msgid "Drop to Open File"
 msgstr "拖放以開啟檔案"
 
-#: setzer/workspace/workspace_viewgtk.py:775
+#: setzer/workspace/workspace_viewgtk.py:771
 #, python-brace-format
 msgid "Will open {count} files"
 msgstr "將開啟 {count} 個檔案"
 
-#: setzer/workspace/workspace_viewgtk.py:779
+#: setzer/workspace/workspace_viewgtk.py:775
 msgid "Cannot Open This File Type"
 msgstr "無法開啟此類型的檔案"

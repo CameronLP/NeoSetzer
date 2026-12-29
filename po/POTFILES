@@ -428,6 +428,7 @@
 ./setzer/workspace/auto_build/__init__.py
 ./setzer/workspace/auto_save/auto_save.py
 ./setzer/workspace/auto_save/__init__.py
+./setzer/workspace/build_log/above_build_log.py
 ./setzer/workspace/build_log/build_log_controller.py
 ./setzer/workspace/build_log/build_log_filter_popover.py
 ./setzer/workspace/build_log/build_log_panel.py

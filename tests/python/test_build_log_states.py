@@ -102,33 +102,23 @@ class DecideStateTest(unittest.TestCase):
             counts=counts(errors=2)))
 
 
-class HostChoiceTest(unittest.TestCase):
+class CanShowTest(unittest.TestCase):
 
-    def choose(self, **kw):
+    def can_show(self, **kw):
         defaults = dict(is_documents_mode=True, is_presentation=False,
-                        has_buildable_document=True, sidebar_visible=False,
-                        preview_popped_out=False)
+                        has_buildable_document=True)
         defaults.update(kw)
-        return S.choose_build_log_host(**defaults)
+        return S.can_show_build_log(**defaults)
+
+    def test_shown_with_a_document(self):
+        self.assertTrue(self.can_show())
 
     def test_welcome_and_presentation_suspend(self):
-        self.assertIsNone(self.choose(is_documents_mode=False))
-        self.assertIsNone(self.choose(is_presentation=True))
+        self.assertFalse(self.can_show(is_documents_mode=False))
+        self.assertFalse(self.can_show(is_presentation=True))
 
     def test_no_buildable_document_suspends(self):
-        self.assertIsNone(self.choose(has_buildable_document=False))
-
-    def test_visible_sidebar_uses_preview_column(self):
-        # 右栏只剩预览一页（帮助已迁到独立窗口），可见即挂预览列。
-        self.assertEqual(self.choose(sidebar_visible=True), 'preview')
-
-    def test_popped_out_preview_uses_editor_column(self):
-        self.assertEqual(self.choose(
-            sidebar_visible=True,
-            preview_popped_out=True), 'editor')
-
-    def test_closed_sidebar_uses_editor_column(self):
-        self.assertEqual(self.choose(sidebar_visible=False), 'editor')
+        self.assertFalse(self.can_show(has_buildable_document=False))
 
 
 class BudgetTest(unittest.TestCase):
