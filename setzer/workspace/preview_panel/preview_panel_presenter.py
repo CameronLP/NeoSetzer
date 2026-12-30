@@ -1495,7 +1495,9 @@ class PreviewPanelPresenter(object):
     def on_snippet_state_changed(self, tikz):
         '''帧的有无决定 zoom± 的敏感状态（画面本身由片段视图自渲染）。'''
         has_frame = tikz.state.texture is not None
-        self.view.zoom_controls.set_visible(has_frame)
+        # 全屏中保留胶囊：退出按钮在里面。
+        self.view.zoom_controls.set_visible(
+            has_frame or self._is_presentation_active())
         self.view.zoom_in_button.set_sensitive(has_frame)
         self.view.zoom_out_button.set_sensitive(has_frame)
 
@@ -1823,7 +1825,7 @@ class PreviewPanelPresenter(object):
             self._set_tool_item_visible(
                 self.view.detach_button,
                 not self.workspace.is_preview_popped_out() and not presenting)
-            self._set_tool_item_visible(self.view.presentation_button, False)
+            self.view.presentation_button.set_visible(False)
             self.view.presentation_button.set_sensitive(False)
             self._sync_presentation_state(presenting)
             return
@@ -1850,15 +1852,15 @@ class PreviewPanelPresenter(object):
         # poppler_document 是否已加载（构建刚完成时两者可能差一拍）。
         presentable = (has_pdf or
                        getattr(doc_preview, 'pdf_filename', None) is not None)
-        self._set_tool_item_visible(
-            self.view.presentation_button, not snippet_mode or presenting)
+        self.view.presentation_button.set_visible(
+            not snippet_mode or presenting)
         self.view.presentation_button.set_sensitive(presentable or presenting)
         self._sync_diff_navigator()
 
         if snippet_mode:
             # 有帧才谈得上缩放；上下限由视图钳制并弹 toast 提示。
             has_frame = self.view.snippet_view.has_frame()
-            self.view.zoom_controls.set_visible(has_frame)
+            self.view.zoom_controls.set_visible(has_frame or presenting)
             self.view.zoom_in_button.set_sensitive(has_frame)
             self.view.zoom_out_button.set_sensitive(has_frame)
             self.view.page_spin.set_sensitive(False)
@@ -1879,10 +1881,10 @@ class PreviewPanelPresenter(object):
             self.view.zoom_out_button.set_sensitive(zoom_level != None and zoom_level > 0.25)
 
         # Diff 空状态页没有可缩放的 PDF（底层文档可能仍有旧 PDF），
-        # 与空白页一样收起悬浮组。
+        # 与空白页一样收起悬浮组。全屏中例外：退出按钮在胶囊里。
         zoomable = has_pdf and not (
             diff_mode and getattr(doc_preview, 'diff_empty_shown', False))
-        self.view.zoom_controls.set_visible(zoomable)
+        self.view.zoom_controls.set_visible(zoomable or presenting)
         self._sync_fit_width_button()
         self._sync_presentation_state(presenting)
 

@@ -22,6 +22,7 @@ import sys
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
@@ -141,7 +142,6 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.assertFalse(self.panel.more_button.get_visible())
         self.assertTrue(self.panel.detach_button.get_visible())
         self.assertTrue(self.panel.magnifier_toggle.get_visible())
-        self.assertTrue(self.panel.presentation_button.get_visible())
         self.assertTrue(self.controls.get_visible())
 
     def test_page_indicator_is_overlay_capsule_not_toolbar_child(self):
@@ -156,6 +156,54 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.assertNotIn(self.panel.paging_of_label,
                          self.panel._reflow_widgets())
 
+    def test_fullscreen_button_is_last_in_zoom_capsule(self):
+        button = self.panel.presentation_button
+        self.assertIs(button.get_parent(), self.panel.zoom_controls)
+        self.assertIs(self.panel.zoom_controls.get_last_child(), button)
+        self.assertNotIn(button, self.panel._reflow_widgets())
+        # 窄栏收起工具时，全屏按钮仍留在胶囊里。
+        self.panel.zoom_controls.set_visible(True)
+        self._set_width(340)
+        self.assertTrue(self.panel.more_button.get_visible())
+        self.assertTrue(button.get_mapped())
+
+    def test_capsule_minimum_width_does_not_depend_on_mode(self):
+        self.panel.zoom_controls.set_visible(True)
+        width = self.panel.zoom_capsule_minimum_width()
+        self.assertGreater(width, 34 * 4)
+        self.panel.presentation_button.set_visible(False)
+        self.panel.fit_width_button.set_visible(False)
+        self.panel.zoom_controls.set_visible(False)
+        self.assertEqual(self.panel.zoom_capsule_minimum_width(), width)
+        self.assertFalse(self.panel.zoom_controls.get_visible())
+        self.assertFalse(self.panel.fit_width_button.get_visible())
+
+    def test_zoom_capsule_stays_while_fullscreen_without_pdf(self):
+        '''没有 PDF 时胶囊隐藏；全屏中必须保留，否则没有退出按钮。'''
+        from setzer.workspace.preview_panel.preview_panel_presenter import (
+            PreviewPanelPresenter)
+        presenter = PreviewPanelPresenter.__new__(PreviewPanelPresenter)
+        presenter.view = self.panel
+        presenter.document = None
+        presenter.workspace = mock.Mock()
+        presenter.workspace.is_preview_popped_out.return_value = False
+        for name in ('_sync_target_document', '_sync_area_tool',
+                     '_sync_diff_navigator'):
+            setattr(presenter, name, mock.Mock())
+        for mode in ('pdf', 'diff', 'snippet'):
+            for presenting in (False, True):
+                with self.subTest(mode=mode, presenting=presenting):
+                    presenter.mode = mode
+                    presenter.workspace.is_preview_presentation.return_value = (
+                        presenting)
+                    presenter.update_buttons()
+                    self.assertEqual(
+                        self.panel.zoom_controls.get_visible(), presenting)
+                    if presenting:
+                        button = self.panel.presentation_button
+                        self.assertTrue(button.get_visible())
+                        self.assertTrue(button.get_sensitive())
+
     def test_tool_cluster_sits_left_of_status_and_mode_switch(self):
         '''三段式行序：常驻工具在左、状态文本居中、档位切换在右。
 
@@ -164,7 +212,7 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         children = self.panel._toolbar_children()
         index = {child: children.index(child) for child in children}
         for tool in (self.panel.magnifier_toggle, self.panel.area_select_toggle,
-                     self.panel.presentation_button, self.panel.detach_button):
+                     self.panel.detach_button):
             self.assertLess(index[tool], index[self.panel.diff_view_switch])
             self.assertLess(index[tool], index[self.panel.stale_label])
             self.assertLess(index[tool], index[self.panel.mode_switch_overlay])
@@ -249,13 +297,12 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
             lambda: self.panel.stack_inset.get_margin_bottom() == 0))
 
     def test_wide_width_restores_overflow_items(self):
-        self._set_width(420)
+        self._set_width(340)
         self.assertTrue(self.panel.more_button.get_visible())
         self._set_width(900)
         self.assertFalse(self.panel.more_button.get_visible())
         self.assertTrue(self.panel.detach_button.get_visible())
         self.assertTrue(self.panel.magnifier_toggle.get_visible())
-        self.assertTrue(self.panel.presentation_button.get_visible())
 
     def test_presenter_hidden_item_stays_hidden_after_reflow(self):
         self._set_width(430)
@@ -267,7 +314,7 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.assertTrue(self.panel.magnifier_toggle.get_visible())
 
     def test_overflow_action_drives_original_button(self):
-        self._set_width(420)
+        self._set_width(340)
         button = self.panel.detach_button
         clicks = []
         button.connect('clicked', lambda source: clicks.append(source))

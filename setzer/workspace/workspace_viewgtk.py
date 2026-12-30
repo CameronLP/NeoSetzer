@@ -1217,7 +1217,8 @@ class MainWindow(Adw.ApplicationWindow):
         if not self.preview_window_controls.get_visible():
             preview_width += self._measure_hidden_control_width(
                 self.preview_window_controls)
-        return preview_width
+        # 窗口按钮很少时，工具栏可能比右下缩放胶囊还窄。
+        return max(preview_width, self.preview_panel.zoom_capsule_minimum_width())
 
     @staticmethod
     def _measure_toolbar_width(toolbar):
