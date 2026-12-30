@@ -558,7 +558,7 @@ class PreviewPanelView(Gtk.Box):
         self.stack.add_named(self.snippet_view, 'snippet')
 
         # ---- 缩放悬浮组：覆盖在内容区右下角（参考 GNOME Papers）----
-        # 单胶囊承载 − / 适应页宽 / 百分比 / + / 全屏。宿主用面板级 overlay 而非
+        # 单胶囊承载 − / 百分比 / + / 适应页宽 / 全屏。宿主用面板级 overlay 而非
         # PreviewView.overlay：片段视图是 stack 的兄弟页，没有 PreviewView。
         self.zoom_controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=_scaled_px(6))
         self.zoom_controls.add_css_class('preview-zoom-controls')
@@ -569,16 +569,16 @@ class PreviewPanelView(Gtk.Box):
         # 底部面板出现时由 set_zoom_controls_bottom_inset() 继续上移。
         self.zoom_controls.set_margin_end(_scaled_px(self.ZOOM_CONTROLS_RIGHT_MARGIN))
         self.zoom_controls.set_margin_bottom(self._floating_bottom_margin)
-        for widget in (self.zoom_out_button, self.fit_width_button,
-                       self.zoom_level_button, self.zoom_in_button,
+        for widget in (self.zoom_out_button, self.zoom_level_button,
+                       self.zoom_in_button, self.fit_width_button,
                        self.presentation_button):
             self.zoom_controls.append(widget)
         # 初始隐藏；presenter 首次 update_buttons 按内容决定显隐。
         self.zoom_controls.set_visible(False)
         self.zoom_controls.connect(
             'notify::visible', self._on_floating_visibility_changed)
-        for widget in (self.zoom_out_button, self.fit_width_button,
-                       self.zoom_level_button, self.zoom_in_button,
+        for widget in (self.zoom_out_button, self.zoom_level_button,
+                       self.zoom_in_button, self.fit_width_button,
                        self.presentation_button):
             widget.connect(
                 'notify::visible', self._on_floating_visibility_changed)

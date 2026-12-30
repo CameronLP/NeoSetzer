@@ -514,7 +514,7 @@ accelerator 字符串对大小写和 keysym 名敏感，写错不报错、只是
 
 **预览页头三段式**
 
-- 预览面板工具栏与左侧栏互为镜像——常驻控件在左、档位/面板切换在右，不把所有按钮堆到行尾（先例：Git 页 Changes/Commits 在左、面板切换器在右）。行序为：常驻工具（放大镜 / 区域选择 / 弹出窗口；全屏按钮在右下缩放胶囊末位）→ 当前档位专属控件（Pending/Accepted 切换、Refresh Diff）→ 居中状态文本 → 模式切换档位 → More 收纳；主窗口再 prepend 返回按钮、append 窗口控制组占住行首与行尾。
+- 预览面板工具栏与左侧栏互为镜像——常驻控件在左、档位/面板切换在右，不把所有按钮堆到行尾（先例：Git 页 Changes/Commits 在左、面板切换器在右）。行序为：常驻工具（放大镜 / 区域选择 / 弹出窗口；全屏按钮在右下缩放胶囊末位、适应页宽右侧）→ 当前档位专属控件（Pending/Accepted 切换、Refresh Diff）→ 居中状态文本 → 模式切换档位 → More 收纳；主窗口再 prepend 返回按钮、append 窗口控制组占住行首与行尾。
 - 行序集中在 `preview_panel_viewgtk` 构造末尾的一处 append 块声明，不在各控件的构造点分散 `toolbar.append()`——构造顺序不表达布局意图，读布局只需要看那一处。
 - 常驻工具排在档位专属控件**之前**：进入 Diff 档多出切换器与刷新按钮时，常驻按钮的位置不平移。
 - 中段空白由 `stale_label` / `diff_count_label` 之一占据 hexpand 弹簧（`_sync_center_spring` 二选一），构建失败提示与 Diff 计数都在工具组与档位切换之间居中；弹簧同时是 `Gtk.WindowHandle` 下的拖动热区（issue #15），不要让任何一行被按钮铺满。

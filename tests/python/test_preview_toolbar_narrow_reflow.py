@@ -156,10 +156,15 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.assertNotIn(self.panel.paging_of_label,
                          self.panel._reflow_widgets())
 
-    def test_fullscreen_button_is_last_in_zoom_capsule(self):
+    def test_zoom_capsule_order(self):
         button = self.panel.presentation_button
         self.assertIs(button.get_parent(), self.panel.zoom_controls)
-        self.assertIs(self.panel.zoom_controls.get_last_child(), button)
+        order = [self.panel.zoom_controls.get_first_child()]
+        while order[-1].get_next_sibling() is not None:
+            order.append(order[-1].get_next_sibling())
+        self.assertEqual(order, [
+            self.panel.zoom_out_button, self.panel.zoom_level_button,
+            self.panel.zoom_in_button, self.panel.fit_width_button, button])
         self.assertNotIn(button, self.panel._reflow_widgets())
         # 窄栏收起工具时，全屏按钮仍留在胶囊里。
         self.panel.zoom_controls.set_visible(True)
