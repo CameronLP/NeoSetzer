@@ -101,6 +101,22 @@ class PreviewRecolorTest(unittest.TestCase):
         self.assertGreater(sum(_recolor((0, 0, 128))), 3 * 128)
         self.assertLess(sum(_recolor((255, 255, 200))), 3 * 128)
 
+    def test_blue_text_can_be_read_on_a_dark_page(self):
+        red, green, blue = _recolor((0, 0, 255))
+        self.assertGreater(0.3 * red + 0.6 * green + 0.1 * blue, 100)
+        self.assertGreater(blue, red + 100)
+
+    def test_white_text_can_be_read_on_a_highlight(self):
+        for rgb in ((255, 255, 0), (255, 255, 200), (200, 255, 200)):
+            with self.subTest(rgb):
+                red, green, blue = _recolor(rgb)
+                self.assertLess(0.3 * red + 0.6 * green + 0.1 * blue, 128)
+
+    def test_light_page_keeps_pure_colors(self):
+        for rgb in ((0, 0, 255), (255, 255, 0), (255, 0, 0)):
+            with self.subTest(rgb):
+                self._assert_close(_recolor(rgb, LIGHT), rgb)
+
     def test_nearly_gray_matches_gray(self):
         # 抗锯齿边缘会从灰阶过渡到彩色，两条路径不能有可见跳变。
         for level in range(0, 255, 15):

@@ -544,6 +544,12 @@ class PreviewPageRenderer(Observable):
         weights = np.array((102, 614, 307), np.float32) / np.float32(1023)
         base_luma = gray_base @ weights
         shift_table = np.rint(base_luma - levels).astype(np.int16)
+        # Pure colors cannot be shifted. On a dark page blue would stay too
+        # dark, and a yellow highlight too bright behind white text.
+        dark_page = base_luma[255] < base_luma[0]
+        darkest = np.floor(np.minimum(base_luma, 112)).astype(np.int16)
+        brightest = np.ceil(np.maximum(
+            base_luma, np.interp(levels, (160, 226), (255, 112)))).astype(np.int16)
         original = img_data.copy()
         colored_blocks = []
         for y_start in range(0, height, 32):
@@ -583,8 +589,29 @@ class PreviewPageRenderer(Observable):
                 out += s
                 block[..., 2] = out.astype(np.uint8)
                 block[..., 3] = 255
+                if dark_page:
+                    s += luma
+                    self._limit_luma(block, s, darkest[luma], brightest[luma])
             surface.mark_dirty()
         return surface
+
+    @staticmethod
+    def _limit_luma(block, luma, darkest, brightest):
+        '''Mix pixels (BGRA) outside the limits with white or black, which
+        keeps their hue. All arguments are arrays with one value per pixel.'''
+        pixels = block.reshape(-1, 4)
+        luma = luma.reshape(-1)
+        darkest, brightest = darkest.reshape(-1), brightest.reshape(-1)
+
+        dark = np.flatnonzero(luma < darkest)
+        if len(dark):
+            white = ((darkest[dark] - luma[dark]) / (255 - luma[dark])).astype(np.float32)
+            color = pixels[dark, :3]
+            pixels[dark, :3] = np.rint(color + (255 - color) * white[:, None])
+        bright = np.flatnonzero(luma > brightest)
+        if len(bright):
+            keep = (brightest[bright] / luma[bright]).astype(np.float32)
+            pixels[bright, :3] = np.rint(pixels[bright, :3] * keep[:, None])
 
     # ---- 放大镜页级瓦片缓存 ----
 
