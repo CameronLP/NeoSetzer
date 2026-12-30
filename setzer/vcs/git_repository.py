@@ -171,6 +171,12 @@ def _run_git_cancellable(final_cmd, popen_kwargs, timeout, cancel_event):
         return None, ''
 
 
+# _missing_head and classify_git_error look for English words in Git's output.
+# LANGUAGE only changes the language of messages. LC_ALL=C would also change the
+# character set, for example for the user's Git hooks.
+ENGLISH_MESSAGES = {'LANGUAGE': 'en'}
+
+
 def run_git(args, cwd, timeout=15, cancel_event=None):
     '''同步执行 git 子进程，返回 (returncode, combined_output)。
 
@@ -184,7 +190,7 @@ def run_git(args, cwd, timeout=15, cancel_event=None):
         stderr=subprocess.STDOUT,
         timeout=timeout,
         env=dict(os.environ, GIT_TERMINAL_PROMPT='0',
-                 GIT_LITERAL_PATHSPECS='1'),
+                 GIT_LITERAL_PATHSPECS='1', **ENGLISH_MESSAGES),
     )
     if sys.platform == 'win32':
         popen_kwargs['creationflags'] = subprocess.CREATE_NO_WINDOW
@@ -199,7 +205,8 @@ def run_git(args, cwd, timeout=15, cancel_event=None):
         '-c', 'log.showSignature=false',
         '--no-pager',
     ]
-    final_cmd = sandbox.host_command('git', harden_args + list(args))
+    final_cmd = sandbox.host_command(
+        'git', harden_args + list(args), env=ENGLISH_MESSAGES)
     # Folders opened through the document portal have another path on the host.
     final_cmd, popen_kwargs['cwd'] = sandbox.spawn_in_directory(final_cmd, cwd)
     if cancel_event is not None:

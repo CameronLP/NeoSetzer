@@ -62,7 +62,7 @@ class PortalGitTest(unittest.TestCase):
         for patch in (
                 mock.patch.object(sandbox, 'document_portal_host_path', host_path),
                 mock.patch.object(sandbox, 'host_command',
-                                  lambda name, args=(): ['flatpak-spawn', '--host', name] + list(args)),
+                                  lambda name, args=(), env=None: ['flatpak-spawn', '--host', name] + list(args)),
                 mock.patch.object(git_module.subprocess, 'run', run)):
             patch.start()
             self.addCleanup(patch.stop)

@@ -352,7 +352,7 @@ class MessageContextTest(unittest.TestCase):
         # 进程，必须同时用 git 全局选项钉住 ch[1].tex 这类文件名。
         completed = subprocess.CompletedProcess(
             ['git'], 0, stdout=b'', stderr=b'')
-        def fake_host_command(name, args=()):
+        def fake_host_command(name, args=(), env=None):
             return [name] + list(args)
 
         with mock.patch('setzer.vcs.git_repository.sandbox.host_command',
