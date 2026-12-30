@@ -10,7 +10,8 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, GLib, Gtk
 
-from setzer.workspace.build_log.above_build_log import AboveBuildLog
+from setzer.workspace.build_log.above_build_log import (
+    AboveBuildLog, keep_cursor_in_view)
 
 try:
     HAS_DISPLAY = Gtk.init_check()
@@ -88,6 +89,33 @@ class AboveBuildLogTest(unittest.TestCase):
         self.log.set_size_request(-1, 580)
         self.settle()
         self.assertGreaterEqual(self.child.get_height(), 100)
+
+    def cursor_is_in_view_after_opening(self, line):
+        text_view = Gtk.TextView()
+        text_buffer = text_view.get_buffer()
+        text_buffer.set_text('\n'.join(['text'] * 60))
+        scrolled = Gtk.ScrolledWindow(child=text_view, vexpand=True)
+        self.child.append(scrolled)
+        self.content.on_inset_changed = (
+            lambda difference: keep_cursor_in_view(text_view, difference))
+        self.settle()
+        text_buffer.place_cursor(text_buffer.get_iter_at_line(line)[1])
+        adjustment = text_view.get_vadjustment()
+        adjustment.set_value(adjustment.get_upper())
+        self.settle()
+        self.sheet.set_open(True)
+        self.settle()
+        cursor = text_view.get_iter_location(
+            text_buffer.get_iter_at_mark(text_buffer.get_insert()))
+        visible = text_view.get_visible_rect()
+        return (visible.y <= cursor.y
+                and cursor.y + cursor.height <= visible.y + visible.height)
+
+    def test_cursor_stays_in_view(self):
+        self.assertTrue(self.cursor_is_in_view_after_opening(50))
+
+    def test_cursor_on_the_last_line_stays_in_view(self):
+        self.assertTrue(self.cursor_is_in_view_after_opening(59))
 
 
 if __name__ == '__main__':

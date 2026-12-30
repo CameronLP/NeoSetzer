@@ -27,7 +27,8 @@ from setzer.helpers.ellipsize import ellipsize_middle
 from setzer.helpers import scroll_anchor
 from setzer.settings.document_settings import DocumentSettings
 from setzer.document.update_matching_blocks.begin_end_match import is_in_line_comment
-from setzer.workspace.build_log.above_build_log import AboveBuildLog
+from setzer.workspace.build_log.above_build_log import (
+    AboveBuildLog, keep_cursor_in_view)
 
 
 def _iter_is_literal(document, text_iter, line_text=None):
@@ -587,20 +588,7 @@ class DocumentView(Gtk.Box):
 
     def _on_build_log_inset_changed(self, difference):
         '''Keep the cursor in view when the build log takes some height.'''
-        if difference <= 0:
-            return
-        buffer = self.source_view.get_buffer()
-        cursor = self.source_view.get_iter_location(
-            buffer.get_iter_at_mark(buffer.get_insert()))
-        visible = self.source_view.get_visible_rect()
-        bottom = visible.y + visible.height
-        if not visible.y <= cursor.y < bottom:
-            return
-        # One more line, so that the cursor is not at the very edge.
-        hidden = cursor.y + 2 * cursor.height - (bottom - difference)
-        if hidden > 0:
-            adjustment = self.source_view.get_vadjustment()
-            adjustment.set_value(adjustment.get_value() + hidden)
+        keep_cursor_in_view(self.source_view, difference)
 
     def _update_bottom_margin(self, height):
         # 底部留白 = 编辑区高度的 30%，夹在 [60, 200] px 之间。

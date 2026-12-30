@@ -79,3 +79,24 @@ class AboveBuildLog(Adw.Bin):
         if self.on_inset_changed is not None:
             self.on_inset_changed(difference)
         self.queue_allocate()
+
+
+def keep_cursor_in_view(text_view, difference):
+    '''Scroll before the log takes this much more height from the text.'''
+    if difference <= 0:
+        return
+    buffer = text_view.get_buffer()
+    cursor = text_view.get_iter_location(
+        buffer.get_iter_at_mark(buffer.get_insert()))
+    visible = text_view.get_visible_rect()
+    bottom = visible.y + visible.height
+    if not visible.y <= cursor.y < bottom:
+        return
+    # One more line, so that the cursor is not at the very edge.
+    hidden = cursor.y + 2 * cursor.height - (bottom - difference)
+    if hidden > 0:
+        adjustment = text_view.get_vadjustment()
+        # The text is not shorter yet. Near the end of the file it could not be
+        # scrolled far enough, and the line would end up behind the log.
+        adjustment.set_page_size(adjustment.get_page_size() - difference)
+        adjustment.set_value(adjustment.get_value() + hidden)
