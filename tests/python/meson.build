@@ -89,6 +89,7 @@ foreach t : [
   ['test_build_button_placement', 'test_build_button_placement.py'],
   ['test_build_button_single_switch', 'test_build_button_single_switch.py'],
   ['test_above_build_log', 'test_above_build_log.py'],
+  ['test_build_log_header', 'test_build_log_header.py'],
   ['test_build_log_ai_fix', 'test_build_log_ai_fix.py'],
   ['test_build_log_filter_indicator', 'test_build_log_filter_indicator.py'],
   ['test_build_log_resize', 'test_build_log_resize.py'],
