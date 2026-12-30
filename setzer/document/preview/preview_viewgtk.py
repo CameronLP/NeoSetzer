@@ -17,6 +17,7 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>
 
 import math
+import os
 
 import gi
 gi.require_version('Gtk', '4.0')
@@ -28,7 +29,8 @@ from setzer.app.ui_zoom import UIZoomManager
 
 from setzer.helpers import animation_prefs
 from setzer.helpers import toast
-from setzer.widgets.scrolling_widget.scrolling_widget import ScrollingWidget
+from setzer.widgets.scrolling_widget.scrolling_widget import (
+    ScrollingWidget, SnapshotDrawingArea)
 from setzer.document.preview.preview_magnifier import PreviewMagnifier
 
 # 侧栏宽度动画期间临时给预览卡片填充画布底色的样式，每个 display 只注册
@@ -52,6 +54,10 @@ def _get_animation_bg_provider(display):
     except Exception:
         provider = None
     return provider
+
+
+# 实验开关：页面以 GdkTexture 直接交给 GSK 合成，而非 cairo 重放。
+_GPU_PREVIEW = os.environ.get('NEOSETZER_GPU_PREVIEW') == '1'
 
 
 class PageIndicatorButton(Gtk.Button):
@@ -231,7 +237,8 @@ class PreviewView(Gtk.Box):
         self.set_orientation(Gtk.Orientation.VERTICAL)
         self.add_css_class('preview')
 
-        self.content = ScrollingWidget()
+        self.content = ScrollingWidget(
+            SnapshotDrawingArea() if _GPU_PREVIEW else None)
         self.drawing_area = self.content.content
         # 侧栏动画期间冻结几何时的覆盖值（见 PreviewController）：
         # viewport_width 用于按最终视口宽一次性算好布局；canvas_width 用于
@@ -1002,7 +1009,7 @@ class BlankSlateView(Gtk.Box):
             self.stack.set_visible_child_name('status')
             if state == 'never_built':
                 self.status_page.set_title(_('No Preview Available'))
-                self.status_page.set_description(_('To show a .pdf preview of your document, click the build button in the headerbar'))
+                self.status_page.set_description(_('To show a .pdf preview of your document, click the build button'))
                 self.status_page.set_icon_name('document-properties-symbolic')
             elif state == 'build_failed':
                 self.status_page.set_title(_('Build Failed'))

@@ -28,11 +28,6 @@ import threading
 import setzer.workspace.sidebar.document_stats.document_stats_viewgtk as document_stats_section_view
 import setzer.helpers.path as path_helpers
 from setzer.helpers import sandbox
-from setzer.workspace.sidebar.document_stats.stats_text import (
-    format_whole_document_markup, format_current_file_markup,
-    format_selection_markup,
-    format_texcount_missing_markup,
-)
 
 
 def count_chars_lines(text):
@@ -66,7 +61,8 @@ class DocumentStats(object):
     def __init__(self, workspace):
         self.workspace = workspace
         self.document = None
-        self.group = None
+        # Counting only happens while the dialog is open.
+        self.active = False
 
         self.view = document_stats_section_view.DocumentStatsView()
 
@@ -79,18 +75,6 @@ class DocumentStats(object):
         # 尚未返回时又起一个新的（texcount 是 Perl 脚本，启动数百 ms，并发多个
         # 拖慢系统）。已在跑的文件跳过，run_query 结束时（含异常）discard。
         self._inflight = set()
-
-        # 签名缓存：update_view 每 2000ms（现 2000ms）被定时器调用一次，
-        # 若值未变则跳过 set_markup（Pango 重新解析+重排相当昂贵）。
-        self._last_whole_markup = None
-        self._last_whole_visible = None
-        self._last_current_markup = None
-        # char/line 与 selection 的签名缓存，同上。
-        self._last_chars_lines_markup = None
-        self._last_chars_lines_visible = False
-        self._last_selection_markup = None
-        self._last_selection_visible = False
-        self._last_texcount_missing_visible = False
 
         # 选区跟踪：active document 切换时断开旧 buffer 信号、连接新 buffer。
         # mark-set 每次光标移动都触发，用 idle 去抖合并为一次实际计数+刷新，
@@ -105,26 +89,25 @@ class DocumentStats(object):
 
         # update_view 放宽到 2000ms 仅作兜底；run_query 完成后会通过
         # GLib.idle_add 立即触发一次刷新，所以显示延迟几乎为零。
-        # 定时器 id 跟踪：Document Stats section 不可见时（用户切到 Symbols
-        # 页）暂停，避免每秒 stat + 可能的 texcount spawn 浪费 CPU/能耗。
-        # set_active 由 Sidebar 在 Stack visible-child 变化时调用。
-        self._data_timeout_id = GObject.timeout_add(1000, self.update_data)
-        self._view_timeout_id = GObject.timeout_add(2000, self.update_view)
+        # The timers only run while the dialog is open, see set_active().
+        self._data_timeout_id = None
+        self._view_timeout_id = None
 
     def set_active(self, active):
-        '''section 可见时启用定时器，不可见时移除。幂等。'''
+        '''Count and follow the document while the dialog is open.'''
+        if active == self.active:
+            return
+        self.active = active
         if active:
-            if self._data_timeout_id is None:
-                self._data_timeout_id = GObject.timeout_add(1000, self.update_data)
-            if self._view_timeout_id is None:
-                self._view_timeout_id = GObject.timeout_add(2000, self.update_view)
+            self.set_document()
+            self._data_timeout_id = GObject.timeout_add(1000, self.update_data)
+            self._view_timeout_id = GObject.timeout_add(2000, self.update_view)
         else:
-            if self._data_timeout_id is not None:
-                GObject.source_remove(self._data_timeout_id)
-                self._data_timeout_id = None
-            if self._view_timeout_id is not None:
-                GObject.source_remove(self._view_timeout_id)
-                self._view_timeout_id = None
+            GObject.source_remove(self._data_timeout_id)
+            GObject.source_remove(self._view_timeout_id)
+            self._data_timeout_id = None
+            self._view_timeout_id = None
+            self._set_selection_document(None)
 
     def on_new_active_document(self, workspace, document):
         self.set_document()
@@ -139,6 +122,8 @@ class DocumentStats(object):
         self.set_document()
 
     def set_document(self):
+        if not self.active:
+            return
         document = self.workspace.get_root_or_active_latex_document()
         self.document = document
         self.update_data()
@@ -197,46 +182,32 @@ class DocumentStats(object):
         return False
 
     def update_selection(self):
-        '''计算当前选区的词数/字符数并更新 label_selection。
+        '''计算当前选区的词数/字符数并更新选区分组。
 
         直接从 buffer 取选区文本（实时，含未保存修改），不读文件。
-        无选区时隐藏 label。本方法在主线程 idle 中调用，count 操作对
+        无选区时隐藏该分组。本方法在主线程 idle 中调用，count 操作对
         典型选区（< 数万字）< 1ms，不会卡 UI。
         '''
+        self.view.selection.show_counts(self._count_selection())
+
+    def _count_selection(self):
         document = self._selection_document
         if document is None:
-            self._hide_selection()
-            return
-
+            return {}
         buf = document.source_buffer
         try:
             bounds = buf.get_selection_bounds()
         except Exception:
             bounds = ()
-        if not bounds:
-            self._hide_selection()
-            return
-
-        start, end = bounds
-        text = buf.get_text(start, end, True)
+        text = buf.get_text(bounds[0], bounds[1], True) if bounds else ''
         if not text:
-            self._hide_selection()
-            return
-
-        words = count_words_simple(text)
-        chars, chars_no_spaces, _ = count_chars_lines(text)
-        markup = format_selection_markup(words, chars, chars_no_spaces)
-        if not self._last_selection_visible or markup != self._last_selection_markup:
-            self._last_selection_markup = markup
-            self._last_selection_visible = True
-            self.view.label_selection.set_markup(markup)
-            self.view.label_selection.set_visible(True)
-
-    def _hide_selection(self):
-        if self._last_selection_visible:
-            self._last_selection_visible = False
-            self._last_selection_markup = None
-            self.view.label_selection.set_visible(False)
+            return {}
+        counts = count_chars_lines(text)
+        return {
+            'words': count_words_simple(text),
+            'chars': counts[0],
+            'chars_no_spaces': counts[1],
+        }
 
     #@timer
     def update_data(self):
@@ -351,146 +322,86 @@ class DocumentStats(object):
 
     #@timer
     def update_view(self):
-        # texcount 缺失处理：原实现直接 hide_view() 把整个 section 隐藏，
-        # 用户不知道为什么统计消失。改为显示 install 提示 + 隐藏 word count
-        # 行，但保留 char/line 行（纯 Python，仍可用）。
+        # Without texcount there are no word counts. Say so instead of hiding
+        # the page; characters and lines are counted without it.
         with self.values_lock:
             texcount_missing = self.texcount_missing
-        if texcount_missing:
-            self._show_texcount_missing()
-            self._hide_whole_document()
-            self._hide_current_file_words()
-        else:
-            self._hide_texcount_missing()
-            self._update_whole_document_words()
-            self._update_current_file_words()
-
-        # char/line 计数：不依赖 texcount，texcount 缺失时仍显示。
-        self._update_chars_lines()
-
+        self.view.label_texcount_missing.set_visible(texcount_missing)
+        self._update_whole_document(texcount_missing)
+        self._update_current_file(texcount_missing)
         return True
 
-    def _show_texcount_missing(self):
-        if not self._last_texcount_missing_visible:
-            self._last_texcount_missing_visible = True
-            self.view.label_texcount_missing.set_markup(format_texcount_missing_markup())
-            self.view.label_texcount_missing.set_visible(True)
+    def _get_word_counts(self, filename):
+        '''(words, in headers, outside text), or None if not counted (yet).'''
+        with self.values_lock:
+            counts = self.values.get(filename, {}).get('counts')
+        if counts is None or len(counts) != 3:
+            return None
+        return [int(count) for count in counts]
 
-    def _hide_texcount_missing(self):
-        if self._last_texcount_missing_visible:
-            self._last_texcount_missing_visible = False
-            self.view.label_texcount_missing.set_visible(False)
+    @staticmethod
+    def _is_main_document(document):
+        if document.get_is_root():
+            return True
+        # The parser lists the class of \documentclass here.
+        return any(
+            filename.endswith('.cls') and filename != 'subfiles.cls'
+            for filename, offset
+            in document.parser.symbols.get('included_project_files', ()))
 
-    def _update_whole_document_words(self):
-        if self.document != None and self.document.get_is_root():
-            with self.values_lock:
-                values = self.values[self.document.get_filename()]['counts']
-
-            if values == None or len(values) != 3:
-                values = ['?', '?', '?']
-
-            else:
-                values = [int(value) for value in values]
-                for filename, _ in self.document.parser.symbols['included_latex_files']:
-                    filename = path_helpers.get_abspath(filename, self.document.get_dirname())
-                    with self.values_lock:
-                        if filename in self.values:
-                            values_include = self.values[filename]['counts']
-                            if values_include != None and len(values_include) == 3:
-                                values[0] += int(values_include[0])
-                                values[1] += int(values_include[1])
-                                values[2] += int(values_include[2])
-
-            markup = format_whole_document_markup(values[0], values[1], values[2])
-            if not self._last_whole_visible or markup != self._last_whole_markup:
-                self._last_whole_markup = markup
-                self._last_whole_visible = True
-                self.view.label_whole_document.set_markup(markup)
-                self.view.label_whole_document.set_visible(True)
-        else:
-            self._hide_whole_document()
-
-    def _hide_whole_document(self):
-        if self._last_whole_visible:
-            self._last_whole_visible = False
-            self._last_whole_markup = None
-            self.view.label_whole_document.set_visible(False)
-
-    def _update_current_file_words(self):
-        document = self.workspace.get_active_document()
-        if document == None:
-            self._hide_current_file_words()
+    def _update_whole_document(self, texcount_missing):
+        document = self.document
+        if (document is None or texcount_missing
+                or not self._is_main_document(document)):
+            self.view.whole_document.show_counts({})
             return
 
-        with self.values_lock:
-            if document.get_filename() not in self.values:
-                values = None
-            else:
-                values = self.values[document.get_filename()]['counts']
+        includes = [
+            path_helpers.get_abspath(filename, document.get_dirname())
+            for filename, offset
+            in document.parser.symbols['included_latex_files']]
+        if not includes and document is self.workspace.get_active_document():
+            # The document is this one file: do not show it all twice.
+            self.view.whole_document.show_counts({})
+            return
 
-        if values == None or len(values) != 3:
-            # texcount 还没返回结果（首次打开/刚保存）时显示 '?'，比隐藏更明确。
-            # 本方法仅在 not texcount_missing 时被调用，故无需再判断 texcount 状态。
-            values = ['?', '?', '?']
+        total = self._get_word_counts(document.get_filename())
+        if total is not None:
+            for filename in includes:
+                counts = self._get_word_counts(filename)
+                if counts is not None:
+                    total = [a + b for a, b in zip(total, counts)]
+        self.view.whole_document.show_counts(self._name_word_counts(total))
 
-        markup = format_current_file_markup(
-            os.path.basename(document.get_displayname()),
-            values[0], values[1], values[2])
-        if markup != self._last_current_markup:
-            self._last_current_markup = markup
-            self.view.label_current_file.set_markup(markup)
-            self.view.label_current_file.set_visible(True)
+    @staticmethod
+    def _name_word_counts(counts):
+        words, header_words, outside_words = counts or (None, None, None)
+        return {
+            'words': words,
+            'header_words': header_words,
+            'outside_words': outside_words,
+        }
 
-    def _hide_current_file_words(self):
-        if self._last_current_markup is not None:
-            self._last_current_markup = None
-            self.view.label_current_file.set_visible(False)
-
-    def _update_chars_lines(self):
+    def _update_current_file(self, texcount_missing):
         document = self.workspace.get_active_document()
         if document is None:
-            self._hide_chars_lines()
+            self.view.current_file.show_counts({})
             return
 
         filename = document.get_filename()
-        if filename is None:
-            self._hide_chars_lines()
-            return
-
-        with self.values_lock:
-            python_counts = self.values.get(filename, {}).get('python_counts')
-
-        if python_counts is None:
-            chars, chars_no_spaces, lines = '?', '?', '?'
-        else:
-            chars, chars_no_spaces, lines = python_counts
-
-        chars_str = str(chars)
-        lines_str = str(lines)
-        no_spaces_str = str(chars_no_spaces)
-
-        key = (chars_str, no_spaces_str, lines_str)
-        if not self._last_chars_lines_visible or key != self._last_chars_lines_markup:
-            self._last_chars_lines_markup = key
-            self._last_chars_lines_visible = True
-            self.view.label_chars_value.set_text(chars_str)
-            self.view.label_chars_desc.set_text(
-                _('Characters (without spaces: {n})').format(n=no_spaces_str)
-                if chars != '?' else _('Characters'))
-            self.view.label_lines_value.set_text(lines_str)
-            self.view.label_lines_desc.set_text(_('Lines'))
-            self.view.stats_box.set_visible(True)
-
-    def _hide_chars_lines(self):
-        if self._last_chars_lines_visible:
-            self._last_chars_lines_visible = False
-            self._last_chars_lines_markup = None
-            self.view.stats_box.set_visible(False)
-
-    def set_group(self, group):
-        self.group = group
-
-    def hide_view(self):
-        self.view.set_visible(False)
-        if self.group is not None:
-            self.group.set_visible(False)
+        counts = {}
+        if not texcount_missing:
+            counts.update(self._name_word_counts(
+                self._get_word_counts(filename)))
+        if filename is not None:
+            with self.values_lock:
+                python_counts = self.values.get(filename, {}).get('python_counts')
+            chars, chars_no_spaces, lines = python_counts or (None, None, None)
+            counts.update({
+                'chars': chars,
+                'chars_no_spaces': chars_no_spaces,
+                'lines': lines,
+            })
+        self.view.current_file.show_counts(
+            counts, title=os.path.basename(document.get_displayname()),
+            tooltip=filename)

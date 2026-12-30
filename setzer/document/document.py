@@ -38,6 +38,7 @@ import setzer.document.document_presenter as document_presenter
 import setzer.document.document_viewgtk as document_view
 import setzer.document.search.search as search
 import setzer.document.gutter.gutter as gutter
+import setzer.document.overview_map.overview_map as overview_map
 import setzer.document.sticky_scroll.sticky_scroll as sticky_scroll
 import setzer.document.statusbar.statusbar as statusbar
 import setzer.document.parser.parser_latex as parser_latex
@@ -56,6 +57,7 @@ import setzer.document.snippet_session as snippet_session
 from setzer.snippets.placeholders import (
     parse_snippet_body_with_selected_text, parse_template_body)
 import setzer.document.begin_end_highlight.begin_end_highlight as begin_end_highlight
+import setzer.document.same_word_highlight.same_word_highlight as same_word_highlight
 import setzer.document.spellchecking.spellchecking as spellchecking
 import setzer.document.build_diagnostics.build_diagnostics as build_diagnostics
 import setzer.document.chktex.chktex as chktex_linter
@@ -142,6 +144,8 @@ class Document(Observable):
         # Undo 分组：合并连续打字为一个 undo 组，停顿 500ms 后开新组。
         self._undo_timeout_id = None
         self._undo_group_depth = 0
+        self._view_size_handler = None
+        self._view_size_idle_id = None
         # undo/redo 期间置 True，使 _ensure_undo_group 跳过——undo manager 修改
         # buffer 时触发的 insert-text/delete-range 不应再开新 user action 组。
         self._in_undo = False
@@ -293,6 +297,8 @@ class Document(Observable):
         if not self._editor_features_ready:
             self.sticky_scroll = sticky_scroll.StickyScroll(self)
             self.multicursor = multicursor.MultiCursor(self)
+            self.same_word_highlight = same_word_highlight.SameWordHighlight(self)
+            self.overview_map = overview_map.OverviewMap(self)
             self._editor_features_ready = True
 
         if self.is_latex_document() and not self._latex_features_ready:
@@ -356,6 +362,7 @@ class Document(Observable):
         source_buffer，可能触发 GTK 警告）。
         '''
         self._is_shutdown = True
+        self._cancel_waiting_for_size()
         self.finish_snippet_session()
 
         # 取消尚未执行的 idle 回调；若已执行则 id 已在回调内清为 None。
@@ -431,6 +438,20 @@ class Document(Observable):
         if sticky is not None:
             try:
                 sticky.shutdown()
+            except Exception:
+                pass
+
+        overview = getattr(self, 'overview_map', None)
+        if overview is not None:
+            try:
+                overview.shutdown()
+            except Exception:
+                pass
+
+        same_word = getattr(self, 'same_word_highlight', None)
+        if same_word is not None:
+            try:
+                same_word.shutdown()
             except Exception:
                 pass
 
@@ -1632,7 +1653,10 @@ class Document(Observable):
         命中高亮（highlight_section）留在调用方，只有构建日志与 synctex 需要。'''
         self.unfold_for_reveal(line)
         self.place_cursor(line, offset)
-        if mode == 'center':
+        if self.view.scrolled_window.get_allocated_height() <= 0:
+            self._when_view_has_size(lambda: self.reveal_line(
+                line, offset, mode=mode, margin_lines=margin_lines))
+        elif mode == 'center':
             self.scroll_cursor_to_center()
         elif mode == 'top':
             self.scroll_cursor_to_top()
@@ -1643,6 +1667,38 @@ class Document(Observable):
         if grab_focus:
             self.source_view.grab_focus()
 
+    def _when_view_has_size(self, callback):
+        '''Call callback once the view of a just opened file has a size.
+
+        Before that GTK aligns a line in a view without height, and the line
+        ends up outside the view. Only the last callback counts.
+        '''
+        self._cancel_waiting_for_size()
+        adjustment = self.view.scrolled_window.get_vadjustment()
+
+        def on_changed(adjustment):
+            if adjustment.get_page_size() > 0:
+                self._cancel_waiting_for_size()
+                # After the restored scroll position, which is also set when idle.
+                self._view_size_idle_id = GLib.idle_add(on_idle)
+
+        def on_idle():
+            self._view_size_idle_id = None
+            callback()
+            return False
+
+        self._view_size_handler = (
+            adjustment, adjustment.connect('changed', on_changed))
+
+    def _cancel_waiting_for_size(self):
+        if self._view_size_handler is not None:
+            adjustment, handler_id = self._view_size_handler
+            adjustment.disconnect(handler_id)
+            self._view_size_handler = None
+        if self._view_size_idle_id is not None:
+            GLib.Source.remove(self._view_size_idle_id)
+            self._view_size_idle_id = None
+
     def reveal_cursor(self, mode='center', end_offset=None):
         '''光标已由他人落点（synctex 块吸附 + 词级精修）时的漏斗：展开光标所在行
         并按 mode 滚动，不移动光标、不改选区。
@@ -1650,6 +1706,10 @@ class Document(Observable):
         end_offset 给定时表示这次落点只能精修到一段高亮区间（例如整行/整段
         源码），滚动锚点取整个区间的垂直中心，而不是只居中区间起点。
         '''
+        if self.view.scrolled_window.get_allocated_height() <= 0:
+            self._when_view_has_size(
+                lambda: self.reveal_cursor(mode=mode, end_offset=end_offset))
+            return
         cursor_iter = self.source_buffer.get_iter_at_mark(self.source_buffer.get_insert())
         if end_offset is not None:
             end_iter = self.source_buffer.get_iter_at_offset(end_offset)

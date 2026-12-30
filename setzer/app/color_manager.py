@@ -79,6 +79,8 @@ class ColorManager():
         'git_added': 'success_color',
         'git_modified': 'accent_color',
         'git_deleted': 'destructive_color',
+        # To-dos: a color that no other mark uses
+        'todo_mark': 'purple_2',
     }
 
     def init(main_window):

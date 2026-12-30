@@ -44,6 +44,7 @@ from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers import a11y
 from setzer.helpers.clamp import create_scaled_preferences_page
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
+from setzer.workspace.sidebar.sidebar_viewgtk import name_panel_tabs
 
 # AI 页内部档位：(档位名, 图标)。纯视图层状态，控制器连 notify::active
 # 驱动内容栈（ToggleGroup 无 toggled 信号）。图标：comment = 批注
@@ -94,7 +95,7 @@ class AiPageView(Gtk.Box):
 
         # 与其他页互为镜像的面板切换器（sidebar_viewgtk 统一同步）。
         self.switch_group = build_panel_switch_group()
-        self.toolbar.append(self.switch_group)
+        self.toolbar.append(name_panel_tabs(self.switch_group))
 
         # 工具栏包进 Gtk.WindowHandle：侧栏顶部不是窗口标题栏，否则整条
         # 工具栏不可拖动窗口（issue #15）。空白处可拖动 / 双击最大化，

@@ -21,7 +21,9 @@ def load_stats(idle_add, popen):
     # Exercise production methods without constructing GTK widgets/display.
     tree = ast.parse(PATH.read_text(encoding='utf-8'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'DocumentStats')
-    methods = {'count_chars_lines', '_update_view_idle', 'run_query', 'update_view', 'update_data'}
+    methods = {'count_chars_lines', '_update_view_idle', 'run_query', 'update_view', 'update_data',
+               '_get_word_counts', '_is_main_document', '_update_whole_document',
+               '_name_word_counts', '_update_current_file'}
     cls.body = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name in methods]
     counter = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'count_chars_lines')
     namespace = {
@@ -107,10 +109,8 @@ class TestStatsIdleRefresh(unittest.TestCase):
         self.assert_one_shot()
 
     def test_periodic_refresh_still_repeats(self):
-        for name in ('_show_texcount_missing', '_hide_whole_document',
-                     '_hide_current_file_words', '_hide_texcount_missing',
-                     '_update_whole_document_words', '_update_current_file_words',
-                     '_update_chars_lines'):
+        self.stats.view = Mock()
+        for name in ('_update_whole_document', '_update_current_file'):
             setattr(self.stats, name, Mock())
         for missing in (False, True):
             self.stats.texcount_missing = missing
@@ -176,6 +176,75 @@ class TestStatsRefreshScheduling(unittest.TestCase):
         self.stats.update_data()
         self.stats.count_words.assert_called_once_with('/project/main.tex')
         self.stats.count_chars_lines.assert_called_once_with('/project/main.tex')
+
+
+class TestStatsRows(unittest.TestCase):
+    MAIN = '/project/main.tex'
+    CHILD = '/project/child.tex'
+
+    def setUp(self):
+        self.stats = load_stats(Mock(), Mock())
+        self.stats.values_lock = threading.Lock()
+        self.stats.texcount_missing = False
+        self.stats.view = Mock()
+        self.stats.values = {
+            self.MAIN: {'counts': ['100', '5', '7'], 'python_counts': (900, 800, 40)},
+            self.CHILD: {'counts': ['20', '1', '2'], 'python_counts': (90, 80, 4)}}
+        self.main = self.document(self.MAIN, [('child.tex', 0)], 'article.cls')
+        self.child = self.document(self.CHILD)
+        self.stats.document = self.main
+        self.active = self.main
+        self.stats.workspace = SimpleNamespace(
+            get_active_document=lambda: self.active)
+
+    def document(self, filename, includes=(), document_class=None):
+        project_files = [(document_class, 0)] if document_class else []
+        return SimpleNamespace(
+            get_filename=lambda: filename, get_displayname=lambda: filename,
+            get_dirname=lambda: '/project', get_is_root=lambda: False,
+            parser=SimpleNamespace(symbols={
+                'included_latex_files': list(includes),
+                'included_project_files': project_files}))
+
+    def shown(self, group):
+        return getattr(self.stats.view, group).show_counts.call_args
+
+    def test_whole_document_adds_up_the_included_files(self):
+        self.stats.update_view()
+        self.assertEqual(self.shown('whole_document').args[0], {
+            'words': 120, 'header_words': 6, 'outside_words': 9})
+
+    def test_whole_document_is_hidden_for_a_chapter(self):
+        self.stats.document = self.active = self.child
+        self.stats.update_view()
+        self.assertEqual(self.shown('whole_document').args[0], {})
+
+    def test_single_file_is_not_shown_twice(self):
+        self.main.parser.symbols['included_latex_files'] = []
+        self.stats.update_view()
+        self.assertEqual(self.shown('whole_document').args[0], {})
+
+    def test_current_file(self):
+        self.active = self.child
+        self.stats.update_view()
+        self.assertEqual(self.shown('current_file').args[0], {
+            'words': 20, 'header_words': 1, 'outside_words': 2,
+            'chars': 90, 'chars_no_spaces': 80, 'lines': 4})
+        self.assertEqual(self.shown('current_file').kwargs['title'], 'child.tex')
+
+    def test_uncounted_words_are_unknown(self):
+        self.stats.values[self.MAIN]['counts'] = None
+        self.stats.update_view()
+        self.assertEqual(set(self.shown('whole_document').args[0].values()), {None})
+        self.assertIsNone(self.shown('current_file').args[0]['words'])
+
+    def test_without_texcount_only_characters_and_lines_are_shown(self):
+        self.stats.texcount_missing = True
+        self.stats.update_view()
+        self.assertEqual(self.shown('whole_document').args[0], {})
+        self.assertEqual(self.shown('current_file').args[0], {
+            'chars': 900, 'chars_no_spaces': 800, 'lines': 40})
+        self.stats.view.label_texcount_missing.set_visible.assert_called_with(True)
 
 
 if __name__ == '__main__':

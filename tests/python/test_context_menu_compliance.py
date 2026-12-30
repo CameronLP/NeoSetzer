@@ -405,9 +405,10 @@ class PreviewDiffContextMenuTest(unittest.TestCase):
         self.assertIn('Show Source', labels)
         for hidden in ('Add AI Annotation…', 'Send Selection to Agent',
                        'Copy Page as Image', 'Save Page as Image…', 'Print…',
-                       'Rotate Clockwise', 'Rotate Counterclockwise',
-                       'Match Theme Colors', 'Open in External PDF Viewer'):
+                       'Rotate Clockwise', 'Rotate Counterclockwise', 'Open in External PDF Viewer'):
             self.assertNotIn(hidden, labels)
+        # The page can follow the theme here too.
+        self.assertIn('Match Theme Colors', labels)
 
     def test_no_change_under_cursor_only_shows_diff_navigation_and_tools(self):
         preview = FakeDiffPreview([{'n': 1, 'block_id': 'abc'}])

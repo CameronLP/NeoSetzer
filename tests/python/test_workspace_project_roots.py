@@ -39,6 +39,7 @@ METHODS = (
     '_remove_root_document', 'get_root_document', 'get_typst_root_document',
     'get_root_for_document', 'get_typst_root_for_document',
     'get_active_document', 'get_root_or_active_latex_document',
+    '_get_companion_latex_document', '_get_including_main_document',
     'get_root_or_active_typst_document', 'get_root_or_active_buildable_document',
     '_root_filenames_for_save', '_root_document_filenames',
     '_typst_root_document_filenames', '_session_root_filenames',

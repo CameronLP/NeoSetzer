@@ -5,8 +5,7 @@
 
 # 单元测试：setzer.workspace.sidebar.document_stats.stats_text
 #
-# 覆盖整文档/当前文件 markup 正确 format、_() 注入 identity 与 mock
-# 翻译均可、数值转字符串、非 ASCII 文件名等。
+# 覆盖数字格式化、texcount 缺失提示、_() 注入，以及字符/词数计数。
 #
 # 注意：stats_text.py 现在直接用 _()（标准 gettext 关键字，xgettext 可提取），
 # 不再用自定义 _tr() 包装器。测试 setUp 注入 builtins._ = lambda s: s（identity）
@@ -16,9 +15,7 @@ import builtins
 import unittest
 
 from setzer.workspace.sidebar.document_stats.stats_text import (
-    format_whole_document_markup, format_current_file_markup,
-    format_chars_lines_markup_whole, format_chars_lines_markup_current,
-    format_selection_markup, format_texcount_missing_markup,
+    format_number, format_texcount_missing_markup, share_widths,
 )
 from setzer.workspace.sidebar.document_stats.document_stats import (
     count_chars_lines, count_words_simple,
@@ -41,164 +38,36 @@ class _IdentityTranslation:
         return False
 
 
-class TestFormatWholeDocumentMarkup(unittest.TestCase):
+class TestFormatNumber(unittest.TestCase):
 
-    def setUp(self):
-        # 默认注入 identity _()，使 format_* 可在无真实 gettext 时工作
-        self._ctx = _IdentityTranslation()
-        self._ctx.__enter__()
+    def test_small_number(self):
+        self.assertEqual(format_number(0), '0')
+        self.assertEqual(format_number(999), '999')
 
-    def tearDown(self):
-        self._ctx.__exit__()
+    def test_thousands_are_grouped(self):
+        self.assertEqual(format_number(8412), '8\u202f412')
+        self.assertEqual(format_number(1234567), '1\u202f234\u202f567')
 
-    def test_basic_numbers(self):
-        markup = format_whole_document_markup(100, 20, 5)
-        self.assertIn('<b>100</b>', markup)
-        self.assertIn('<b>20</b>', markup)
-        self.assertIn('<b>5</b>', markup)
-        self.assertIn('words in text', markup)
-        self.assertIn('words in headers', markup)
-        self.assertIn('words outside text', markup)
-
-    def test_question_mark_placeholder(self):
-        # texcount 缺失或解析失败时传 '?'
-        markup = format_whole_document_markup('?', '?', '?')
-        self.assertIn('<b>?</b>', markup)
-        self.assertEqual(markup.count('<b>?</b>'), 3)
-
-    def test_zero_words(self):
-        markup = format_whole_document_markup(0, 0, 0)
-        self.assertIn('<b>0</b>', markup)
-
-    def test_large_numbers(self):
-        markup = format_whole_document_markup(1234567, 0, 0)
-        self.assertIn('<b>1234567</b>', markup)
-
-    def test_markup_structure_stable(self):
-        # 签名缓存依赖 markup 字符串稳定，相同输入应产出相同输出
-        m1 = format_whole_document_markup(100, 20, 5)
-        m2 = format_whole_document_markup(100, 20, 5)
-        self.assertEqual(m1, m2)
+    def test_unknown_number_is_a_dash(self):
+        self.assertEqual(format_number(None), '–')
 
 
-class TestFormatCurrentFileMarkup(unittest.TestCase):
+class TestShareWidths(unittest.TestCase):
 
-    def setUp(self):
-        self._ctx = _IdentityTranslation()
-        self._ctx.__enter__()
+    def test_parts_and_gaps_fill_the_width(self):
+        widths = share_widths([4957, 142, 828], 240, 2, 3)
+        self.assertEqual(sum(widths) + 4, 240)
+        self.assertGreater(widths[0], widths[2])
+        self.assertGreater(widths[2], widths[1])
 
-    def tearDown(self):
-        self._ctx.__exit__()
+    def test_small_part_stays_visible(self):
+        self.assertEqual(share_widths([100000, 1, 0], 240, 2, 3)[1:], [3, 0])
 
-    def test_basic(self):
-        markup = format_current_file_markup('doc.tex', 50, 10, 3)
-        self.assertIn('doc.tex', markup)
-        self.assertIn('<b>50</b>', markup)
-        self.assertIn('<b>10</b>', markup)
-        self.assertIn('<b>3</b>', markup)
+    def test_nothing_to_show(self):
+        self.assertEqual(share_widths([0, 0, 0], 240, 2, 3), [0, 0, 0])
 
-    def test_non_ascii_filename(self):
-        markup = format_current_file_markup('文档.tex', 1, 0, 0)
-        self.assertIn('文档.tex', markup)
-
-    def test_filename_with_spaces(self):
-        markup = format_current_file_markup('my doc.tex', 5, 2, 1)
-        self.assertIn('my doc.tex', markup)
-
-
-class TestTranslationInjection(unittest.TestCase):
-    '''验证 _() 注入的 mock 翻译能被 format_* 正确使用。'''
-
-    def setUp(self):
-        self._original_underscore = getattr(builtins, '_', None)
-
-    def tearDown(self):
-        if self._original_underscore is not None:
-            builtins._ = self._original_underscore
-        elif hasattr(builtins, '_'):
-            del builtins._
-
-    def test_identity_returns_original(self):
-        builtins._ = lambda s: s
-        self.assertEqual(format_whole_document_markup(1, 0, 0).count('words in text'), 1)
-
-    def test_format_whole_document_uses_translation(self):
-        # 模拟翻译：把 "words in text" 翻译成 "WORTER"
-        def fake_gettext(s):
-            return s.replace('words in text', 'WORTER').replace('words in headers', 'WORTER_K').replace('words outside text', 'WORTER_O')
-        builtins._ = fake_gettext
-        markup = format_whole_document_markup(1, 2, 3)
-        self.assertIn('WORTER', markup)
-        self.assertIn('WORTER_K', markup)
-        self.assertIn('WORTER_O', markup)
-        # 数字仍正确填入
-        self.assertIn('<b>1</b>', markup)
-
-    def test_format_current_file_uses_translation(self):
-        def fake_gettext(s):
-            return '[ZH]' + s
-        builtins._ = fake_gettext
-        markup = format_current_file_markup('doc.tex', 1, 2, 3)
-        self.assertTrue(markup.startswith('[ZH]'))
-        self.assertIn('doc.tex', markup)
-
-
-class TestFormatCharsLinesMarkup(unittest.TestCase):
-    '''字符/行数文案（纯 Python 计数，CJK 友好）。'''
-
-    def setUp(self):
-        self._ctx = _IdentityTranslation()
-        self._ctx.__enter__()
-
-    def tearDown(self):
-        self._ctx.__exit__()
-
-    def test_whole_basic(self):
-        markup = format_chars_lines_markup_whole(1000, 800, 42)
-        self.assertIn('<b>1000</b>', markup)
-        self.assertIn('<b>800</b>', markup)
-        self.assertIn('<b>42</b>', markup)
-        self.assertIn('characters', markup)
-        self.assertIn('lines', markup)
-
-    def test_current_basic(self):
-        markup = format_chars_lines_markup_current('doc.tex', 500, 400, 20)
-        self.assertIn('doc.tex', markup)
-        self.assertIn('<b>500</b>', markup)
-        self.assertIn('<b>400</b>', markup)
-        self.assertIn('<b>20</b>', markup)
-
-    def test_question_mark_placeholder(self):
-        # 首次打开、尚未计数时传 '?'
-        markup = format_chars_lines_markup_current('doc.tex', '?', '?', '?')
-        self.assertEqual(markup.count('<b>?</b>'), 3)
-
-    def test_cjk_filename(self):
-        markup = format_chars_lines_markup_current('论文.tex', 100, 90, 5)
-        self.assertIn('论文.tex', markup)
-
-
-class TestFormatSelectionMarkup(unittest.TestCase):
-    '''选区统计文案。'''
-
-    def setUp(self):
-        self._ctx = _IdentityTranslation()
-        self._ctx.__enter__()
-
-    def tearDown(self):
-        self._ctx.__exit__()
-
-    def test_basic(self):
-        markup = format_selection_markup(12, 80, 65)
-        self.assertIn('<b>12</b>', markup)
-        self.assertIn('<b>80</b>', markup)
-        self.assertIn('<b>65</b>', markup)
-        self.assertIn('Selection', markup)
-
-    def test_zero_words_empty_selection(self):
-        # 空选区不应进入本路径（controller 会 hide），但函数本身应能处理 0
-        markup = format_selection_markup(0, 0, 0)
-        self.assertIn('<b>0</b>', markup)
+    def test_no_space(self):
+        self.assertEqual(share_widths([1, 1, 1], 5, 2, 3), [0, 0, 0])
 
 
 class TestFormatTexcountMissingMarkup(unittest.TestCase):
@@ -218,6 +87,10 @@ class TestFormatTexcountMissingMarkup(unittest.TestCase):
         self.assertIn('<a href=', markup)
         # 应说明 char/line 仍可用
         self.assertIn('Character', markup)
+
+    def test_uses_translation(self):
+        builtins._ = lambda s: '[ZH]' + s
+        self.assertTrue(format_texcount_missing_markup().startswith('[ZH]'))
 
     def test_stable_across_calls(self):
         # 无参数，每次调用应返回相同字符串（签名缓存依赖）

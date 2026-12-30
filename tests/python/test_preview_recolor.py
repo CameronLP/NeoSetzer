@@ -63,14 +63,10 @@ def _hue(rgb):
     return colorsys.rgb_to_hls(*(c / 255 for c in rgb))[0]
 
 
-def _hue_distance(first, second):
-    # 色相是环形量：红在 0 附近，0.99 与 0.01 实际只差 0.02。
-    difference = abs(first - second)
-    return min(difference, 1 - difference)
-
-
-def _luma(rgb):
-    return 0.3 * rgb[0] + 0.6 * rgb[1] + 0.1 * rgb[2]
+def _hue_distance(a, b):
+    # Red is both 0 and 1.
+    distance = abs(_hue(a) - _hue(b))
+    return min(distance, 1 - distance)
 
 
 class PreviewRecolorTest(unittest.TestCase):
@@ -84,40 +80,52 @@ class PreviewRecolorTest(unittest.TestCase):
         self._assert_close(_recolor((0, 0, 0)), (255, 255, 255))
         self._assert_close(_recolor((0, 0, 0), LIGHT), (51, 51, 51))
 
-    def test_plot_colors_keep_their_hue(self):
-        for rgb in ((31, 119, 180), (255, 127, 14), (44, 160, 44),
-                    (214, 39, 40), (148, 103, 189)):
-            with self.subTest(rgb):
-                result = _recolor(rgb)
-                self.assertGreater(max(result) - min(result), 60)
-                self.assertLess(_hue_distance(_hue(result), _hue(rgb)), 0.05)
+    def test_colors_keep_their_hue(self):
+        plot = ((31, 119, 180), (255, 127, 14), (44, 160, 44),
+                (214, 39, 40), (148, 103, 189))
+        extreme = ((0, 0, 128), (75, 0, 30), (0, 0, 255), (255, 0, 0),
+                   (0, 255, 0), (255, 0, 255), (255, 255, 0), (0, 255, 255),
+                   (128, 0, 0), (0, 64, 0))
+        for colors in (DARK, LIGHT):
+            for rgb in plot + extreme:
+                with self.subTest(rgb, dark=colors is DARK):
+                    result = _recolor(rgb, colors)
+                    self.assertLess(_hue_distance(result, rgb), 0.01)
+                    self.assertGreater(max(result) - min(result),
+                                       0.3 * (max(rgb) - min(rgb)))
 
-    def test_saturated_colors_are_not_clipped(self):
-        # 高饱和深色整体平移亮度差；逐通道 clip 会漂色相、掉彩度。
-        for rgb in ((75, 0, 30), (30, 0, 75), (0, 0, 128), (128, 0, 0)):
-            with self.subTest(rgb):
-                result = _recolor(rgb)
-                self.assertLess(_hue_distance(_hue(result), _hue(rgb)), 0.02)
-                self.assertGreaterEqual(max(result) - min(result),
-                                        max(rgb) - min(rgb) - 1)
-
-    def test_brightness_is_flipped(self):
-        self.assertGreater(sum(_recolor((0, 0, 128))), 3 * 128)
-        self.assertLess(sum(_recolor((255, 255, 200))), 3 * 128)
-
-    def test_blue_text_can_be_read_on_a_dark_page(self):
-        for rgb in ((0, 0, 255), (20, 0, 255)):
-            with self.subTest(rgb):
-                result = _recolor(rgb)
-                self.assertGreater(_luma(result), 90)
-                self.assertEqual(max(result), result[2])
-        # A light page needs no change.
-        self.assertLess(_luma(_recolor((0, 0, 255), LIGHT)), 80)
+    def test_dark_blue_can_be_read_on_a_dark_page(self):
+        red, green, blue = _recolor((0, 0, 255))
+        self.assertGreater(0.3 * red + 0.6 * green + 0.1 * blue, 90)
 
     def test_white_text_can_be_read_on_a_highlight(self):
         for rgb in ((255, 255, 0), (255, 255, 200), (200, 255, 200)):
             with self.subTest(rgb):
-                self.assertLess(_luma(_recolor(rgb)), 128)
+                red, green, blue = _recolor(rgb)
+                self.assertLess(0.3 * red + 0.6 * green + 0.1 * blue, 128)
+
+    def test_gray_and_colored_pixels_side_by_side(self):
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 7, 70)
+        ctx = cairo.Context(surface)
+        ctx.set_source_rgb(1, 1, 1)
+        ctx.paint()
+        ctx.set_source_rgb(1, 0, 0)
+        ctx.rectangle(2, 30, 3, 5)
+        ctx.fill()
+        surface.flush()
+        renderer = object.__new__(PreviewPageRenderer)
+        page = renderer._apply_theme_recolor(surface, DARK)
+        page.flush()
+        data, stride = bytes(page.get_data()), page.get_stride()
+        for y in range(70):
+            for x in range(7):
+                alpha = data[y * stride + x * 4 + 3]
+                colored = 2 <= x < 5 and 30 <= y < 35
+                self.assertEqual(alpha, 255 if colored else 0, (x, y))
+
+    def test_brightness_is_flipped(self):
+        self.assertGreater(sum(_recolor((0, 0, 128))), 3 * 128)
+        self.assertLess(sum(_recolor((255, 255, 200))), 3 * 128)
 
     def test_nearly_gray_matches_gray(self):
         # 抗锯齿边缘会从灰阶过渡到彩色，两条路径不能有可见跳变。

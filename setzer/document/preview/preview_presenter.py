@@ -16,9 +16,11 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>
 
+import colorsys
+
 import gi
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gdk, Gtk, GLib
+from gi.repository import Gdk, Graphene, Gsk, Gtk, GLib
 import cairo
 
 import os
@@ -27,6 +29,7 @@ import math
 import tempfile
 
 from setzer.app.color_manager import ColorManager
+from setzer.document.preview.preview_layouter import FADED_KIND
 from setzer.helpers import animation_prefs
 from setzer.helpers import toast as toast_helpers
 from setzer.document.preview import annotation_geometry
@@ -89,6 +92,18 @@ _DIFF_KIND_FALLBACK = {
     'moved': (0.15, 0.39, 0.79),    # #2563c9
     'change': (0.72, 0.47, 0.12),   # #b7791f
 }
+# Colours of a dark theme on a white page (and the other way round) are hard to
+# see, so their lightness is brought into this range.
+_DIFF_MAX_LIGHTNESS_ON_LIGHT = 0.42
+_DIFF_MIN_LIGHTNESS_ON_DARK = 0.62
+# Easy to tell apart with every common kind of colour blindness.
+_DIFF_KIND_COLOR_BLIND = {
+    'add': (0.0, 0.35, 0.75),
+    'del': (0.78, 0.34, 0.0),
+    'moved': (0.80, 0.40, 0.65),
+    'change': (0.45, 0.45, 0.45),
+}
+_DIFF_FADE_ALPHA = 0.60
 _DIFF_FILL_ALPHA = 0.20
 _DIFF_STROKE_ALPHA = 0.65
 # 高对比度下白纸页面上 20% 填充几乎不可辨，提到可见强度。
@@ -103,6 +118,62 @@ def _diff_kind_rgb(kind):
     name = _DIFF_KIND_COLOR_NAMES.get(kind, 'warning_color')
     rgba = ColorManager.get_ui_color(name)
     return (rgba.red, rgba.green, rgba.blue)
+
+
+def _page_is_dark(recolored):
+    '''``recolored``: the page has the theme's background, not white.'''
+    if not recolored or ColorManager.main_window is None:
+        return False
+    return _theme_is_dark()
+
+
+def _theme_is_dark():
+    background = ColorManager.get_ui_color('view_bg_color')
+    return (background.red + background.green + background.blue) / 3 <= 0.5
+
+
+def _diff_rgb_on_page(kind, recolored, color_blind=False):
+    '''_diff_kind_rgb() with the lightness fitted to the page.'''
+    if kind == FADED_KIND:
+        if not recolored:
+            return (1.0, 1.0, 1.0)
+        background = ColorManager.get_ui_color('view_bg_color')
+        return (background.red, background.green, background.blue)
+    # libadwaita's own colours can lie outside of 0..1.
+    rgb = tuple(min(max(channel, 0.0), 1.0)
+                for channel in (_DIFF_KIND_COLOR_BLIND[kind] if color_blind
+                                else _diff_kind_rgb(kind)))
+    if ColorManager.main_window is None:
+        return rgb
+    if not _theme_is_dark():
+        return rgb
+    hue, lightness, saturation = colorsys.rgb_to_hls(*rgb)
+    if recolored:
+        lightness = max(lightness, _DIFF_MIN_LIGHTNESS_ON_DARK)
+    else:
+        lightness = min(lightness, _DIFF_MAX_LIGHTNESS_ON_LIGHT)
+    return colorsys.hls_to_rgb(hue, lightness, saturation)
+
+
+def _diff_rectangle_alphas(rectangle, alphas, dark_page=False):
+    '''(fill, outline) opacity; words get an outline only when current.'''
+    fill, stroke = alphas
+    if rectangle.kind == FADED_KIND:
+        return _DIFF_FADE_ALPHA, 0.0
+    if getattr(rectangle, 'line', False):
+        # The box is drawn over the words, so it must not tint them much.
+        fill *= 0.5 if dark_page else 0.7
+        if not getattr(rectangle, 'current', False):
+            stroke = 0.0
+    return fill, stroke
+
+
+def _rgba(rgb, alpha):
+    # Older PyGObject ignores the arguments of Gdk.RGBA(...).
+    rgba = Gdk.RGBA()
+    rgba.red, rgba.green, rgba.blue = rgb
+    rgba.alpha = alpha
+    return rgba
 
 
 def _diff_alphas():
@@ -131,13 +202,18 @@ class PreviewPresenter(object):
         self._last_build_result = None
 
         self.view.drawing_area.set_draw_func(self.draw)
-
+        # 实验性 GPU 路径（NEOSETZER_GPU_PREVIEW=1）：page → (surface, texture)。
+        self._page_textures = dict()
+        if hasattr(self.view.drawing_area, 'set_snapshot_func'):
+            self.view.drawing_area.set_snapshot_func(self.snapshot_pages)
+            self.page_renderer.build_textures = True
 
         self.preview.connect('pdf_changed', self.on_pdf_changed)
         self.preview.connect('layout_changed', self.on_layout_changed)
         self.preview.connect('pdf_load_failed', self.on_pdf_load_failed)
         self.preview.connect('external_pdf_state_changed', self.on_external_pdf_state_changed)
         self.preview.connect('diff_state_changed', self.on_diff_state_changed)
+        self.preview.connect('diff_position_changed', self.on_diff_position_changed)
         self.preview.connect('diff_view_load_failed', self.on_diff_view_load_failed)
         self.view.set_external_pdf_reload_handler(self.on_external_pdf_reload_requested)
         self.page_renderer.connect('rendered_pages_changed', self.on_rendered_pages_changed)
@@ -184,7 +260,7 @@ class PreviewPresenter(object):
         layout = self.preview.layout
         if layout is None:
             return
-        page_top = layout.get_page_top(page_number_1based - 1)
+        page_top = layout.get_page_scroll_top(page_number_1based - 1)
         if page_top is None:
             return
         content = self.view.content
@@ -224,6 +300,12 @@ class PreviewPresenter(object):
 
     def on_external_pdf_state_changed(self, preview, state):
         self.view.set_external_pdf_state(state)
+
+    def on_diff_position_changed(self, preview):
+        # Only the current change and the one under the pointer have a box.
+        if preview.layout is not None and preview.showing_diff_pdf:
+            preview.layouter.update_diff_rectangles(preview.layout)
+            self.view.drawing_area.queue_draw()
 
     def on_diff_state_changed(self, preview):
         '''Diff 结果变化 → 重绘画布；只在 diff 排版失败时弹 toast。
@@ -356,6 +438,7 @@ class PreviewPresenter(object):
             self._area_overlay_cache = dict()
             self._diff_overlay_cache = dict()
             self._page_box_cache = dict()
+            self._page_textures = dict()
             return
         # 缩放/侧栏动画期间 layout_changed 每帧触发。各叠层与页框缓存的键
         # 已包含几何、尺寸、颜色等全部依赖；保留缓存可复用同尺寸 surface
@@ -647,7 +730,6 @@ class PreviewPresenter(object):
         layout = self.preview.layout
         # 兼容旧 draw 路径：page_height / page_width 仍取单值（旧 draw_page_
         # background_and_outline 用）；新 per-page 循环用 page_heights / page_y_starts。
-        page_gap = layout.page_gap
         # ``width``/``height`` are the full canvas size now; the visible
         # viewport size is read from the ScrolledWindow adjustments.
         visible_width = self.view.content.adjustment_x.get_page_size()
@@ -717,8 +799,12 @@ class PreviewPresenter(object):
                 self.draw_block_selection(ctx, page_number, block_color)
                 self.draw_area_selection(ctx, page_number, area_color)
 
-            # per-page advance：每页实际高 + gap（而非统一 page_step）。
-            ctx.transform(cairo.Matrix(1, 0, 0, 1, 0, page_heights[page_number] + page_gap))
+            # Pages are not evenly spaced in the single page view, so advance
+            # by the distance between page tops.
+            if page_number < last_page:
+                ctx.transform(cairo.Matrix(
+                    1, 0, 0, 1, 0, layout.get_page_top(page_number + 1)
+                    - layout.get_page_top(page_number)))
 
         # 放大镜诊断双标记（SETZER_MAGNIFIER_DEBUG=1），画在页面纹理之后
         # （此前误画在背景层、被不透明页面盖住导致「点没显示」）：
@@ -746,6 +832,144 @@ class PreviewPresenter(object):
                 ctx.set_source_rgba(0, 0.25, 1, 0.95)
                 ctx.rectangle(inp[0] - 4, inp[1] - 4, 8, 8)
                 ctx.fill()
+
+    def _needs_cairo_drawing(self):
+        '''GPU 路径画页面本身与 diff 高亮；旋转与其他高亮都交回 draw()。'''
+        preview = self.preview
+        return bool(
+            preview.rotation != 0
+            or (preview.visible_synctex_rectangles
+                and self._current_time_factor > 0)
+            or getattr(preview, 'search_rectangles', None)
+            or getattr(preview, 'search_current_rectangle', None)
+            or preview.text_selection_regions
+            or preview.block_selection
+            or preview.get_area_draw_data() is not None
+            or getattr(preview.controller, '_magnifier_debug_pos', None)
+            is not None)
+
+    def _get_page_texture(self, page_number):
+        '''页面 surface 对应的 GdkTexture；surface 不变时复用，只上传一次。'''
+        rendered = self.page_renderer.rendered_pages.get(page_number)
+        surface = rendered[0] if rendered is not None else None
+        if not isinstance(surface, cairo.ImageSurface):
+            return None
+        if len(rendered) > 6:
+            # 渲染线程已备好（见 surface_to_texture），主线程零拷贝。
+            return rendered[6]
+        cached = self._page_textures.get(page_number)
+        if cached is not None and cached[0] is surface:
+            return cached[1]
+        surface.flush()
+        texture = Gdk.MemoryTexture.new(
+            surface.get_width(), surface.get_height(),
+            Gdk.MemoryFormat.B8G8R8A8_PREMULTIPLIED,
+            GLib.Bytes.new(bytes(surface.get_data())), surface.get_stride())
+        self._page_textures[page_number] = (surface, texture)
+        return texture
+
+    def snapshot_pages(self, snapshot):
+        '''draw() 的 GPU 版本：返回 True 表示整张画布已画完。
+
+        页面几何与页范围（含 _overscan_height 超扫）必须与 draw() 保持一致，
+        否则两条路径切换时页面会跳动。'''
+        layout = self.preview.layout
+        if layout is None or self._needs_cairo_drawing():
+            return False
+
+        content = self.view.content
+        visible_width = content.adjustment_x.get_page_size()
+        visible_height = content.adjustment_y.get_page_size()
+        offset_y = content.scrolling_offset_y
+        n_pages = self.preview.poppler_document.get_n_pages()
+        overscan = self._overscan_height(visible_height, offset_y)
+        first_page = max(0, layout.get_page_by_offset(
+            max(offset_y - overscan, 0)) - 1)
+        last_page = max(first_page, min(layout.get_page_by_offset(
+            offset_y + visible_height + overscan) - 1, n_pages - 1))
+        if layout.get_page_top(first_page) is None:
+            return False
+
+        area_width = self.view.drawing_area.get_width()
+        area_height = self.view.drawing_area.get_height()
+        margin = layout.get_horizontal_margin(max(visible_width, area_width))
+        border_color = ColorManager.get_ui_color('borders')
+        canvas_color = ColorManager.get_ui_color('view_bg_color')
+        if self.preview.recolor_pdf:
+            page_color = canvas_color
+        else:
+            page_color = Gdk.RGBA(red=1, green=1, blue=1, alpha=1)
+
+        def rect(x, y, width, height):
+            return Graphene.Rect().init(x, y, width, height)
+
+        snapshot.append_color(canvas_color, rect(0, 0, area_width, area_height))
+        border = layout.border_width
+        for page_number in range(first_page, last_page + 1):
+            top = layout.get_page_top(page_number)
+            width, height = layout.get_page_original_size(page_number)
+            width, height = int(width), int(height)
+            snapshot.append_color(border_color, rect(
+                margin - border, top - border,
+                width + 2 * border, height + 2 * border))
+            page_rect = rect(margin, top, width, height)
+            snapshot.append_color(page_color, page_rect)
+            texture = self._get_page_texture(page_number)
+            if texture is not None:
+                snapshot.append_texture(texture, page_rect)
+            self._snapshot_diff_rectangles(
+                snapshot, page_number, margin, top, width)
+
+        for page_number in list(self._page_textures):
+            if page_number not in self.page_renderer.rendered_pages:
+                del self._page_textures[page_number]
+        self._drawn_page_range = (first_page, last_page, layout)
+        return True
+
+    def _snapshot_diff_rectangles(self, snapshot, page_number, left, top,
+                                  page_width):
+        '''GPU version of draw_diff_rectangles().'''
+        preview = self.preview
+        if not preview.showing_diff_pdf or preview.diff_result is None:
+            return
+        layout = preview.layout
+        rectangles = layout.diff_rectangles.get(page_number)
+        if not rectangles:
+            return
+        rendered = self.page_renderer.rendered_pages.get(page_number)
+        surface = rendered[0] if rendered is not None else None
+        if isinstance(surface, cairo.ImageSurface):
+            # One canvas pixel, but never thinner than one texture pixel.
+            line = max(1.0, page_width / surface.get_width())
+        else:
+            line = max(layout.scale_factor, 1.0)
+        alphas = _diff_alphas()
+        dark_page = _page_is_dark(preview.recolor_pdf)
+        colors = dict()
+        for rectangle in rectangles:
+            opacity = _diff_rectangle_alphas(
+                rectangle, alphas, dark_page)
+            key = (rectangle.kind, opacity)
+            if key not in colors:
+                rgb = _diff_rgb_on_page(
+                    rectangle.kind, preview.recolor_pdf,
+                    getattr(preview, 'color_blind_diff', False))
+                colors[key] = tuple(_rgba(rgb, alpha) for alpha in opacity)
+            fill, stroke = colors[key]
+            x, y = left + rectangle.x, top + rectangle.y
+            width, height = rectangle.width, rectangle.height
+            snapshot.append_color(
+                fill, Graphene.Rect().init(x, y, width, height))
+            if not opacity[1]:
+                continue
+            # Like a cairo stroke, the outline is centred on the edge.
+            outline = Gsk.RoundedRect()
+            outline.init_from_rect(Graphene.Rect().init(
+                x - line / 2, y - line / 2, width + line, height + line), 0)
+            side = min(line, (width + line) / 2)
+            end = min(line, (height + line) / 2)
+            snapshot.append_border(
+                outline, [end, side, end, side], [stroke] * 4)
 
     def draw_background(self, ctx, drawing_area, bg_color):
         # 画布（"桌面"）背景始终跟随视图背景色（view_bg_color），与页面
@@ -954,9 +1178,14 @@ class PreviewPresenter(object):
                 return
         # 回退：纹理未就绪时的矢量矩形（fill + stroke，同缓存路径的样式）。
         # 线宽只能按 css 尺度估（无 surface 密度可换算）：短暂占位期可接受。
-        fill_alpha, stroke_alpha = _diff_alphas()
+        alphas = _diff_alphas()
+        dark_page = _page_is_dark(preview.recolor_pdf)
         for rectangle in rectangles:
-            color = _diff_kind_rgb(rectangle.kind)
+            fill_alpha, stroke_alpha = _diff_rectangle_alphas(
+                rectangle, alphas, dark_page)
+            color = _diff_rgb_on_page(
+                    rectangle.kind, preview.recolor_pdf,
+                    getattr(preview, 'color_blind_diff', False))
             ctx.rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height)
             ctx.set_source_rgba(color[0], color[1], color[2], fill_alpha)
             ctx.fill_preserve()
@@ -1028,8 +1257,12 @@ class PreviewPresenter(object):
         original_width, original_height = layout.get_page_original_size(page)
         dx = sw / int(original_width)
         dy = sh / int(original_height)
-        fill_alpha, stroke_alpha = _diff_alphas()
-        colors = tuple(_diff_kind_rgb(kind) for kind in _DIFF_KIND_FALLBACK)
+        alphas = fill_alpha, stroke_alpha = _diff_alphas()
+        recolored = self.preview.recolor_pdf
+        dark_page = _page_is_dark(recolored)
+        color_blind = getattr(self.preview, 'color_blind_diff', False)
+        colors = tuple(_diff_rgb_on_page(kind, recolored, color_blind)
+                       for kind in (*_DIFF_KIND_FALLBACK, FADED_KIND))
         version = getattr(layout, 'diff_rectangles_version', None)
         if version is None:
             # 测试桩 / 精简 layout 没有版本号：退回按内容键控（行为不变）。
@@ -1049,7 +1282,10 @@ class PreviewPresenter(object):
         ctx.paint()
         ctx.set_operator(cairo.Operator.OVER)
         for rectangle in rectangles:
-            color = _diff_kind_rgb(rectangle.kind)
+            fill_alpha, stroke_alpha = _diff_rectangle_alphas(
+                rectangle, alphas, dark_page)
+            color = _diff_rgb_on_page(
+                rectangle.kind, recolored, color_blind)
             ctx.rectangle(rectangle.x * dx, rectangle.y * dy,
                           rectangle.width * dx, rectangle.height * dy)
             ctx.set_source_rgba(color[0], color[1], color[2], fill_alpha)

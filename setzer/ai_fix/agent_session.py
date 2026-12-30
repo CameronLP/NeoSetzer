@@ -210,12 +210,12 @@ class AgentSession(Observable):
             return (False, _('Embedded terminal is not available on this system'))
         tool_config = self._tool_config()
         if tool_config is None:
-            return (False, _('No agent tool configured. Add one in Preferences → General → AI Settings.'))
+            return (False, _('No agent tool configured. Add one in Preferences → AI.'))
         executable = tool_config.get('executable')
         resolved = agent_runner._which_on_host(executable) if executable else None
         if resolved is None:
             return (False, _('{tool} is not available on this system. '
-                             'Check the executable name in Preferences → General → AI Settings.')
+                             'Check the executable name in Preferences → AI.')
                     .format(tool=tool_config.get('name', 'agent')))
         if not cwd:
             return (False, _('Please save the document first'))

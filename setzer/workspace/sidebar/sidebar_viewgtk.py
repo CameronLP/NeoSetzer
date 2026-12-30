@@ -23,6 +23,7 @@ from gi.repository import Adw, GLib, Gtk
 
 from setzer.helpers import a11y
 from setzer.helpers import animation_prefs
+from setzer.app.ui_zoom import UIZoomManager
 
 
 # 侧栏各页的互斥切换档位：(面板名, 图标, 无障碍名/提示)。
@@ -33,11 +34,127 @@ from setzer.helpers import animation_prefs
 # Collaboration 是新面板名，在下方 build 时显式 _() 提取。
 PANEL_SWITCH_OPTIONS = (
     ('document_structure', 'view-list-symbolic', 'Document Structure'),
-    ('symbols', 'emoji-symbols-symbolic', 'Symbols'),
+    ('files', 'folder-symbolic', 'Files'),
     ('git', 'xsi-git-symbolic', 'Git'),
     ('ai_agent', 'ai-slop-symbolic', 'AI Agent'),
     ('collaboration', 'connected-dots-symbolic', 'Collaboration'),
 )
+
+
+# Names may make the sidebar this wide at most (the AI Agent page needs about
+# as much without them). Rows that need more show them when there is room.
+NAMES_MAX_WIDTH = 300
+
+
+class NamedTabsLayout(Gtk.BoxLayout):
+    '''Asks for the width without the name, and prefers the width with it.
+
+    Both are the same whether or not the name is shown, so showing it cannot
+    change the width that decided about it.
+    '''
+
+    def do_measure(self, widget, orientation, for_size):
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            icons, named = widget.get_widths()
+            return (icons, named, -1, -1)
+        return Gtk.BoxLayout.do_measure(self, widget, orientation, -1)
+
+    def do_allocate(self, widget, width, height, baseline):
+        widget.on_width(width)
+        Gtk.BoxLayout.do_allocate(self, widget, width, height, baseline)
+
+
+class NamedTabs(Gtk.Box):
+    '''A toggle group that shows the name of the active toggle.
+
+    The name is shown next to the icon when the whole name fits, otherwise
+    there is only the icon: it is never cut off. The other toggles are always
+    icon-only. ``labels`` maps toggle names to short, translated texts.
+    '''
+
+    def __init__(self, group, labels):
+        Gtk.Box.__init__(self)
+        self.set_layout_manager(NamedTabsLayout())
+        self.group = group
+        self.labels = labels
+        self.name_shown = True
+        self._name_width = 0
+        self._idle = None
+
+        # Not homogeneous: the active toggle needs more room than the others.
+        group.set_homogeneous(False)
+        group.set_can_shrink(False)
+        self.append(group)
+
+        group.connect('notify::active', self._on_tabs_changed)
+        # set_switch_option_visible() rebuilds the toggles, which can leave
+        # the active index as it was.
+        group.connect('notify::n-toggles', self._on_tabs_changed)
+        # Fonts and zoom can have changed since the last measurement.
+        self.connect('map', self._on_tabs_changed)
+        self.connect('unmap', self._on_unmap)
+        self.update()
+
+    def _group_width(self):
+        return self.group.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+
+    def _set_label(self, shown):
+        active = self.group.get_active_name()
+        for index in range(self.group.get_n_toggles()):
+            toggle = self.group.get_toggle(index)
+            name = toggle.get_name()
+            toggle.set_label(self.labels.get(name) if shown and name == active else None)
+
+    def update(self):
+        self._set_label(False)
+        icons = self._group_width()
+        self._set_label(True)
+        self._name_width = max(0, self._group_width() - icons)
+        if not self.name_shown:
+            self._set_label(False)
+        a11y.label_toggle_group(self.group)
+        self.queue_resize()
+
+    def get_widths(self):
+        '''(width with icons only, width with the name)'''
+        width = self._group_width()
+        if self.name_shown:
+            return (max(0, width - self._name_width), width)
+        return (width, width + self._name_width)
+
+    def on_width(self, width):
+        '''The labels cannot change during the allocation: do it right after.'''
+        if (width >= self.get_widths()[1]) != self.name_shown and self._idle is None:
+            self._idle = GLib.idle_add(self._apply_width)
+
+    def _apply_width(self):
+        self._idle = None
+        shown = self.get_width() >= self.get_widths()[1]
+        if shown != self.name_shown:
+            self.name_shown = shown
+            self.update()
+        return GLib.SOURCE_REMOVE
+
+    def _on_tabs_changed(self, *args):
+        self.update()
+        # The name of another tab can need more room.
+        window = self.get_root()
+        if self.get_mapped() and hasattr(window, '_schedule_adaptive_widths'):
+            window._schedule_adaptive_widths()
+
+    def _on_unmap(self, *args):
+        if self._idle is not None:
+            GLib.source_remove(self._idle)
+            self._idle = None
+
+
+def has_named_tabs(toolbar):
+    child = toolbar.get_first_child()
+    while child is not None:
+        if isinstance(child, NamedTabs):
+            return True
+        child = child.get_next_sibling()
+    return False
 
 
 def _panel_switch_tooltip(name, label):
@@ -66,6 +183,16 @@ def build_panel_switch_group():
     # ToggleGroup 内部生成的按钮子件上。
     a11y.label_toggle_group(group)
     return group
+
+
+def name_panel_tabs(group):
+    return NamedTabs(group, {
+        'document_structure': _('Document'),
+        'files': _('Files'),
+        'git': _('Git'),
+        'ai_agent': _('AI Agent'),
+        'collaboration': _('Collaboration'),
+    })
 
 
 class Sidebar(Gtk.Box):
@@ -217,6 +344,8 @@ class Sidebar(Gtk.Box):
                 continue
             result = toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)
             minimum = result[0]
+            if has_named_tabs(toolbar) and result[1] <= UIZoomManager.scale_px(NAMES_MAX_WIDTH):
+                minimum = result[1]
             if minimum > width:
                 width = minimum
         return width

@@ -323,6 +323,45 @@ class TestProjectFileDependencyParsing(unittest.TestCase):
             },
         )
 
+    def test_commented_headings_are_not_in_the_structure(self):
+        parser = ParserLaTeX(_ParserDocument())
+        text = (
+            '\\section{One}\n'
+            '% \\section{Percent}\n'
+            'Text % \\subsection{After text}\n'
+            '\\begin{comment}\n'
+            '\\section{Environment}\n'
+            '\\end{comment}\n'
+            '\\begin{verbatim}\n'
+            '\\section{Example}\n'
+            '\\end{verbatim}\n'
+            '% \\setcounter{section}{7}\n'
+            '% \\appendix\n'
+            '% \\section{Unfinished\n'
+            '\\section{100\\% \\verb|x| real}\n'
+        )
+        parser.initial_parse(text)
+
+        sections = [block for block in parser.symbols['blocks']
+                    if block[4] in ('section', 'subsection')]
+        self.assertEqual([(block[5], block[2]) for block in sections],
+                         [('One', 0), ('100\\% \\verb|x| real', 12)])
+        # Commented headings and counters do not change the numbers either.
+        self.assertEqual(
+            [parser.symbols['block_metadata'][block[0]]['number']
+             for block in sections], ['1', '2'])
+        # The comment environment itself can still be folded.
+        self.assertIn('comment', [block[4] for block in parser.symbols['blocks']])
+
+    def test_commented_beamer_frame_has_no_title_in_the_structure(self):
+        parser = ParserLaTeX(_ParserDocument())
+        parser.initial_parse(
+            '% \\begin{frame}{Old}\n% \\end{frame}\n'
+            '\\begin{frame}{New}\n\\end{frame}\n')
+        self.assertEqual(
+            [block[5] for block in parser.symbols['blocks'] if len(block) > 5],
+            ['New'])
+
     def test_unclosed_nested_section_title_is_ignored_until_edit_is_complete(self):
         parser = ParserLaTeX(_ParserDocument())
         text = (
@@ -583,6 +622,30 @@ class TestFilesSectionWithoutRoot(unittest.TestCase):
                 [os.path.basename(item['filename']) for item in provider.get_bibliographies()],
                 ['refs.bib'],
             )
+
+    def test_files_of_a_closed_main_document_are_listed(self):
+        # Only the .bib is open: there is no document, just the main file.
+        with tempfile.TemporaryDirectory() as project_dir:
+            open(os.path.join(project_dir, 'refs.bib'), 'w', encoding='utf-8').close()
+            main_filename = os.path.join(project_dir, 'main.tex')
+            with open(main_filename, 'w', encoding='utf-8') as file:
+                file.write('\\documentclass{article}\n\\input{intro}\n\\bibliography{refs}\n')
+            provider = self._make_provider(None, _Workspace())
+            provider.closed_main_filename = main_filename
+
+            provider.update_data()
+
+            self.assertEqual(provider.get_files_main(),
+                             {'filename': main_filename, 'document': None})
+            self.assertEqual(
+                [os.path.basename(item['filename']) for item in
+                 provider.get_files_includes() + provider.get_bibliographies()],
+                ['intro.tex', 'refs.bib'])
+
+            os.remove(main_filename)
+            provider.update_data()
+            self.assertIsNone(provider.get_files_main()['filename'])
+            self.assertEqual(provider.get_files_includes(), [])
 
     def test_magic_root_pointing_to_active_document_itself_falls_back(self):
         document = _NonRootDocument(

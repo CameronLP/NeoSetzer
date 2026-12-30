@@ -11,7 +11,7 @@
 
 ## 翻译贡献
 
-NeoSetzer 使用 gettext 进行国际化，翻译文件位于 `po/` 目录，当前支持 7 种语言：de、es、fr、it、pt_BR、zh_CN、zh_TW。
+NeoSetzer 使用 gettext 进行国际化，翻译文件位于 `po/` 目录，当前支持 8 种语言：de、es、fr、it、nb、pt_BR、zh_CN、zh_TW。
 
 改动可翻译字符串（`_(...)` 文本或 XML 中声明可翻译的属性，目前包括软件包描述）后，必须重新生成 POT 模板，并用 `po/sync-po.sh` 同步 po 文件、提交前运行 `--check`。新增或删除 Python 源文件后运行 `po/generate-potfiles.sh` 更新 `po/POTFILES`。禁止手动运行 `msgmerge`。详细流程见 [po/README.md](po/README.md)。
 

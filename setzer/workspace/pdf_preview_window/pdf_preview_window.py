@@ -31,10 +31,12 @@ target bar）整体 reparent 到本窗口的内容区。模型↔view 引用不�
   多显示器场景下让用户立刻看到跳转结果。
 - 标题跟随活动文档的 PDF 文件名，并与预览工具控件合并在同一行 HeaderBar；
   窗口最小宽度按实际工具控件测量，长文件名只省略、不撑宽窗口。
-- 全屏按钮 / Ctrl+Shift+F 只切换本窗口的系统全屏，不把面板收回主窗口；
+- 最大化按钮 / Ctrl+Shift+F 只切换本窗口的最大化，不把面板收回主窗口；
   主窗口的同动作仍是编辑器收起的整窗 PDF 演示。
 - Esc：有框选/选区/放大镜时先取消它们（与侧栏内一致），否则先退出全屏，
   非全屏时再收回到侧边栏。
+- Roll up: the window can be reduced to its title bar and opened again at the
+  same size. The panel is hidden meanwhile, so page and zoom stay as they were.
 '''
 
 import gi
@@ -49,7 +51,8 @@ from setzer.app.ui_zoom import UIZoomManager
 import builtins
 import os.path
 
-from setzer.helpers import build_info
+from setzer.helpers import a11y, build_info
+from setzer.keyboard_shortcuts import shortcut_tooltips
 
 
 def _(s):
@@ -60,6 +63,16 @@ def _(s):
 
 
 class PdfPreviewWindow(Adw.Window):
+
+    # How long the window may take to get its new size after rolling up.
+    ROLL_UP_SETTLE_TIME = 500
+
+    # In these states the size is not the window's own to choose.
+    FIXED_SIZE_STATES = (Gdk.ToplevelState.MAXIMIZED
+                         | Gdk.ToplevelState.FULLSCREEN
+                         | Gdk.ToplevelState.TILED
+                         | Gdk.ToplevelState.TOP_TILED
+                         | Gdk.ToplevelState.BOTTOM_TILED)
 
     def __init__(self, workspace):
         self.workspace = workspace
@@ -109,6 +122,29 @@ class PdfPreviewWindow(Adw.Window):
             orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
         self.toolbar_end.add_css_class('pdf-preview-toolbar')
         self.headerbar.pack_start(self.toolbar_start)
+        # GTK leaves these two buttons out for windows that belong to
+        # another window, like this one.
+        self.maximize_button = Gtk.Button()
+        self.maximize_button.add_css_class('flat')
+        self.maximize_button.connect(
+            'clicked', lambda button: self.toggle_maximized())
+        self._update_maximize_button()
+        self.headerbar.pack_end(self.maximize_button)
+        self.minimize_button = Gtk.Button(icon_name='window-minimize-symbolic')
+        self.minimize_button.add_css_class('flat')
+        self.minimize_button.set_tooltip_text(_('Minimize Window'))
+        a11y.label_widget(self.minimize_button, _('Minimize Window'))
+        self.minimize_button.connect('clicked', lambda button: self.minimize())
+        self.headerbar.pack_end(self.minimize_button)
+        # Only for those who have it on their other windows too.
+        gtk_settings = Gtk.Settings.get_default()
+        gtk_settings.connect(
+            'notify::gtk-decoration-layout', self._update_minimize_button)
+        self._update_minimize_button(gtk_settings)
+        self.roll_up_button = Gtk.Button()
+        self.roll_up_button.add_css_class('flat')
+        self.roll_up_button.connect('clicked', lambda button: self.toggle_rolled_up())
+        self.headerbar.pack_end(self.roll_up_button)
         self.headerbar.pack_end(self.toolbar_end)
         self.toolbar_view.add_top_bar(self.headerbar)
 
@@ -116,6 +152,15 @@ class PdfPreviewWindow(Adw.Window):
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.toolbar_view.set_content(self.content_box)
         self.set_content(self.toolbar_view)
+
+        self.rolled_up = False
+        self._unrolled_size = None
+        self._settle_timeout_id = None
+        self._jump_timeout_id = None
+        self._jump_attempts = 0
+        self._update_roll_up_button()
+        self.connect('realize', self._on_realize)
+        self.connect('notify::default-height', self._on_height_changed)
 
         # 当前 reparent 进来的 preview_panel（同时只在一处）。
         self._panel = None
@@ -138,8 +183,8 @@ class PdfPreviewWindow(Adw.Window):
 
         # 关窗 = 收回，而非销毁。返回 True 阻止 destroy。
         self.connect('close-request', self._on_close_request)
-        # WM 也可能直接切换/退出全屏（而非经过应用按钮），同步按钮状态。
-        self.connect('notify::fullscreened', self._on_fullscreened_changed)
+        # WM 也可能直接切换最大化（而非经过应用按钮），同步按钮状态。
+        self.connect('notify::maximized', self._on_maximized_changed)
         # 每次 map（present）后重新布局/缩放：首帧 alloc 有效后再算一遍，
         # 不依赖固定 50ms 延时（慢机器/分数缩放下可能来不及）。
         self.connect('map', self._on_map)
@@ -161,8 +206,13 @@ class PdfPreviewWindow(Adw.Window):
             Gtk.NamedAction.new('win.toggle-preview-presentation'))
         self.presentation_shortcut_controller.add_shortcut(
             self._presentation_shortcut)
+        self._roll_up_shortcut = Gtk.Shortcut()
+        self._roll_up_shortcut.set_action(
+            Gtk.NamedAction.new('win.toggle-preview-roll-up'))
+        self.presentation_shortcut_controller.add_shortcut(
+            self._roll_up_shortcut)
         self.add_controller(self.presentation_shortcut_controller)
-        self._sync_presentation_shortcut()
+        self._sync_shortcuts()
         settings = getattr(workspace, 'settings', None)
         if settings is not None:
             settings.connect('settings_changed', self._on_settings_changed)
@@ -187,7 +237,8 @@ class PdfPreviewWindow(Adw.Window):
             action_group = Gio.SimpleActionGroup()
             added = False
             for name in ('preview-fit-mode', 'preview-set-zoom-level',
-                         'toggle-preview-presentation'):
+                         'toggle-preview-presentation',
+                         'toggle-preview-roll-up'):
                 action = actions_obj.actions.get(name)
                 if action is not None:
                     action_group.add_action(action)
@@ -195,14 +246,19 @@ class PdfPreviewWindow(Adw.Window):
             if added:
                 self.insert_action_group('win', action_group)
 
-    def _sync_presentation_shortcut(self):
-        '''快捷键与主窗口同读 preview_presentation 设置项。'''
+    def _sync_shortcuts(self):
+        '''快捷键与主窗口同读 keyboard_shortcuts 设置项。'''
         settings = getattr(self.workspace, 'settings', None)
         shortcuts = settings.get_value('keyboard_shortcuts', None) if settings else None
         if not isinstance(shortcuts, dict):
             defaults = getattr(settings, 'defaults', {}) if settings else {}
             shortcuts = defaults.get('keyboard_shortcuts', {})
-        trigger_string = shortcuts.get('preview_presentation', '')
+        self._sync_shortcut(self._presentation_shortcut,
+                            shortcuts.get('preview_presentation', ''))
+        self._sync_shortcut(self._roll_up_shortcut,
+                            shortcuts.get('preview_roll_up', ''))
+
+    def _sync_shortcut(self, shortcut, trigger_string):
         trigger = Gtk.ShortcutTrigger.parse_string(trigger_string) if trigger_string else None
         if trigger is None and trigger_string:
             # 与 ShortcutController 相同的兜底，兼容旧键位串的解析差异。
@@ -210,26 +266,137 @@ class PdfPreviewWindow(Adw.Window):
             if parsed[0] and parsed[1]:
                 trigger = Gtk.KeyvalTrigger.new(parsed[1], parsed[2])
         # None 会被 GTK 转成 NeverTrigger；未绑定时不能保留上一次的键。
-        self._presentation_shortcut.set_trigger(trigger)
+        shortcut.set_trigger(trigger)
 
     def _on_settings_changed(self, settings, parameter):
         section, item, value = parameter
         if section == 'keyboard_shortcuts':
-            self._sync_presentation_shortcut()
+            self._sync_shortcuts()
 
-    def _on_fullscreened_changed(self, window, parameter):
-        fullscreen = self.is_fullscreen()
-        # WM/标题栏直接切换全屏也要落盘，不只依赖 set_preview_fullscreen 的请求值。
+    def _update_minimize_button(self, gtk_settings, pspec=None):
+        layout = gtk_settings.get_property('gtk-decoration-layout') or ''
+        self.minimize_button.set_visible('minimize' in layout)
+
+    def toggle_maximized(self):
+        if self.is_maximized():
+            self.unmaximize()
+        else:
+            self.maximize()
+
+    def _update_maximize_button(self):
+        maximized = self.is_maximized()
+        label = _('Restore Window') if maximized else _('Maximize Window')
+        self.maximize_button.set_icon_name(
+            'window-restore-symbolic' if maximized else 'window-maximize-symbolic')
+        self.maximize_button.set_tooltip_text(label)
+        self.maximize_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [label])
+
+    def _on_maximized_changed(self, window, parameter):
+        self._update_maximize_button()
         settings = getattr(self.workspace, 'settings', None)
         if settings is not None:
-            settings.set_value('window_state', 'preview_fullscreen', fullscreen)
-        panel = self._panel
-        presenter = getattr(panel, 'presenter', None) if panel is not None else None
-        if presenter is not None:
-            presenter._sync_presentation_state(fullscreen)
+            settings.set_value(
+                'window_state', 'preview_maximized', self.is_maximized())
         actions_obj = getattr(self.workspace, 'actions', None)
         if actions_obj is not None:
             actions_obj.update_actions()
+
+    # ---- Roll up ----
+
+    def toggle_rolled_up(self):
+        if self.rolled_up:
+            self.roll_down()
+        else:
+            self.roll_up()
+
+    def roll_up(self):
+        '''Reduce the window to its title bar.'''
+        if self.rolled_up or not self._can_roll_up():
+            return
+        self.rolled_up = True
+        self._unrolled_size = (self.get_width(), self.get_height())
+        self._show_rolled_up_state()
+        self.set_size_request(self.get_size_request()[0], self._get_bar_height())
+        self.set_default_size(self._unrolled_size[0], self._get_bar_height())
+        self._stop_settling()
+        self._settle_timeout_id = GLib.timeout_add(
+            self.ROLL_UP_SETTLE_TIME, self._on_settled)
+
+    def roll_down(self, restore_height=True):
+        '''Show the PDF again, at the height it had.'''
+        if not self.rolled_up:
+            return
+        self.rolled_up = False
+        self._stop_settling()
+        width, height = self._unrolled_size
+        self.set_size_request(self.get_size_request()[0], -1)
+        self._show_rolled_up_state()
+        if restore_height:
+            # The bar may have been made wider or narrower in the meantime.
+            current_width = self.get_default_size()[0]
+            self.set_default_size(current_width, height)
+            if current_width != width:
+                self._schedule_zoom_update()
+        else:
+            self._schedule_zoom_update()
+        self._schedule_min_width_update()
+
+    def show_pdf(self):
+        '''Bring the window to the front with the PDF visible.'''
+        self.roll_down()
+        self.present()
+
+    def _show_rolled_up_state(self):
+        self.content_box.set_visible(not self.rolled_up)
+        # These act on the page, which cannot be seen now.
+        self.toolbar_start.set_visible(not self.rolled_up)
+        self.toolbar_end.set_visible(not self.rolled_up)
+        self._update_roll_up_button()
+
+    def _update_roll_up_button(self):
+        label = _('Show the PDF') if self.rolled_up else _('Roll Up Window')
+        self.roll_up_button.set_icon_name(
+            'pan-down-symbolic' if self.rolled_up else 'pan-up-symbolic')
+        shortcut_tooltips.set_tooltip(self.roll_up_button, label, 'preview_roll_up')
+        a11y.label_widget(self.roll_up_button, label)
+        self.roll_up_button.set_sensitive(self.rolled_up or self._can_roll_up())
+
+    def _get_bar_height(self):
+        return max(1, self.headerbar.measure(Gtk.Orientation.VERTICAL, -1)[1])
+
+    def _can_roll_up(self):
+        surface = self.get_surface() if self.get_realized() else None
+        return surface is None or not surface.get_state() & self.FIXED_SIZE_STATES
+
+    def _on_realize(self, window):
+        self.get_surface().connect('notify::state', self._on_surface_state_changed)
+
+    def _on_surface_state_changed(self, surface, parameter):
+        # Maximizing a rolled up window would only show an empty one.
+        if not self._can_roll_up():
+            self.roll_down()
+        self._update_roll_up_button()
+
+    def _on_height_changed(self, window, parameter):
+        # Pulling at the lower edge of the bar opens the window too.
+        if self.rolled_up and self._settle_timeout_id is None:
+            self._roll_down_if_pulled_open()
+
+    def _on_settled(self):
+        self._settle_timeout_id = None
+        if self.rolled_up:
+            self._roll_down_if_pulled_open()
+        return False
+
+    def _roll_down_if_pulled_open(self):
+        if self.get_default_size()[1] > 2 * self._get_bar_height():
+            self.roll_down(restore_height=False)
+
+    def _stop_settling(self):
+        if self._settle_timeout_id is not None:
+            GLib.source_remove(self._settle_timeout_id)
+            self._settle_timeout_id = None
 
     def _main_window_toolbar_controls(self):
         '''由 MainWindow 注入、只控制主窗口的两个工具栏控件。'''
@@ -377,6 +544,8 @@ class PdfPreviewWindow(Adw.Window):
             self._min_width_idle = None
 
     def _on_window_destroy(self, window):
+        self._stop_settling()
+        self._stop_waiting_for_size()
         self._disconnect_toolbar_signals()
         self._disconnect_display_metrics()
         if self._min_width_idle is not None:
@@ -425,8 +594,10 @@ class PdfPreviewWindow(Adw.Window):
             return False
         result = self.headerbar.measure(Gtk.Orientation.HORIZONTAL, -1)
         minimum = max(0, result[0])
-        if minimum > 0 and self.get_size_request()[0] != minimum:
-            self.set_size_request(minimum, -1)
+        # Adw.Window is at least 200px high unless it asks for something else.
+        height = self._get_bar_height() if self.rolled_up else -1
+        if minimum > 0 and tuple(self.get_size_request()) != (minimum, height):
+            self.set_size_request(minimum, height)
         return False
 
     def set_panel(self, panel):
@@ -529,6 +700,7 @@ class PdfPreviewWindow(Adw.Window):
 
     def take_panel(self):
         '''还原主工具栏，再把 preview_panel 交还侧边栏并断开 sync 信号。'''
+        self.roll_down()
         self._disconnect_active_preview()
         panel = self._panel
         if panel is not None:
@@ -628,7 +800,33 @@ class PdfPreviewWindow(Adw.Window):
 
     def _on_synctex_forward(self, preview):
         # 源→PDF：抬起独立窗口让用户看到跳转结果。
-        self.present()
+        was_rolled_up = self.rolled_up
+        self.show_pdf()
+        if was_rolled_up:
+            # Growing back lays the pages out again, which stops the jump.
+            self._stop_waiting_for_size()
+            self._jump_attempts = 0
+            self._jump_timeout_id = GLib.timeout_add(
+                100, self._repeat_jump, preview)
+
+    def _repeat_jump(self, preview):
+        self._jump_attempts += 1
+        if (self.get_height() <= 2 * self._get_bar_height()
+                and self._jump_attempts < 30):
+            return True
+        if self._jump_attempts < 30:
+            # The size is there. Let the pages follow before jumping.
+            self._jump_attempts = 30
+            return True
+        self._jump_timeout_id = None
+        if not self.rolled_up and preview is self._preview:
+            preview.repeat_synctex_jump()
+        return False
+
+    def _stop_waiting_for_size(self):
+        if self._jump_timeout_id is not None:
+            GLib.source_remove(self._jump_timeout_id)
+            self._jump_timeout_id = None
 
     def _on_synctex_backward(self, preview):
         # PDF→源：抬起主窗口让用户看到源码跳转。

@@ -237,8 +237,8 @@ class StatusBar(object):
         if is_clean_build(error_count, warning_count):
             self.view.build_status_button.set_visible(False)
             return
-        self.view.build_status_label.set_text(
-            format_build_status(error_count, warning_count))
+        self.view.set_build_status(
+            format_build_status(error_count, warning_count), error_count > 0)
         self.view.build_status_button.set_visible(True)
 
     def on_build_status_clicked(self, button):

@@ -50,6 +50,8 @@ class CommandDescriptor:
     # 可选布尔偏好键：该偏好为 False 时整条命令从命令面板（含不可用分组）隐藏，
     # 对应总开关关闭后入口不是置灰而是消失。
     visibility_preference: str | None = None
+    # The opposite: shown only while this preference is off.
+    hidden_by_preference: str | None = None
 
     @property
     def settings_shortcut_key(self) -> str:
@@ -99,6 +101,7 @@ COMMANDS: tuple[CommandDescriptor, ...] = (
     CommandDescriptor('new-latex', _('New LaTeX Document'), _('File'), 'new-latex-document', ('new', 'document', 'tex'), 'new_document'),
     CommandDescriptor('new-typst', _('New Typst Document'), _('File'), 'new-typst-document', ('new', 'document', 'typst', 'typ')),
     CommandDescriptor('new-bibtex', _('New BibTeX Document'), _('File'), 'new-bibtex-document', ('new', 'bibliography', 'bib')),
+    CommandDescriptor('new-project-file', _('New File in Project…'), _('File'), 'new-project-file', ('new', 'project', 'include', 'input')),
     CommandDescriptor('new-from-file-template', _('New Document from Template…'), _('File'), 'new-from-file-template', ('new', 'template', 'templates', 'file', 'copy')),
     CommandDescriptor('new-from-document-wizard', _('Document Wizard…'), _('File'), 'new-from-document-wizard', ('new', 'wizard', 'document class', 'layout')),
     CommandDescriptor('create-example-project', _('Create Example Project…'), _('File'), 'create-example-project', ('example', 'project', 'demo', 'latex')),
@@ -159,7 +162,11 @@ COMMANDS: tuple[CommandDescriptor, ...] = (
     CommandDescriptor('preamble-assistant', _('Preamble Assistant'), _('LaTeX'), 'show-preamble-assistant', ('package', 'preamble', 'suggestions', 'dependencies')),
     CommandDescriptor('include-bibtex', _('Include BibTeX File'), _('LaTeX'), 'include-bibtex-file', ('bibliography', 'bib')),
     CommandDescriptor('manage-bibliography', _('Manage Bibliography'), _('LaTeX'), 'manage-bibliography', ('bibliography', 'bib', 'citation', 'reference')),
+    CommandDescriptor('new-bibtex-entry', _('New Bibliography Entry'), _('BibTeX'), 'new-bibtex-entry', ('bibliography', 'bib', 'reference', 'add')),
+    CommandDescriptor('format-bibtex-entries', _('Format Bibliography'), _('BibTeX'), 'format-bibtex-entries', ('bibliography', 'bib', 'tidy', 'align')),
     CommandDescriptor('include-latex', _('Include LaTeX File'), _('LaTeX'), 'include-latex-file', ('input', 'include', 'tex')),
+    CommandDescriptor('insert-reference', _('Insert Reference'), _('LaTeX'), 'insert-reference', ('ref', 'label', 'cross-reference')),
+    CommandDescriptor('insert-citation', _('Insert Citation'), _('LaTeX'), 'insert-citation', ('cite', 'bibliography', 'source')),
     CommandDescriptor('insert-image', _('Insert Image'), _('LaTeX'), 'insert-image-dialog', ('figure', 'graphic', 'image')),
     CommandDescriptor('insert-table', _('Insert Table'), _('LaTeX'), 'insert-table-dialog', ('table', 'tabular', 'booktabs')),
     CommandDescriptor('insert-snippet', _('Insert Snippet'), _('LaTeX'), 'insert-snippet-dialog', ('snippet', 'template', 'insert'), 'insert_snippet_dialog'),
@@ -184,14 +191,20 @@ COMMANDS: tuple[CommandDescriptor, ...] = (
     CommandDescriptor('preview-source', _('Show Source from PDF'), _('Preview'), 'preview-show-source', ('synctex', 'pdf', 'source')),
     CommandDescriptor('preview-zoom-in', _('Zoom In PDF'), _('Preview'), 'preview-zoom-in', ('pdf', 'increase')),
     CommandDescriptor('preview-zoom-out', _('Zoom Out PDF'), _('Preview'), 'preview-zoom-out', ('pdf', 'decrease')),
+    CommandDescriptor('preview-single-page', _('Single Page View'), _('Preview'), 'preview-single-page', ('pdf', 'page', 'continuous', 'scroll')),
     CommandDescriptor('toggle-snippet-preview', _('TikZ Preview'), _('Preview'), 'toggle-preview-snippet-mode', ('tikz', 'picture', 'snippet', 'preview')),
     CommandDescriptor('toggle-diff-view', _('Diff View'), _('Preview'), 'toggle-diff-view', ('diff', 'changes', 'compare', 'baseline', 'review'), 'diff_view'),
     CommandDescriptor('toggle-preview-presentation', _('Fullscreen PDF Preview'), _('Preview'), 'toggle-preview-presentation', ('fullscreen', 'pdf', 'preview', 'read', 'presentation'), 'preview_presentation'),
+    CommandDescriptor('toggle-preview-roll-up', _('Roll Up PDF Window'), _('Preview'), 'toggle-preview-roll-up', ('pdf', 'preview', 'window', 'shade', 'collapse', 'minimize'), 'preview_roll_up'),
     CommandDescriptor('diff-refresh', _('Refresh Diff'), _('Preview'), 'diff-refresh', ('diff', 'compare', 'reload', 'refresh')),
+    CommandDescriptor('diff-color-blind', _('Color-Blind Friendly Diff Colors'), _('Preview'), 'diff-color-blind', ('diff', 'accessibility', 'color blind', 'colors')),
     CommandDescriptor('diff-set-baseline', _('Set Diff Baseline'), _('Preview'), 'diff-set-baseline', ('diff', 'baseline', 'snapshot', 'compare')),
     CommandDescriptor('diff-clear-baseline', _('Clear Diff Baseline'), _('Preview'), 'diff-clear-baseline', ('diff', 'baseline', 'reset', 'discard')),
     CommandDescriptor('preferences', _('Preferences'), _('Application'), 'show-preferences-dialog', ('settings', 'options'), 'show_preferences_dialog'),
+    CommandDescriptor('set-up-ai', _('Set Up AI Agent…'), _('Application'), 'set-up-ai', ('ai', 'agent', 'assistant', 'chat', 'enable', 'preferences'), hidden_by_preference='ai_fix_enabled'),
+    CommandDescriptor('set-up-collaboration', _('Set Up Live Collaboration…'), _('Application'), 'set-up-collaboration', ('share', 'collaboration', 'together', 'texwerk', 'enable', 'preferences'), hidden_by_preference='collab_enabled'),
     CommandDescriptor('document-properties', _('Document Properties'), _('Application'), 'show-document-properties', ('settings', 'document')),
+    CommandDescriptor('document-stats', _('Statistics'), _('Application'), 'show-document-stats', ('document', 'words', 'characters', 'count')),
     CommandDescriptor('keyboard-shortcuts', _('Keyboard Shortcuts'), _('Application'), 'show-shortcuts-dialog', ('shortcuts', 'help'), 'show_shortcuts'),
     # 帮助是独立资料窗口（不是右栏一页），所以它有自己的分类；查手册与
     # 改设置是两件事，混在 Application 里会让人以为 Help 也在设置里。
@@ -374,6 +387,10 @@ class CommandCatalog:
 
     def is_visible(self, command: CommandDescriptor) -> bool:
         preference = getattr(command, 'visibility_preference', None)
+        wanted = True
+        if not preference:
+            preference = getattr(command, 'hidden_by_preference', None)
+            wanted = False
         if not preference:
             return True
         settings = getattr(self.actions, 'settings', None)
@@ -385,7 +402,7 @@ class CommandCatalog:
             return True
         if value is None:
             return True
-        return bool(value)
+        return bool(value) == wanted
 
     def available(self) -> list[CommandDescriptor]:
         return [command for command in self.commands

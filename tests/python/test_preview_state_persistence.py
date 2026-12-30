@@ -32,7 +32,7 @@ PDF_WINDOW_SOURCE = (REPO / 'setzer' / 'workspace' / 'pdf_preview_window'
                      / 'pdf_preview_window.py')
 SETZER_ENTRY = REPO / 'setzer.in'
 
-PREVIEW_KEYS = ('preview_popped_out', 'preview_fullscreen',
+PREVIEW_KEYS = ('preview_popped_out', 'preview_maximized',
                 'preview_presentation')
 
 
@@ -88,7 +88,7 @@ class TestRestorePreviewState(unittest.TestCase):
         fake.preview_popped_out = popped
         fake.preview_presentation = presenting
         fake.settings = settings
-        fake.set_preview_fullscreen = Mock()
+        fake.set_preview_maximized = Mock()
         fake.set_preview_presentation = Mock()
 
         def _pop_out():
@@ -100,25 +100,25 @@ class TestRestorePreviewState(unittest.TestCase):
 
     def test_detached_state_is_restored(self):
         fake = self._fake({'preview_popped_out': True,
-                           'preview_fullscreen': False})
+                           'preview_maximized': False})
         self.restore(fake)
         fake.pop_out_preview.assert_called_once_with()
-        fake.set_preview_fullscreen.assert_not_called()
+        fake.set_preview_maximized.assert_not_called()
         fake.set_preview_presentation.assert_not_called()
 
-    def test_detached_fullscreen_is_restored_after_pop_out(self):
+    def test_detached_maximized_is_restored_after_pop_out(self):
         fake = self._fake({'preview_popped_out': True,
-                           'preview_fullscreen': True})
+                           'preview_maximized': True})
         self.restore(fake)
         fake.pop_out_preview.assert_called_once_with()
-        fake.set_preview_fullscreen.assert_called_once_with(True)
+        fake.set_preview_maximized.assert_called_once_with(True)
 
-    def test_fullscreen_not_restored_when_pop_out_failed(self):
+    def test_maximized_not_restored_when_pop_out_failed(self):
         fake = self._fake({'preview_popped_out': True,
-                           'preview_fullscreen': True},
+                           'preview_maximized': True},
                           pop_out_succeeds=False)
         self.restore(fake)
-        fake.set_preview_fullscreen.assert_not_called()
+        fake.set_preview_maximized.assert_not_called()
 
     def test_presentation_state_is_restored(self):
         fake = self._fake({'preview_popped_out': False,
@@ -133,7 +133,7 @@ class TestRestorePreviewState(unittest.TestCase):
                                'preview_presentation': True}, **kwargs)
             self.restore(fake)
             fake.pop_out_preview.assert_not_called()
-            fake.set_preview_fullscreen.assert_not_called()
+            fake.set_preview_maximized.assert_not_called()
             fake.set_preview_presentation.assert_not_called()
 
 
@@ -141,10 +141,10 @@ class TestPreviewStateWrites(unittest.TestCase):
 
     def setUp(self):
         methods = _workspace_methods(
-            'set_preview_presentation', 'set_preview_fullscreen',
+            'set_preview_presentation', 'set_preview_maximized',
             '_persist_pane_state')
         self.set_presentation = methods['set_preview_presentation']
-        self.set_fullscreen = methods['set_preview_fullscreen']
+        self.set_maximized = methods['set_preview_maximized']
         self.persist_pane = methods['_persist_pane_state']
 
     def test_entering_presentation_persists_state(self):
@@ -171,26 +171,26 @@ class TestPreviewStateWrites(unittest.TestCase):
         self.set_presentation(fake, True)
         fake.settings.set_value.assert_not_called()
 
-    def test_fullscreen_request_persists_state(self):
+    def test_maximized_request_persists_state(self):
         window = Mock()
         fake = Mock()
         fake.preview_popped_out = True
         fake.pdf_preview_window = window
-        self.set_fullscreen(fake, True)
-        window.fullscreen.assert_called_once_with()
+        self.set_maximized(fake, True)
+        window.maximize.assert_called_once_with()
         fake.settings.set_value.assert_called_once_with(
-            'window_state', 'preview_fullscreen', True)
+            'window_state', 'preview_maximized', True)
 
         fake.settings.reset_mock()
-        self.set_fullscreen(fake, False)
-        window.unfullscreen.assert_called_once_with()
+        self.set_maximized(fake, False)
+        window.unmaximize.assert_called_once_with()
         fake.settings.set_value.assert_called_once_with(
-            'window_state', 'preview_fullscreen', False)
+            'window_state', 'preview_maximized', False)
 
-    def test_fullscreen_write_skipped_when_not_detached(self):
+    def test_maximized_write_skipped_when_not_detached(self):
         fake = Mock()
         fake.preview_popped_out = False
-        self.set_fullscreen(fake, True)
+        self.set_maximized(fake, True)
         fake.settings.set_value.assert_not_called()
 
     def test_popped_out_does_not_persist_pane_visibility(self):
@@ -221,22 +221,21 @@ class TestPersistenceCallSites(unittest.TestCase):
         pop_in = source[pop_in_start:pop_in_end]
         self.assertIn(
             "set_value('window_state', 'preview_popped_out', True)", pop_out)
-        # 早退分支与正常收回都要写 False，且全屏状态随 detach 结束失效。
+        # 早退分支与正常收回都要写 False，且最大化状态随 detach 结束失效。
         self.assertEqual(
             pop_in.count(
                 "set_value('window_state', 'preview_popped_out', False)"), 2)
         self.assertEqual(
             pop_in.count(
-                "set_value('window_state', 'preview_fullscreen', False)"), 2)
+                "set_value('window_state', 'preview_maximized', False)"), 2)
 
-    def test_window_fullscreen_changes_are_persisted(self):
+    def test_window_maximized_changes_are_persisted(self):
         source = PDF_WINDOW_SOURCE.read_text(encoding='utf-8')
-        start = source.index('def _on_fullscreened_changed(')
+        start = source.index('def _on_maximized_changed(')
         end = source.index('def _main_window_toolbar_controls(', start)
         block = source[start:end]
         self.assertIn(
-            "set_value('window_state', 'preview_fullscreen', fullscreen)",
-            block)
+            "'window_state', 'preview_maximized', self.is_maximized())", block)
 
     def test_quit_save_keeps_pre_preview_preference_values(self):
         source = SETZER_ENTRY.read_text(encoding='utf-8')

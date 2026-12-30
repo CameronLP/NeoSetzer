@@ -17,17 +17,17 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>
 
 import setzer.workspace.sidebar.document_structure_page.document_structure_page as document_structure_page
-import setzer.workspace.sidebar.symbols_page.symbols_page as symbols_page
 import setzer.workspace.sidebar.ai_page.ai_page as ai_page
 import setzer.workspace.sidebar.document_structure_page.data_provider as data_provider
 import setzer.workspace.sidebar.document_structure_page.files as files_section
 import setzer.workspace.sidebar.document_structure_page.structure as structure_section
+import setzer.workspace.sidebar.document_structure_page.bibliography as bibliography_section
 import setzer.workspace.sidebar.document_structure_page.labels as labels_section
 import setzer.workspace.sidebar.document_structure_page.todos as todos_section
 import setzer.workspace.sidebar.document_structure_page.bookmarks as bookmarks_section
 import setzer.workspace.sidebar.git.git_section as git_section
 import setzer.workspace.sidebar.git.git_page_viewgtk as git_page_viewgtk
-import setzer.workspace.sidebar.document_stats.document_stats as document_stats_section
+import setzer.workspace.sidebar.files_page_viewgtk as files_page_viewgtk
 from setzer.app.service_locator import ServiceLocator
 from setzer.vcs.git_repository import git_available
 
@@ -41,13 +41,12 @@ class Sidebar(object):
         self.data_provider = data_provider.DataProvider(self, workspace)
 
         self.create_document_structure_page()
-        self.create_symbols_page()
         self.create_ai_page()
         self.create_git_page()
         self.create_collab_page()
 
         self.view.add_named(self.document_structure_page, 'document_structure')
-        self.view.add_named(self.symbols_page.view, 'symbols')
+        self.view.add_named(self.files_page, 'files')
         self.view.add_named(self.git_page, 'git')
         self.view.add_named(self.ai_page.view, 'ai_agent')
         self.view.add_named(self.collab_page, 'collaboration')
@@ -55,12 +54,12 @@ class Sidebar(object):
         # 各页工具栏各有一个面板切换器（图标档 + 当前档高亮），登记到 view
         # 由它统一同步；点击后把选中面板写回 workspace（供隐藏侧栏后恢复）。
         self.view.register_switch_group('document_structure', self.document_structure_page.switch_group)
-        self.view.register_switch_group('symbols', self.symbols_page.view.switch_group)
+        self.view.register_switch_group('files', self.files_page.switch_group)
         self.view.register_switch_group('git', self.git_page.switch_group)
         self.view.register_switch_group('ai_agent', self.ai_page.view.switch_group)
         self.view.register_switch_group('collaboration', self.collab_page.switch_group)
         for group in (self.document_structure_page.switch_group,
-                      self.symbols_page.view.switch_group,
+                      self.files_page.switch_group,
                       self.git_page.switch_group,
                       self.ai_page.view.switch_group,
                       self.collab_page.switch_group):
@@ -70,8 +69,6 @@ class Sidebar(object):
         # 再挂一份，导致文档变更回调与 stats 定时器随点击次数重复触发。
         self.data_provider.connect('document_changed', self.on_document_changed)
 
-        # Document Stats 定时器随可见性启停：切到 Symbols 页时暂停 stats 的
-        # 1s/2s 定时器（stat + texcount spawn），回到 Structure 页时恢复。
         self.view.stack.connect('notify::visible-child', self.on_visible_child_changed)
 
         # AI Agent 总开关：关闭时把 AI 面板档位从切换器上摘掉。
@@ -138,8 +135,6 @@ class Sidebar(object):
         self.view.stack.queue_draw()
 
     def on_visible_child_changed(self, stack, pspec):
-        active = (stack.get_visible_child() is self.document_structure_page)
-        self.document_stats_section.set_active(active)
         # Git 页可见性：切回该页时主动刷新一次，覆盖离开期间工作区里的
         # 外部改动（没有定时器轮询，只在可见性翻转时触发）。
         git_active = stack.get_visible_child() is self.git_page
@@ -150,7 +145,7 @@ class Sidebar(object):
     def on_document_changed(self, data_provider, document=None):
         # Observable 的 parameter 为 None 时只回调 self，最后一个文档关闭
         # 时 document 走默认值 None。
-        if document is None:
+        if document is None and self.data_provider.closed_main_filename is None:
             self.document_structure_page.show_no_document()
         else:
             self.document_structure_page.show_content()
@@ -159,7 +154,7 @@ class Sidebar(object):
         self.document_structure_page = document_structure_page.DocumentStructurePage()
 
         self.files_section = files_section.FilesSection(self.data_provider)
-        self.document_structure_page.add_section('files', _('Files'), self.files_section.view)
+        self.files_page = files_page_viewgtk.FilesPage(self.files_section.view)
 
         self.structure_section = structure_section.StructureSection(self.data_provider)
         self.document_structure_page.add_section('structure', _('Document Structure'), self.structure_section.view)
@@ -170,17 +165,12 @@ class Sidebar(object):
         self.labels_section = labels_section.LabelsSection(self.data_provider)
         self.document_structure_page.add_section('labels', _('Labels'), self.labels_section.view)
 
+        self.bibliography_section = bibliography_section.BibliographySection(self.data_provider)
+        self.document_structure_page.add_section(
+            'bibliography', _('Bibliography'), self.bibliography_section.view)
+
         self.todos_section = todos_section.TodosSection(self.data_provider)
         self.document_structure_page.add_section('todos', _('To-Dos'), self.todos_section.view)
-
-        # Git 面板（#443）：原为 To-Dos 与 Document Stats 之间的分区，现已
-        # 升级为独立面板页（create_git_page），此处只保留 Document Stats。
-        self.document_stats_section = document_stats_section.DocumentStats(self.workspace)
-        self.document_stats_section.set_group(
-            self.document_structure_page.add_section('stats', _('Document Stats'), self.document_stats_section.view))
-
-    def create_symbols_page(self):
-        self.symbols_page = symbols_page.SymbolsPage(self.workspace)
 
     def create_ai_page(self):
         self.ai_page = ai_page.AiPage(self.workspace)

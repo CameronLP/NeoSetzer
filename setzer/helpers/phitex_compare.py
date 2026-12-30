@@ -187,6 +187,9 @@ def changes_to_rectangles(changes):
                            'height': y1 - y0,
                            'kind': change.get('kind') or 'change',
                            'n': change.get('n')})
+        if change.get('lines'):
+            # (page, x0, y0, x1, y1) for each line of the changed text.
+            rectangles[-1]['lines'] = change['lines']
     return rectangles
 
 

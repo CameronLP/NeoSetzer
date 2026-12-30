@@ -28,7 +28,9 @@ from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.popovers.shortcutsbar.document_menu import DocumentMenu
 from setzer.popovers.shortcutsbar.beamer_menu import BeamerMenu
 from setzer.popovers.shortcutsbar.bibliography_menu import BibliographyMenu
+from setzer.popovers.shortcutsbar.bibtex_sort_menu import BibTeXSortMenu
 from setzer.popovers.shortcutsbar.cross_reference_menu import CrossReferenceMenu
+from setzer.popovers.shortcutsbar.list_menu import ListMenu
 from setzer.popovers.shortcutsbar.text_menu import TextMenu
 from setzer.popovers.shortcutsbar.quotes_menu import QuotesMenu
 from setzer.popovers.shortcutsbar.math_menu import MathMenu
@@ -82,7 +84,7 @@ class ShortcutsBar(Gtk.Box):
     '''Icon bar above the editor.
 
     结构：主栏 8 个高频写作动作，紧跟其后的「更多」，再往右（弹簧推到
-    最右端）是「查找 / 构建日志」。
+    最右端）是「查找」。
 
     设计口径（2026-12 重设计，取代早先的「10 个平铺插入按钮」）：
     - 只放写作时每分钟都在按的动作。凡是别处已有入口的（新建文档向导在
@@ -95,7 +97,7 @@ class ShortcutsBar(Gtk.Box):
       低频子菜单。
     - 「更多」的位置紧跟左侧按钮组右端，而不是整条工具栏最右：三点按钮
       是「这一组放不下的东西在这儿」，GNOME 惯例就是跟在被收起的那一组
-      末尾，视线不用横跨整条栏；最右端留给查找 / 构建日志这类视图开关。
+      末尾，视线不用横跨整条栏；最右端留给查找这类视图开关。
       早先左侧另有一个三点按钮，窄窗时会出现两个相同图标，那个已经删掉。
 
     Overflow 沿用 GNOME Builder / Text Editor 的连续 reflow 口径：窗口变窄
@@ -121,6 +123,9 @@ class ShortcutsBar(Gtk.Box):
     #    比精确适配提前约一个按钮开始收起，避免按钮贴边被裁。
     # 收起判定全程以本常量为唯一裕度来源，别处不得再加 ad-hoc 余量。
     _OVERFLOW_SAFETY_MARGIN = 64
+
+    # Extra space in front of a group of buttons.
+    _GROUP_GAP = 12
 
     def __init__(self):
         Gtk.Box.__init__(self)
@@ -149,7 +154,7 @@ class ShortcutsBar(Gtk.Box):
         self.left_box.set_spacing(UIZoomManager.scale_px(6))
         self.left_box.set_can_focus(False)
 
-        # 右侧固定按钮容器（查找 / 构建日志）。「更多」不在这一组：它紧跟
+        # 右侧固定按钮容器（查找）。「更多」不在这一组：它紧跟
         # 左侧按钮组，见下方组装顺序。
         self.right_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.right_box.set_spacing(UIZoomManager.scale_px(6))
@@ -185,28 +190,39 @@ class ShortcutsBar(Gtk.Box):
         # 组装：left | more | spacer(hexpand) | right
         # 「更多」紧跟左侧按钮组：它是「这组放不下的都在这儿」，位置就该贴
         # 着被收起的那一组末尾（GNOME Builder / Text Editor 同款排布）。
-        # 放在整条栏最右会和右侧的查找 / 构建日志混成一组，语义上是两件事。
+        # 放在整条栏最右会和右侧的查找混成一组，语义上是两件事。
         self.append(self.left_box)
         self.insert_more_button()
         self.append(self._spacer)
         self.append(self.right_box)
 
-        # 创建所有 left button（8 个，顺序：先建 = 最左，后建 = 最右）
-        # self.left_buttons[0] = 最左, self.left_buttons[-1] = 最右
+        # The buttons in groups, first = leftmost. A narrow window hides them
+        # from the right, so the last group holds what also has a dialog or
+        # completion.
         self.left_buttons = []
-        self.insert_bold_button()          # 0
-        self.insert_italic_button()        # 1
-        self.insert_math_inline_button()   # 2
-        self.insert_comment_button()       # 3
-        self.insert_sectioning_button()    # 4
-        self.insert_crossref_button()      # 5
-        self.insert_bibliography_button()  # 6
-        self.insert_object_button()        # 7 (最右)
+        self.insert_bold_button()
+        self.insert_italic_button()
+        self.insert_comment_button()
 
-        # 创建所有 right button（2 个）
-        # 顺序：search | build_log（都靠弹簧推到最右端）
+        self.insert_math_inline_button()
+        self.insert_symbols_button()
+
+        self.insert_sectioning_button()
+        self.insert_list_button()
+
+        self.insert_crossref_button()
+        self.insert_bibliography_button()
+        self.insert_image_button()
+        self.insert_table_button()
+
+        for button in (self.math_inline_button, self.sectioning_button,
+                       self.crossref_button):
+            button.set_margin_start(UIZoomManager.scale_px(self._GROUP_GAP))
+
+        self.insert_bibtex_buttons()
+
+        # 右侧只有查找按钮（靠弹簧推到最右端）
         self.insert_search_button()
-        self.insert_build_log_button()
         # 先按「无活动文档」建一次低频段，保证菜单在控制器挂上来之前也不是空的；
         # 打开文档 / 切文档 / 换解释器时由控制器重建。
         self.rebuild_static_more_menu()
@@ -274,8 +290,8 @@ class ShortcutsBar(Gtk.Box):
         cache = {}
         for btn in self.left_buttons:
             cache[id(btn)] = self._measure_width(btn)
-        # 「更多」+ 右组（查找 / 构建日志）：都是固定项，不参与收起。
-        for btn in [self.button_more, self.button_search, self.button_build_log]:
+        # 「更多」+ 右组（查找）：都是固定项，不参与收起。
+        for btn in [self.button_more, self.button_search]:
             cache[id(btn)] = self._measure_width(btn)
         self._button_widths = cache
 
@@ -308,7 +324,7 @@ class ShortcutsBar(Gtk.Box):
             left_widths.append(cache.get(id(btn), fallback_width))
         # 右侧按钮用 get_visible（right 按钮不会被 reflow 隐藏）
         right_widths = []
-        for btn in [self.button_search, self.button_build_log]:
+        for btn in [self.button_search]:
             if not btn.get_visible():
                 continue
             right_widths.append(cache.get(id(btn), fallback_width))
@@ -481,6 +497,25 @@ class ShortcutsBar(Gtk.Box):
         a11y.label_widget(button, label)
         return button
 
+    def insert_bibtex_buttons(self):
+        '''The buttons for .bib files, in place of those for LaTeX.
+
+        They are few and always fit, so they are not part of the overflow.'''
+        self.bibtex_box = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL,
+            spacing=UIZoomManager.scale_px(6))
+        self.bibtex_box.set_visible(False)
+        self.bibtex_new_button = self._create_action_button(
+            'list-add-symbolic', _('New Entry'), 'win.new-bibtex-entry')
+        self.bibtex_manage_button = self._create_action_button(
+            'library-symbolic', _('Manage Bibliography'), 'win.manage-bibliography')
+        self.bibtex_sort_button = self._create_menu_button(
+            'view-sort-ascending-symbolic', _('Sort and Format'), BibTeXSortMenu())
+        for button in (self.bibtex_new_button, self.bibtex_manage_button,
+                       self.bibtex_sort_button):
+            self.bibtex_box.append(button)
+        self.left_box.append(self.bibtex_box)
+
     def insert_bold_button(self):
         self.bold_button = self._create_action_button(
             'format-text-bold-symbolic', _('Bold'), 'win.insert-before-after',
@@ -518,27 +553,45 @@ class ShortcutsBar(Gtk.Box):
 
     def insert_sectioning_button(self):
         self.sectioning_button = self._create_menu_button(
-            'view-list-ordered-symbolic', _('Sectioning'), SectioningMenu())
+            # The icon of the outline; the list icons are for lists.
+            'catlog-symbolic', _('Sectioning'), SectioningMenu())
         self._add_left_button(self.sectioning_button)
+
+    def insert_list_button(self):
+        self.list_button = self._create_menu_button(
+            'view-list-bullet-symbolic', _('List Environments'), ListMenu())
+        self._add_left_button(self.list_button)
 
     def insert_crossref_button(self):
         '''交叉引用。图标用 interlinked-rectangles：`\\label` / `\\ref` 就是
         「两个互相指向的锚点」，比 tag-symbolic（单个标签牌，且侧栏「标签」
         页已在用）更能说明是「引用关系」。'''
-        self.crossref_button = self._create_menu_button(
-            'interlinked-rectangles-symbolic', _('Cross References'),
-            CrossReferenceMenu())
+        self.crossref_button = self._create_action_button(
+            'interlinked-rectangles-symbolic', _('Insert Reference'),
+            'win.insert-reference')
         self._add_left_button(self.crossref_button)
 
     def insert_bibliography_button(self):
-        self.bibliography_button = self._create_menu_button(
-            'library-symbolic', _('Bibliography'), BibliographyMenu())
+        self.bibliography_button = self._create_action_button(
+            'library-symbolic', _('Insert Citation'), 'win.insert-citation')
         self._add_left_button(self.bibliography_button)
 
-    def insert_object_button(self):
-        self.object_button = self._create_menu_button(
-            'insert-object-symbolic', _('Objects'), ObjectMenu())
-        self._add_left_button(self.object_button)
+    def insert_image_button(self):
+        self.image_button = self._create_action_button(
+            'image-x-generic-symbolic', _('Insert Image'), 'win.insert-image-dialog')
+        self._add_left_button(self.image_button)
+
+    def insert_table_button(self):
+        self.table_button = self._create_action_button(
+            'view-grid-symbolic', _('Insert Table'), 'win.insert-table-dialog',
+            tooltip_key='insert_table_dialog')
+        self._add_left_button(self.table_button)
+
+    def insert_symbols_button(self):
+        self.symbols_button = self._create_action_button(
+            'emoji-symbols-symbolic', _('Symbols'), 'win.show-symbols',
+            tooltip_key='symbols')
+        self._add_left_button(self.symbols_button)
 
     def rebuild_static_more_menu(self, document=None, is_beamer=True):
         '''重建「更多」的第二段：低频插入子菜单。
@@ -564,7 +617,7 @@ class ShortcutsBar(Gtk.Box):
         self._static_model = Gio.Menu()
         # 非 LaTeX 文档（Typst / BibTeX）没有这些插入的语义：塞进去只会把
         # \begin{...} 之类的命令写进别的格式里。此时静态段留空，控制器同时
-        # 把「更多」按钮隐藏（update_buttons），栏上只剩查找与构建日志。
+        # 把「更多」按钮隐藏（update_buttons），栏上只剩查找。
         if document is None or document.is_latex_document():
             builders = [(_('Document'), DocumentMenu(
                 interpreter_info=interpreter_info,
@@ -574,6 +627,9 @@ class ShortcutsBar(Gtk.Box):
             if is_beamer:
                 builders.append((_('Beamer'), BeamerMenu()))
             builders.extend((
+                (_('Cross References'), CrossReferenceMenu()),
+                (_('Bibliography'), BibliographyMenu()),
+                (_('Objects'), ObjectMenu()),
                 (_('Text'), TextMenu()),
                 (_('Math'), MathMenu()),
                 (_('Quotes'), QuotesMenu()),
@@ -633,8 +689,8 @@ class ShortcutsBar(Gtk.Box):
 
     def insert_search_button(self):
         self.button_search = Gtk.ToggleButton()
-        # 合并 Find / Find and Replace 为一个入口：图标和 tooltip 都表达"两者皆有"。
-        self.button_search.set_icon_name('edit-find-replace-symbolic')
+        # One button for Find and for Find and Replace; the tooltip names both.
+        self.button_search.set_icon_name('edit-find-symbolic')
         self.button_search.add_css_class('flat')
         shortcut_tooltips.set_tooltip(self.button_search, _('Find and Replace'), 'find')
         self._add_right_button(self.button_search)
@@ -666,13 +722,6 @@ class ShortcutsBar(Gtk.Box):
         # 间距可继承，显式补一个 margin_start，视觉上等同组内间距。
         self.button_more.set_margin_start(UIZoomManager.scale_px(6))
         self.append(self.button_more)
-
-    def insert_build_log_button(self):
-        self.button_build_log = Gtk.ToggleButton()
-        self.button_build_log.set_icon_name('build-log-symbolic')
-        self.button_build_log.add_css_class('flat')
-        shortcut_tooltips.set_tooltip(self.button_build_log, _('Build Log'), 'build_log')
-        self._add_right_button(self.button_build_log)
 
     def _setup_menu_button(self, button, menu_builder):
         '''Wire a Gio.Menu model to a Gtk.MenuButton and add the standard

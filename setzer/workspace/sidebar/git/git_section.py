@@ -80,6 +80,10 @@ class GitSection(object):
     会话内记忆（不持久化）：commit message 按仓库根记忆（_messages）。
     '''
 
+    # Search in the Commits view; the number makes late results harmless.
+    _history_query = ''
+    _history_request = 0
+
     def __init__(self, workspace):
         self.workspace = workspace
         self.settings = ServiceLocator.get_settings()
@@ -94,6 +98,7 @@ class GitSection(object):
         self.view.button_ai_commit.connect('clicked', self.on_generate_message_clicked)
         self.view.button_error_copy.connect('clicked', self.on_error_copy_clicked)
         self.view.button_init.connect('clicked', self.on_init_clicked)
+        self.view.history_search.connect('search-changed', self.on_history_search_changed)
         self.view.message_text.get_buffer().connect('changed', self.on_message_changed)
 
         # Ctrl+Enter 在输入框内直接提交（VSCode 习惯键位）。
@@ -400,6 +405,8 @@ class GitSection(object):
                     except (KeyError, TypeError, AttributeError):
                         pass
             self.repo = repo
+            self._history_query = ''
+            self.view.history_search.set_text('')
             self._operation_token += 1
             self._commit_inflight = False
             self._remote_inflight = None
@@ -538,18 +545,17 @@ class GitSection(object):
 
         # 推送只在「配了远程 + 有东西可推」时可用：本地领先远程，或还没建立
         # upstream（首次推送会自动 --set-upstream）。纯本地项目或已有 upstream
-        # 且不领先 → 灰掉并说明原因，避免点了只得到 "Everything up-to-date"。
+        # 且不领先 → 不显示，避免点了只得到 "Everything up-to-date"。
         has_remote = bool(state['remotes'])
         has_upstream = state['upstream'] is not None
         remote_busy = (self._remote_inflight is not None
                        or self._index_write_busy() or self._commit_inflight)
-        self.view.button_push.set_sensitive(
-            has_remote and bool(state['branch']) and not self._commit_inflight
-            and not remote_busy
-            and (bool(state['ahead']) or not has_upstream))
-        self.view.button_push.set_tooltip_text(
-            _('Push Commits to the Remote') if has_remote
-            else _('No remote repository is set up for this project'))
+        # Both buttons are only there when they can be of use.
+        can_push = (has_remote and bool(state['branch'])
+                    and (bool(state['ahead']) or not has_upstream))
+        self.view.button_push.set_visible(can_push)
+        self.view.button_push.set_sensitive(can_push and not remote_busy)
+        self.view.button_pull.set_visible(has_remote or has_upstream)
 
         # 拉取需要 upstream：没有它 git pull 只会吐 "no tracking information"。
         # 先把按钮灰掉，并指向「先推送一次」这条唯一出路。
@@ -561,10 +567,35 @@ class GitSection(object):
 
         # 改动文件行（勾选状态跨刷新保留，新文件按 untracked 默认值）。
         self._populate_changes(state['changed_files'])
+        # Nothing to commit: no message box, unless a message was begun.
+        self.view.set_commit_area_visible(
+            bool(self._all_changed_paths()) or bool(self._current_message()))
         self._update_commit_sensitivity()
 
         # 线性历史（Commits 档，切换档位时内容已就绪）。
-        self.view.populate_history(state['history'])
+        self._update_history()
+
+    def on_history_search_changed(self, entry):
+        self._history_query = entry.get_text().strip()
+        self._update_history()
+
+    def _update_history(self):
+        '''The latest commits, or the ones that match the search.'''
+        self._history_request += 1
+        if self.repo is None or self.repo.state is None:
+            return
+        if not self._history_query:
+            self.view.populate_history(self.repo.state['history'])
+            return
+        request = self._history_request
+
+        def show(commits):
+            # A newer search or another repository has taken over.
+            if request == self._history_request:
+                self.view.populate_history(commits, searching=True)
+            return False
+
+        self.repo.search_history(self._history_query, show)
 
     # —— Changes 档：文件行与提交 ————————————————————————
 
@@ -850,12 +881,12 @@ class GitSection(object):
             self.settings.get_value('preferences', 'ai_fix_active_tool'))
         if tool_config is None:
             self._toast(_('No agent tool configured. '
-                          'Add one in Preferences → General → AI Settings.'))
+                          'Add one in Preferences → AI.'))
             return
         if message_template_for(tool_config) is None:
             self._toast(_('{tool} cannot generate commit messages. '
                           'Choose another tool or set a message template in '
-                          'Preferences → General → AI Settings.')
+                          'Preferences → AI.')
                         .format(tool=tool_config.get('name', 'agent')))
             return
         files, stage_all = self._commit_selection()
@@ -1042,7 +1073,7 @@ class GitSection(object):
             self.settings.get_value('preferences', 'ai_fix_active_tool'))
         if tool_config is None:
             self._toast(_('No agent tool configured. '
-                          'Add one in Preferences → General → AI Settings.'))
+                          'Add one in Preferences → AI.'))
             return
         # 仅提交 index 时不再保存缓冲区，以免把未暂存修改写入磁盘、
         # 破坏用户刻意拆分的提交；smart commit 的保存与暂存推迟到确认后。

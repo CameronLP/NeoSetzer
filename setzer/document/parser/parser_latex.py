@@ -66,6 +66,12 @@ _MASK_VERBATIM_ENV_REGEX = re.compile(
     r'\\(?:begin)\{(verbatim\*?|Verbatim\*?|lstlisting|minted|comment|alltt)\}')
 _MASK_VERB_REGEX = re.compile(r'\\verb\*?(?![A-Za-z])')
 
+# To-dos in comments: a keyword at the start of the comment ("% TODO write
+# this"), or later on in capitals with a colon ("% see above -> TODO: define").
+# Other mentions, like "(TODO below)", are ordinary text.
+_COMMENT_TODO_REGEX = re.compile(
+    r'^[%\s]*(?P<start>(?i:TODO|FIXME|XXX)\b.*)|\b(?P<later>(?:TODO|FIXME|XXX):.*)')
+
 # 供 LaTeXDB / 项目依赖扫描复用的已编译提取器（与 parser 的符号正则同源，
 # 保证「已打开文档按缓冲区解析」与「未打开文件按磁盘解析」结果一致）。
 _SOURCE_SYMBOLS_REGEX = re.compile(_OTHER_SYMBOLS_REGEX_PATTERN)
@@ -106,6 +112,7 @@ class ParserLaTeX(Observable):
         self.other_symbols = list()
         self.two_arg_import_matches = list()
         self.project_dependency_matches = list()
+        self.comment_todos = list()
 
         self.symbols = dict()
         self.symbols['bibitems'] = set()
@@ -211,7 +218,11 @@ class ParserLaTeX(Observable):
         text = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), True)
         self.initial_parse(text)
 
-    def parse_for_blocks(self, text, line_start, offset_line_start):
+    def parse_for_blocks(self, text, line_start, offset_line_start, masked_text=None):
+        # 被注释掉或写在 verbatim 里的标题不是结构：除环境边界（注释环境
+        # 本身仍要可折叠）外，一律扫描等长的屏蔽文本，偏移保持不变。
+        if masked_text is None:
+            masked_text = self.mask_comments_and_verbatim(text)
         block_symbol_matches = {
             'begin_or_end': list(),
             'others': list(),
@@ -240,17 +251,19 @@ class ParserLaTeX(Observable):
         running_line = 0
         prev_command_start = 0
         while True:
-            match = self._section_command_regex.search(text, search_offset)
+            match = self._section_command_regex.search(masked_text, search_offset)
             if match is None:
                 break
             title_start = match.end() - 1
-            scanned_title = scan_balanced_braced_argument(text, title_start)
+            scanned_title = scan_balanced_braced_argument(masked_text, title_start)
             if scanned_title is None:
                 # The document may be mid-edit with an unfinished outer title.
                 # Its remaining text is ambiguous, so do not let a literal
                 # section-like command inside it become a false structure node.
                 break
-            title, argument_end = scanned_title
+            argument_end = scanned_title[1]
+            # 标题取自原文，\verb 等被屏蔽的内容仍照常显示。
+            title = text[title_start + 1:argument_end - 1]
             command_start = match.start()
             running_line += text.count('\n', prev_command_start, command_start)
             prev_command_start = command_start
@@ -274,7 +287,7 @@ class ParserLaTeX(Observable):
             index = bisect.bisect_right(title_starts, offset) - 1
             return index >= 0 and offset < title_ends[index]
 
-        for match in self._section_numbering_regex.finditer(text):
+        for match in self._section_numbering_regex.finditer(masked_text):
             if is_inside_section_title(match.start()):
                 continue
             operation = match.group(1)
@@ -297,10 +310,10 @@ class ParserLaTeX(Observable):
                     value,
                     operation == 'addtocounter',
                 ))
-        document_class_match = self._document_class_regex.search(text)
+        document_class_match = self._document_class_regex.search(masked_text)
         document_class = document_class_match.group(1) if document_class_match else ''
         appendix_root = 'chapter' if document_class in _CHAPTER_DOCUMENT_CLASSES else 'section'
-        for match in self._appendix_regex.finditer(text):
+        for match in self._appendix_regex.finditer(masked_text):
             if is_inside_section_title(match.start()):
                 continue
             block_symbol_matches['appendices'].append((
@@ -315,7 +328,7 @@ class ParserLaTeX(Observable):
         # 每帧都 text.count('\n', 0, offset)，M 帧时为 O(M·n)。
         frame_running_line = 0
         previous_frame_offset = 0
-        for frame in extract_beamer_frame_titles(text):
+        for frame in extract_beamer_frame_titles(masked_text):
             frame_running_line += text.count('\n', previous_frame_offset, frame.offset)
             previous_frame_offset = frame.offset
             block_symbol_matches['beamer_frames'].append((
@@ -521,6 +534,11 @@ class ParserLaTeX(Observable):
             elif match.group(5) == 'bibitem':
                 bibitems.add(match.group(6).strip())
 
+        for todo, offset in self.comment_todos:
+            todos.add(todo)
+            todos_with_offset.append([todo, offset])
+        todos_with_offset.sort(key=lambda item: item[1])
+
         # 两参数导入：目录 + 文件名必须拼成一个路径，否则多文件工程的
         # 保存范围 / 引用数据库 / 侧栏依赖都会指错文件。
         for match, offset in self.two_arg_import_matches:
@@ -575,6 +593,23 @@ class ParserLaTeX(Observable):
         return refs
 
     @staticmethod
+    def _parse_comment_todos(text, comments):
+        '''Return (text, offset) for the to-dos in the given comment spans.
+
+        The offset is where the comment starts, or the keyword if other text
+        comes before it: "Mark as Done" removes the line from there on.'''
+        todos = list()
+        for start, end in comments:
+            match = _COMMENT_TODO_REGEX.search(text[start:end])
+            if match is None:
+                continue
+            if match.group('start') is not None:
+                todos.append((match.group('start').strip(), start))
+            else:
+                todos.append((match.group('later').strip(), start + match.start('later')))
+        return todos
+
+    @staticmethod
     def _is_in_comment(text, pos):
         r'''pos 前方（同一行）是否存在未转义的 %。
 
@@ -610,13 +645,16 @@ class ParserLaTeX(Observable):
         return combined
 
     @staticmethod
-    def mask_comments_and_verbatim(text):
+    def mask_comments_and_verbatim(text, comments=None):
         r'''把注释、\verb 与 verbatim 类环境体替换成空格（长度与换行不变）。
 
         label/include 提取、LaTeXDB 的 \ref/\cite 数据库与项目依赖扫描共用
         这一入口：被注释掉的 \label 不该进入补全，verbatim/lstlisting 里的
         示例命令也不该制造「缺失文件」诊断。返回值与原文等长，offset 因此
         仍然有效。
+
+        If a list is passed as ``comments``, the (start, end) of every comment
+        is added to it.
         '''
         if not text:
             return ''
@@ -635,6 +673,8 @@ class ParserLaTeX(Observable):
                 if end == -1:
                     end = length
                 spans.append((start, end))
+                if comments is not None:
+                    comments.append((start, end))
                 position = end
                 continue
 
@@ -795,11 +835,12 @@ class ParserLaTeX(Observable):
         finished_parsing，使所有依赖 symbols 的功能在文档打开后即可用。
         幂等：重复调用只会基于当前文本重新计算，不会重复叠加。
         '''
-        matches = self.parse_for_blocks(text, 0, 0)
-        self.block_symbol_matches = matches
-        # 注释与 verbatim 内的 \label/\input 不是真命令：符号提取只看屏蔽后的
-        # 等长文本，match 偏移保持不变。
-        masked_text = self.mask_comments_and_verbatim(text)
+        # 注释与 verbatim 内的 \section/\label/\input 不是真命令：结构与符号
+        # 提取只看屏蔽后的等长文本，match 偏移保持不变。
+        comments = list()
+        masked_text = self.mask_comments_and_verbatim(text, comments)
+        self.block_symbol_matches = self.parse_for_blocks(text, 0, 0, masked_text)
+        self.comment_todos = self._parse_comment_todos(text, comments)
         # 当前解析流程在防抖后对全文重算；同时重建普通符号与项目配置依赖的
         # 匹配列表，保证初次打开与后续编辑具有一致的解析结果。
         self.other_symbols = [(match, match.start()) for match in self._other_symbols_regex.finditer(masked_text)]

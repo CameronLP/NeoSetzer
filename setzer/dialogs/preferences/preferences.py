@@ -24,6 +24,10 @@ import setzer.dialogs.preferences.preferences_viewgtk as view
 import setzer.dialogs.preferences.pages.page_build_system as page_build_system
 import setzer.dialogs.preferences.pages.page_editor as page_editor
 import setzer.dialogs.preferences.pages.page_appearance as page_appearance
+import setzer.dialogs.preferences.pages.page_preview as page_preview
+import setzer.dialogs.preferences.pages.page_ai as page_ai
+import setzer.dialogs.preferences.pages.page_git as page_git
+import setzer.dialogs.preferences.pages.page_collaboration as page_collaboration
 import setzer.dialogs.preferences.pages.page_shortcuts as page_shortcuts
 import setzer.dialogs.preferences.pages.page_snippets as page_snippets
 from setzer.app.service_locator import ServiceLocator
@@ -80,6 +84,10 @@ class PreferencesDialog(object):
     _PAGE_ATTRS = {
         'appearance': 'page_appearance',
         'editor': 'page_editor',
+        'preview': 'page_preview',
+        'ai': 'page_ai',
+        'git': 'page_git',
+        'collaboration': 'page_collaboration',
         'build_system': 'page_build_system',
         'shortcuts': 'page_shortcuts',
     }
@@ -112,6 +120,10 @@ class PreferencesDialog(object):
         self.page_shortcuts.teardown()
         self.page_appearance = None
         self.page_editor = None
+        self.page_preview = None
+        self.page_ai = None
+        self.page_git = None
+        self.page_collaboration = None
         self.page_build_system = None
         self.page_shortcuts = None
         self.page_snippets = None
@@ -133,13 +145,28 @@ class PreferencesDialog(object):
         self.page_snippets = page_snippets.PageSnippets(
             self, self.settings, view=self.page_editor.view.snippets_group)
 
+        # Rows of the first two are spread over four pages.
+        self.page_appearance.view.add_groups(self.page_editor.view)
+        self.page_preview = page_preview.PagePreview(self)
+        self.page_ai = page_ai.PageAi(self)
+        self.page_git = page_git.PageGit(self)
+        self.page_collaboration = page_collaboration.PageCollaboration(self)
+
         self.view.add(self.page_appearance.view)
         self.view.add(self.page_editor.view)
+        self.view.add(self.page_preview.view)
         self.view.add(self.page_build_system.view)
+        self.view.add(self.page_ai.view)
+        self.view.add(self.page_git.view)
+        self.view.add(self.page_collaboration.view)
         self.view.add(self.page_shortcuts.view)
 
         self.page_appearance.init()
         self.page_editor.init()
+        self.page_preview.init()
+        self.page_ai.init()
+        self.page_git.init()
+        self.page_collaboration.init()
         self.page_build_system.init()
         self.page_shortcuts.init()
         self.page_snippets.init()

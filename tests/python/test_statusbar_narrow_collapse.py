@@ -239,10 +239,10 @@ class StatusBarNarrowCollapseTest(unittest.TestCase):
     def test_text_change_without_reallocation_updates_collapse(self):
         '''历史坑位：状态栏横向自然宽度为 0，字段文本变长不会让 GTK 重新分配，
         少了 request_reflow 的话折叠状态会一直停在旧文本上。'''
-        # 480 是「短文本刚好放得下、zoom 文本变长就放不下」的档位（见
+        # 496 是「短文本刚好放得下、zoom 文本变长就放不下」的档位（见
         # _info_total 的实测口径：字体/DPI 变化时该断点随之变化，因此只断言
         # 变化方向，不断言隐藏数量）。
-        self._set_width(480)
+        self._set_width(496)
         before = set(self._visible_info_labels())
         width_before = self.view.get_width()
         self.view.zoom_label.set_text('Zoom: 1000000000%')

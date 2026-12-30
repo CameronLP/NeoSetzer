@@ -72,19 +72,8 @@ class HeaderBar(object):
 
         self.widget.pack_start(self.sidebar_toggle)
 
-        # open document: 点击打开文件选择对话框（Ctrl+O）。
-        # 最近文档已融合进标题栏大标题的 DocumentSwitcher 对话框中。
-        self.open_document_button = Gtk.Button()
-        self.open_document_button.set_child(Gtk.Image(icon_name='document-open-symbolic'))
-        shortcut_tooltips.set_tooltip(self.open_document_button, _('Open a Document'), 'open_document')
-        self.open_document_button.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_('Open a Document')])
-        self.open_document_button.set_action_name('win.open-document-dialog')
-
-        # 新建文档不再占用顶栏：LaTeX / BibTeX / 模板三种入口统一收进
-        # 汉堡菜单（见 HamburgerMenu.build_static_items 的 New Document 段）。
-        # 顶栏只保留 open 按钮，减少按钮数量、避免窄窗溢出。
-        self.widget.pack_start(self.open_document_button)
+        # 打开与新建文档都不占用顶栏：统一收进汉堡菜单（见
+        # HamburgerMenu.build_static_items），打开另有 Ctrl+O 与文档切换器。
 
         # AI 按钮：两态，由 presenter 按批注条数切换图标与提示——无批注时裸启动
         # AI Fix 配置的 Agent CLI（不预填 prompt，用户自行输入，工作目录 = 活动
@@ -125,17 +114,15 @@ class HeaderBar(object):
         self.preview_toggle.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Toggle PDF Preview')])
 
-        # Build log 按钮（标题栏副本）：仅在用户关闭 Shortcuts Bar
-        # （Preferences → Editor → Show Shortcuts Bar = False）时显示，
-        # 紧贴 preview_toggle 左侧。点击行为 / 变红错误提示与
-        # shortcutsbar 内的同名按钮完全一致，由 HeaderBar presenter 同步。
+        # Build log button, next to the build button. Raised: gray, yellow with
+        # only warnings, red with errors (see style_gtk.css).
         self.build_log_toggle = Gtk.ToggleButton()
         self.build_log_toggle.set_child(Gtk.Image(icon_name='build-log-symbolic'))
         shortcut_tooltips.set_tooltip(self.build_log_toggle, _('Build Log'), 'build_log')
         self.build_log_toggle.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Build Log')])
 
-        # 默认隐藏；HeaderBar presenter 根据 show_shortcuts_bar 显隐。
+        self.build_log_toggle.add_css_class('raised')
         self.build_log_toggle.set_visible(False)
 
         # Pass-12: 预览/帮助按钮回到各自侧栏的内嵌工具栏（与左侧栏一致），
@@ -144,7 +131,6 @@ class HeaderBar(object):
         # 布局理由：编译按钮贴着标题右侧、与 build_log_toggle 相邻，构成
         # 「build → 出错看 build log → 点开 preview 看效果」的连续工作流；
         # AI Agent 入口移到左侧组最右（见上方 pack_start），与文档操作同侧。
-        # build_log_toggle 左侧的 build_wrapper 不受快捷栏开关影响，位置稳定。
         self.widget.pack_end(self.menu_button)
         self.widget.pack_end(self.preview_toggle)
         self.widget.pack_end(self.build_log_toggle)
@@ -179,7 +165,7 @@ class HeaderBar(object):
         # pack 进去的按钮，统一打标后由 CSS 清除重复的上下 padding。动态
         # 创建的 build/clean 按钮由 .header-build-group 后代选择器覆盖。
         for toolbar_button in (
-                self.sidebar_toggle, self.open_document_button,
+                self.sidebar_toggle,
                 self.agent_terminal_button, self.preview_toggle,
                 self.build_log_toggle, self.center_button):
             toolbar_button.add_css_class('headerbar-toolbar-button')

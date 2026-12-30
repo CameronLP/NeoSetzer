@@ -21,6 +21,7 @@ import builtins
 import os
 import sys
 import unittest
+from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
@@ -102,6 +103,28 @@ class PanelReparentTest(unittest.TestCase):
         stack = Gtk.Stack()
         stack.add_named(panel, 'preview')
         self.assertIs(panel.get_parent(), stack)
+
+    def test_minimize_button_follows_the_button_layout(self):
+        window = self.window
+        for layout, visible in ((':minimize,maximize,close', True),
+                                ('appmenu:close', False), (None, False)):
+            settings = mock.Mock()
+            settings.get_property.return_value = layout
+            window._update_minimize_button(settings)
+            self.assertEqual(window.minimize_button.get_visible(), visible)
+
+    def test_maximize_button_follows_the_window(self):
+        button = self.window.maximize_button
+        self.assertEqual(button.get_icon_name(), 'window-maximize-symbolic')
+        with mock.patch.object(self.window, 'maximize') as maximize:
+            button.emit('clicked')
+        maximize.assert_called_once_with()
+        with mock.patch.object(self.window, 'is_maximized', lambda: True), \
+                mock.patch.object(self.window, 'unmaximize') as unmaximize:
+            self.window._on_maximized_changed(self.window, None)
+            self.assertEqual(button.get_icon_name(), 'window-restore-symbolic')
+            button.emit('clicked')
+        unmaximize.assert_called_once_with()
 
     def test_toolbar_merges_into_headerbar_and_restores_order(self):
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)

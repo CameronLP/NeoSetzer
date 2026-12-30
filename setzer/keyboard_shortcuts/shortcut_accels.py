@@ -103,6 +103,7 @@ SETTINGS_KEY_TO_ACTION = {
     'build_log': 'win.toggle-build-log',
     'preview': 'win.toggle-preview',
     'preview_presentation': 'win.toggle-preview-presentation',
+    'preview_roll_up': 'win.toggle-preview-roll-up',
     'diff_view': 'win.toggle-diff-view',
     'command_palette': 'win.show-command-palette',
     'hamburger_menu': 'win.show-hamburger-menu',
@@ -340,16 +341,20 @@ class ShortcutAccels(object):
         toggle = self.main_window.headerbar.preview_toggle
         toggle.set_active(not toggle.get_active())
 
+    def _document_structure_is_shown(self):
+        return (self.workspace.show_document_structure
+                and self.workspace.sidebar_page != 'files')
+
     def show_document_structure(self, action, parameter):
         if not document_capabilities.can_show_document_structure(
-                self.workspace.get_active_document()):
+                self.workspace.get_sidebar_document()):
             return
         split = self.main_window.sidebar_split
         if split.get_collapsed():
             # 窄窗抽屉的按钮不保留按下态（恒为未按下），不能像宽窗那样用
             # toggle 状态推断开关；按抽屉真实可见性 + 当前页操作。
             if (split.get_show_sidebar()
-                    and self.workspace.show_document_structure):
+                    and self._document_structure_is_shown()):
                 self.workspace.set_show_sidebar(False)
             else:
                 self.workspace.set_show_symbols_or_document_structure(False, True)
@@ -359,36 +364,20 @@ class ShortcutAccels(object):
         if not toggle.get_active():
             toggle.set_active(True)
             self.workspace.set_show_symbols_or_document_structure(False, True)
-        elif self.workspace.show_document_structure:
+        elif self._document_structure_is_shown():
             toggle.set_active(False)
         else:
             self.workspace.set_show_symbols_or_document_structure(False, True)
 
     def show_symbols(self, action, parameter):
-        if not document_capabilities.can_show_symbols(
+        if document_capabilities.can_show_symbols(
                 self.workspace.get_active_document()):
-            return
-        split = self.main_window.sidebar_split
-        if split.get_collapsed():
-            if split.get_show_sidebar() and self.workspace.show_symbols:
-                self.workspace.set_show_sidebar(False)
-            else:
-                self.workspace.set_show_symbols_or_document_structure(True, False)
-                animation_prefs.set_show_sidebar(split, True)
-            return
-        toggle = self.main_window.headerbar.sidebar_toggle
-        if not toggle.get_active():
-            toggle.set_active(True)
-            self.workspace.set_show_symbols_or_document_structure(True, False)
-        elif self.workspace.show_symbols:
-            toggle.set_active(False)
-        else:
-            self.workspace.set_show_symbols_or_document_structure(True, False)
+            self.workspace.shortcutsbar.symbols_popover.toggle()
 
     def toggle_left_sidebar(self, action, parameter):
         '''F9：左侧栏整体开关（与 headerbar 左侧按钮同一路径）。'''
         if not document_capabilities.can_toggle_left_sidebar(
-                self.workspace.get_active_document()):
+                self.workspace.get_sidebar_document()):
             return
         toggle = self.main_window.headerbar.sidebar_toggle
         toggle.set_active(not toggle.get_active())
@@ -449,10 +438,9 @@ class SectionNavigationController(ShortcutController):
         sidebar = getattr(self.workspace, 'sidebar', None)
         if sidebar is None:
             return
-        if getattr(self.workspace, 'show_symbols', False):
-            page = sidebar.symbols_page
-        else:
-            page = sidebar.document_structure_page
+        if self.workspace.sidebar_page == 'files':
+            return
+        page = sidebar.document_structure_page
         if direction < 0:
             page.scroll_prev_section()
         else:

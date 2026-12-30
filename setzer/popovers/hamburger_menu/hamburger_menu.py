@@ -61,19 +61,12 @@ class HamburgerMenu(object):
         self.menu_model.append_section(None, section_theme)
 
         # 新建文档：原顶栏 Adw.SplitButton（左键新建 LaTeX + 箭头发散菜单）已移除，
-        # 各入口统一收进这里。欢迎页模式下顶栏会迁移到 welcome_overlay 且不显示
-        # open 按钮，而汉堡菜单始终可见，故新建入口在此也不会丢失。
+        # 各入口统一收进这里。打开入口同样只在这里（顶栏不放 open 按钮）；
+        # 欢迎页模式下汉堡菜单也始终可见，故这些入口不会丢失。
         # win.new-latex-document 的默认快捷键为 Ctrl+N（可在偏好设置改）。
         # 除主创建入口（LaTeX）外，其余低频变体收进 New Document 子菜单，
         # 避免主菜单纵向堆叠（欢迎页的 More Options 也是同一口径）。
         section_new = Gio.Menu()
-        section_new.append(_('Open a Document…'), 'win.open-document-dialog')
-        section_new.append(_('Open a Folder…'), 'win.open-folder-dialog')
-        # 「打开已打开的文档」（Ctrl+T 文档切换器）原先挂在 Recent Documents
-        # 子菜单顶部，跟最近列表的文件条目混在一起。它是打开/切换入口，不是
-        # 最近列表的管理项，移到三个「打开」入口之后语义连续；顶栏中间按钮
-        # 在欢迎页模式下不显示，这里必须保留菜单可达性。
-        section_new.append(_('Open Documents'), 'win.show-open-docs')
         section_new.append(_('New LaTeX Document'), 'win.new-latex-document')
         self.new_document_section = Gio.Menu()
         self.new_document_section.append(_('New Typst Document'), 'win.new-typst-document')
@@ -86,6 +79,16 @@ class HamburgerMenu(object):
         self.new_document_section.append(_('Create Example Project…'), 'win.create-example-project')
         section_new.append_submenu(_('New Document'), self.new_document_section)
         self.menu_model.append_section(None, section_new)
+
+        section_open = Gio.Menu()
+        section_open.append(_('Open a Document…'), 'win.open-document-dialog')
+        section_open.append(_('Open a Folder…'), 'win.open-folder-dialog')
+        self.recent_documents_section = Gio.Menu()
+        section_open.append_submenu(_('Recent Documents'), self.recent_documents_section)
+        # 崩溃恢复入口：永远可达的兜底（状态栏条目与欢迎页区块之外）。
+        # 有待处理的崩溃副本时启用，否则灰显；不自动弹窗。
+        section_open.append(_('Recover Unsaved Documents…'), 'win.recover-unsaved-documents')
+        self.menu_model.append_section(None, section_open)
 
         # GMenu 的分隔线由 section 自动渲染：每个 append_section 之间出一条标准分隔线，
         # 不要用自定义 role=separator 的 MenuItem（会被 Gtk 渲染成空白行=空白项 bug）。
@@ -103,12 +106,6 @@ class HamburgerMenu(object):
         section_save.append(_('Save All Documents'), 'win.save-all')
         # Export PDF As…：把 build 生成的 PDF 另存到其他位置（副本，不改源文件）。
         section_save.append(_('Export PDF As…'), 'win.export-pdf-as')
-        # 实时协作分享主入口固定在主菜单；总开关关闭时动作被禁用，这里用
-        # hidden-when=action-disabled 让整条菜单项直接消失而不是灰显。
-        share_item = Gio.MenuItem.new(_('Share Project…'), 'win.share-project')
-        share_item.set_attribute_value(
-            'hidden-when', GLib.Variant('s', 'action-disabled'))
-        section_save.append_item(share_item)
         # 关闭与保存、导出同属文档生命周期，放在更新/About 等应用项之前。
         # 不设 Close Document / Quit 菜单项：标签页自带关闭按钮（Ctrl+W），
         # 关掉最后一个文档即退出应用，菜单里再列这两条只是重复该行为。
@@ -117,43 +114,45 @@ class HamburgerMenu(object):
         section_save.append(_('Close All Documents'), 'win.close-all-documents')
         self.menu_model.append_section(None, section_save)
 
-        self.recent_documents_section = Gio.Menu()
-        self.menu_model.append_submenu(_('Recent Documents'), self.recent_documents_section)
-
-        # 崩溃恢复入口：永远可达的兜底（状态栏条目与欢迎页区块之外）。
-        # 有待处理的崩溃副本时启用，否则灰显；不自动弹窗。
-        section_recovery = Gio.Menu()
-        section_recovery.append(_('Recover Unsaved Documents…'), 'win.recover-unsaved-documents')
-        self.menu_model.append_section(None, section_recovery)
-
-        section_commands = Gio.Menu()
-        command_palette = Gio.MenuItem.new(_('Command Palette'), 'win.show-command-palette')
-
-        section_commands.append_item(command_palette)
-        # 全屏类视图命令低频，且都带快捷键（F11 / Shift+Ctrl+F），
-        # 归入 View 子菜单，主菜单只保留一个入口。
-        self.view_section = Gio.Menu()
-        self.view_section.append(_('Toggle Fullscreen'), 'win.toggle-fullscreen')
-        # 全窗口 PDF 预览：编辑器整列收起，只留 PDF。与系统全屏（F11）
-        # 相互独立，可叠加。
-        self.view_section.append(_('Fullscreen PDF Preview'), 'win.toggle-preview-presentation')
-        section_commands.append_submenu(_('View'), self.view_section)
-        self.menu_model.append_section(None, section_commands)
-
-        # 低频的当前文档操作统一收进 Document 子菜单。Save as Template 与
-        # Print 仍属于文档输出，但使用频率低于 Save / Export，不占主菜单首屏。
-        section_document = Gio.Menu()
+        # What belongs to the open document, to the project, and to the window.
+        section_groups = Gio.Menu()
         self.document_section = Gio.Menu()
         # 模板是 ~/Templates 里的普通 .tex 文件：保存＝往那里写一个文件。
         self.document_section.append(
             _('Save as Template…'), 'win.save-document-as-template')
         self.document_section.append(_('Print…'), 'win.print')
         self.document_section.append(_('Document Properties'), 'win.show-document-properties')
+        self.document_section.append(_('Statistics'), 'win.show-document-stats')
         self.document_section.append(_('Preamble Assistant'), 'win.show-preamble-assistant')
-        self.document_section.append(_('Set Root Document…'), 'win.set-root-document')
-        self.document_section.append(_('Unset Root Document'), 'win.unset-root-document')
-        section_document.append_submenu(_('Document'), self.document_section)
-        self.menu_model.append_section(None, section_document)
+        section_groups.append_submenu(_('Document'), self.document_section)
+
+        self.project_section = Gio.Menu()
+        self.project_section.append(_('New File in Project…'), 'win.new-project-file')
+        self.project_section.append(_('Set Root Document…'), 'win.set-root-document')
+        self.project_section.append(_('Unset Root Document'), 'win.unset-root-document')
+        # 实时协作分享入口在 Project 子菜单；总开关关闭时动作被禁用，这里用
+        # hidden-when=action-disabled 让整条菜单项直接消失而不是灰显。
+        share_item = Gio.MenuItem.new(_('Share Project…'), 'win.share-project')
+        share_item.set_attribute_value(
+            'hidden-when', GLib.Variant('s', 'action-disabled'))
+        self.project_section.append_item(share_item)
+        # While collaboration is off, the way to turn it on is here instead.
+        set_up_item = Gio.MenuItem.new(
+            _('Set Up Live Collaboration…'), 'win.set-up-collaboration')
+        set_up_item.set_attribute_value(
+            'hidden-when', GLib.Variant('s', 'action-disabled'))
+        self.project_section.append_item(set_up_item)
+        section_groups.append_submenu(_('Project'), self.project_section)
+
+        self.view_section = Gio.Menu()
+        self.view_section.append(_('Open Documents'), 'win.show-open-docs')
+        self.view_section.append(_('Toggle Fullscreen'), 'win.toggle-fullscreen')
+        # 全窗口 PDF 预览：编辑器整列收起，只留 PDF。与系统全屏（F11）
+        # 相互独立，可叠加。
+        self.view_section.append(_('Fullscreen PDF Preview'), 'win.toggle-preview-presentation')
+        section_groups.append_submenu(_('View'), self.view_section)
+        section_groups.append(_('Command Palette'), 'win.show-command-palette')
+        self.menu_model.append_section(None, section_groups)
 
         # HIG 收尾段固定顺序：Preferences → Keyboard Shortcuts → Help →
         # Check for Updates → About。文档关闭项已上移到保存组，

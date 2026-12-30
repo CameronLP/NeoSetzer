@@ -229,7 +229,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         # Build Log 面板的编辑器宿主不再是列级控件：每个 DocumentView 在
         # 自己的 .editor-card 内部提供一个 AdwBottomSheet，placement 随活动
-        # 文档切换搬运同一个面板（右栏可见时改用预览列宿主）。
+        # 文档切换搬运同一个面板。
         self.preview_panel = preview_panel_view.PreviewPanelView()
 
         self.sidebar = sidebar_view.Sidebar()
@@ -257,9 +257,6 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_split.set_content(self.document_stack_overlay)
         # 热区作为 sidebar overlay 浮在预览内容左缘，不参与宽度测量，
         # 因而不会改变预览面板原本的自然宽度与布局。
-        # Build Log 底部宿主已移进 PreviewPanelView 的预览内容区（只在
-        # PDF 卡片范围内覆盖，见 preview_panel_viewgtk.content_frame）；
-        # 这里只把它暴露给 placement，并让副栏直接承载预览面板。
         self.build_log_preview_host = self.preview_panel.build_log_host
         self.preview_sidebar_overlay = Gtk.Overlay()
         self.preview_sidebar_overlay.set_child(self.preview_panel)
@@ -393,7 +390,6 @@ class MainWindow(Adw.ApplicationWindow):
         #      map 设置标志」的竞态——即便 leave 先到，气泡一旦 map，_popover_open
         #      即被置 True，延时回调会跳过隐藏。
         self.headerbar.sidebar_toggle.connect('clicked', self._on_headerbar_clicked)
-        self.headerbar.open_document_button.connect('clicked', self._on_headerbar_clicked)
         self.headerbar.center_button.connect('clicked', self._on_headerbar_clicked)
         self.headerbar.preview_toggle.connect('clicked', self._on_headerbar_clicked)
         # Gtk.MenuButton（汉堡菜单）没有 clicked 信号，用 activate 替代。
@@ -1217,7 +1213,8 @@ class MainWindow(Adw.ApplicationWindow):
         if not self.preview_window_controls.get_visible():
             preview_width += self._measure_hidden_control_width(
                 self.preview_window_controls)
-        return preview_width
+        # 窗口按钮很少时，工具栏可能比右下缩放胶囊还窄。
+        return max(preview_width, self.preview_panel.zoom_capsule_minimum_width())
 
     @staticmethod
     def _measure_toolbar_width(toolbar):
@@ -1311,13 +1308,15 @@ class MainWindow(Adw.ApplicationWindow):
             surface.set_opacity(0.0)
             surface.set_visible(True)
         # surface 已可见（进入淡入中途重复进入）时保留当前 opacity 继续淡向 1。
-        # 遮住的编辑器仍会参与焦点链：整体设为 insensitive，键盘/指针都
-        # 不会落回不可见区域（应用级快捷键不受影响）。
-        self.mode_stack.set_sensitive(False)
         # 演示层占满全窗：把构建日志面板从列宿主上摘下（不改三态）。
+        # 必须早于下面的 insensitive：GTK 的 unparent 不清除从父控件继承的
+        # 禁用状态，否则退出演示后面板仍是灰的，按钮点不动。
         placement = getattr(self, 'build_log_placement', None)
         if placement is not None:
             placement.refresh()
+        # 遮住的编辑器仍会参与焦点链：整体设为 insensitive，键盘/指针都
+        # 不会落回不可见区域（应用级快捷键不受影响）。
+        self.mode_stack.set_sensitive(False)
 
     def hide_preview_presentation(self):
         '''把预览面板从演示层收回右栏。

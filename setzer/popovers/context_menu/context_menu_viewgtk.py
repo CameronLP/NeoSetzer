@@ -161,6 +161,11 @@ class ContextMenuView(Gtk.PopoverMenu):
         # LaTeX/BibTeX section: rebuilt via rebuild_latex_section().
         model.append_section(None, self.latex_section)
 
+        overview_map_section = Gio.Menu()
+        overview_map_section.append_item(
+            _action_item(_('Show Overview Map'), 'win.toggle-overview-map'))
+        model.append_section(None, overview_map_section)
+
         # Zoom controls as a custom child row.
         zoom_section = Gio.Menu()
         zoom_item = Gio.MenuItem()

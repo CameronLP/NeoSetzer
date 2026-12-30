@@ -167,6 +167,10 @@ class Gutter(object):
         # 进而通过 gutter 持有 document，导致文档关闭后无法被 GC，且后续
         # 设置变更会调到已失效的 on_settings_changed。
         self._settings_callback = self.on_settings_changed
+        # The lines with a to-do, counted from 1 like the other marks.
+        self.todo_lines = set()
+        self._update_todo_lines()
+        self.document.parser.connect('finished_parsing', self.on_finished_parsing)
         self.document.connect('changed', self.on_document_change)
         self.document.connect('cursor_position_changed', self.on_cursor_change)
         self.document.code_folding.connect('folding_state_changed', self.on_folding_state_changed)
@@ -432,6 +436,22 @@ class Gutter(object):
     def on_build_diagnostics_changed(self, document):
         self._schedule_refresh()
 
+    def on_finished_parsing(self, parser):
+        if self._update_todo_lines():
+            self._schedule_refresh()
+            self.document.add_change_code('todo_marks_changed')
+
+    def _update_todo_lines(self):
+        '''Find the lines of the to-dos in the sidebar. True if they changed.'''
+        lines = set()
+        for _text, offset in self.document.parser.symbols['todos_with_offset']:
+            line_iter = self.source_buffer.get_iter_at_offset(offset)
+            lines.add(line_iter.get_line() + 1)
+        if lines == self.todo_lines:
+            return False
+        self.todo_lines = lines
+        return True
+
     def on_chktex_diagnostics_changed(self, document):
         self._schedule_refresh()
 
@@ -444,6 +464,9 @@ class Gutter(object):
             return
         if not self.settings.get_value('preferences', 'git_gutter_diff'):
             return
+        # 打开文件时文档先构造、后设置文件名，此刻 filename 仍为 None；必须在
+        # 下面的提前返回之前监听，否则标记永远不会出现。
+        self.document.connect('filename_change', self.on_git_filename_change)
         filename = self.document.get_filename()
         if filename is None:
             return
@@ -454,7 +477,6 @@ class Gutter(object):
         repo.connect('state_changed', self.on_git_state_changed)
         repo.connect('diff_changed', self.on_git_diff_changed)
         self.document.connect('saved', self.on_document_saved)
-        self.document.connect('filename_change', self.on_git_filename_change)
         self._update_git_marks()
 
     def _teardown_git_diff(self):
@@ -474,6 +496,7 @@ class Gutter(object):
             pass
         self.git_repo = None
         self.git_marks = None
+        self.document.add_change_code('git_marks_changed')
 
     def _git_diff_enabled(self):
         return (self.settings.get_value('preferences', 'git_integration')
@@ -526,6 +549,7 @@ class Gutter(object):
                 self.git_marks = marks
         self._gutter_cache = None
         self.drawing_area.queue_draw()
+        self.document.add_change_code('git_marks_changed')
 
     def _get_git_colors(self):
         '''三类 diff 标记色（新增绿/修改蓝/删除红），经 ColorManager 从
@@ -1283,7 +1307,6 @@ class Gutter(object):
             except Exception:
                 return
 
-        bottom = surface_top + region_height
         while True:
             try:
                 line = line_iter.get_line()
@@ -1318,7 +1341,8 @@ class Gutter(object):
                     break
                 drawing_offset = loc.y - surface_top
                 row_height = loc.height
-                if drawing_offset > bottom:
+                # Both are relative to the top of the surface.
+                if drawing_offset > region_height:
                     # 该逻辑行的首个显示行已越过带底：y 随行号单调不减，其后
                     # 每一行都在带外，外层循环可以整体结束。
                     # 旧实现这里只 break 内层，外层随后只判 line >= total_lines
@@ -1441,6 +1465,11 @@ class Gutter(object):
         # 之前：同行同时存在编译错误时诊断色覆盖 diff 色（错误优先）。
         self.draw_git_diff(ctx, line, scroll_base)
 
+        # Over the Git mark, because a new to-do is a changed line as well.
+        if (line + 1) in self.todo_lines:
+            self._draw_line_mark(
+                ctx, line, ColorManager.get_ui_color('todo_mark'), scroll_base)
+
         # 编译诊断色条（错误强制红、警告琥珀色）绘制在最上层、行号左缘，
         # 不跟随强调色。放在最后以避免被 current-line 背景填充覆盖。
         # 提前短路：绝大多数文档无诊断错误，每帧每可见行都白跑一次
@@ -1459,7 +1488,9 @@ class Gutter(object):
             color = self.document.build_diagnostics.WARNING_COLOR
         else:
             return
+        self._draw_line_mark(ctx, line, color, scroll_base)
 
+    def _draw_line_mark(self, ctx, line, color, scroll_base=None):
         # 用整条逻辑行的 slot 高度（与 current-line 高亮一致），覆盖自动换行的续行。
         found, line_start_iter = self.source_buffer.get_iter_at_line(line)
         yrange = self.source_view.get_line_yrange(line_start_iter)

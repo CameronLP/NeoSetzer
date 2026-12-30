@@ -20,7 +20,14 @@ import math
 from bisect import bisect_right
 from collections import namedtuple
 
+from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers.observable import Observable
+
+
+# Empty space below the last page, so that it can be scrolled clear of the
+# zoom and page controls that float over the page: 12px margin + 46px
+# height + 6px gap (see PreviewPanelView).
+FLOATING_CONTROLS_CLEARANCE = 64
 
 
 # Synctex 高亮矩形（经 scale_factor 缩放后的绘制坐标）。原用 5-key dict，
@@ -30,7 +37,11 @@ SynctexRect = namedtuple('SynctexRect', ['page', 'x', 'y', 'width', 'height'])
 
 # Diff 高亮矩形（diff PDF 视图）：坐标换算同 SynctexRect，多带 kind 供
 # presenter 按 add/del/change 着色。
-DiffRect = namedtuple('DiffRect', ['page', 'x', 'y', 'width', 'height', 'kind'])
+# ``line``: one line of the changed words. ``current``: belongs to the change
+# the navigator is at, which gets an outline.
+DiffRect = namedtuple(
+    'DiffRect', ['page', 'x', 'y', 'width', 'height', 'kind', 'line',
+                 'current'], defaults=(False, False))
 
 # diff 矩形集合的版本号（进程内单调递增，跨 layout 对象也不重复）。
 # presenter 的 overlay 缓存用它当键：原来每帧每页都要把整页矩形重建成一个
@@ -38,6 +49,10 @@ DiffRect = namedtuple('DiffRect', ['page', 'x', 'y', 'width', 'height', 'kind'])
 # 用模块级计数器而不是 layout 上的自增值：layout 每次重建都会回到 0，
 # 同一 scale 下重建会与旧 layout 撞版本号而误命中缓存。
 _diff_rectangles_version = 0
+
+# Kind of the words of changes that are filtered out (accepted, in the full
+# view): the page colour is drawn over them so that they step back.
+FADED_KIND = 'faded'
 
 
 def _next_diff_rectangles_version():
@@ -89,6 +104,10 @@ class PreviewLayouter(Observable):
             # 形成四周呼吸空间。值取 page_gap 的 3 倍，与页间距视觉协调。
             layout.vertical_padding = layout.page_gap * 1
 
+            # Logical pixels like the controls, so without hidpi_factor.
+            layout.bottom_clearance = UIZoomManager.scale_px(
+                FLOATING_CONTROLS_CLEARANCE)
+
             n_pages = len(self.preview.page_sizes)
             page_y_starts = []
             cumulative = layout.vertical_padding
@@ -110,12 +129,19 @@ class PreviewLayouter(Observable):
                 layout.page_height = page_heights[0]
                 layout.page_width_original, layout.page_height_original = page_original_sizes[0]
             layout.rotation = rotation
-            # canvas 高度 = 最后一页底 + 底部 vertical_padding（与原公式
-            # "n * (h + gap) - gap + 2 * padding" 等价当 per-page 相同时）。
+            if getattr(self.preview, 'single_page', False):
+                page_y_starts = layout.setup_single_page_slots(
+                    page_heights, self.view.content.height)
+            # canvas 高度 = 最后一页底 + 底部 vertical_padding + 悬浮胶囊让位
+            # （页面铺到面板底边，滚到末尾时最后一页仍能完全露出）。
             if n_pages > 0:
-                layout.canvas_height = page_y_starts[-1] + page_heights[-1] + layout.vertical_padding
+                layout.canvas_height = (page_y_starts[-1] + page_heights[-1]
+                                        + layout.vertical_padding
+                                        + layout.bottom_clearance)
             else:
                 layout.canvas_height = 2 * layout.vertical_padding
+            if layout.is_single_page() and n_pages > 0:
+                layout.canvas_height = layout.slot_starts[-1] + layout.slot_heights[-1]
             layout.page_widths = page_widths
             layout.page_heights = page_heights
             layout.page_original_sizes = page_original_sizes
@@ -192,10 +218,32 @@ class PreviewLayouter(Observable):
         visible = getattr(self.preview, 'visible_diff_rectangles', None)
         rectangles = (visible() if callable(visible)
                       else getattr(self.preview, 'diff_rectangles', None))
-        for rectangle in rectangles or ():
+        rectangles = list(rectangles or ())
+        # latexdiff already colours, underlines and strikes the changed words.
+        # A box on top only helps for the change in question and for moved
+        # text, which looks like any other added or removed text.
+        current = getattr(self.preview, 'diff_change_index', None)
+        hovered = getattr(self.preview, 'diff_hover_index', None)
+
+        def add_lines(rectangle, kind, is_current=False):
+            for page, x0, y0, x1, y1 in rectangle['lines']:
+                layout.diff_rectangles.setdefault(page - 1, []).append(
+                    DiffRect(page, x0 * sf, y0 * sf, (x1 - x0) * sf,
+                             (y1 - y0) * sf, kind, True, is_current))
+
+        shown = {id(rectangle) for rectangle in rectangles}
+        for rectangle in getattr(self.preview, 'diff_rectangles', None) or ():
+            if rectangle.get('lines') and id(rectangle) not in shown:
+                add_lines(rectangle, FADED_KIND)
+        for index, rectangle in enumerate(rectangles):
             page = rectangle.get('page')
             if (not isinstance(page, int) or isinstance(page, bool)
                     or page < 1):
+                continue
+            kind = rectangle.get('kind') or 'change'
+            if rectangle.get('lines'):
+                if kind == 'moved' or index in (current, hovered):
+                    add_lines(rectangle, kind, index == current)
                 continue
             new_rectangle = DiffRect(
                 rectangle['page'],
@@ -203,7 +251,7 @@ class PreviewLayouter(Observable):
                 (rectangle['v'] - rectangle['height']) * sf,
                 rectangle['width'] * sf,
                 rectangle['height'] * sf,
-                rectangle.get('kind') or 'change',
+                kind, False, index == current,
             )
             layout.diff_rectangles.setdefault(rectangle['page'] - 1, []).append(new_rectangle)
         # 内容变了就换版本号：presenter 的 overlay 缓存据此失效，不必每帧
@@ -223,6 +271,8 @@ class PreviewLayout(object):
         self.border_width = None
         # 画布顶/底缓冲（见 create_layout）。None 表示尚未 layout。
         self.vertical_padding = None
+        # Empty space below the last page (see FLOATING_CONTROLS_CLEARANCE).
+        self.bottom_clearance = 0
         self.canvas_width = None
         self.canvas_height = None
         # 生成该布局时使用的视口宽（见 create_layout）。
@@ -243,6 +293,65 @@ class PreviewLayout(object):
         self.page_heights = None
         self.page_original_sizes = None
         self.page_y_starts = None
+        # Single page view (None in the continuous view): the part of the
+        # canvas reserved for each page, at least as tall as the viewport.
+        self.slot_starts = None
+        self.slot_heights = None
+        self.viewport_height = None
+        # Last scroll offset that belongs to this layout. GTK may clamp the
+        # real one during a resize, which could already be another page.
+        self.settled_offset = None
+
+    def is_single_page(self):
+        return self.slot_starts is not None
+
+    def setup_single_page_slots(self, page_heights, viewport_height):
+        '''Reserve a slot per page and return the page tops, centered.'''
+        self.viewport_height = max(int(viewport_height or 0), 0)
+        self.slot_starts = []
+        self.slot_heights = []
+        page_tops = []
+        start = 0
+        border = 2 * self.border_width
+        for page_height in page_heights:
+            # "Fit to height" makes the page a few pixels taller than the
+            # viewport to hide its border; that must not become scrollable.
+            if page_height <= self.viewport_height + border:
+                slot_height = self.viewport_height
+                clearance = 0
+            else:
+                clearance = self.bottom_clearance
+                slot_height = int(math.ceil(page_height)) + border + clearance
+            self.slot_starts.append(start)
+            self.slot_heights.append(slot_height)
+            page_tops.append(start + (slot_height - clearance - page_height) / 2)
+            start += slot_height + int(math.ceil(self.page_gap))
+        return page_tops
+
+    def get_page_scroll_range(self, page):
+        '''First and last scroll offset that show only this page.'''
+        start = self.slot_starts[page]
+        return (start, start + max(self.slot_heights[page] - self.viewport_height, 0))
+
+    def get_page_scroll_top(self, page):
+        '''Scroll offset that shows the start of a page (0-based).'''
+        if self.is_single_page() and 0 <= page < len(self.slot_starts):
+            return self.slot_starts[page]
+        return self.get_page_top(page)
+
+    def confine_to_page(self, page, offset):
+        '''Limit an offset to the given page; no change in continuous view.'''
+        if not self.is_single_page() or not 0 <= page < len(self.slot_starts):
+            return offset
+        first, last = self.get_page_scroll_range(page)
+        return min(max(offset, first), last)
+
+    def confine_offset(self, offset):
+        '''Limit an offset to the page in the middle of the viewport.'''
+        if not self.is_single_page():
+            return offset
+        page = self.get_page_by_offset(offset + self.viewport_height / 2) - 1
+        return self.confine_to_page(page, offset)
 
     def get_horizontal_margin(self, window_width):
         page_width = max(self.page_widths, default=self.page_width or 0)
@@ -293,7 +402,8 @@ class PreviewLayout(object):
         # bisect_right 返回「offset 应插入的位置」；减 1 即为所在页 0-based。
         # offset < page_y_starts[0] 时 bisect_right 返回 0 → -1；clamp 到 0
         # 然后转 1-based。offset >= page_y_starts[-1] 时返回 n → n-1。
-        idx = bisect_right(self.page_y_starts, offset) - 1
+        starts = self.slot_starts if self.is_single_page() else self.page_y_starts
+        idx = bisect_right(starts, offset) - 1
         if idx < 0:
             return 1
         if idx >= n:
@@ -311,11 +421,7 @@ class PreviewLayout(object):
         n = self.get_page_count()
         if n == 0:
             return None
-        idx = bisect_right(self.page_y_starts, scroll_y) - 1
-        if idx < 0:
-            idx = 0
-        if idx >= n:
-            idx = n - 1
+        idx = self.get_page_by_offset(scroll_y) - 1
         page_height = self.page_heights[idx]
         if not page_height:
             return (idx, 0.0)
@@ -333,7 +439,7 @@ class PreviewLayout(object):
         page = max(0, min(int(page), n - 1))
         page_height = self.page_heights[page]
         offset = self.page_y_starts[page] + ratio * page_height
-        return max(0, int(offset))
+        return max(0, int(self.confine_to_page(page, offset)))
 
     def get_page_number_and_offsets_by_document_offsets(self, x, y, window_width):
         # 此方法在每次滚动/悬停时经 update_cursor 调用。per-page 实现：
@@ -357,7 +463,7 @@ class PreviewLayout(object):
         page_w = self.page_widths[idx]
         # gap 判定：y 在「page_y_starts[idx] + page_h」之后（落在页间 gap）
         # 视为不在任何页面上。
-        if y - self.page_y_starts[idx] > page_h:
+        if not 0 <= y - self.page_y_starts[idx] <= page_h:
             return None
         h_margin = self.get_horizontal_margin(window_width)
         if x < h_margin or x > (h_margin + page_w):

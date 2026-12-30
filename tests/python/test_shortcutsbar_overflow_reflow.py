@@ -137,7 +137,7 @@ class ShortcutsBarOverflowReflowTest(unittest.TestCase):
             '窗口收窄后必须收进「更多」（历史回归：do_size_allocate 被 '
             'layout manager 路径跳过，缩放期间 ovf 恒为 0）')
         self.assertFalse(
-            self.bar.object_button.get_visible(),
+            self.bar.table_button.get_visible(),
             '最右侧主栏按钮应已被收进「更多」')
 
         self._set_width(760)
@@ -154,7 +154,6 @@ class ShortcutsBarOverflowReflowTest(unittest.TestCase):
         '''窄窗口下所有可见按钮的实际占宽不小于其测量宽度（无裁切挤压）。'''
         self._set_width(430)
         for btn in self.bar.left_buttons + [self.bar.button_search,
-                                            self.bar.button_build_log,
                                             self.bar.button_more]:
             if not btn.get_visible():
                 continue

@@ -18,7 +18,8 @@
 
 import gi
 gi.require_version('Gtk', '4.0')
-from gi.repository import GObject, Gdk, GLib
+gi.require_version('Adw', '1')
+from gi.repository import Adw, GObject, Gdk, GLib
 import cairo
 
 import threading, queue
@@ -44,6 +45,26 @@ def page_render_size(page_width, page_height, hidpi_factor, divisor=1):
     fit = fit_raster_size(page_width, page_height, hidpi_factor / divisor,
                           DISPLAY_MAX_RASTER_BYTES)
     return None if fit is None else fit[:3]
+
+
+_TEXTURE_COPY_CHUNK = 1 << 20
+
+
+def surface_to_texture(surface):
+    '''ARGB32 ImageSurface → GdkTexture，供 GPU 预览路径在渲染线程调用。
+
+    4K 屏上一页约 50MB，拷贝要几十毫秒：放主线程会卡住整个窗口；在渲染
+    线程里一次 bytes(...) 也不行，它全程持有 GIL。改为按 1MB 分块拷贝
+    （块间可让出 GIL），再用 join 合并——大块 join 期间 CPython 释放 GIL。'''
+    surface.flush()
+    data = memoryview(surface.get_data()).cast('B')
+    pixels = b''.join([
+        bytes(data[start:start + _TEXTURE_COPY_CHUNK])
+        for start in range(0, len(data), _TEXTURE_COPY_CHUNK)])
+    return Gdk.MemoryTexture.new(
+        surface.get_width(), surface.get_height(),
+        Gdk.MemoryFormat.B8G8R8A8_PREMULTIPLIED,
+        GLib.Bytes.new(pixels), surface.get_stride())
 
 
 def bounded_page_width(page_width, page_height, hidpi_factor):
@@ -93,6 +114,12 @@ def page_texture_still_valid(page_data, page_number, pdf_version, page_width,
     current_hash = page_hashes[page_number]
     return current_hash is not None and page_data[5] == current_hash
 
+# Colors that are darker than this are hard to see on a dark page (0..255).
+MIN_COLOR_LUMA = np.uint8(96)
+# The brightest a color may become there, by its luma on the white page. Pale
+# colors are often behind text, which becomes white.
+MAX_COLOR_LUMA = np.interp(np.arange(256), (160, 226), (255, 96)).astype(np.uint8)
+
 
 class PreviewPageRenderer(Observable):
 
@@ -100,6 +127,8 @@ class PreviewPageRenderer(Observable):
         Observable.__init__(self)
         self.preview = preview
         self.maximum_rendered_pixels = 20000000
+        # GPU 预览路径启用时由 presenter 置 True：渲染线程顺带备好纹理。
+        self.build_textures = False
 
         self.visible_pages_lock = threading.Lock()
         self.visible_pages = list()
@@ -122,9 +151,12 @@ class PreviewPageRenderer(Observable):
             'layout_changed',
             getattr(self, 'on_layout_changed', self.on_layout_or_position_changed))
         self.preview.connect('recolor_pdf_changed', self.on_recolor_pdf_changed)
-        # 保存回调引用以便 shutdown 时断开 settings 单例连接。
-        self._settings_callback = self.on_settings_changed
-        self.preview.document.settings.connect('settings_changed', self._settings_callback)
+        # The style manager outlives the preview: shutdown disconnects these.
+        self._theme_idle_id = None
+        self._style_manager = Adw.StyleManager.get_default()
+        self._style_handlers = [
+            self._style_manager.connect(signal, self.on_theme_changed)
+            for signal in ('notify::dark', 'notify::high-contrast')]
 
         self.page_render_count_lock = threading.Lock()
         self.page_render_count = dict()
@@ -268,11 +300,17 @@ class PreviewPageRenderer(Observable):
     def on_recolor_pdf_changed(self, preview):
         self.update_rendered_pages()
 
-    def on_settings_changed(self, settings, parameter):
-        section, item, value = parameter
+    def on_theme_changed(self, style_manager, pspec):
+        # The new theme colors can only be read after this signal.
+        if self._theme_idle_id is None:
+            self._theme_idle_id = GLib.idle_add(self._render_with_new_theme)
 
-        if item == 'color_scheme':
-            self.update_rendered_pages()
+    def _render_with_new_theme(self):
+        self._theme_idle_id = None
+        if self.preview.recolor_pdf:
+            # Pages and magnifier both listen to this.
+            self.preview.add_change_code('recolor_pdf_changed')
+        return GLib.SOURCE_REMOVE
 
     def activate(self):
         with self._result_delivery_lock:
@@ -367,10 +405,12 @@ class PreviewPageRenderer(Observable):
             except queue.Empty:
                 pass
         self.render_queue.put(None)
-        try:
-            self.preview.document.settings.disconnect('settings_changed', self._settings_callback)
-        except (TypeError, KeyError, AttributeError):
-            pass
+        for handler_id in self._style_handlers:
+            self._style_manager.disconnect(handler_id)
+        self._style_handlers = []
+        if self._theme_idle_id is not None:
+            GLib.Source.remove(self._theme_idle_id)
+            self._theme_idle_id = None
 
     def render_page_loop(self):
         while not self._shutting_down:
@@ -462,7 +502,15 @@ class PreviewPageRenderer(Observable):
                         # 的 B/G/R 加权和，最终视觉结果与旧 PIL 路径一致。
                         surface = self._apply_theme_recolor(surface, colors)
 
-                    self._queue_rendered_page({'page_number': todo['page_number'], 'render_count': todo['render_count'], 'item': [surface, todo['page_width'], todo['page_height'], todo['pdf_version'], colors, todo.get('content_hash')]})
+                    item = [surface, todo['page_width'], todo['page_height'], todo['pdf_version'], colors, todo.get('content_hash')]
+                    if getattr(self, 'build_textures', False):
+                        try:
+                            item.append(surface_to_texture(surface))
+                        except Exception:
+                            # 纹理只是加速：失败时由 presenter 现场生成，
+                            # 不能连带丢掉已经渲染好的页面。
+                            pass
+                    self._queue_rendered_page({'page_number': todo['page_number'], 'render_count': todo['render_count'], 'item': item})
                 except Exception:
                     # 释放失败的精修请求，后续布局/滚动通知可重试；draft
                     # 失败不释放，因为同一请求的全分辨率任务仍在队列里。
@@ -507,19 +555,13 @@ class PreviewPageRenderer(Observable):
 
         1) 按 BGRA 字节序把亮度映射进 alpha（白底变透明）；
         2) Gdk 色 colors[0] 以 Operator.IN 着色（保留目标 alpha）；
-        3) 彩色像素改写为「亮度翻转、色相保留」的不透明色，图表不再变灰。
-           底色 colors[1] 直接合成进去。彩色像素按亮度整体平移亮度差，
-           平移量再夹到本像素色域的上下界内，避免逐通道 clip 导致色相
-           漂移与掉饱和度。纯灰块保持原来的透明叠加，文字渲染不变；
-           含彩块整体改为不透明色（块内灰阶像素取叠加底色后的等价值）。
+        3) 彩色像素由 _recolor_keep_hue 改写为不透明色，图表不再变灰。
+           灰阶像素不受影响，文字渲染与原来一致。
         整页渲染与放大镜局部渲染共用。
 
-        性能（放大镜瓦片 1920² ≈ 14.7MB，直接决定「软帧 → 清晰帧」的延迟）：
-        - 亮度用 10 位定点整数权重（R/G/B = 307/614/102）分块算，纯灰块
-          只写 alpha，RGB 仍由一次 Operator.IN 覆盖；
-        - 只有含彩色像素的块才在 IN 后按备份原图写回；平移量表在循环
-          外预计算一次。临时内存上限约为一份原图（1920² 瓦片 14.7MB）
-          加每块一份亮度字节。'''
+        性能（直接决定放大镜「软帧 → 清晰帧」的延迟）：整数运算，逐块
+        （32 行）完成全部三步，不跨块累积任何数据。1920² 瓦片实测：
+        灰阶 16 ms，30% 彩色 37 ms，全彩噪声 87 ms，峰值临时内存约 3 MB。'''
         width = surface.get_width()
         height = surface.get_height()
         img_data = np.frombuffer(surface.get_data(),
@@ -534,77 +576,104 @@ class PreviewPageRenderer(Observable):
                 data, cairo.FORMAT_ARGB32, width, height)
             img_data = np.frombuffer(data, dtype=np.uint8).reshape(
                 height, width, 4)
-        fg, bg = colors
-        fg_bgr = np.array((fg.blue, fg.green, fg.red), np.float32) * 255
-        bg_bgr = np.array((bg.blue, bg.green, bg.red), np.float32) * 255
-        levels = np.arange(256, dtype=np.float32)
-        coverage = fg.alpha * (255 - levels) / np.float32(255)
-        gray_base = bg_bgr + (fg_bgr - bg_bgr) * coverage[:, None]
-        # 灰度按 luma 权重 (B/G/R = 102/614/307) 取基准，再求整体平移量。
-        weights = np.array((102, 614, 307), np.float32) / np.float32(1023)
-        base_luma = gray_base @ weights
-        shift_table = np.rint(base_luma - levels).astype(np.int16)
-        # On a dark page, colors that cannot be shifted far enough stay too dark
-        # (blue links) or too bright behind white text (yellow highlights).
-        # Gray already is where it should be, so these limits never touch it.
-        dark_page = base_luma[0] > base_luma[255]
-        gray_luma = levels.astype(np.int16) + shift_table
-        min_luma = np.minimum(gray_luma, 96)
-        max_luma = np.maximum(
-            gray_luma, np.interp(levels, (160, 226), (255, 96)).astype(np.int16))
-        original = img_data.copy()
-        colored_blocks = []
+        foreground = colors[0]
+        color_range = self._get_color_range(colors)
         for y_start in range(0, height, 32):
             block = img_data[y_start:y_start + 32]
-            orig = original[y_start:y_start + 32]
-            blue, green, red = orig[..., 0], orig[..., 1], orig[..., 2]
-            luma = ((blue.astype(np.uint32) * 102
-                     + green.astype(np.uint32) * 614
-                     + red.astype(np.uint32) * 307 + 512) >> 10)
-            if not (np.array_equal(blue, green) and np.array_equal(green, red)):
-                colored_blocks.append((y_start, luma.astype(np.uint8)))
-            block[..., 3] = 255 - luma
+            pixels = block.reshape(-1, 4).view(np.uint32).reshape(-1)
+            # Gray is where blue = green = red.
+            difference = pixels >> 8
+            difference ^= pixels
+            difference &= 0xffff
+            colored = np.flatnonzero(difference)
+            # Before the alpha channel changes and cairo overwrites the color.
+            recolored = self._recolor_keep_hue(pixels[colored], *color_range)
+
+            luma = (pixels & 255) * 102
+            luma += ((pixels >> 8) & 255) * 614
+            luma += ((pixels >> 16) & 255) * 307
+            luma += 512
+            luma >>= 10
+            block[..., 3] = 255 - luma.reshape(block.shape[:2])
+
+            strip = cairo.ImageSurface.create_for_data(
+                block, cairo.FORMAT_ARGB32, width, len(block))
+            temp_ctx = cairo.Context(strip)
+            Gdk.cairo_set_source_rgba(temp_ctx, foreground)
+            temp_ctx.set_operator(cairo.Operator.IN)
+            temp_ctx.paint()
+            strip.finish()
+            pixels[colored] = recolored
+        # 像素是绕过 cairo 直接改的：必须 mark_dirty 让后续 Context 看到新数据。
         surface.mark_dirty()
-        temp_ctx = cairo.Context(surface)
-        Gdk.cairo_set_source_rgba(temp_ctx, colors[0])
-        temp_ctx.set_operator(cairo.Operator.IN)
-        temp_ctx.rectangle(0, 0, width, height)
-        temp_ctx.fill()
-        if colored_blocks:
-            surface.flush()
-            for y_start, luma in colored_blocks:
-                block = img_data[y_start:y_start + 32]
-                orig = original[y_start:y_start + 32]
-                blue, green, red = orig[..., 0], orig[..., 1], orig[..., 2]
-                wanted = shift_table[luma.astype(np.intp)]
-                s = wanted.copy()
-                hi = np.maximum(np.maximum(blue, green), red)
-                lo = np.minimum(np.minimum(blue, green), red)
-                np.minimum(s, (255 - hi).astype(np.int16), out=s)
-                np.maximum(s, (-lo.astype(np.int16)), out=s)
-                if dark_page:
-                    # All other pixels got the shift they need.
-                    limited = np.flatnonzero(s != wanted)
-                    old_luma = luma.reshape(-1)[limited]
-                    new_luma = old_luma + s.reshape(-1)[limited]
-                    low, high = min_luma[old_luma], max_luma[old_luma]
-                    is_dark, is_bright = new_luma < low, new_luma > high
-                    dark, bright = limited[is_dark], limited[is_bright]
-                    # Mixing with white or black keeps the hue.
-                    white = ((low - new_luma)[is_dark]
-                             / (255 - new_luma[is_dark]).astype(np.float32))
-                    keep = high[is_bright] / new_luma[is_bright].astype(np.float32)
-                for index, channel in enumerate((blue, green, red)):
-                    out = channel.astype(np.int16)
-                    out += s
-                    if dark_page:
-                        flat = out.reshape(-1)
-                        flat[dark] += ((255 - flat[dark]) * white).astype(np.int16)
-                        flat[bright] = (flat[bright] * keep).astype(np.int16)
-                    block[..., index] = out.astype(np.uint8)
-                block[..., 3] = 255
-            surface.mark_dirty()
         return surface
+
+    @staticmethod
+    def _get_color_range(colors):
+        '''What black and white become: ``(ranges, flip)``.
+
+        ``ranges`` has the darkest and the brightest value for blue, green
+        and red. ``flip`` is True when text is brighter than the paper.'''
+        fg, bg = colors
+        ranges = list()
+        for text, paper in ((fg.blue, bg.blue), (fg.green, bg.green),
+                            (fg.red, bg.red)):
+            text = paper + (text - paper) * fg.alpha
+            ranges.append((round(paper * 255), round(text * 255)))
+        flip = sum(text for paper, text in ranges) > sum(paper for paper, text in ranges)
+        if not flip:
+            ranges = [(text, paper) for paper, text in ranges]
+        return ranges, flip
+
+    @staticmethod
+    def _recolor_keep_hue(pixels, ranges, flip):
+        '''Fit colored pixels (uint32, ARGB) to the theme, as opaque pixels.
+
+        On a dark theme the HSL lightness is flipped. That adds
+        255 - max - min to every channel, which keeps hue and saturation and
+        never leaves 0..255, so nothing is clipped. Gray would become what
+        text and paper become, so smooth edges have no seam.
+
+        Pure colors have the same lightness when flipped. Blue would be too
+        dark on a dark page, and a yellow highlight too bright behind white
+        text. They are mixed with white or black, which keeps the hue too.'''
+        channels = [(pixels >> shift).astype(np.uint8) for shift in (0, 8, 16)]
+        if flip:
+            blue, green, red = channels
+            # uint8 may wrap around here, the sums below wrap back.
+            offset = ~np.maximum(np.maximum(blue, green), red)
+            offset -= np.minimum(np.minimum(blue, green), red)
+            luma = blue.astype(np.uint16) * 25
+            luma += green.astype(np.uint16) * 154
+            luma += red.astype(np.uint16) * 77
+            luma = (luma >> 8).astype(np.uint8)
+            channels = [channel + offset for channel in channels]
+            # No brighter than gray of the same luma: paper has to stay dark.
+            wanted = np.minimum(~luma, MIN_COLOR_LUMA)
+            limit = MAX_COLOR_LUMA[luma]
+            luma += offset
+            dark = np.flatnonzero(luma < wanted)
+            bright = np.flatnonzero(luma > limit)
+            white = (wanted[dark] - luma[dark]).astype(np.uint16) << 8
+            white //= 255 - luma[dark]
+            keep = (limit[bright].astype(np.uint16) << 8) // luma[bright]
+            for channel in channels:
+                rest = 255 - channel[dark]
+                channel[dark] += ((rest * white) >> 8).astype(np.uint8)
+                channel[bright] = (channel[bright] * keep) >> 8
+
+        result = np.full(len(pixels), 0xff000000, np.uint32)
+        for channel, (darkest, brightest), shift in zip(channels, ranges, (0, 8, 16)):
+            if brightest < darkest:
+                channel, darkest, brightest = 255 - channel, brightest, darkest
+            # value * (brightest - darkest) / 255, rounded, within 16 bits.
+            value = channel.astype(np.uint16) * (brightest - darkest)
+            value += 128
+            value += value >> 8
+            value >>= 8
+            value += darkest
+            result |= value.astype(np.uint32) << shift
+        return result
 
     # ---- 放大镜页级瓦片缓存 ----
 

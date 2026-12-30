@@ -24,6 +24,7 @@ import sys
 
 import setzer.workspace.sidebar.document_structure_page.labels_viewgtk as labels_section_view
 from setzer.document.label_check import analyze_labels
+from setzer.document.project_labels import ClosedFile, ProjectLabels
 
 
 class LabelsSection(object):
@@ -36,6 +37,7 @@ class LabelsSection(object):
 
         self.labels = list()
         self.report = None
+        self.project_labels = ProjectLabels(data_provider.workspace)
 
     def on_row_activated(self, row):
         label = row.item_data
@@ -43,9 +45,34 @@ class LabelsSection(object):
             return
 
         document = label[2]
+        if isinstance(document, ClosedFile):
+            self.show_in_closed_file(label)
+            return
         line_number = document.source_buffer.get_iter_at_offset(label[1]).get_line()
         self.data_provider.workspace.set_active_document(document)
         document.reveal_line(line_number, mode='context', grab_focus=True)
+
+    def show_in_closed_file(self, label):
+        document = self.data_provider.workspace.open_document_by_filename(
+            label[2].filename, notify_on_failure=True)
+        if document is None:
+            return
+        line = document.source_buffer.get_iter_at_offset(label[1]).get_line()
+        document.reveal_line(line, mode='context', grab_focus=True)
+        # There is nothing to scroll before the new view has its size.
+        document.source_view.add_tick_callback(
+            self._reveal_when_ready, document, line)
+
+    @staticmethod
+    def _reveal_when_ready(source_view, frame_clock, document, line):
+        if source_view.get_height() <= 0:
+            return GLib.SOURCE_CONTINUE
+        buffer = document.source_buffer
+        cursor = buffer.get_iter_at_mark(buffer.get_insert())
+        # Leave it alone if the user is somewhere else by now.
+        if cursor.get_line() == line:
+            document.reveal_line(line, mode='context')
+        return GLib.SOURCE_REMOVE
 
     def _disk_references(self, document):
         r'''根文档可达、但尚未打开的 include 文件里的引用集合。
@@ -74,6 +101,12 @@ class LabelsSection(object):
         # label 集合一致（未打开的 include 没有解析结果，两侧同样受限）。
         documents = [document] if document is not None else list()
         documents.extend(self.data_provider.integrated_includes.keys())
+        # The other files of the project, open or not.
+        closed_files = list()
+        if document is not None:
+            main_filename = self.data_provider.get_files_main()['filename']
+            others, closed_files = self.project_labels.get_files(main_filename)
+            documents.extend(other for other in others if other not in documents)
         definitions = list()
         references = list()
         for include_document in documents:
@@ -85,6 +118,11 @@ class LabelsSection(object):
                 definitions.append(label[0])
             for name, _offset in include_document.parser.symbols.get('refs_with_offset', ()):
                 references.append(name)
+        for file in closed_files:
+            for name, offset in file.labels:
+                labels.append([name, offset, file])
+                definitions.append(name)
+            references.extend(file.references)
         # 未打开的 include 文件里的 \ref 也算有效使用：否则当前文件定义的
         # label 会因为「引用它的章节还没打开」被误报 unused。
         references.extend(self._disk_references(document))

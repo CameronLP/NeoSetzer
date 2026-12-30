@@ -436,6 +436,7 @@ class WorkspacePresenter(object):
             if target is None or not target.is_latex_document():
                 self.workspace.set_preview_presentation(False)
         self.apply_build_log_state()
+        self.update_sidebar_visibility(False)
         self.update_preview_visibility(False)
 
     def on_new_inactive_document(self, workspace, document):
@@ -451,7 +452,7 @@ class WorkspacePresenter(object):
         if self.workspace.show_symbols:
             self.main_window.sidebar.set_visible_child_name('symbols')
         elif self.workspace.show_document_structure:
-            self.main_window.sidebar.set_visible_child_name('document_structure')
+            self._show_document_sidebar_page()
         elif self.workspace.show_ai_agent:
             self.main_window.sidebar.set_visible_child_name('ai_agent')
         elif self.workspace.show_git:
@@ -472,6 +473,11 @@ class WorkspacePresenter(object):
         if not self._restoring_pane_state:
             self.update_sidebar_visibility(allow_collapsed=True)
 
+    def _show_document_sidebar_page(self):
+        self.main_window.sidebar.set_visible_child_name(
+            'files' if self.workspace.sidebar_page == 'files'
+            else 'document_structure')
+
     def on_set_show_preview(self, workspace):
         # 右栏只有预览一页，不存在"切到哪一页"的问题；帮助有自己的窗口。
         # 预览已弹出独立窗口时右栏没有内容可显示：_preview_should_show 内部
@@ -491,9 +497,10 @@ class WorkspacePresenter(object):
         sidebar_visible_for_latex_docs = (self.workspace.show_symbols or self.workspace.show_document_structure
                                           or self.workspace.show_ai_agent or self.workspace.show_git
                                           or getattr(self.workspace, 'show_collab', False))
-        active_document = self.workspace.get_active_document()
-        show_sidebar = (active_document is not None
-                        and active_document.is_buildable_document()
+        # .bib 等非构建文档沿用最近的 .tex，切过去时侧栏不收起。
+        sidebar_document = self.workspace.get_sidebar_document()
+        show_sidebar = (sidebar_document is not None
+                        and sidebar_document.is_buildable_document()
                         and sidebar_visible_for_latex_docs)
         # 左侧栏折叠成覆盖抽屉时，切换文档等自动路径不应把抽屉重新弹到
         # 编辑器上；只有显式“打开侧栏/某页”的路径（allow_collapsed=True）
@@ -542,7 +549,7 @@ class WorkspacePresenter(object):
     def apply_build_log_state(self, animate=True):
         '''把 workspace.build_log_state 落到当前宿主上的底部面板。
 
-        宿主本身由 BuildLogPlacement 按右栏可见性选择；无 buildable 文档
+        宿主本身由 BuildLogPlacement 按活动文档选择；无 buildable 文档
         时先让 placement 挂起（摘掉面板、不改 model），再直接返回。
         '''
         build_log = self.workspace.build_log
@@ -555,9 +562,6 @@ class WorkspacePresenter(object):
         build_log.view.apply_state(state, animate=animate)
         if state == 'expanded':
             build_log.view.ensure_populated()
-        # 面板高度/开合变化后，把预览区右下角缩放胶囊顶到面板之上。
-        if placement is not None:
-            placement.update_zoom_inset()
 
     def refresh_build_log_if_open(self):
         '''切换文档时：面板展开则刷新内容；不自动开关、不改三态。'''
@@ -975,9 +979,10 @@ class WorkspacePresenter(object):
     def setup_paneds(self):
         sidebar_visible_for_latex_docs = (self.workspace.show_symbols or self.workspace.show_document_structure
                                           or self.workspace.show_ai_agent or self.workspace.show_git)
-        active_document = self.workspace.get_active_document()
-        show_sidebar = (active_document is not None
-                        and active_document.is_buildable_document()
+        # .bib 等非构建文档沿用最近的 .tex，切过去时侧栏不收起。
+        sidebar_document = self.workspace.get_sidebar_document()
+        show_sidebar = (sidebar_document is not None
+                        and sidebar_document.is_buildable_document()
                         and sidebar_visible_for_latex_docs)
         # 右栏只有预览：有没有 buildable 文档决定它能否显示。
         show_preview_panel = (self.workspace.get_root_or_active_buildable_document()
@@ -1005,7 +1010,7 @@ class WorkspacePresenter(object):
         # build_log_paned_position 设置项已废弃（底部面板高度由窗口高度预算自管理）。
 
         if self.workspace.show_symbols: self.main_window.sidebar.set_visible_child_name('symbols')
-        elif self.workspace.show_document_structure: self.main_window.sidebar.set_visible_child_name('document_structure')
+        elif self.workspace.show_document_structure: self._show_document_sidebar_page()
         elif self.workspace.show_ai_agent: self.main_window.sidebar.set_visible_child_name('ai_agent')
         elif self.workspace.show_git: self.main_window.sidebar.set_visible_child_name('git')
         elif getattr(self.workspace, 'show_collab', False): self.main_window.sidebar.set_visible_child_name('collaboration')

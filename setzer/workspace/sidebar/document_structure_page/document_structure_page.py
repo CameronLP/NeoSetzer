@@ -26,6 +26,8 @@ from setzer.widgets.search_entry.search_entry import SearchEntry
 from setzer.helpers import a11y
 from setzer.helpers import animation_prefs
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
+from setzer.workspace.sidebar.sidebar_viewgtk import name_panel_tabs
+from setzer.workspace.sidebar.sidebar_viewgtk import NamedTabs
 
 
 # 子视图档位：切换式重构后，原「纵向堆叠的 PreferencesPage 长页」拆为五页
@@ -34,10 +36,9 @@ from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
 SUBVIEW_OPTIONS = (
     ('structure', 'catlog-symbolic', 'Document Structure'),
     ('bookmarks', 'bookmark-symbolic', 'Bookmarks'),
-    ('files', 'folder-symbolic', 'Files'),
     ('labels', 'tag-symbolic', 'Labels'),
+    ('bibliography', 'library-symbolic', 'Bibliography'),
     ('todos', 'circle-check-cross-symbolic', 'To-Dos'),
-    ('stats', 'info-outline-symbolic', 'Document Stats'),
 )
 
 
@@ -57,14 +58,22 @@ def build_subview_switch_group():
     return group
 
 
+def name_subview_tabs(group):
+    return NamedTabs(group, {
+        'structure': _('Outline'),
+        'bookmarks': _('Bookmarks'),
+        'labels': _('Labels'),
+        'bibliography': _('Bibliography'),
+        'todos': _('To-Dos'),
+    })
+
+
 class DocumentStructurePage(Gtk.Box):
 
     def __init__(self):
         Gtk.Box.__init__(self)
         self.set_orientation(Gtk.Orientation.VERTICAL)
-        # sections/section_widgets：name → 子视图页容器。stats 的
-        # DocumentStats.set_group(container) 用 sections['stats'] 做
-        # 非 latex 文档时的整页隐藏。
+        # sections/section_widgets：name → 子视图页容器。
         self.sections = dict()
         self.section_widgets = dict()
         self._filter_idle_id = None
@@ -130,16 +139,11 @@ class DocumentStructurePage(Gtk.Box):
         '''登记子视图页。title 参数保留（原 PreferencesGroup 标题），分组
         标题已由 Adw.SidebarSection / 各页内部承担，此处不再渲染。
 
-        structure 与 stats 原依赖 PreferencesPage 的整页滚动，拆页后各自
-        补一个 ScrolledWindow；三个 Adw.Sidebar 子页自带滚动视口，直接入栈。
+        structure 原依赖 PreferencesPage 的整页滚动，拆页后补一个
+        ScrolledWindow；Adw.Sidebar 子页自带滚动视口，直接入栈。
         '''
         if name == 'structure':
             container = self._wrap_tree_view(widget)
-        elif name == 'stats':
-            scrolled = Gtk.ScrolledWindow()
-            scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-            scrolled.set_child(widget)
-            container = scrolled
         else:
             container = widget
         self.view_stack.add_named(container, name)
@@ -210,7 +214,7 @@ class DocumentStructurePage(Gtk.Box):
         # 面板切换：Adw.ToggleGroup 图标档（当前档高亮），取代原来「单按钮、
         # 图标显示目标面板」的写法；同步由 Sidebar.set_visible_child_name() 统一做。
         self.switch_group = build_panel_switch_group()
-        self.toolbar.append(self.switch_group)
+        self.toolbar.append(name_panel_tabs(self.switch_group))
 
         # 第二行：五档子视图切换器单独一行（Jump-to-section 菜单已被其
         # 取代——原长页的分区跳转对象不复存在）。.subview-row 顶距归零：
@@ -220,7 +224,7 @@ class DocumentStructurePage(Gtk.Box):
         self.subview_toolbar.add_css_class('subview-row')
         self.subview_switch_group = build_subview_switch_group()
         self.subview_switch_group.set_hexpand(True)
-        self.subview_toolbar.append(self.subview_switch_group)
+        self.subview_toolbar.append(name_subview_tabs(self.subview_switch_group))
 
         self.search_revealer = Gtk.Revealer()
         animation_prefs.set_transition(
@@ -331,7 +335,7 @@ class DocumentStructurePage(Gtk.Box):
         any_tree_visible = self.section_widgets['structure'].filter_rows(query)
         self._tree_stack.set_visible_child_name(
             'no-results' if (query and not any_tree_visible) else 'list')
-        for name in ('files', 'labels', 'todos', 'bookmarks'):
+        for name in ('labels', 'bibliography', 'todos', 'bookmarks'):
             widget = self.section_widgets.get(name)
             if widget is not None and hasattr(widget, 'filter_items'):
                 widget.filter_items(query)

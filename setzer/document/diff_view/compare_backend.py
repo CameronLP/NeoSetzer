@@ -98,7 +98,8 @@ class LatexdiffCompareBackend(CompareBackend):
             engine=engine,
             extra_arguments=self.config.get('extra_arguments') or (),
             timeout=self.config.get('timeout', 600),
-            output_directory=self.config.get('output_directory'))
+            output_directory=self.config.get('output_directory'),
+            color_blind=self.config.get('color_blind', False))
         self._comparator.timeout = self.config.get('timeout', 600)
         self.last_errors = []
 

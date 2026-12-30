@@ -21,6 +21,7 @@ from gi.repository import Adw, GLib, Gtk
 from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers import a11y
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
+from setzer.workspace.sidebar.sidebar_viewgtk import name_panel_tabs
 from setzer.workspace.sidebar.collab_page.history_panel import CollabHistoryView
 from setzer.workspace.sidebar.collab_page.comments_panel import CollabCommentsView
 from setzer.workspace.sidebar.collab_page.ai_panel import CollabAiPanel
@@ -54,7 +55,7 @@ class CollabPage(Gtk.Box):
         spacer.set_hexpand(True)
         self.toolbar.append(spacer)
         self.switch_group = build_panel_switch_group()
-        self.toolbar.append(self.switch_group)
+        self.toolbar.append(name_panel_tabs(self.switch_group))
         self.toolbar_handle = Gtk.WindowHandle()
         self.toolbar_handle.set_child(self.toolbar)
         self.append(self.toolbar_handle)
@@ -80,7 +81,6 @@ class CollabPage(Gtk.Box):
         # 关闭横向均一宽度：隐藏子页不应把可见子页/整个左栏的最小宽度撑大。
         self.stack.set_hhomogeneous(False)
         self.stack.set_vexpand(True)
-        self.stack.set_transition_type(Gtk.StackTransitionType.NONE)
         self.append(self.stack)
 
         self.history_view = CollabHistoryView(workspace)

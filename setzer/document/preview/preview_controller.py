@@ -40,6 +40,7 @@ from setzer.helpers.split_widths import (
 )
 from setzer.app.color_manager import ColorManager
 from setzer.dialogs.go_to_page.go_to_page import GoToPageDialog
+from setzer.document.preview.single_page_scrolling import SinglePageScrolling
 from setzer.document.preview.magnifier_geometry import (
     compute_magnifier_params,
     compute_magnifier_placement,
@@ -97,6 +98,7 @@ class PreviewController(object):
         self.view.content.connect('scrolling_offset_changed', self.on_scrolling_offset_change)
         self.view.content.connect('hover_state_changed', self.on_hover_state_change)
         self.view.content.connect('primary_button_press', self.on_primary_button_press)
+        self.view.content.connect('primary_button_double_press', self.on_primary_button_double_press)
         self.view.content.connect('primary_button_release', self.on_primary_button_release)
         self.view.content.connect('primary_button_cancel', self.on_primary_button_cancel)
         self.view.content.connect('zoom_request', self.on_zoom_request)
@@ -110,6 +112,9 @@ class PreviewController(object):
         self.preview.connect('recolor_pdf_changed', self.on_magnifier_context_changed)
 
         self._pinch_baseline_zoom = None
+
+        self.single_page_scrolling = SinglePageScrolling(preview, view.content)
+        self.view.content.scroll_policy = self.single_page_scrolling
 
         # ---- 放大镜（按住左键放大）状态 ----
         # 触发条件：无修饰键左键按下且光标下无链接（链接优先，不破坏既有
@@ -714,8 +719,11 @@ class PreviewController(object):
         # 宽度，页面会横向偏移甚至被裁掉。显式刷新一次几何（缩放值不变）。
         if (previous_layout is not None
                 and self.preview.layout is previous_layout
-                and getattr(previous_layout, 'viewport_width', None)
-                != self.view.get_viewport_width()):
+                and (getattr(previous_layout, 'viewport_width', None)
+                     != self.view.get_viewport_width()
+                     or (previous_layout.is_single_page()
+                         and previous_layout.viewport_height
+                         != int(self.view.content.height)))):
             self.preview.zoom_manager.rebuild_layout()
         self._restore_viewport_anchor(anchor)
         self.update_cursor()
@@ -737,7 +745,10 @@ class PreviewController(object):
         if layout is None or self.preview.poppler_document is None:
             return None
         content = self.view.content
-        anchor = layout.get_viewport_anchor(content.scrolling_offset_y)
+        offset_y = content.scrolling_offset_y
+        if layout.settled_offset is not None:
+            offset_y = layout.settled_offset
+        anchor = layout.get_viewport_anchor(offset_y)
         if anchor is None:
             return None
         margin = layout.get_horizontal_margin(self.view.get_viewport_width())
@@ -773,6 +784,7 @@ class PreviewController(object):
         self.preview.scroll_to_position(x, y)
 
     def on_scrolling_offset_change(self, *arguments):
+        self.preview.remember_single_page_offset()
         self.preview.update_position()
         area_dragging = self.preview.area_drag is not None
         selecting = getattr(self.preview, 'text_selection_dragging', False)
@@ -841,7 +853,10 @@ class PreviewController(object):
         y = (1 - factor) * prev_pages * layout.page_gap + factor * self.view.content.scrolling_offset_y + (factor - 1) * self.view.content.cursor_y
         # Ctrl+滚轮是手动缩放：脱离任何 fit 模式，保留用户设定的绝对级别。
         manager.zoom_mode = 'manual'
+        offset_y = self.view.content.scrolling_offset_y
         manager.set_zoom_level(zoom_level)
+        y = self.preview.get_zoomed_offset(
+            layout, offset_y, self.view.content.cursor_y, y)
         self.preview.scroll_to_position(x, y)
 
     def on_pinch_zoom(self, content, data):
@@ -887,7 +902,9 @@ class PreviewController(object):
         prev_pages = max(0, layout.get_page_by_offset(self.view.content.scrolling_offset_y) - 1)
         y = (1 - factor) * prev_pages * layout.page_gap + factor * self.view.content.scrolling_offset_y + (factor - 1) * cy
 
+        offset_y = self.view.content.scrolling_offset_y
         manager.set_zoom_level(target_zoom)
+        y = self.preview.get_zoomed_offset(layout, offset_y, cy, y)
         self.preview.scroll_to_position(x, y)
         self.preview.update_position()
 
@@ -1460,10 +1477,28 @@ class PreviewController(object):
                 return link
         return None
 
+    def _hovered_diff_change(self):
+        '''Index of the change under the pointer: its number or its words.'''
+        content = self.view.content
+        if (not getattr(self.preview, 'showing_diff_pdf', False)
+                or self.preview.layout is None
+                or self.preview.area_select_mode
+                or content.cursor_x is None or content.cursor_y is None):
+            return None
+        x = content.scrolling_offset_x + content.cursor_x
+        y = content.scrolling_offset_y + content.cursor_y
+        badge = self._diff_badge_at(x, y)
+        if badge is not None:
+            return badge['index']
+        return self.preview.diff_index_at(x, y)
+
     def update_cursor(self):
         badges = getattr(self.preview, 'diff_badges', None)
         if badges is not None:
-            badges.set_hovered(None)
+            hovered = self._hovered_diff_change()
+            badges.set_hovered(hovered)
+            if hovered != getattr(self.preview, 'diff_hover_index', None):
+                self.preview.set_diff_hover_index(hovered)
         if self.preview.layout == None:
             self._set_hover_feedback(self.cursor_default)
             return True
@@ -1492,8 +1527,6 @@ class PreviewController(object):
 
         badge = self._diff_badge_at(x_offset, y_offset)
         if badge is not None:
-            if badges is not None:
-                badges.set_hovered(badge['index'])
             self._set_hover_feedback(
                 self.cursor_pointer, '',
                 _('Change {}').format(badge.get('text', '')))
@@ -1559,7 +1592,7 @@ class PreviewController(object):
             return True
 
         ctrl = (state & Gdk.ModifierType.CONTROL_MASK) != 0
-        sync_debug('点击 (%.0f, %.0f) ctrl=%s state=%s（反向跳转只在 Ctrl+点击时走）'
+        sync_debug('点击 (%.0f, %.0f) ctrl=%s state=%s（单击只在按住 Ctrl 时反向跳转，双击另走 double_press）'
                    % (x_offset, y_offset, ctrl, state))
 
         if ctrl:
@@ -1611,6 +1644,33 @@ class PreviewController(object):
                     self.view.content.queue_draw()
             return True
 
+        return True
+
+    def on_primary_button_double_press(self, content, data):
+        '''双击 PDF 正文 → 跳到源码（与 Ctrl+点击同一条反向同步路径）。
+
+        角标、链接、diff 改动块与框选模式各有自己的单击语义，双击不介入；
+        带修饰键的双击也忽略（Ctrl 的第一下已经跳过一次）。'''
+        if self.preview.layout is None: return True
+
+        x_offset, y_offset, state = data
+        if state != 0 or self.preview.area_select_mode:
+            return True
+        if (self._annotation_at(x_offset, y_offset) is not None
+                or self._diff_badge_at(x_offset, y_offset) is not None
+                or self._get_link_at(x_offset, y_offset) is not None):
+            return True
+        if (self.preview.showing_diff_pdf
+                and self._diff_change_at(x_offset, y_offset) is not None):
+            return True
+        # 页间空隙 / 页边外的双击不跳：Ctrl+点击会夹到最近页，双击是更容易
+        # 误触的手势，只在页面上生效。
+        if self.preview.page_point_from_doc_offsets(x_offset, y_offset) is None:
+            return True
+
+        # 第一下单击触发的块吸附可能已上屏或仍在后台解析，一并撤掉。
+        self.preview.cancel_block_snap()
+        self.preview.init_backward_sync(x_offset, y_offset)
         return True
 
     def on_primary_button_release(self, content, data):
@@ -2042,6 +2102,17 @@ class PreviewController(object):
         total_h = layout.canvas_height
         max_y = max(total_h - viewport_h, 0)
 
+        steps = {
+            Gdk.KEY_Page_Down: 0.9 * viewport_h, Gdk.KEY_space: 0.9 * viewport_h,
+            Gdk.KEY_KP_Space: 0.9 * viewport_h,
+            Gdk.KEY_Page_Up: -0.9 * viewport_h, Gdk.KEY_KP_Page_Up: -0.9 * viewport_h,
+            Gdk.KEY_Down: 50, Gdk.KEY_KP_Down: 50,
+            Gdk.KEY_Up: -50, Gdk.KEY_KP_Up: -50,
+        }
+        if (keyval in steps
+                and self.single_page_scrolling.scroll_or_turn(steps[keyval])):
+            return True
+
         if keyval in (Gdk.KEY_Page_Down, Gdk.KEY_space, Gdk.KEY_KP_Space):
             new_y = min(cur_y + viewport_h * 0.9, max_y)
             self.preview.scroll_to_position(content.scrolling_offset_x, new_y)
@@ -2112,7 +2183,7 @@ class PreviewController(object):
             return
         content = self.view.content
         # per-page：第 N 页顶部在 page_y_starts[N-1]（已含 vertical_padding）。
-        y = layout.get_page_top(page_number - 1)
+        y = layout.get_page_scroll_top(page_number - 1)
         if y is None:
             return
         self.preview.scroll_to_position(content.scrolling_offset_x, y)

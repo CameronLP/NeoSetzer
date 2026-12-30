@@ -184,7 +184,7 @@ class TestPreviewZoomOverlayPlacement(unittest.TestCase):
                       self.body)
         self.assertIn('self.stack_overlay.add_overlay(self.zoom_controls)',
                       self.body)
-        # 内容区外层是圆角卡片框，BottomSheet 宿主与 stack overlay 都在里面，
+        # 内容区外层是圆角卡片框，stack overlay 在里面，
         # 最外层再由面板级 ToastOverlay 包住，toast 盖在所有悬浮胶囊之上。
         self.assertIn('self.build_log_host.set_content(self.stack_overlay)',
                       self.body)

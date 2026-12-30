@@ -46,6 +46,9 @@ DIFF_LINE_LIMIT = 5000
 DIFF_CHANGED_LIMIT = 2000
 # 侧栏线性历史列表显示的提交条数上限（一次 `git log -n` 取回，避免分页）。
 HISTORY_LIMIT = 12
+# Searching reads older commits too; these keep a huge repository usable.
+HISTORY_SEARCH_LIMIT = 5000
+HISTORY_SEARCH_RESULTS = 100
 # 生成提交信息时附带的未跟踪文本内容上限（按字节）。
 UNTRACKED_CONTENT_LIMIT = 4096
 UNTRACKED_TOTAL_LIMIT = 12000
@@ -200,14 +203,13 @@ def run_git(args, cwd, timeout=15, cancel_event=None):
         '--no-pager',
     ]
     final_cmd = sandbox.host_command('git', harden_args + list(args))
+    # Folders opened through the document portal have another path on the host.
+    final_cmd, popen_kwargs['cwd'] = sandbox.spawn_in_directory(final_cmd, cwd)
     if cancel_event is not None:
         return _run_git_cancellable(
             final_cmd, popen_kwargs, timeout, cancel_event)
     try:
-        # Flatpak 下 git 在宿主上：命令经 flatpak-spawn --host 转出去；cwd 是
-        # 沙盒能看到的路径（XDG 目录的真实路径，或 Open a Folder 导出的
-        # /run/user/.../doc portal 路径），document portal 的 FUSE 挂载在宿主
-        # 同一位置可见，无需换算。
+        # Flatpak 下 git 在宿主上：命令经 flatpak-spawn --host 转出去。
         result = subprocess.run(final_cmd, **popen_kwargs)
     except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
         return None, ''
@@ -388,6 +390,38 @@ def parse_log_history(output):
     return commits
 
 
+def parse_search_log(output):
+    '''Commits of `git log --name-only` in the format of search_history().
+
+    Like parse_log_history(), with the text a search looks at under 'search'
+    and the full hash under 'full_hash'.'''
+    commits = list()
+    for record in output.split('\x1e')[1:]:
+        parts = record.split('\x1f')
+        if len(parts) != 7:
+            continue
+        full_hash, short_hash, subject, author, stamp, body, files = parts
+        commits.append({
+            'hash': short_hash,
+            'full_hash': full_hash,
+            'subject': display_git_text(subject),
+            'author': display_git_text(author),
+            'timestamp': int(stamp) if stamp.isdigit() else 0,
+            'search': '\n'.join((subject, author, body, files)).casefold(),
+        })
+    return commits
+
+
+def filter_commits(commits, query):
+    '''Commits with every word of query in the message, the author or a file
+    name, or whose hash starts with it.'''
+    words = query.casefold().split()
+    return [commit for commit in commits
+            if all(word in commit['search']
+                   or (len(word) >= 4 and commit['full_hash'].startswith(word))
+                   for word in words)]
+
+
 def parse_num_diff(output):
     '''解析 `git diff HEAD -U0 -- file` 输出为行级标记。
 
@@ -472,6 +506,8 @@ class GitRepository(Observable):
         self._state_dirty = False
         self._refresh_after_write_pending = False
         self._diffs = dict()          # filename -> diff marks dict
+        self._search_log = None       # (HEAD, commits) for search_history
+        self._search_log_lock = threading.Lock()
         self._diff_inflight = {}      # filename -> 请求 generation
         self._diff_generation = 0
         self._generation = 0
@@ -511,8 +547,7 @@ class GitRepository(Observable):
                 return None
             cls._negative_cache.discard(directory)
 
-        code, out = run_git(['rev-parse', '--show-toplevel'], directory, timeout=5)
-        root = out.strip() if code == 0 else None
+        root = cls._find_root(directory)
         if not root:
             # 浏览大量互不相关的目录时，负缓存不能随路径数无限增长。
             # 超限淘汰任意旧项；下次访问只是重新执行一次本地 rev-parse。
@@ -529,6 +564,20 @@ class GitRepository(Observable):
             repo = GitRepository(root)
             cls._cache[root] = repo
         return repo
+
+    @staticmethod
+    def _find_root(directory):
+        if sandbox.document_portal_host_path(directory) is None:
+            code, out = run_git(['rev-parse', '--show-toplevel'], directory, timeout=5)
+            return out.strip() if code == 0 else None
+        # Git reports host paths here, which the sandbox cannot open. Ask for
+        # the way up to the root instead and follow it on our side.
+        code, out = run_git(['rev-parse', '--show-cdup'], directory, timeout=5)
+        if code != 0:
+            return None
+        root = os.path.normpath(os.path.join(directory, out.strip()))
+        # The root can lie above the folder that was opened.
+        return root if os.path.exists(os.path.join(root, '.git')) else None
 
     @staticmethod
     def _git_marker_in_ancestors(directory):
@@ -570,11 +619,12 @@ class GitRepository(Observable):
         # 只监视 root/.git/index 会完全收不到外部变更。logs/HEAD 覆盖
         # commit/reset/checkout/rebase，packed-refs/config 覆盖部分无 reflog
         # 的引用更新与 upstream 配置变化。
-        code, out = run_git(['rev-parse', '--absolute-git-dir'], self.root, timeout=5)
+        # --git-dir 在仓库根下通常是相对的 .git，portal 路径下也能直接使用。
+        code, out = run_git(['rev-parse', '--git-dir'], self.root, timeout=5)
         if code != 0 or not out.strip():
             git_dir = os.path.join(self.root, '.git')
         else:
-            git_dir = out.strip().splitlines()[0]
+            git_dir = os.path.join(self.root, out.strip().splitlines()[0])
         code, common_out = run_git(['rev-parse', '--git-common-dir'], self.root, timeout=5)
         if code == 0 and common_out.strip():
             common_dir = common_out.strip().splitlines()[0]
@@ -695,6 +745,26 @@ class GitRepository(Observable):
             'dirty': bool(files),
         }
         GLib.idle_add(self.refresh_done, state, generation)
+        return False
+
+    def search_history(self, query, callback):
+        '''Find commits in the background; callback(commits) runs in the main
+        thread. The log is read once and kept until HEAD moves.'''
+        head = self.state['commit_hash'] if self.state else None
+        threading.Thread(target=self._search_history_thread,
+                         args=(query, head, callback), daemon=True).start()
+
+    def _search_history_thread(self, query, head, callback):
+        with self._search_log_lock:
+            if self._search_log is None or self._search_log[0] != head:
+                code, out = run_git(
+                    ['-c', 'core.quotePath=false', 'log',
+                     '-n', str(HISTORY_SEARCH_LIMIT), '--name-only',
+                     '--pretty=format:%x1e%H%x1f%h%x1f%s%x1f%an%x1f%ct%x1f%b%x1f'],
+                    self.root)
+                self._search_log = (head, parse_search_log(out)) if code == 0 else None
+            commits = self._search_log[1] if self._search_log else []
+        GLib.idle_add(callback, filter_commits(commits, query)[:HISTORY_SEARCH_RESULTS])
         return False
 
     def refresh_failed(self, generation, error):

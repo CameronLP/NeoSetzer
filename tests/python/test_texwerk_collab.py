@@ -643,6 +643,8 @@ class TestGtkCollabIntegration(unittest.TestCase):
         doc.source_buffer.set_text(text)
         doc.source_buffer.set_modified(False)
         doc.source_buffer.set_enable_undo(True)
+        doc._undo_group_depth = 0
+        doc._undo_timeout_id = None
         doc.source_view = self.GtkSource.View.new_with_buffer(doc.source_buffer)
         doc.view = None
         doc.controller = None
@@ -2027,7 +2029,10 @@ class TestGtkCollabIntegration(unittest.TestCase):
             def stop(self, block=False):
                 self.state = 'stopping'
 
-        host = types.SimpleNamespace(_collab_session=FakeSession())
+        host = types.SimpleNamespace(
+            _collab_session=FakeSession(),
+            # Collaboration is off by default.
+            settings=types.SimpleNamespace(get_value=lambda section, item: True))
         host_type = type(host)
         start_fn = Workspace.start_collab_session.__get__(host, host_type)
         stop_fn = Workspace.stop_collab_session.__get__(host, host_type)

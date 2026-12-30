@@ -39,7 +39,8 @@ def threshold_met(counts, mode):
     return False
 
 
-def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
+def decide_state_after_build(state, auto_shown, is_auto, counts, mode,
+                             close_when_clean=False):
     '''一次构建结束后决定面板的新状态；返回 None 表示保持现状。
 
     state       当前 visible 状态（hidden / peek / expanded）
@@ -47,6 +48,7 @@ def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
     is_auto     本次是否自动构建（打字停顿触发，含 PhiTeX 常驻增量）
     counts      {'errors': n, 'warnings': n, 'badboxes': n}
     mode        autoshow_build_log / auto_build_autoshow_log 的四档值
+    close_when_clean  also close a log the user opened
     '''
     # 自动打开的面板，在后续构建不再命中自动弹出阈值时完全消失。收起判据
     # 必须与弹出判据同用 threshold_met，不能只看硬错误数：warnings/badboxes
@@ -54,6 +56,12 @@ def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
     # 表现为「每点一次编译弹一次、再点一次关一次」的状态翻转。用户手动打开
     # 的面板不受影响（auto_shown=False）。
     if auto_shown and not threshold_met(counts, mode):
+        return 'hidden'
+
+    # A log never closes on errors, not even when it never opens by itself.
+    if (close_when_clean and state != 'hidden'
+            and not counts.get('errors', 0)
+            and not threshold_met(counts, mode)):
         return 'hidden'
 
     if is_auto:
@@ -68,24 +76,27 @@ def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
     return None
 
 
-def choose_build_log_host(is_documents_mode, is_presentation, has_buildable_document,
-                          sidebar_visible, preview_popped_out):
-    '''选择面板宿主：'preview' / 'editor' / None（挂起隐藏）。
+def should_flash(errors, is_auto, opened, visible):
+    '''Whether to draw attention to the panel after a build.
 
-    - 欢迎页、全窗演示、没有 buildable 文档：None。
-    - 右栏可见且预览未弹成独立窗口：'preview'（面板随预览列）。
-    - 其余（右栏关闭、预览已 detach、片段/Diff 档）：'editor'。
-
-    右栏只有预览一件事，不再有"帮助列"这种宿主：帮助是独立窗口，
-    构建日志不属于它。
+    Only for errors. An automatic build runs again after every pause in
+    typing, so there it only flashes when the panel appears.
     '''
-    if not is_documents_mode or is_presentation:
-        return None
-    if not has_buildable_document:
-        return None
-    if sidebar_visible and not preview_popped_out:
-        return 'preview'
-    return 'editor'
+    if errors == 0:
+        return False
+    return opened or (visible and not is_auto)
+
+
+def can_show_build_log(is_documents_mode, is_presentation,
+                       has_buildable_document):
+    '''欢迎页、全窗演示、没有 buildable 文档时不显示（挂起隐藏）。'''
+    return is_documents_mode and not is_presentation and has_buildable_document
+
+
+def shows_on_preview_side(position, sidebar_visible, preview_popped_out):
+    '''Whether the log opens over the PDF instead of under the editor.'''
+    return (position == 'automatic' and sidebar_visible
+            and not preview_popped_out)
 
 
 def compute_sheet_budget(host_height):
@@ -93,3 +104,27 @@ def compute_sheet_budget(host_height):
     if host_height <= 0:
         return 160
     return max(160, min(int(host_height * 0.70), 800))
+
+
+# Share of the host height the user can give the log. 0 means automatic:
+# as tall as the content, up to compute_sheet_budget().
+MIN_HEIGHT_FRACTION = 0.10
+MAX_HEIGHT_FRACTION = 0.85
+MIN_CONTENT_HEIGHT = 80
+
+
+def height_fraction(height, host_height):
+    '''Turn a dragged pixel height into the saved share of the host.'''
+    if host_height <= 0:
+        return None
+    return min(MAX_HEIGHT_FRACTION,
+               max(MIN_HEIGHT_FRACTION, height / host_height))
+
+
+def fixed_content_height(fraction, host_height):
+    '''Content height for a saved share, or None for automatic height.'''
+    if (isinstance(fraction, bool) or not isinstance(fraction, (int, float))
+            or not 0 < fraction <= 1 or host_height <= 0):
+        return None
+    fraction = min(MAX_HEIGHT_FRACTION, max(MIN_HEIGHT_FRACTION, fraction))
+    return max(MIN_CONTENT_HEIGHT, round(host_height * fraction))

@@ -47,6 +47,35 @@ class DecideStateTest(unittest.TestCase):
         defaults.update(kw)
         return S.decide_state_after_build(**defaults)
 
+    def test_user_opened_log_stays_open_by_default(self):
+        for state in ('peek', 'expanded'):
+            for is_auto in (False, True):
+                self.assertIsNone(self.decide(
+                    state=state, is_auto=is_auto, counts=counts()))
+
+    def test_user_opened_log_closes_when_clean(self):
+        for state in ('peek', 'expanded'):
+            for is_auto in (False, True):
+                for mode in ('errors', 'errors_warnings', 'all', 'never'):
+                    self.assertEqual(self.decide(
+                        state=state, is_auto=is_auto, mode=mode,
+                        counts=counts(), close_when_clean=True), 'hidden')
+
+    def test_close_when_clean_follows_the_threshold(self):
+        warning = dict(state='expanded', counts=counts(warnings=1),
+                       close_when_clean=True)
+        self.assertEqual(self.decide(mode='errors', **warning), 'hidden')
+        self.assertIsNone(self.decide(mode='errors_warnings', **warning))
+
+    def test_close_when_clean_never_closes_on_errors(self):
+        for mode in ('errors', 'errors_warnings', 'all', 'never'):
+            self.assertIsNone(self.decide(
+                state='expanded', mode=mode, close_when_clean=True))
+
+    def test_close_when_clean_leaves_a_hidden_log_alone(self):
+        self.assertIsNone(self.decide(
+            counts=counts(), close_when_clean=True))
+
     def test_auto_build_peeks_on_threshold(self):
         self.assertEqual(self.decide(is_auto=True), 'peek')
 
@@ -102,33 +131,23 @@ class DecideStateTest(unittest.TestCase):
             counts=counts(errors=2)))
 
 
-class HostChoiceTest(unittest.TestCase):
+class CanShowTest(unittest.TestCase):
 
-    def choose(self, **kw):
+    def can_show(self, **kw):
         defaults = dict(is_documents_mode=True, is_presentation=False,
-                        has_buildable_document=True, sidebar_visible=False,
-                        preview_popped_out=False)
+                        has_buildable_document=True)
         defaults.update(kw)
-        return S.choose_build_log_host(**defaults)
+        return S.can_show_build_log(**defaults)
+
+    def test_shown_with_a_document(self):
+        self.assertTrue(self.can_show())
 
     def test_welcome_and_presentation_suspend(self):
-        self.assertIsNone(self.choose(is_documents_mode=False))
-        self.assertIsNone(self.choose(is_presentation=True))
+        self.assertFalse(self.can_show(is_documents_mode=False))
+        self.assertFalse(self.can_show(is_presentation=True))
 
     def test_no_buildable_document_suspends(self):
-        self.assertIsNone(self.choose(has_buildable_document=False))
-
-    def test_visible_sidebar_uses_preview_column(self):
-        # 右栏只剩预览一页（帮助已迁到独立窗口），可见即挂预览列。
-        self.assertEqual(self.choose(sidebar_visible=True), 'preview')
-
-    def test_popped_out_preview_uses_editor_column(self):
-        self.assertEqual(self.choose(
-            sidebar_visible=True,
-            preview_popped_out=True), 'editor')
-
-    def test_closed_sidebar_uses_editor_column(self):
-        self.assertEqual(self.choose(sidebar_visible=False), 'editor')
+        self.assertFalse(self.can_show(has_buildable_document=False))
 
 
 class BudgetTest(unittest.TestCase):
@@ -138,6 +157,22 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(S.compute_sheet_budget(200), 160)
         self.assertEqual(S.compute_sheet_budget(2000), 800)
         self.assertEqual(S.compute_sheet_budget(800), 560)
+
+    def test_dragged_height_survives_the_round_trip(self):
+        fraction = S.height_fraction(300, 1000)
+        self.assertEqual(S.fixed_content_height(fraction, 1000), 300)
+        # Same share after the window was made smaller.
+        self.assertEqual(S.fixed_content_height(fraction, 500), 150)
+
+    def test_dragged_height_is_limited(self):
+        self.assertEqual(S.height_fraction(-50, 1000), S.MIN_HEIGHT_FRACTION)
+        self.assertEqual(S.height_fraction(5000, 1000), S.MAX_HEIGHT_FRACTION)
+        self.assertEqual(S.fixed_content_height(0.1, 200), S.MIN_CONTENT_HEIGHT)
+        self.assertIsNone(S.height_fraction(300, 0))
+
+    def test_unset_or_invalid_share_means_automatic(self):
+        for value in (0, None, 'x', True, -1, 2, float('nan')):
+            self.assertIsNone(S.fixed_content_height(value, 1000), value)
 
 
 if __name__ == '__main__':

@@ -114,6 +114,9 @@ class PreviewPanelPresenter(object):
         # 进入后熄灭。用"是否看过这一版结果"判断，而不是简单的 mode 比较
         # ——否则每次构建都会重新点亮一遍。
         self._diff_seen_result = None
+        # Timer that waits for a running comparison before the diff is typeset
+        # again in other colours.
+        self._diff_colors_timer = None
         # 当前订阅了 state_changed 的 git 仓库：HEAD 变化（用户 commit/切
         # 分支）时自动前移基线并重算，不必等用户切档位或按 Refresh。
         self._diff_git_repo = None
@@ -154,11 +157,53 @@ class PreviewPanelPresenter(object):
                 if callable(set_area_mode):
                     set_area_mode(False)
             self.update_buttons()
+        elif item == 'diff_color_blind':
+            self._sync_diff_colors()
         elif item in ('git_integration', None):
             # 总开关 / 整表重置：及时断开或重建 HEAD 状态监视，并重算
             # Compare with HEAD 的可用性，不能等切换文档才生效。
             self._sync_diff_git_watch()
             self.update_buttons()
+            if item is None:
+                self._sync_diff_colors()
+
+    def _sync_diff_colors(self):
+        '''Typeset the diff again when its text has the colours of the other
+        setting: they are part of the PDF.'''
+        color_blind = bool(self.workspace.settings.get_value(
+            'preferences', 'diff_color_blind'))
+        action = self.workspace.actions.actions.get('diff-color-blind')
+        if action is not None:
+            action.set_state(GLib.Variant.new_boolean(color_blind))
+        preview = self._target_preview()
+        diff_review = self._target_diff_review()
+        result = getattr(preview, 'diff_result', None)
+        if (self.mode != 'diff' or diff_review is None
+                or not isinstance(result, dict)
+                or not isinstance(result.get('color_blind'), bool)
+                # The Git page made this one; it is not ours to repeat.
+                or result.get('source') == 'git'):
+            return
+        if diff_review.is_query_running():
+            if self._diff_colors_timer is None:
+                self._diff_colors_timer = GLib.timeout_add(
+                    300, self._retry_diff_colors)
+            return
+        if result['color_blind'] == color_blind:
+            return
+        diff_review.forget_comparison()
+        document = self._target_document()
+        if document.source_buffer.get_modified():
+            # A refresh saves the document. Changing a colour should not.
+            toast.show(_('Refresh the diff to update its colors'), timeout=4,
+                       key='diff_colors')
+            return
+        self._request_diff_refresh(notify=False)
+
+    def _retry_diff_colors(self):
+        self._diff_colors_timer = None
+        self._sync_diff_colors()
+        return False
 
     def on_new_document(self, workspace, document):
         if document.is_buildable_document():
@@ -586,6 +631,7 @@ class PreviewPanelPresenter(object):
             self._sync_diff_unread(preview)
             self._sync_mode_action_state()
             self.workspace.actions.update_actions()
+            self._sync_diff_colors()
             return
         if previous == 'diff':
             # 离开 diff 视图：切回正式 PDF。diff **结果**保留——用户只是
@@ -1495,7 +1541,9 @@ class PreviewPanelPresenter(object):
     def on_snippet_state_changed(self, tikz):
         '''帧的有无决定 zoom± 的敏感状态（画面本身由片段视图自渲染）。'''
         has_frame = tikz.state.texture is not None
-        self.view.zoom_controls.set_visible(has_frame)
+        # 全屏中保留胶囊：退出按钮在里面。
+        self.view.zoom_controls.set_visible(
+            has_frame or self._is_presentation_active())
         self.view.zoom_in_button.set_sensitive(has_frame)
         self.view.zoom_out_button.set_sensitive(has_frame)
 
@@ -1504,10 +1552,10 @@ class PreviewPanelPresenter(object):
             self._tracked_tikz.retry()
 
     def _on_snippet_open_preferences_clicked(self, button):
-        '''空状态里的「去开启」：打开设置并直接落在 Editor 页的开关上。
+        '''空状态里的「去开启」：打开设置并直接落在 Preview 页的开关上。
 
         与汉堡菜单、命令面板共用 win.show-preferences-dialog 动作，打开
-        后再切到 Editor 页；页名未被识别时对话框停在主页，不会报错。
+        后再切到 Preview 页；页名未被识别时对话框停在主页，不会报错。
         '''
         # 局部导入：dialog_locator 会连带构造所有对话框的模块，不适合
         # 放在面板 presenter 的顶层（与文件侧栏的用法一致）。
@@ -1515,7 +1563,7 @@ class PreviewPanelPresenter(object):
 
         self.main_window.activate_action('show-preferences-dialog', None)
         dialog = DialogLocator.get_dialog('preferences')
-        dialog.reveal_page('editor')
+        dialog.reveal_page('preview')
 
     def zoom_in(self):
         '''工具栏 zoom+ 的公共入口：片段模式路由到片段视图。'''
@@ -1823,7 +1871,7 @@ class PreviewPanelPresenter(object):
             self._set_tool_item_visible(
                 self.view.detach_button,
                 not self.workspace.is_preview_popped_out() and not presenting)
-            self._set_tool_item_visible(self.view.presentation_button, False)
+            self.view.presentation_button.set_visible(False)
             self.view.presentation_button.set_sensitive(False)
             self._sync_presentation_state(presenting)
             return
@@ -1850,15 +1898,17 @@ class PreviewPanelPresenter(object):
         # poppler_document 是否已加载（构建刚完成时两者可能差一拍）。
         presentable = (has_pdf or
                        getattr(doc_preview, 'pdf_filename', None) is not None)
-        self._set_tool_item_visible(
-            self.view.presentation_button, not snippet_mode or presenting)
+        # The separate window has a maximize button instead.
+        self.view.presentation_button.set_visible(
+            (not snippet_mode or presenting)
+            and not self.workspace.is_preview_popped_out())
         self.view.presentation_button.set_sensitive(presentable or presenting)
         self._sync_diff_navigator()
 
         if snippet_mode:
             # 有帧才谈得上缩放；上下限由视图钳制并弹 toast 提示。
             has_frame = self.view.snippet_view.has_frame()
-            self.view.zoom_controls.set_visible(has_frame)
+            self.view.zoom_controls.set_visible(has_frame or presenting)
             self.view.zoom_in_button.set_sensitive(has_frame)
             self.view.zoom_out_button.set_sensitive(has_frame)
             self.view.page_spin.set_sensitive(False)
@@ -1879,24 +1929,16 @@ class PreviewPanelPresenter(object):
             self.view.zoom_out_button.set_sensitive(zoom_level != None and zoom_level > 0.25)
 
         # Diff 空状态页没有可缩放的 PDF（底层文档可能仍有旧 PDF），
-        # 与空白页一样收起悬浮组。
+        # 与空白页一样收起悬浮组。全屏中例外：退出按钮在胶囊里。
         zoomable = has_pdf and not (
             diff_mode and getattr(doc_preview, 'diff_empty_shown', False))
-        self.view.zoom_controls.set_visible(zoomable)
+        self.view.zoom_controls.set_visible(zoomable or presenting)
         self._sync_fit_width_button()
         self._sync_presentation_state(presenting)
 
     def _is_presentation_active(self):
-        '''主窗口演示或独立窗口系统全屏。
-
-        两种形态共用同一个按钮，但状态来源不同：弹出后若仍读主窗口的
-        preview_presentation，按钮就无法反映 PDF 窗口自身的全屏。
-        getattr 兜底，兼容只实现部分接口的测试 fake。'''
-        popped_checker = getattr(self.workspace, 'is_preview_popped_out', None)
-        popped_out = bool(popped_checker()) if callable(popped_checker) else False
-        state_method = ('is_preview_fullscreen' if popped_out
-                        else 'is_preview_presentation')
-        checker = getattr(self.workspace, state_method, None)
+        '''主窗口演示是否激活。getattr 兜底，兼容只实现部分接口的测试 fake。'''
+        checker = getattr(self.workspace, 'is_preview_presentation', None)
         return bool(checker()) if callable(checker) else False
 
     def _sync_presentation_state(self, presenting):
@@ -1918,7 +1960,6 @@ class PreviewPanelPresenter(object):
         shortcut_tooltips.set_tooltip(button, label, 'preview_presentation')
         button.update_property([Gtk.AccessibleProperty.LABEL], [label])
         # 只有主窗口演示需要收起模式切换：那时 Help/侧栏被演示层遮住。
-        # 独立窗口的系统全屏仍保留 PDF / 片段 / Diff 等可用模式。
         main_checker = getattr(self.workspace, 'is_preview_presentation', None)
         main_presenting = bool(main_checker()) if callable(main_checker) else False
         # 主窗口演示中只剩 PDF：切到片段/Diff 的档位没有意义。
@@ -1953,7 +1994,7 @@ class PreviewPanelPresenter(object):
         page_number = max(1, min(page_number, total))
         content = preview.view.content
         # per-page：用 get_page_top 取第 N 页顶部（已含 vertical_padding）。
-        y = preview.layout.get_page_top(page_number - 1)
+        y = preview.layout.get_page_scroll_top(page_number - 1)
         if y is None:
             return
         preview.scroll_to_position(content.scrolling_offset_x, y)
