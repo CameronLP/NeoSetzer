@@ -22,7 +22,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 from setzer.document.preview import single_page_scrolling
-from setzer.document.preview.preview_layouter import PreviewLayouter
+from setzer.document.preview.preview_layouter import (
+    FLOATING_CONTROLS_CLEARANCE, PreviewLayouter)
 from setzer.document.preview.single_page_scrolling import SinglePageScrolling
 
 VIEWPORT = 600
@@ -64,7 +65,8 @@ class LayoutTests(unittest.TestCase):
         layout = make_preview(single_page=False).layout
         self.assertFalse(layout.is_single_page())
         self.assertEqual(layout.page_y_starts, [10, 420, 830])
-        self.assertEqual(layout.canvas_height, 1240)
+        self.assertEqual(layout.canvas_height,
+                         1240 + FLOATING_CONTROLS_CLEARANCE)
         self.assertEqual(layout.confine_to_page(0, 700), 700)
         self.assertEqual(layout.confine_offset(700), 700)
         self.assertEqual(layout.get_page_scroll_top(1), 420)
@@ -90,6 +92,13 @@ class LayoutTests(unittest.TestCase):
         self.assertLessEqual(first, layout.get_page_top(1))
         self.assertGreaterEqual(
             last + VIEWPORT, layout.get_page_top(1) + layout.get_page_height(1))
+
+    def test_page_end_can_be_scrolled_clear_of_the_floating_controls(self):
+        for single_page in (False, True):
+            layout = make_preview(single_page=single_page, zoom=2.0).layout
+            page_end = layout.get_page_top(2) + layout.get_page_height(2)
+            self.assertGreaterEqual(
+                layout.canvas_height - page_end, FLOATING_CONTROLS_CLEARANCE)
 
     def test_fit_to_height_does_not_scroll(self):
         layout = make_preview(zoom=(VIEWPORT + 3) / 800).layout

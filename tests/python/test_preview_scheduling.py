@@ -9,7 +9,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
-from setzer.document.preview.preview_layouter import PreviewLayouter
+from setzer.document.preview.preview_layouter import (
+    FLOATING_CONTROLS_CLEARANCE, PreviewLayouter)
 from setzer.document.preview.external_pdf_monitor import ExternalPdfState
 from setzer.document.preview.preview_limits import valid_page_size
 
@@ -305,7 +306,9 @@ class TestPreviewPageSizes(unittest.TestCase):
                            for size in self.sizes]
                 self.assertEqual(layout.page_heights, heights)
                 self.assertEqual(layout.page_y_starts[1], layout.vertical_padding + heights[0] + layout.page_gap)
-                self.assertEqual(layout.canvas_height, sum(heights) + 2 * layout.page_gap + 2 * layout.vertical_padding)
+                self.assertEqual(layout.canvas_height, (
+                    sum(heights) + 2 * layout.page_gap + 2 * layout.vertical_padding
+                    + FLOATING_CONTROLS_CLEARANCE))
 
     def test_failed_reload_keeps_sizes_and_successful_reload_replaces_them(self):
         self.preview.load_pdf()
