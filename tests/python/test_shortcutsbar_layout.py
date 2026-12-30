@@ -134,7 +134,7 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
             self.assertGreater(count_menu_items(model), 0)
 
     def test_more_button_follows_the_primary_group(self):
-        '''三点按钮紧跟左侧按钮组，最右端只留查找 / 构建日志。
+        '''三点按钮紧跟左侧按钮组，最右端只留查找 / 构建 / 构建日志。
 
         位置是设计的一部分：三点按钮是「这组放不下的都在这儿」，贴着被收起
         的那一组末尾；若被挪到整条栏最右，会和查找 / 构建日志混成一组，
@@ -155,7 +155,8 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
             right_buttons.append(child)
             child = child.get_next_sibling()
         self.assertEqual(right_buttons,
-                         [self.bar.button_search, self.bar.button_build_log])
+                         [self.bar.button_search, self.bar.build_wrapper,
+                          self.bar.button_build_log])
 
     def test_more_button_holds_overflow_and_low_frequency_submenus(self):
         '''「更多」= 动态收起段 + 低频子菜单段；后者恒有 5 个子菜单。'''

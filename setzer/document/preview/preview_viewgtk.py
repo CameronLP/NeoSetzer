@@ -1002,7 +1002,7 @@ class BlankSlateView(Gtk.Box):
             self.stack.set_visible_child_name('status')
             if state == 'never_built':
                 self.status_page.set_title(_('No Preview Available'))
-                self.status_page.set_description(_('To show a .pdf preview of your document, click the build button in the headerbar'))
+                self.status_page.set_description(_('To show a .pdf preview of your document, click the build button'))
                 self.status_page.set_icon_name('document-properties-symbolic')
             elif state == 'build_failed':
                 self.status_page.set_title(_('Build Failed'))

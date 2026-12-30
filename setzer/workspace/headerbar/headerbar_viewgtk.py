@@ -57,6 +57,7 @@ class HeaderBar(object):
         self.widget.add_css_class('setzer-headerbar')
 
         # build button wrapper (contains Build / stop / clean / timer)
+        # Only used while the editor toolbar, its normal place, is hidden.
         # 编译按钮放在右侧组最左位（pack_end 调用在最后，见下方 agent 按钮之后）。
         self.build_wrapper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.build_wrapper.add_css_class('header-build-group')

@@ -206,6 +206,11 @@ class ShortcutsBar(Gtk.Box):
         # 创建所有 right button（2 个）
         # 顺序：search | build_log（都靠弹簧推到最右端）
         self.insert_search_button()
+        # Build and its log side by side. The widget belongs to the document,
+        # HeaderBar puts it here, or in the top bar when this bar is hidden.
+        self.build_wrapper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.build_wrapper.add_css_class('header-build-group')
+        self._add_right_button(self.build_wrapper)
         self.insert_build_log_button()
         # 先按「无活动文档」建一次低频段，保证菜单在控制器挂上来之前也不是空的；
         # 打开文档 / 切文档 / 换解释器时由控制器重建。
@@ -312,6 +317,9 @@ class ShortcutsBar(Gtk.Box):
             if not btn.get_visible():
                 continue
             right_widths.append(cache.get(id(btn), fallback_width))
+        # Not cached: the timer makes it wider during a build.
+        if self.build_wrapper.get_first_child() is not None:
+            right_widths.append(self._measure_width(self.build_wrapper))
         # 「更多」紧贴左组右端、恒显（只有非 latex 文档时整体隐藏，那时左组
         # 也已全空），不参与收起，宽度计入 fixed。
         more_width = 0

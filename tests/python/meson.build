@@ -86,6 +86,7 @@ foreach t : [
   ['test_bookmarks_sidebar', 'test_bookmarks_sidebar.py'],
   ['test_build_button_accessible_name', 'test_build_button_accessible_name.py'],
   ['test_build_button_geometry', 'test_build_button_geometry.py'],
+  ['test_build_button_placement', 'test_build_button_placement.py'],
   ['test_build_button_single_switch', 'test_build_button_single_switch.py'],
   ['test_build_log_ai_fix', 'test_build_log_ai_fix.py'],
   ['test_build_log_filter_indicator', 'test_build_log_filter_indicator.py'],
