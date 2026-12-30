@@ -229,7 +229,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         # Build Log 面板的编辑器宿主不再是列级控件：每个 DocumentView 在
         # 自己的 .editor-card 内部提供一个 AdwBottomSheet，placement 随活动
-        # 文档切换搬运同一个面板（右栏可见时改用预览列宿主）。
+        # 文档切换搬运同一个面板。
         self.preview_panel = preview_panel_view.PreviewPanelView()
 
         self.sidebar = sidebar_view.Sidebar()
@@ -257,10 +257,6 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_split.set_content(self.document_stack_overlay)
         # 热区作为 sidebar overlay 浮在预览内容左缘，不参与宽度测量，
         # 因而不会改变预览面板原本的自然宽度与布局。
-        # Build Log 底部宿主已移进 PreviewPanelView 的预览内容区（只在
-        # PDF 卡片范围内覆盖，见 preview_panel_viewgtk.content_frame）；
-        # 这里只把它暴露给 placement，并让副栏直接承载预览面板。
-        self.build_log_preview_host = self.preview_panel.build_log_host
         self.preview_sidebar_overlay = Gtk.Overlay()
         self.preview_sidebar_overlay.set_child(self.preview_panel)
         self.preview_split.set_sidebar(self.preview_sidebar_overlay)

@@ -542,7 +542,7 @@ class WorkspacePresenter(object):
     def apply_build_log_state(self, animate=True):
         '''把 workspace.build_log_state 落到当前宿主上的底部面板。
 
-        宿主本身由 BuildLogPlacement 按右栏可见性选择；无 buildable 文档
+        宿主本身由 BuildLogPlacement 按活动文档选择；无 buildable 文档
         时先让 placement 挂起（摘掉面板、不改 model），再直接返回。
         '''
         build_log = self.workspace.build_log
@@ -555,9 +555,6 @@ class WorkspacePresenter(object):
         build_log.view.apply_state(state, animate=animate)
         if state == 'expanded':
             build_log.view.ensure_populated()
-        # 面板高度/开合变化后，把预览区右下角缩放胶囊顶到面板之上。
-        if placement is not None:
-            placement.update_zoom_inset()
 
     def refresh_build_log_if_open(self):
         '''切换文档时：面板展开则刷新内容；不自动开关、不改三态。'''

@@ -68,24 +68,10 @@ def decide_state_after_build(state, auto_shown, is_auto, counts, mode):
     return None
 
 
-def choose_build_log_host(is_documents_mode, is_presentation, has_buildable_document,
-                          sidebar_visible, preview_popped_out):
-    '''选择面板宿主：'preview' / 'editor' / None（挂起隐藏）。
-
-    - 欢迎页、全窗演示、没有 buildable 文档：None。
-    - 右栏可见且预览未弹成独立窗口：'preview'（面板随预览列）。
-    - 其余（右栏关闭、预览已 detach、片段/Diff 档）：'editor'。
-
-    右栏只有预览一件事，不再有"帮助列"这种宿主：帮助是独立窗口，
-    构建日志不属于它。
-    '''
-    if not is_documents_mode or is_presentation:
-        return None
-    if not has_buildable_document:
-        return None
-    if sidebar_visible and not preview_popped_out:
-        return 'preview'
-    return 'editor'
+def can_show_build_log(is_documents_mode, is_presentation,
+                       has_buildable_document):
+    '''欢迎页、全窗演示、没有 buildable 文档时不显示（挂起隐藏）。'''
+    return is_documents_mode and not is_presentation and has_buildable_document
 
 
 def compute_sheet_budget(host_height):
