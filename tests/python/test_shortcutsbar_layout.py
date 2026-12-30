@@ -155,7 +155,7 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
             right_buttons.append(child)
             child = child.get_next_sibling()
         self.assertEqual(right_buttons,
-                         [self.bar.button_search, self.bar.button_build_log])
+                         [self.bar.button_search])
 
     def test_more_button_holds_overflow_and_low_frequency_submenus(self):
         '''「更多」= 动态收起段 + 低频子菜单段；后者恒有 5 个子菜单。'''

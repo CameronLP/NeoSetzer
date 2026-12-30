@@ -45,7 +45,6 @@ class HeaderBar(object):
         # annotations_changed 连同文档打开/关闭/保存/编辑去抖刷新汇聚成这一个
         # code，所以不必像 AiPage 那样逐文档挂接再维护 handler 表。
         self.workspace.connect('ai_annotations_changed', self.on_ai_annotations_changed)
-        # show_shortcuts_bar 设置变化时显隐 build_log_toggle。
         self.workspace.settings.connect('settings_changed', self.on_settings_changed)
 
         # Initialize the correct Open button visibility now. The signal may
@@ -60,7 +59,6 @@ class HeaderBar(object):
         self.view.build_log_toggle.connect('clicked', self.on_build_log_toggle_clicked)
         # 初始 active 态同步为当前 workspace 状态。
         self.view.build_log_toggle.set_active(self.workspace.get_show_build_log())
-        # 初始显隐根据 show_shortcuts_bar 设置决定。
         self.update_build_log_toggle_visibility()
 
         # AI 按钮：无批注时裸启动 AI Fix 配置的 Agent CLI，有批注时把全部批注
@@ -83,19 +81,16 @@ class HeaderBar(object):
         # win.toggle-right-sidebar），不受 set_visible 影响，故隐藏按钮不会
         # 困住用户。
         self._compact = False
-        # 当前活动文档的 build_system 'build_state' 信号 handler id + 文档引用。
+        # 挂着 build_state 监听的文档。
         # 切换文档时重新挂接；_disconnect_build_state_signal 基于 _build_state_doc
         # 安全断开（不能直接读 workspace.active_document，因为 on_new_active_document
         # 触发时它已是新文档）。
-        self._build_state_handler_id = None
         self._build_state_doc = None
         # HeaderBar 在 workspace 启动后才构造；此时若已有活动文档，
         # 'new_active_document' 信号不会再次触发，需要手动挂 build_state 监听。
-        # 与 shortcutsbar.__init__ 的处理方式保持对称。
         initial_doc = self.workspace.active_document
         if initial_doc is not None and initial_doc.is_buildable_document():
-            self._build_state_handler_id = initial_doc.build_system.connect('build_state', self.on_build_state)
-            self._build_state_doc = initial_doc
+            self._connect_build_state_signals(initial_doc)
             # 启动时若已有活动文档，按其当前编译结果初始化错误样式
             # （例如会话恢复了一个上次编译报错的文档），避免延后到下次构建才同步。
             self._refresh_build_log_error_style(initial_doc)
@@ -127,17 +122,13 @@ class HeaderBar(object):
         document.connect('modified_changed', self.on_modified_changed)
 
         # 切换活动文档：重新挂接 build_state 监听，使标题栏 build_log_toggle
-        # 错误样式跟随新文档的编译结果。shortcutsbar 也在同一文档上挂监听，
-        # 两份监听独立（各自操作自己的按钮），互不干扰。
+        # 错误样式跟随新文档的编译结果。
         # 注意：on_new_active_document 触发时 workspace.active_document 已是
         # 新文档，必须基于先前存储的 _build_state_doc 断开旧监听，而不是
         # 直接读 workspace.active_document（那是新文档）。
         self._disconnect_build_state_signal()
         if document.is_buildable_document():
-            self._build_state_handler_id = document.build_system.connect('build_state', self.on_build_state)
-            self._build_state_doc = document
-        else:
-            self._build_state_doc = None
+            self._connect_build_state_signals(document)
         # 切换文档后立刻按新文档当前的编译结果刷新错误样式。
         # 关键修复：切换到无 error 的文档时，按钮必须退出红色状态，
         # 而不能残留上一个文档（曾有 error）的红色样式——因为切换文档本身
@@ -235,8 +226,6 @@ class HeaderBar(object):
             self.hide_preview_toggles()
 
         # 标题栏 build_log_toggle 显隐需要叠加在 update_toggles 调用链中：
-        # show_preview_toggles 已经基于「有 root/active latex 文档」判断，
-        # 而 build_log_toggle 的额外条件是「show_shortcuts_bar=False」。
         # 在 update_toggles 末尾统一收敛，避免在 welcome 模式或非 latex 文档时
         # 误显。
         self.update_build_log_toggle_visibility()
@@ -285,16 +274,16 @@ class HeaderBar(object):
         narrow = getattr(window, 'narrow_breakpoint', None)
         self.set_compact(bp is not None and bp is narrow)
 
-    # ---- Build log 标题栏副本（仅在 show_shortcuts_bar=False 时显示） ----
+    # ---- Build log button, next to the build button ----
 
     def on_build_log_toggle_clicked(self, toggle_button, parameter=None):
         '''标题栏 build_log_toggle 点击：转发给 workspace.set_show_build_log。
         expanded/hidden 的实际呈现统一由 workspace_presenter.apply_build_log_state
-        处理（与 shortcutsbar 内同名按钮共享同一份逻辑）。'''
+        处理。'''
         self.workspace.set_show_build_log(toggle_button.get_active())
 
     def on_show_build_log_state_change(self, workspace, show_build_log):
-        '''workspace.show_build_log 改变时（来自任何触发源：shortcutsbar 按钮点击、
+        '''workspace.show_build_log 改变时（来自任何触发源：
         菜单、F4 快捷键、面板关闭等）同步标题栏 build_log_toggle 的 active 态。
         在 toggle 已被用户点击后、信号回环前 set_active 会触发 'notify::active'
         但不会再次 'clicked'，故不会形成回环。'''
@@ -302,20 +291,19 @@ class HeaderBar(object):
             self.view.build_log_toggle.set_active(show_build_log)
 
     def on_settings_changed(self, settings, parameter):
-        '''show_shortcuts_bar / ai_fix_enabled 变化时重算标题栏按钮显隐。
+        '''ai_fix_enabled 变化时重算标题栏按钮显隐。
         其他偏好变化无需本 presenter 关心，忽略。'''
         section, item, value = parameter
-        if item == 'show_shortcuts_bar':
-            self.update_build_log_toggle_visibility()
         if item == 'ai_fix_enabled':
             # 关闭 AI Agent 时入口直接消失（不保留灰色/弹提示的按钮）。
             self.update_agent_terminal_button_visibility()
 
-    def on_build_state(self, build_system, message):
+    def on_build_state(self, build_system, message=None):
         '''active 文档的编译结果事件：按计数重上 build_log_toggle 颜色。
 
-        与 shortcutsbar.on_build_state 行为完全对称（读 counts 不读 message，
-        见彼处注释）。'''
+        不读 message 字符串而读 counts：结果事件总在 set_build_log_items
+        之后发出，计数已是本轮最终值；且 '' 事件（中止/自愈）不清色，
+        红/黄天然挂到下一次构建结果改写计数为止（issue #10）。'''
         self._refresh_build_log_error_style(self.workspace.get_active_document())
 
     def _clear_build_log_toggle_error_style(self):
@@ -327,11 +315,17 @@ class HeaderBar(object):
         - error_count > 0：红（优先）
         - 无 error 但 warning_count > 0：黄
         - 未编译过 / 编译干净：清除
+        - Also without a color during a manual build: the build button is
+          red then. Automatic builds run all the time, so there the color
+          stays, or the button would blink while typing.
         用于文档切换与初始构造，使按钮状态始终跟随当前活动文档，
         而非残留上一个文档的视觉状态。'''
         build_system = getattr(document, 'build_system', None) if document is not None else None
         buildable = (document is not None and document.is_buildable_document()
                      and build_system is not None)
+        if buildable and not build_system.is_auto_build and (
+                build_system.get_build_state() == 'building_in_progress'):
+            buildable = False
         if buildable and build_system.get_error_count() > 0:
             self.view.build_log_toggle.add_css_class('build-log-error')
             self.view.build_log_toggle.remove_css_class('build-log-warning')
@@ -341,32 +335,24 @@ class HeaderBar(object):
         else:
             self._clear_build_log_toggle_error_style()
 
+    def _connect_build_state_signals(self, document):
+        document.build_system.connect('build_state', self.on_build_state)
+        document.build_system.connect('build_state_change', self.on_build_state)
+        self._build_state_doc = document
+
     def _disconnect_build_state_signal(self):
-        '''安全断开先前挂接的 build_state 监听（无 handler / 无 document 时
-        不报错）。仅在文档切换或全部文档移除时调用。'''
-        handler = self._build_state_handler_id
+        '''安全断开先前挂接的 build_state 监听。仅在文档切换或全部文档移除时调用。'''
         doc = self._build_state_doc
-        if handler is None or doc is None:
-            return
-        try:
-            doc.build_system.disconnect(handler)
-        except Exception:
-            # disconnect 可能因为 handler 已被其他代码断开而抛 TypeError；
-            # 此处吞掉是因为我们的意图是确保不再监听 build_state，与谁先
-            # 断开无关。
-            pass
-        self._build_state_handler_id = None
         self._build_state_doc = None
+        if doc is None or getattr(doc, 'build_system', None) is None:
+            return
+        doc.build_system.disconnect('build_state', self.on_build_state)
+        doc.build_system.disconnect('build_state_change', self.on_build_state)
 
     def update_build_log_toggle_visibility(self):
-        '''收敛 build_log_toggle 显隐的最终条件：
-        - show_shortcuts_bar=False：用户主动关闭 Shortcuts Bar
-        - get_root_or_active_latex_document() != None：当前是 latex 文档
-          （非 latex 文档/欢迎页时，按钮不显示，避免误操作打开空日志）
-        两个条件都满足时显示，否则隐藏。'''
-        show = self.workspace.settings.get_value('preferences', 'show_shortcuts_bar')
+        '''非 latex 文档/欢迎页时，按钮不显示，避免误操作打开空日志。'''
         has_latex_doc = self.workspace.get_root_or_active_buildable_document() is not None
-        self.view.build_log_toggle.set_visible((not show) and has_latex_doc)
+        self.view.build_log_toggle.set_visible(has_latex_doc)
 
     def update_agent_terminal_button_visibility(self):
         '''收敛「在终端中打开 Agent」按钮的显隐：AI Agent 启用且有

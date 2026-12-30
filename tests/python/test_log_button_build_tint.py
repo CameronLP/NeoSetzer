@@ -8,7 +8,6 @@
 
 红黄都读 build_system 计数而不是事件字符串：计数是本轮构建的最终值，
 中止/自愈的 '' 事件不清色，状态天然挂到下一次构建结果改写为止。
-shortcutsbar 与 headerbar 孪生按钮共享同一口径。
 '''
 
 import ast
@@ -17,7 +16,6 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-SHORTCUTS = 'setzer/workspace/shortcutsbar/shortcutsbar.py'
 HEADERBAR = 'setzer/workspace/headerbar/headerbar.py'
 CSS = 'data/resources/style_gtk.css'
 
@@ -35,15 +33,16 @@ def load_method(rel_path, class_name, method_name):
 
 
 class TintLogicTest(unittest.TestCase):
-    """_refresh_build_log_error_style 的三分支（两边各自跑一遍）。"""
+    """_refresh_build_log_error_style 的分支。"""
 
     widgets = (
-        (SHORTCUTS, 'ShortcutsBar', 'button_build_log', '_clear_build_log_error_style'),
         (HEADERBAR, 'HeaderBar', 'build_log_toggle', '_clear_build_log_toggle_error_style'),
     )
 
-    def document(self, errors, warnings):
+    def document(self, errors, warnings, state='idle', is_auto=False):
         doc = mock.Mock()
+        doc.build_system.get_build_state.return_value = state
+        doc.build_system.is_auto_build = is_auto
         doc.is_buildable_document.return_value = True
         doc.build_system.get_error_count.return_value = errors
         doc.build_system.get_warning_count.return_value = warnings
@@ -73,6 +72,20 @@ class TintLogicTest(unittest.TestCase):
             button.add_css_class.assert_not_called()
             getattr(obj, clear).assert_called_once()
 
+    def test_no_color_during_a_manual_build(self):
+        '''The build button is red then; two red buttons would confuse.'''
+        for rel_path, class_name, widget, clear in self.widgets:
+            obj, button = self.tint(rel_path, class_name, widget, self.document(
+                2, 3, state='building_in_progress'))
+            button.add_css_class.assert_not_called()
+            getattr(obj, clear).assert_called_once()
+
+    def test_color_stays_during_an_automatic_build(self):
+        for rel_path, class_name, widget, _clear in self.widgets:
+            _obj, button = self.tint(rel_path, class_name, widget, self.document(
+                2, 3, state='building_in_progress', is_auto=True))
+            button.add_css_class.assert_called_once_with('build-log-error')
+
     def test_unbuildable_document_clears(self):
         doc = mock.Mock()
         doc.is_buildable_document.return_value = False
@@ -87,7 +100,7 @@ class EventRoutingTest(unittest.TestCase):
     def test_on_build_state_rereads_counts(self):
         '''事件入口不许再看 message 字符串加红——'' 事件会误清红，破坏
         "挂到下次构建为止"的语义。'''
-        for rel_path in (SHORTCUTS, HEADERBAR):
+        for rel_path in (HEADERBAR,):
             source = (ROOT / rel_path).read_text(encoding='utf-8')
             block = source[source.index('def on_build_state'):]
             block = block[:block.index('def ', 10)]

@@ -154,7 +154,6 @@ class ShortcutsBarOverflowReflowTest(unittest.TestCase):
         '''窄窗口下所有可见按钮的实际占宽不小于其测量宽度（无裁切挤压）。'''
         self._set_width(430)
         for btn in self.bar.left_buttons + [self.bar.button_search,
-                                            self.bar.button_build_log,
                                             self.bar.button_more]:
             if not btn.get_visible():
                 continue

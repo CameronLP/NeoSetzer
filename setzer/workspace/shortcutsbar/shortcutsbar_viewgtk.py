@@ -82,7 +82,7 @@ class ShortcutsBar(Gtk.Box):
     '''Icon bar above the editor.
 
     结构：主栏 8 个高频写作动作，紧跟其后的「更多」，再往右（弹簧推到
-    最右端）是「查找 / 构建日志」。
+    最右端）是「查找」。
 
     设计口径（2026-12 重设计，取代早先的「10 个平铺插入按钮」）：
     - 只放写作时每分钟都在按的动作。凡是别处已有入口的（新建文档向导在
@@ -95,7 +95,7 @@ class ShortcutsBar(Gtk.Box):
       低频子菜单。
     - 「更多」的位置紧跟左侧按钮组右端，而不是整条工具栏最右：三点按钮
       是「这一组放不下的东西在这儿」，GNOME 惯例就是跟在被收起的那一组
-      末尾，视线不用横跨整条栏；最右端留给查找 / 构建日志这类视图开关。
+      末尾，视线不用横跨整条栏；最右端留给查找这类视图开关。
       早先左侧另有一个三点按钮，窄窗时会出现两个相同图标，那个已经删掉。
 
     Overflow 沿用 GNOME Builder / Text Editor 的连续 reflow 口径：窗口变窄
@@ -149,7 +149,7 @@ class ShortcutsBar(Gtk.Box):
         self.left_box.set_spacing(UIZoomManager.scale_px(6))
         self.left_box.set_can_focus(False)
 
-        # 右侧固定按钮容器（查找 / 构建日志）。「更多」不在这一组：它紧跟
+        # 右侧固定按钮容器（查找）。「更多」不在这一组：它紧跟
         # 左侧按钮组，见下方组装顺序。
         self.right_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.right_box.set_spacing(UIZoomManager.scale_px(6))
@@ -185,7 +185,7 @@ class ShortcutsBar(Gtk.Box):
         # 组装：left | more | spacer(hexpand) | right
         # 「更多」紧跟左侧按钮组：它是「这组放不下的都在这儿」，位置就该贴
         # 着被收起的那一组末尾（GNOME Builder / Text Editor 同款排布）。
-        # 放在整条栏最右会和右侧的查找 / 构建日志混成一组，语义上是两件事。
+        # 放在整条栏最右会和右侧的查找混成一组，语义上是两件事。
         self.append(self.left_box)
         self.insert_more_button()
         self.append(self._spacer)
@@ -203,10 +203,8 @@ class ShortcutsBar(Gtk.Box):
         self.insert_bibliography_button()  # 6
         self.insert_object_button()        # 7 (最右)
 
-        # 创建所有 right button（2 个）
-        # 顺序：search | build_log（都靠弹簧推到最右端）
+        # 右侧只有查找按钮（靠弹簧推到最右端）
         self.insert_search_button()
-        self.insert_build_log_button()
         # 先按「无活动文档」建一次低频段，保证菜单在控制器挂上来之前也不是空的；
         # 打开文档 / 切文档 / 换解释器时由控制器重建。
         self.rebuild_static_more_menu()
@@ -274,8 +272,8 @@ class ShortcutsBar(Gtk.Box):
         cache = {}
         for btn in self.left_buttons:
             cache[id(btn)] = self._measure_width(btn)
-        # 「更多」+ 右组（查找 / 构建日志）：都是固定项，不参与收起。
-        for btn in [self.button_more, self.button_search, self.button_build_log]:
+        # 「更多」+ 右组（查找）：都是固定项，不参与收起。
+        for btn in [self.button_more, self.button_search]:
             cache[id(btn)] = self._measure_width(btn)
         self._button_widths = cache
 
@@ -308,7 +306,7 @@ class ShortcutsBar(Gtk.Box):
             left_widths.append(cache.get(id(btn), fallback_width))
         # 右侧按钮用 get_visible（right 按钮不会被 reflow 隐藏）
         right_widths = []
-        for btn in [self.button_search, self.button_build_log]:
+        for btn in [self.button_search]:
             if not btn.get_visible():
                 continue
             right_widths.append(cache.get(id(btn), fallback_width))
@@ -564,7 +562,7 @@ class ShortcutsBar(Gtk.Box):
         self._static_model = Gio.Menu()
         # 非 LaTeX 文档（Typst / BibTeX）没有这些插入的语义：塞进去只会把
         # \begin{...} 之类的命令写进别的格式里。此时静态段留空，控制器同时
-        # 把「更多」按钮隐藏（update_buttons），栏上只剩查找与构建日志。
+        # 把「更多」按钮隐藏（update_buttons），栏上只剩查找。
         if document is None or document.is_latex_document():
             builders = [(_('Document'), DocumentMenu(
                 interpreter_info=interpreter_info,
@@ -666,13 +664,6 @@ class ShortcutsBar(Gtk.Box):
         # 间距可继承，显式补一个 margin_start，视觉上等同组内间距。
         self.button_more.set_margin_start(UIZoomManager.scale_px(6))
         self.append(self.button_more)
-
-    def insert_build_log_button(self):
-        self.button_build_log = Gtk.ToggleButton()
-        self.button_build_log.set_icon_name('build-log-symbolic')
-        self.button_build_log.add_css_class('flat')
-        shortcut_tooltips.set_tooltip(self.button_build_log, _('Build Log'), 'build_log')
-        self._add_right_button(self.button_build_log)
 
     def _setup_menu_button(self, button, menu_builder):
         '''Wire a Gio.Menu model to a Gtk.MenuButton and add the standard

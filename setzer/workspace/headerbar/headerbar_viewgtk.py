@@ -125,17 +125,15 @@ class HeaderBar(object):
         self.preview_toggle.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Toggle PDF Preview')])
 
-        # Build log 按钮（标题栏副本）：仅在用户关闭 Shortcuts Bar
-        # （Preferences → Editor → Show Shortcuts Bar = False）时显示，
-        # 紧贴 preview_toggle 左侧。点击行为 / 变红错误提示与
-        # shortcutsbar 内的同名按钮完全一致，由 HeaderBar presenter 同步。
+        # Build log button, next to the build button. Raised: gray, yellow with
+        # only warnings, red with errors (see style_gtk.css).
         self.build_log_toggle = Gtk.ToggleButton()
         self.build_log_toggle.set_child(Gtk.Image(icon_name='build-log-symbolic'))
         shortcut_tooltips.set_tooltip(self.build_log_toggle, _('Build Log'), 'build_log')
         self.build_log_toggle.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Build Log')])
 
-        # 默认隐藏；HeaderBar presenter 根据 show_shortcuts_bar 显隐。
+        self.build_log_toggle.add_css_class('raised')
         self.build_log_toggle.set_visible(False)
 
         # Pass-12: 预览/帮助按钮回到各自侧栏的内嵌工具栏（与左侧栏一致），
@@ -144,7 +142,6 @@ class HeaderBar(object):
         # 布局理由：编译按钮贴着标题右侧、与 build_log_toggle 相邻，构成
         # 「build → 出错看 build log → 点开 preview 看效果」的连续工作流；
         # AI Agent 入口移到左侧组最右（见上方 pack_start），与文档操作同侧。
-        # build_log_toggle 左侧的 build_wrapper 不受快捷栏开关影响，位置稳定。
         self.widget.pack_end(self.menu_button)
         self.widget.pack_end(self.preview_toggle)
         self.widget.pack_end(self.build_log_toggle)
