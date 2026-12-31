@@ -63,7 +63,7 @@ _IMPORT_ENUM_VALUES = {
     'snippet_completion_mode': ('automatic', 'manual'),
     'latex_interpreter': ('xelatex', 'pdflatex', 'lualatex', 'tectonic', 'phitex'),
     'language': (system_language.SYSTEM, 'en', 'zh_CN', 'zh_TW', 'de', 'es',
-                 'fr', 'it', 'pt_BR'),
+                 'fr', 'it', 'nb', 'pt_BR'),
 }
 
 # 数值型偏好的允许区间，与偏好页 SpinRow 的 adjustment 保持一致。

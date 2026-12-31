@@ -227,6 +227,7 @@ class AnnotationSender(object):
             'es': 'Spanish',
             'fr': 'French',
             'it': 'Italian',
+            'nb': 'Norwegian Bokmål',
             'pt': 'Portuguese',
             'pt_BR': 'Brazilian Portuguese',
         }
