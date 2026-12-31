@@ -338,8 +338,7 @@ class ShortcutAccels(object):
         self.workspace.set_show_build_log(not self.workspace.get_show_build_log())
 
     def toggle_preview(self, action, parameter):
-        toggle = self.main_window.headerbar.preview_toggle
-        toggle.set_active(not toggle.get_active())
+        self.workspace.toggle_preview()
 
     def _document_structure_is_shown(self):
         return (self.workspace.show_document_structure
@@ -385,14 +384,12 @@ class ShortcutAccels(object):
     def toggle_right_sidebar(self, action, parameter):
         '''Shift+F9：右侧栏（PDF 预览）整体开关。
 
-        必须翻转 headerbar 的 toggle，走 workspace_controller 的统一开关
-        路径；不要直接改 show_preview。
+        按实际显隐翻转（workspace.toggle_preview）；不要直接改 show_preview。
         '''
         if not document_capabilities.can_show_preview(
                 self.workspace.get_root_or_active_buildable_document()):
             return
-        toggle = self.main_window.headerbar.preview_toggle
-        toggle.set_active(not toggle.get_active())
+        self.workspace.toggle_preview()
 
     def show_hamburger_menu(self, action, parameter):
         self.main_window.headerbar.menu_button.popup()

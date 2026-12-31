@@ -165,6 +165,13 @@ class StructureSection(object):
         item = node['item']
         document = item[0]
         line_number = item[1]
+        # 只看 PDF 时跳到 PDF 里的这一节，不离开 PDF 视图、不动光标；
+        # 文件行（document 为 None）是「打开文件」，仍回到正文。
+        if (document is not None
+                and self.data_provider.workspace.show_line_in_pdf(
+                    document, line_number)):
+            self.highlight_current_section(line_number, document)
+            return
         if document is None:
             filename = item[3]
             document = self.data_provider.workspace.open_document_by_filename(filename)

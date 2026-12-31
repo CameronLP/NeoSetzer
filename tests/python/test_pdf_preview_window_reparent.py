@@ -142,34 +142,33 @@ class PanelReparentTest(unittest.TestCase):
         diff_count_label = Gtk.Label(label='98 changes')
         diff_count_label.set_hexpand(True)
         mode_switch = Gtk.Button(label='Modes')
+        area_button = Gtk.Button(label='Area')
         more_button = Gtk.Button(label='More')
-        back_button = Gtk.Button(label='Back')
         window_controls = Gtk.WindowControls()
         panel.page_spin = page_spin
         panel.paging_of_label = paging_label
         panel.stale_label = stale_label
         panel.diff_count_label = diff_count_label
         panel.mode_switch_overlay = mode_switch
+        panel.area_select_toggle = area_button
         panel.more_button = more_button
         original_children = [
-            back_button, page_spin, paging_label, stale_label,
-            diff_count_label, mode_switch, more_button, window_controls,
+            mode_switch, page_spin, paging_label, stale_label,
+            diff_count_label, area_button, more_button, window_controls,
         ]
         for child in original_children:
             toolbar.append(child)
         panel.append(handle)
-        self.parent_window.preview_back_button = back_button
         self.parent_window.preview_window_controls = window_controls
 
         self.window.set_panel(panel)
 
-        # 常驻工具与状态文本进 HeaderBar 左组，档位切换与 More 收纳进右组。
-        for child in (page_spin, paging_label, stale_label, diff_count_label):
+        # 档位切换与状态文本进 HeaderBar 左组，常驻工具与 More 收纳进右组。
+        for child in (mode_switch, page_spin, paging_label, stale_label, diff_count_label):
             self.assertIs(child.get_parent(), self.window.toolbar_start)
-        for child in (mode_switch, more_button):
+        for child in (area_button, more_button):
             self.assertIs(child.get_parent(), self.window.toolbar_end)
         # 主窗口专属控件不迁入独立窗口，也不会丢失。
-        self.assertIsNone(back_button.get_parent())
         self.assertIsNone(window_controls.get_parent())
         self.assertIsNone(toolbar.get_parent())
         self.assertFalse(stale_label.get_hexpand())
@@ -196,7 +195,7 @@ class PanelReparentTest(unittest.TestCase):
             panel.unparent()
         self.window.set_panel(panel)
         self.assertIs(stale_label.get_parent(), self.window.toolbar_start)
-        self.assertIs(mode_switch.get_parent(), self.window.toolbar_end)
+        self.assertIs(area_button.get_parent(), self.window.toolbar_end)
         self.window.take_panel()
         self.assertIs(toolbar.get_parent(), handle)
         self.assertEqual(self.window._toolbar_connections, [])

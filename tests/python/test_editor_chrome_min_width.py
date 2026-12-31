@@ -253,7 +253,7 @@ class TestAdaptiveColumnMinWidth(unittest.TestCase):
 
     def test_headerbar_participates_in_content_measurement(self):
         self.assertIn(
-            'document_stack_overlay.set_measure_overlay(self.headerbar.widget, True)',
+            'work_area_overlay.set_measure_overlay(self.headerbar.widget, True)',
             self.workspace_body)
         # 欢迎页不按标题栏宽度约束。
         self.assertIn('welcome_overlay.set_measure_overlay(hb, False)',

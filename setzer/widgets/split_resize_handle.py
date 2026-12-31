@@ -42,7 +42,8 @@ _CURSOR_UNSET = object()
 
 class SplitResizeHandle(Gtk.Box):
 
-    def __init__(self, split_view, position, minimum_fraction, maximum_fraction):
+    def __init__(self, split_view, position, minimum_fraction,
+                 maximum_fraction, inside_sidebar=False):
         Gtk.Box.__init__(self, orientation=Gtk.Orientation.HORIZONTAL)
         self.set_size_request(UIZoomManager.scale_px(HANDLE_WIDTH), -1)
         self.set_halign(Gtk.Align.START)
@@ -55,6 +56,9 @@ class SplitResizeHandle(Gtk.Box):
 
         self._split_view = split_view
         self._position = position
+        # 热区挂在侧栏内容上（预览）还是主内容上（左侧栏）。
+        self._inside_sidebar = inside_sidebar
+        self._enabled = True
         self._minimum_fraction = minimum_fraction
         self._maximum_fraction = maximum_fraction
         self._drag_start_width = 0
@@ -166,12 +170,20 @@ class SplitResizeHandle(Gtk.Box):
         return at_start
 
     def _update_alignment(self):
-        # START 栏的热区在内容靠侧栏一侧；END 栏的热区在侧栏靠内容一侧。
-        # 两者在 LTR 下都对齐 START，RTL 下一起镜像到 END。
+        # 挂在主内容上时贴靠侧栏一侧；挂在侧栏上时贴靠主内容一侧。
         at_start = self._sidebar_at_start()
-        handle_at_start = (at_start if self._position == Gtk.PackType.START
-                           else not at_start)
+        handle_at_start = not at_start if self._inside_sidebar else at_start
         self.set_halign(Gtk.Align.START if handle_at_start else Gtk.Align.END)
+
+    def set_position(self, position):
+        '''侧栏换边后同步拖动方向与热区所在的边缘。'''
+        self._position = position
+        self._update_alignment()
+
+    def set_enabled(self, enabled):
+        '''分栏只剩一列时停用热区。'''
+        self._enabled = enabled
+        self._on_split_state_changed(self._split_view, None)
 
     def _on_direction_changed(self, widget, previous_direction):
         self._update_alignment()
@@ -179,7 +191,8 @@ class SplitResizeHandle(Gtk.Box):
     def _is_active(self):
         # 不检查 split_view 自身的 visible：主窗口尚未 present 时它也是
         # False，若据此初始化会让热区永久错过第一次状态同步。
-        return (not self._split_view.get_collapsed()
+        return (self._enabled
+                and not self._split_view.get_collapsed()
                 and self._split_view.get_show_sidebar())
 
     def _pointer_surface_x(self, gesture):

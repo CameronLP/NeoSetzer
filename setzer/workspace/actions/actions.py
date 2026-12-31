@@ -348,6 +348,9 @@ class Actions(object):
         self.add_action(
             'toggle-preview-presentation', self.toggle_preview_presentation)
         self.add_action('toggle-preview-roll-up', self.toggle_preview_roll_up)
+        self.add_action('swap-editor-and-preview', self.swap_editor_and_preview)
+        self.add_action('toggle-pdf-view', self.toggle_pdf_view)
+        self.add_action('open-ai-agent', self.open_ai_agent)
 
         self.add_action('show-preferences-dialog', self.show_preferences_dialog)
         # Only while the feature is off: the way to find it.
@@ -744,8 +747,17 @@ class Actions(object):
         preview_maximized = getattr(self.workspace, 'is_preview_maximized', lambda: False)()
         self.actions['toggle-preview-presentation'].set_enabled(
             pdf_actions_enabled or presenting or preview_maximized)
-        self.actions['toggle-preview-roll-up'].set_enabled(
-            getattr(self.workspace, 'is_preview_popped_out', lambda: False)())
+        popped_out = getattr(
+            self.workspace, 'is_preview_popped_out', lambda: False)()
+        self.actions['toggle-preview-roll-up'].set_enabled(popped_out)
+        can_show_preview = document_capabilities.can_show_preview(
+            buildable_target)
+        self.actions['toggle-pdf-view'].set_enabled(can_show_preview)
+        self.actions['open-ai-agent'].set_enabled(
+            is_ai_agent_enabled(self.settings)
+            and self.workspace.get_root_or_active_latex_document() is not None)
+        self.actions['swap-editor-and-preview'].set_enabled(
+            can_show_preview and not popped_out)
 
         # 每文档 LaTeX 解释器覆盖：活动文档为 LaTeX 时启用并反映当前选择。
         if document_active_is_latex:
@@ -3788,6 +3800,23 @@ Start writing here.
         '''Reduce the separate PDF window to its title bar, or open it again.'''
         if self.workspace.is_preview_popped_out():
             self.workspace.pdf_preview_window.toggle_rolled_up()
+
+    def open_ai_agent(self, action=None, parameter=None):
+        self.workspace.headerbar.on_agent_terminal_clicked()
+
+    def toggle_pdf_view(self, action=None, parameter=None):
+        '''Show only the PDF, or go back to the editor.'''
+        if self.main_window.is_pdf_view():
+            self.workspace.reveal_editor()
+        else:
+            self.workspace.set_work_area_view('pdf')
+
+    def swap_editor_and_preview(self, action=None, parameter=None):
+        '''Move the PDF to the other side of the editor.'''
+        position = self.settings.get_value('preferences', 'preview_position')
+        self.settings.set_value(
+            'preferences', 'preview_position',
+            'end' if position == 'start' else 'start')
 
     def refresh_diff_view(self, action=None, parameter=None):
         presenter = self._diff_presenter()

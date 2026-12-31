@@ -24,6 +24,7 @@
 
 from gi.repository import GLib
 
+from setzer.helpers.build_status_text import is_clean_build
 from setzer.helpers import animation_prefs
 import setzer.workspace.build_log.build_log_panel_viewgtk as view_module
 import setzer.workspace.build_log.build_log_presenter as presenter_module
@@ -60,6 +61,8 @@ class BuildLogPanel(object):
         self.host = None
         self._syncing = False
         self._flash_timeout_id = None
+        # The problems the user closed the strip for, see _shown_state().
+        self._dismissed_problems = None
         # 宿主 → (notify::open, close-attempt) 的 handler id。程序化切换
         # 宿主/状态期间，忽略这两个信号。
         self._host_handler_ids = {}
@@ -76,6 +79,8 @@ class BuildLogPanel(object):
         self.controller = controller_module.BuildLogPanelController(
             build_log, self.view)
         self.controller.presenter = self.presenter
+        # After the presenter, which updates the text first.
+        build_log.connect('build_log_finished_adding', self.on_build_finished)
 
     # ---- 宿主绑定 -----------------------------------------------------
 
@@ -121,20 +126,62 @@ class BuildLogPanel(object):
 
     # ---- 三态落地 -----------------------------------------------------
 
+    def _get_problems(self):
+        '''The document and its numbers of errors and warnings, or None.'''
+        document = self.build_log.document if self.build_log is not None else None
+        build_system = getattr(document, 'build_system', None)
+        if (build_system is None
+                or not getattr(build_system, 'document_has_been_built', False)):
+            return None
+        errors = build_system.get_error_count()
+        warnings = build_system.get_warning_count()
+        if is_clean_build(errors, warnings) and not self.view.shows_old_pdf():
+            return None
+        return document, errors, warnings
+
+    def _shown_state(self, state):
+        '''A closed log leaves its strip after a bad build.
+
+        It is the only place that shows the errors and warnings. The state of
+        the log itself does not change. Once closed, the strip stays away
+        until a build gives other numbers.
+        '''
+        if state != 'hidden':
+            return state
+        problems = self._get_problems()
+        dismissed = self._dismissed_problems
+        if dismissed is not None and problems != dismissed and (
+                self.build_log.document is dismissed[0]):
+            self._dismissed_problems = None
+        if problems is None or problems == dismissed:
+            return state
+        return 'peek'
+
+    def refresh_strip(self):
+        '''The build result, the view or the age of the PDF changed.'''
+        if self._current_state() == 'hidden':
+            self.apply_state('hidden')
+        else:
+            self.update_status_summary()
+
+    def on_build_finished(self, build_log, has_been_built):
+        self.refresh_strip()
+
     def apply_state(self, state, animate=True):
         host = self.host
         if host is None:
             return
         # peek 摘要条在恢复/切换后也要有正确的计数文本。
         self.update_status_summary()
+        shown_state = self._shown_state(state)
         skip_animation = (not animate) or animation_prefs.is_reduced()
         self._syncing = True
         try:
             if skip_animation:
                 with animation_prefs.no_transition():
-                    self._apply_to_host(host, state)
+                    self._apply_to_host(host, shown_state)
             else:
-                self._apply_to_host(host, state)
+                self._apply_to_host(host, shown_state)
         finally:
             self._syncing = False
         if state == 'expanded':
@@ -203,14 +250,22 @@ class BuildLogPanel(object):
     def on_bar_expand(self):
         self._request('expanded')
 
+    def _close(self):
+        self._dismissed_problems = self._get_problems()
+        if self._current_state() == 'hidden':
+            # Only the strip was there, so there is no change of state.
+            self.apply_state('hidden')
+        else:
+            self._request('hidden')
+
     def on_bar_close(self):
-        self._request('hidden')
+        self._close()
 
     def on_collapse_clicked(self, button):
         self._request('peek')
 
     def on_close_clicked(self, button):
-        self._request('hidden')
+        self._close()
 
     def on_host_open_notify(self, host, gparam):
         '''宿主 open 变化（用户点摘要条 / 拖拽 / 内建 Esc）。'''
@@ -225,4 +280,4 @@ class BuildLogPanel(object):
         '''已收起（peek）时用户再次关闭。'''
         if host is not self.host or self._syncing:
             return
-        self._request('hidden')
+        self._close()

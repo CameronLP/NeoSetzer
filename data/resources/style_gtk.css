@@ -121,6 +121,26 @@ window {
 }
 
 /*
+ * 工作区内的预览工具栏排在标题栏正下方：顶距由标题栏的 6px 底距承担，
+ * 于是它与编辑器快捷栏同一行，预览卡片与编辑器卡片顶边齐平。全窗口演示
+ * 和独立窗口不在 .work-area 内，保留完整的 6px 顶距。
+ */
+.work-area .sidebar-toolbar {
+    padding-top: 0;
+}
+
+/*
+ * 预览列在布局上借用 Adw.OverlaySplitView 的侧栏，但它是工作区的一半，
+ * 不是侧栏：去掉主题给嵌套侧栏的第二档灰底（secondary-sidebar-bg-color）
+ * 与边线，让 PDF 卡片和编辑器卡片周围是同一种窗口底色。
+ */
+.work-area .sidebar-pane {
+    background-color: transparent;
+    color: inherit;
+    box-shadow: none;
+}
+
+/*
  * 工具栏内独立按钮（如 symbols 页的查找按钮）与左侧相邻控件组的间距。
  * 原在 Python 中 set_margin_start(6) 硬编码，迁移到 CSS 引用间距变量。
  *
@@ -525,13 +545,12 @@ preferencespage.symbols-page > scrolledwindow > viewport > clamp > box {
 }
 
 /*
- * 标签条垂直对齐：让标签顶边与右侧 PDF 预览卡片（.preview-card）顶边齐平。
+ * 标签条垂直对齐：让标签顶边与右侧预览工具栏的按钮顶边齐平。
  *
  * libadwaita（1.9 默认样式表）给 `tabbar tabbox` 同时设了
- * padding-top: 6px / padding-bottom: 6px（min-height: 34px）。标签条的顶边
- * 由 document_stack_wrapper 的 margin-top（= 浮动标题栏高度 46px）决定，
- * 而预览卡片顶边 = 侧栏工具栏（.sidebar-toolbar，6px 顶内边距）下沿 = 46px，
- * 于是那 6px 上内边距会让标签比卡片低一截，看起来像标签上方凭空多了一条空白。
+ * padding-top: 6px / padding-bottom: 6px（min-height: 34px）。标签条与预览
+ * 工具栏都紧接在标题栏下方（见 .work-area .sidebar-toolbar），标题栏的
+ * 6px 底距已提供间距；再加 6px 会让标签上方凭空多出一条空白。
  *
  * 下内边距保留 6px：ShortcutsBar 顶部不再叠加 margin，标签条显示时由
  * tabbox 的底内边距提供标签到快捷栏按钮的 6px 间距；单文档时标签条
@@ -632,8 +651,8 @@ tabbar.agent-session-tabs tabbox.single-tab tab:selected {
 
 /* Build Log 底部面板的宿主已移进预览内容区：外框卡片由宿主容器承担，
    内部的 PDF / 片段 / 状态卡片不再重复画一遍边距、底色与圆角。
-   外框底边距由 PreviewPanelView.set_target_bar_progress 按提示条进度
-   驱动（API margin + CSS 会叠加，故 CSS 侧清零）。 */
+   外框底边距由 PreviewPanelView 用 API margin 设置（与 CSS 会叠加，
+   故 CSS 侧清零）。 */
 .preview-content-frame {
     margin-bottom: 0;
 }
@@ -646,11 +665,11 @@ tabbar.agent-session-tabs tabbox.single-tab tab:selected {
 }
 
 /*
- * 预览链接目标提示栏：与编辑器状态栏（.editor-statusbar）完全同款定位，
- * 文字左起始位置对齐。margin + padding 与 .editor-statusbar 逐字相同。
+ * 预览链接目标提示栏：盖在页面底边（或构建日志上方），所以需要不透明
+ * 底色；文字与编辑器状态栏（.editor-statusbar）同款。
  */
 .preview-target-bar {
-    margin: 0 6px 0 6px;
+    background-color: @window_bg_color;
 }
 
 .preview-target-label {
@@ -683,7 +702,7 @@ textview.GtkSourceMap > slider {
 }
 
 /*
- * 状态栏内的构建结果指示按钮：flat 按钮默认内边距会撑高状态栏，
+ * 状态栏内的可点击提示（磁盘警告等）：flat 按钮默认内边距会撑高状态栏，
  * 压到与相邻 label 一致的视觉密度；文字样式由子 label 自带。
  */
 .editor-statusbar > button {
@@ -691,27 +710,17 @@ textview.GtkSourceMap > slider {
     min-height: 0;
 }
 
-/* Errors and warnings of the last build. No vertical padding: the status bar
- * keeps its height. */
-.editor-statusbar > button.build-status-pill {
-    padding: 0 8px;
+/* Errors and warnings of the last build, in the strip of the closed log. */
+.build-log-bottom-bar > box.build-status-pill {
+    padding: 4px 10px;
     border-radius: 999px;
     color: @warning_color;
     background-color: alpha(@warning_bg_color, 0.35);
 }
 
-.editor-statusbar > button.build-status-pill.error {
+.build-log-bottom-bar > box.build-status-pill.error {
     color: @error_fg_color;
     background-color: @error_bg_color;
-}
-
-.editor-statusbar > button.build-status-pill:hover {
-    box-shadow: inset 0 0 0 99px alpha(currentColor, 0.10);
-}
-
-.editor-statusbar > button.build-status-pill image {
-    -gtk-icon-size: 12px;
-    margin-right: 4px;
 }
 
 /*
@@ -847,35 +856,6 @@ toolbarview > * > * > * {
  */
 .diff-unread-badge {
     color: @accent_color;
-}
-
-/*
- * 构建出错时标题栏的 Log 按钮变红提示。
- */
-button.build-log-error {
-    color: @error_fg_color;
-    background-color: @error_bg_color;
-}
-
-/*
- * 无错误但有警告时的 amber 态（issue #10）：warnings-only 构建在状态栏
- * 计数之外唯一的常驻载体，红色优先（同时有 error 时只上红）。
- */
-button.build-log-warning {
-    color: @warning_color;
-    background-color: alpha(@warning_bg_color, 0.35);
-}
-
-button.build-log-error:hover,
-button.build-log-warning:hover {
-    box-shadow: inset 0 0 0 99px alpha(currentColor, 0.08);
-}
-
-button.build-log-error:active,
-button.build-log-warning:active,
-button.build-log-error:checked,
-button.build-log-warning:checked {
-    box-shadow: inset 0 0 0 99px alpha(currentColor, 0.18);
 }
 
 /*

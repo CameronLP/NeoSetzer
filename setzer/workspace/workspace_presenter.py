@@ -146,6 +146,10 @@ class WorkspacePresenter(object):
             'notify::show-sidebar', self._on_sidebar_shown_changed)
         self.main_window.preview_split.connect(
             'notify::collapsed', self._on_split_collapsed_changed)
+        # 任何入口把焦点交给被 PDF 视图遮住的编辑器（跳转、搜索、插入命令
+        # 等）都先露出编辑器，否则键盘输入会落进看不见的正文。
+        self.main_window.connect(
+            'notify::focus-widget', self._on_focus_widget_changed)
 
         self.main_window.mode_stack.set_visible_child_name('welcome_screen')
         # 初始默认欢迎页模式：headerbar 迁到 welcome_overlay，使欢迎页也能显示菜单与
@@ -155,6 +159,7 @@ class WorkspacePresenter(object):
         self.update_colors()
         self.update_shortcuts_bar_visibility()
         self.update_tab_bar_visibility()
+        self.update_preview_position()
         self.setup_paneds()
         self.setup_tab_bar_release_sync()
 
@@ -172,6 +177,10 @@ class WorkspacePresenter(object):
 
         if item == 'show_tab_bar':
             self.update_tab_bar_visibility()
+
+        # item is None after a reset or an import of all settings.
+        if item == 'preview_position' or item is None:
+            self.update_preview_position()
 
         if item == 'ai_fix_enabled' and not is_ai_agent_enabled(self.settings):
             # 关闭 AI Agent：已弹出的独立 Agent 终端窗口一并收回，
@@ -330,6 +339,8 @@ class WorkspacePresenter(object):
             self.main_window.reparent_headerbar(to_welcome=True)
 
     def on_new_active_document(self, workspace, document):
+        # 打开或切到另一个文件是为了看它的正文，不能停在 PDF 视图后面。
+        self.workspace.reveal_editor()
         # 快速切换文档时取消上一次尚未触发的 _deferred_post_activate，
         # 避免对旧文档状态做 sidebar/preview 显隐（新文档会重新调度）。
         if self._dpa_timeout_id is not None:
@@ -421,9 +432,9 @@ class WorkspacePresenter(object):
     def _deferred_focus(self):
         '''在 _deferred_post_activate 之后延迟聚焦文档视图，确保
         GtkSource.View 已完成 realize 可接受焦点。'''
-        if self.workspace.is_preview_presentation():
+        if self._editor_is_covered():
             # 切文档时不要从预览层把焦点抢回被遮住的编辑器。
-            GLib.idle_add(self._focus_preview_for_presentation)
+            GLib.idle_add(self._focus_covering_preview)
             return False
         active_document = self.workspace.get_active_document()
         if active_document is not None:
@@ -482,13 +493,14 @@ class WorkspacePresenter(object):
         # 右栏只有预览一页，不存在"切到哪一页"的问题；帮助有自己的窗口。
         # 预览已弹出独立窗口时右栏没有内容可显示：_preview_should_show 内部
         # 按 popped_out 一律按关闭处理，这里不再另算一份局部状态。
-        self.focus_active_document()
         # 用户手动开关预览：即使文档从未编译也展开（显示 "No preview
         # available" 占位，提示用户点编译按钮）。suppress_unbuilt=False 跳过
         # 「从未编译则抑制」的自动展开逻辑。窄窗快照恢复期间由
         # _leave_narrow_mode_if_expanded 统一按正常语义同步。
         if not self._restoring_pane_state:
-            self.update_preview_visibility(suppress_unbuilt=False)
+            self.update_preview_visibility(
+                suppress_unbuilt=False, allow_collapsed=True)
+        self.focus_active_document()
 
     def on_build_log_state_change(self, workspace, parameter):
         self.apply_build_log_state()
@@ -608,40 +620,97 @@ class WorkspacePresenter(object):
                 return False
         return visible
 
-    def update_preview_visibility(self, animate=True, suppress_unbuilt=True):
+    def update_preview_visibility(self, animate=True, suppress_unbuilt=True,
+                                  allow_collapsed=False):
         preview_visible = self._preview_should_show(
             self.workspace.show_preview, suppress_unbuilt)
+        # 窄窗放不下两列，显示预览就会遮住编辑器：构建完成、切换文档等
+        # 自动路径不得打开它，只有用户显式操作才可以。
+        collapsed = self.main_window.preview_split.get_collapsed()
+        if (collapsed and not allow_collapsed
+                and not self.main_window.preview_split.get_show_sidebar()):
+            preview_visible = False
+        pdf_view = preview_visible and (
+            collapsed or self.workspace.preview_only)
+        if pdf_view != self.main_window.is_pdf_view():
+            # 换页时分栏不可见（或即将不可见），不播放滑动动画。
+            animation_prefs.set_show_sidebar_immediately(
+                self.main_window.preview_split, preview_visible)
+            self._set_pdf_view(pdf_view)
         # preview_split 为 Adw.OverlaySplitView，set_show_sidebar() 自带滑入/滑出动画
         # （与 sidebar_split 一致），故 toggle preview 有滑入动画。
         animation_prefs.set_show_sidebar(self.main_window.preview_split, preview_visible)
         # 按钮无条件跟随面板真实状态：无 PDF 自动收起时按钮也要取消高亮，
         # 否则出现「面板已收起、按钮仍按下」的错位。
-        self._sync_preview_toggle(preview_visible)
+        self._sync_view_switch(preview_visible)
 
-    def _sync_preview_toggle(self, active):
-        '''把预览按钮高亮同步为面板实际状态（程序化同步，非用户操作）。
+    def _set_pdf_view(self, enabled):
+        self.main_window.set_pdf_view(enabled)
+        self._sync_stale_text()
+        if enabled:
+            GLib.idle_add(self._focus_covering_preview)
+        self._schedule_presentation_zoom_refit()
 
-        set_active 会同步触发 'toggled'；打标让控制器回调跳过，避免它按
-        同步后的状态回写 workspace.show_preview（例如无 PDF 自动收起时
-        把用户的「预览开启」记忆错误清掉，切回已编译文档后预览就不会
-        自动恢复）。
+    def _sync_stale_text(self):
+        '''"Showing the previous PDF" is in the log strip in the PDF view.
+
+        The fullscreen mode has no log, so there it stays in the toolbar.
         '''
-        # 窄窗折叠时右栏是覆盖式抽屉：按钮等效单击动作，不保留按下态。
-        if self.main_window.preview_split.get_collapsed():
-            active = False
-        toggle = self.main_window.headerbar.preview_toggle
-        if toggle.get_active() == active:
+        self.main_window.preview_panel.set_stale_text_in_log(
+            self.main_window.is_pdf_view()
+            and not self.workspace.is_preview_presentation())
+
+    def _editor_is_covered(self):
+        '''全窗口演示或 PDF 视图中编辑器不可见，焦点应留在预览。'''
+        return (self.workspace.is_preview_presentation()
+                or self.main_window.is_pdf_view())
+
+    def reveal_editor(self):
+        '''离开 PDF 视图：宽窗回到分栏，窄窗回到编辑器。'''
+        if not self.main_window.is_pdf_view():
             return
-        toggle._setzer_syncing = True
-        try:
-            toggle.set_active(active)
-        finally:
-            toggle._setzer_syncing = False
+        self.workspace.set_work_area_view(
+            'editor' if self.main_window.preview_split.get_collapsed()
+            else 'split')
+
+    def _on_focus_widget_changed(self, window, pspec):
+        if (not self.main_window.is_pdf_view()
+                or self.workspace.is_preview_presentation()):
+            return
+        focus = window.get_focus()
+        if focus is not None and focus.is_ancestor(
+                self.main_window.document_stack):
+            # 焦点变更回调里不能改控件树；推迟到 idle。
+            GLib.idle_add(self._reveal_focused_editor)
+
+    def _reveal_focused_editor(self):
+        focus = self.main_window.get_focus()
+        if focus is not None and focus.is_ancestor(
+                self.main_window.document_stack):
+            self.workspace.reveal_editor()
+        return False
+
+    def update_preview_position(self):
+        self.main_window.set_preview_position(
+            self.settings.get_value('preferences', 'preview_position'))
+
+    def _sync_view_switch(self, preview_visible):
+        '''把标题栏的视图切换同步为实际状态（程序化同步，非用户操作）。
+
+        无 PDF 自动收起时也要跟随，否则会出现「面板已收起、仍显示分栏」
+        的错位；不回写 workspace.show_preview，用户的偏好记忆不受影响。
+        '''
+        headerbar = self.main_window.headerbar
+        headerbar.set_split_available(
+            not self.main_window.preview_split.get_collapsed())
+        headerbar.set_work_area_view(
+            'pdf' if self.main_window.is_pdf_view()
+            else 'split' if preview_visible else 'editor')
 
     def _sync_sidebar_toggle(self, active):
         '''把左栏按钮高亮同步为面板实际状态（程序化同步，非用户操作）。
 
-        与 _sync_preview_toggle 同理打标抑制回写。窄窗折叠时侧栏是覆盖式
+        与 _sync_view_switch 同理打标抑制回写。窄窗折叠时侧栏是覆盖式
         抽屉，按钮只在点击瞬间按下（drawer 开/关由控制器直接处理），不能
         用 workspace 偏好点亮——否则收起抽屉后按钮仍显示按下。
         '''
@@ -678,7 +747,7 @@ class WorkspacePresenter(object):
         snapshot = self._pre_narrow_state
         if snapshot is None:
             return
-        show_preview = snapshot
+        show_preview = snapshot or self.workspace.preview_only
         if not self._preview_should_show(show_preview):
             animation_prefs.set_show_sidebar_immediately(
                 self.main_window.preview_split, False)
@@ -699,10 +768,14 @@ class WorkspacePresenter(object):
             return
         if split.get_collapsed():
             self._enter_narrow_mode()
+            if self.main_window.is_pdf_view():
+                # 已经只看 PDF：变窄不改变正在看的内容。
+                self._sync_view_switch(True)
+                return
             # pin-sidebar 关掉了 Adw 折叠时的自动隐藏；这里补瞬时隐藏，
             # 避免抽屉先以覆盖态露一帧再滑出。
             animation_prefs.set_show_sidebar_immediately(split, False)
-            self._sync_preview_toggle(False)
+            self._sync_view_switch(False)
             return
         # 右栏展开的同一帧里，Adw 已自动显示了侧栏；快照要求关闭时先按住，
         # 再交给 idle 恢复流程（否则会闪一帧）。
@@ -769,7 +842,7 @@ class WorkspacePresenter(object):
         if snapshot is None:
             return False
         self._pre_narrow_state = None
-        show_preview = snapshot
+        show_preview = snapshot or self.workspace.preview_only
         # 快照恢复期间抑制 set_show_* 的即时显隐，末尾统一按正常语义同步，
         # 避免「手动展开（suppress_unbuilt=False）」与「未编译自动收起」
         # 两套动画在一次恢复里来回播放。
@@ -784,9 +857,9 @@ class WorkspacePresenter(object):
 
     def focus_active_document(self):
         # 全窗口演示中编辑器不可见：焦点留在预览，否则 PgUp/PgDn 会滚
-        # 不可见的编辑器，Esc 也可能落到错误控件。
-        if self.workspace.is_preview_presentation():
-            GLib.idle_add(self._focus_preview_for_presentation)
+        # 不可见的编辑器，Esc 也可能落到错误控件。PDF 视图同理。
+        if self._editor_is_covered():
+            GLib.idle_add(self._focus_covering_preview)
             return
         active_document = self.workspace.get_active_document()
         if active_document != None:
@@ -795,6 +868,7 @@ class WorkspacePresenter(object):
     # ---- 全窗口 PDF 预览演示 ----
 
     def on_preview_presentation_changed(self, workspace, enabled):
+        self._sync_stale_text()
         if enabled:
             self._enter_preview_presentation()
         else:
@@ -815,7 +889,7 @@ class WorkspacePresenter(object):
                           'fade_in_preview_presentation', None)
         if callable(fade_in):
             fade_in()
-        GLib.idle_add(self._focus_preview_for_presentation)
+        GLib.idle_add(self._focus_covering_preview)
         self._schedule_presentation_zoom_refit()
 
     def _exit_preview_presentation(self):
@@ -862,10 +936,8 @@ class WorkspacePresenter(object):
         # 若窄窗展开时正在演示，快照恢复被推迟到这里（窗口已展开才有动作）。
         if self._pre_narrow_state is not None:
             GLib.idle_add(self._leave_narrow_mode_if_expanded)
-        # 预览可能保持关闭：焦点最终归编辑器。workspace 状态已是 False。
-        active_document = self.workspace.get_active_document()
-        if active_document is not None:
-            active_document.view.source_view.grab_focus()
+        # 预览可能保持关闭：焦点最终归编辑器（PDF 视图除外）。
+        self.focus_active_document()
         self._schedule_presentation_zoom_refit()
 
     def _refresh_preview_chrome(self):
@@ -875,8 +947,8 @@ class WorkspacePresenter(object):
         if callable(refresh):
             refresh()
 
-    def _focus_preview_for_presentation(self):
-        if not self.workspace.is_preview_presentation():
+    def _focus_covering_preview(self):
+        if not self._editor_is_covered():
             return False
         document = self.workspace.get_preview_target_document()
         preview = getattr(document, 'preview', None) if document is not None else None
@@ -1038,7 +1110,7 @@ class WorkspacePresenter(object):
             self.workspace.show_symbols or self.workspace.show_document_structure
             or self.workspace.show_ai_agent or self.workspace.show_git
             or getattr(self.workspace, 'show_collab', False))
-        self._sync_preview_toggle(self.workspace.show_preview)
+        self._sync_view_switch(self.workspace.show_preview)
 
     def on_sidebar_width_changed(self, split, pspec):
         # 去抖：拖动期间仅缓存最新值，idle 时一次性 set_value。

@@ -1898,10 +1898,11 @@ class PreviewPanelPresenter(object):
         # poppler_document 是否已加载（构建刚完成时两者可能差一拍）。
         presentable = (has_pdf or
                        getattr(doc_preview, 'pdf_filename', None) is not None)
-        # The separate window has a maximize button instead.
+        # Only there to leave the fullscreen mode. The PDF view has the whole
+        # work area already; the menu and the shortcut start the fullscreen
+        # mode. The separate window has a maximize button instead.
         self.view.presentation_button.set_visible(
-            (not snippet_mode or presenting)
-            and not self.workspace.is_preview_popped_out())
+            presenting and not self.workspace.is_preview_popped_out())
         self.view.presentation_button.set_sensitive(presentable or presenting)
         self._sync_diff_navigator()
 
@@ -2020,17 +2021,17 @@ class PreviewPanelPresenter(object):
         parent = revealer.get_parent()
         if parent is not None:
             parent.remove(revealer)
-        # 卡片底边距归面板外框所有，跨文档切换时按当前提示条状态补一次。
+        self.view.target_bar_placeholder.append(revealer)
+        # 悬浮胶囊的位置归面板所有，跨文档切换时按当前提示条状态补一次。
         revealer.set_progress_handler(self.view.set_target_bar_progress)
         self.view.set_target_bar_progress(
             1.0 if revealer.get_reveal_child() else 0.0)
-        self.view.target_bar_placeholder.append(revealer)
 
     def _detach_target_bar(self):
         self.view.set_target_bar_progress(0.0)
         placeholder = self.view.target_bar_placeholder
         child = placeholder.get_first_child()
         if child is not None:
-            # 摘下的提示条仍可能因链接目标变化而动画，不能再驱动面板边距。
+            # 摘下的提示条仍可能因链接目标变化而动画，不能再驱动面板里的胶囊。
             child.set_progress_handler(None)
             placeholder.remove(child)

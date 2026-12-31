@@ -43,7 +43,7 @@ def is_clean_build(error_count, warning_count):
     '''0 错误 0 警告 = 干净构建。
 
     两处口径必须一致：format_build_status 据此给成功文案，状态栏据此决定
-    要不要显示指示（成功已由 PDF 换页、预览栏自动展开与 Log 按钮不变红
+    要不要显示指示（成功已由 PDF 换页、预览栏自动展开与构建按钮
     表达，状态栏再写一行成功纯属重复）。badbox 不计入状态栏，故这里也不看。'''
     return error_count <= 0 and warning_count <= 0
 

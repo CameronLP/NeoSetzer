@@ -23,7 +23,7 @@ from gi.repository import Gtk, Adw, Gdk, Gio, GObject, GLib, Pango
 from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers.clamp import scale_clamp_on_map
 from setzer.helpers import a11y, animation_prefs
-from setzer.helpers.build_status_text import format_build_status
+from setzer.helpers.build_status_text import format_build_status, is_clean_build
 from setzer.helpers.ellipsize import ellipsize_row_subtitle
 from setzer.widgets.search_highlight import highlight
 from setzer.workspace.build_log.build_log_presenter import classify_warning_type
@@ -58,16 +58,23 @@ class BuildLogBottomBar(Gtk.Box):
         self.set_margin_start(UIZoomManager.scale_px(10))  # --setzer-spacing-edge
         self.set_margin_end(UIZoomManager.scale_px(10))
 
+        # 有错误 / 警告时整块上色成胶囊。
+        self.status_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,
+                                  spacing=UIZoomManager.scale_px(6))
+        self.status_box.set_halign(Gtk.Align.START)
+        self.status_box.set_valign(Gtk.Align.CENTER)
+        self.status_box.set_hexpand(True)
+        self.append(self.status_box)
+
         self.icon = Gtk.Image(icon_name='build-log-symbolic')
         self.icon.set_valign(Gtk.Align.CENTER)
-        self.append(self.icon)
+        self.status_box.append(self.icon)
 
         self.label = Gtk.Label()
         self.label.set_xalign(0)
-        self.label.set_hexpand(True)
         self.label.set_ellipsize(Pango.EllipsizeMode.END)
         self.label.set_valign(Gtk.Align.CENTER)
-        self.append(self.label)
+        self.status_box.append(self.label)
 
         self.expand_button = self._make_icon_button(
             'pan-up-symbolic', _('Expand Build Log'))
@@ -100,20 +107,37 @@ class BuildLogBottomBar(Gtk.Box):
         if self.on_close is not None:
             self.on_close()
 
-    def set_summary(self, error_count, warning_count, built=True):
+    def set_summary(self, error_count, warning_count, built=True,
+                    old_pdf=False):
         '''更新摘要文字与状态图标。未构建过时只显示面板标题。'''
+        has_errors = built and (error_count > 0 or old_pdf)
+        has_problems = has_errors or (built and warning_count > 0)
+        self._set_css_class('build-status-pill', has_problems)
+        self._set_css_class('error', has_errors)
         if not built:
-            self.icon.set_from_icon_name('build-log-symbolic')
-            self.label.set_text(_('Build Log'))
-            return
-        if error_count > 0:
-            self.icon.set_from_icon_name('dialog-error-symbolic')
-        elif warning_count > 0:
-            self.icon.set_from_icon_name('dialog-warning-symbolic')
+            icon_name = 'build-log-symbolic'
+            text = _('Build Log')
+        elif has_problems:
+            icon_name = ('dialog-error-symbolic' if has_errors
+                         else 'dialog-warning-symbolic')
+            parts = []
+            if not is_clean_build(error_count, warning_count):
+                parts.append(format_build_status(error_count, warning_count))
+            if old_pdf:
+                parts.append(_('Showing the previous PDF'))
+            text = ' · '.join(parts)
         else:
-            self.icon.set_from_icon_name('object-select-symbolic')
-        status = format_build_status(error_count, warning_count)
-        self.label.set_text(_('Build Log') + ' · ' + status)
+            icon_name = 'object-select-symbolic'
+            text = _('Build Log') + ' · ' + format_build_status(0, 0)
+        self.icon.set_from_icon_name(icon_name)
+        self.label.set_text(text)
+        self.label.set_tooltip_text(text)
+
+    def _set_css_class(self, name, enabled):
+        if enabled:
+            self.status_box.add_css_class(name)
+        else:
+            self.status_box.remove_css_class(name)
 
 
 class BuildLogScroller(Gtk.ScrolledWindow):
@@ -374,6 +398,11 @@ class BuildLogPanelView(Gtk.Box):
         from setzer.workspace.build_log.build_log_filter_popover import (
             BuildLogFilterPopover)
         return BuildLogFilterPopover()
+
+    def shows_old_pdf(self):
+        '''Whether the strip has to say that the PDF is an old one.'''
+        return (self.main_window.is_pdf_view() and bool(
+            self.main_window.preview_panel.stale_label.get_text()))
 
     def set_max_content_height(self, height):
         '''展开态滚动区的内容高度上限（由主窗口按宿主高度计算）。'''

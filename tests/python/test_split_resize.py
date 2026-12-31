@@ -14,6 +14,7 @@ from setzer.helpers.split_widths import (
     SIDEBAR_NARROW_MAX_WIDTH,
     PREVIEW_MIN_FRACTION,
     PREVIEW_MAX_FRACTION,
+    EDITOR_COMFORT_WIDTH,
     EDITOR_MIN_WIDTH,
     WINDOW_MIN_WIDTH,
     clamp_fraction,
@@ -147,7 +148,7 @@ class TestLeftSidebarYield(unittest.TestCase):
             width, self.LEFT_MIN, self.RIGHT_MIN, False))
 
     def test_right_inline_requires_editor_comfort_width(self):
-        comfort = self.LEFT_MIN + self.RIGHT_MIN + WINDOW_MIN_WIDTH
+        comfort = self.LEFT_MIN + self.RIGHT_MIN + EDITOR_COMFORT_WIDTH
         self.assertTrue(left_sidebar_should_collapse(
             comfort - 1, self.LEFT_MIN, self.RIGHT_MIN, True))
         self.assertFalse(left_sidebar_should_collapse(
@@ -156,7 +157,7 @@ class TestLeftSidebarYield(unittest.TestCase):
     def test_right_hidden_keeps_left_inline(self):
         # 右侧没显示时左侧不需要为编辑器舒适宽度让位，只在三栏最低配置
         # 都放不下时折叠。
-        comfort = self.LEFT_MIN + self.RIGHT_MIN + WINDOW_MIN_WIDTH
+        comfort = self.LEFT_MIN + self.RIGHT_MIN + EDITOR_COMFORT_WIDTH
         self.assertFalse(left_sidebar_should_collapse(
             comfort - 1, self.LEFT_MIN, self.RIGHT_MIN, False))
 
@@ -164,7 +165,7 @@ class TestLeftSidebarYield(unittest.TestCase):
         # 用户把左侧拖得比实测最小宽更宽时，按实际偏好宽度计算是否还
         # 容得下编辑器的舒适宽度。
         preferred = 585
-        comfort = preferred + self.RIGHT_MIN + WINDOW_MIN_WIDTH
+        comfort = preferred + self.RIGHT_MIN + EDITOR_COMFORT_WIDTH
         self.assertTrue(left_sidebar_should_collapse(
             comfort - 1, self.LEFT_MIN, self.RIGHT_MIN, True,
             left_preferred_width=preferred))

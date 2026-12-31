@@ -432,6 +432,9 @@ class PreviewController(object):
             max_width = float(preview_split.get_max_sidebar_width() or available)
             panel_width = max(min_width, min(frac * available, max_width))
             sidebar = preview_split.get_sidebar()
+            if sidebar is None:
+                # PDF 视图：预览占满工作区。
+                panel_width = available
             measure = getattr(sidebar, 'measure', None)
             if callable(measure):
                 try:

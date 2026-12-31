@@ -18,9 +18,9 @@
 '''编辑器底部状态栏视图。
 
 显示：行号/列号、语法语言、编码、缩进设置、Labels/Todos 计数、应用缩放、
-选区行数、构建结果指示、片段占位符进度。位于编辑器圆角卡片下方，与窗口底边之间。
+选区行数、片段占位符进度。位于编辑器圆角卡片下方，与窗口底边之间。
 
-布局：左侧信息标签组 + 右侧构建结果与选区行数。
+布局：左侧信息标签组 + 右侧选区行数等。
 
 窄宽度策略（两层）：
 1. 折叠——按优先级从低到高依次隐藏左侧字段，保证显示出来的字段永远读得完整；
@@ -175,27 +175,6 @@ class StatusBarView(Gtk.Box):
         self.recovery_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.recovery_button.set_child(self.recovery_label)
 
-        # 构建结果指示：根文档最近一次构建的错误/警告数，纯文字无符号。
-        # 无构建记录、或 0 错误 0 警告的干净构建时隐藏（成功由 PDF 换页等
-        # 表达，见 StatusBar.update_build_status_field）；flat 按钮承载点击
-        # 打开构建日志（连接在控制器）。
-        self.build_status_button = Gtk.Button()
-        # A colored pill: yellow with only warnings, red with errors.
-        self.build_status_button.add_css_class('flat')
-        self.build_status_button.add_css_class('build-status-pill')
-        self.build_status_button.set_valign(Gtk.Align.CENTER)
-        self.build_status_button.set_tooltip_text(_('Show Build Log'))
-        self.build_status_button.set_visible(False)
-        self.build_status_label = Gtk.Label(label='')
-        self.build_status_label.add_css_class('caption')
-        # 同上：构建结果文本（错误/警告数）变化不得改变状态栏最小宽度。
-        self.build_status_label.set_ellipsize(Pango.EllipsizeMode.END)
-        self.build_status_icon = Gtk.Image(icon_name='dialog-warning-symbolic')
-        build_status_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        build_status_box.append(self.build_status_icon)
-        build_status_box.append(self.build_status_label)
-        self.build_status_button.set_child(build_status_box)
-
         # 占位符进度：插入片段/模板后，待填位置在 buffer 里是零宽的
         # （见 setzer/snippets/placeholders.py），光标能指出「在哪」，
         # 但说不出「还有几个、按什么键走下一个」。这一格就是那句话，
@@ -220,12 +199,11 @@ class StatusBarView(Gtk.Box):
         self.selection_label.set_visible(False)
         self.selection_label.connect('notify::label', self._on_field_text_changed)
 
-        # 右侧项不参与折叠：构建结果与磁盘警告是可操作入口，选区行数是
+        # 右侧项不参与折叠：磁盘警告与恢复提示是可操作入口，选区行数是
         # presenter 控制的瞬时信息。它们的宽度作为折叠判定的固定开销，
         # 可见性变化时补一次折叠。本视图只改左侧字段可见性，不回环。
         self._fixed_right_items = (self.recovery_button,
                                    self.disk_warning_button,
-                                   self.build_status_button,
                                    self.tabstop_label,
                                    self.selection_label)
         for widget in self._fixed_right_items:
@@ -233,8 +211,7 @@ class StatusBarView(Gtk.Box):
         # 右侧按钮内嵌的标签变化不会经由按钮自身的 notify 暴露；内容一变
         # 就失效对应按钮的宽度缓存，避免折叠判定使用过期宽度。
         for button, label in ((self.disk_warning_button, self.disk_warning_label),
-                              (self.recovery_button, self.recovery_label),
-                              (self.build_status_button, self.build_status_label)):
+                              (self.recovery_button, self.recovery_label)):
             label.connect(
                 'notify::label',
                 lambda _label, _pspec, widget=button:
@@ -244,18 +221,8 @@ class StatusBarView(Gtk.Box):
         self.append(self.spacer)
         self.append(self.recovery_button)
         self.append(self.disk_warning_button)
-        self.append(self.build_status_button)
         self.append(self.tabstop_label)
         self.append(self.selection_label)
-
-    def set_build_status(self, text, has_errors):
-        self.build_status_label.set_text(text)
-        self.build_status_icon.set_from_icon_name(
-            'dialog-error-symbolic' if has_errors else 'dialog-warning-symbolic')
-        if has_errors:
-            self.build_status_button.add_css_class('error')
-        else:
-            self.build_status_button.remove_css_class('error')
 
     # ------- 窄宽度折叠 -------
 

@@ -21,13 +21,14 @@ from setzer.workspace.build_log.build_log_placement import BuildLogPlacement
 
 class BuildLogPositionTest(unittest.TestCase):
 
-    def placement(self, position, preview_visible=True):
+    def placement(self, position, preview_visible=True, pdf_view=False):
         placement = BuildLogPlacement.__new__(BuildLogPlacement)
         placement.main_window = SimpleNamespace(
             mode_stack=SimpleNamespace(
                 get_visible_child_name=lambda: 'documents'),
             preview_split=SimpleNamespace(
                 get_show_sidebar=lambda: preview_visible),
+            is_pdf_view=lambda: pdf_view,
             build_log_preview_host='preview')
         placement._schedule_refresh = mock.Mock()
         self.workspace = SimpleNamespace(
@@ -50,6 +51,9 @@ class BuildLogPositionTest(unittest.TestCase):
 
     def test_editor_ignores_the_preview(self):
         self.assertEqual(self.kind('editor'), 'editor')
+
+    def test_pdf_view_has_no_editor_to_put_the_log_under(self):
+        self.assertEqual(self.kind('editor', pdf_view=True), 'preview')
 
     def test_open_log_moves_when_the_setting_changes(self):
         placement = self.placement('editor')

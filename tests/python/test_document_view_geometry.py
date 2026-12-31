@@ -134,7 +134,7 @@ def make_inset_view(headerbar_height=46, fullscreen=False, headerbar_shown=True)
     view._headerbar_height = headerbar_height
     view._is_fullscreen = fullscreen
     view._headerbar_visible_in_fullscreen = headerbar_shown
-    view.document_stack_wrapper = MarginWidget(46)
+    view.work_area_stack = MarginWidget(46)
     view.welcome_screen = MarginWidget(46)
     return view
 
@@ -145,26 +145,26 @@ class TestHeaderbarContentInsets(unittest.TestCase):
         for height in (52, 52, 46):
             view._headerbar_height = height
             view._sync_headerbar_content_insets()
-        self.assertEqual(view.document_stack_wrapper.writes, [52, 46])
+        self.assertEqual(view.work_area_stack.writes, [52, 46])
         self.assertEqual(view.welcome_screen.writes, [52, 46])
 
     def test_unallocated_headerbar_uses_46_not_zero(self):
         view = make_inset_view(headerbar_height=0)
-        view.document_stack_wrapper.margin_top = 0
+        view.work_area_stack.margin_top = 0
         view.welcome_screen.margin_top = 0
         view._sync_headerbar_content_insets()
-        self.assertEqual(view.document_stack_wrapper.margin_top, 46)
+        self.assertEqual(view.work_area_stack.margin_top, 46)
         self.assertEqual(view.welcome_screen.margin_top, 46)
 
     def test_fullscreen_hidden_uses_zero_and_restores_height(self):
         view = make_inset_view(fullscreen=True, headerbar_shown=False)
         view._sync_headerbar_content_insets()
-        self.assertEqual(view.document_stack_wrapper.margin_top, 0)
+        self.assertEqual(view.work_area_stack.margin_top, 0)
         self.assertEqual(view.welcome_screen.margin_top, 0)
         view._headerbar_visible_in_fullscreen = True
         view._headerbar_height = 51
         view._sync_headerbar_content_insets()
-        self.assertEqual(view.document_stack_wrapper.margin_top, 51)
+        self.assertEqual(view.work_area_stack.margin_top, 51)
 
     def test_pre_initialization_is_safe(self):
         cls = load_class_methods(
@@ -274,7 +274,7 @@ class TestHeaderbarHeightStyles(unittest.TestCase):
         source = (ROOT / WORKSPACE_VIEW).read_text(encoding='utf-8')
         self.assertIn('Gtk.Overlay.do_size_allocate(self, width, height, baseline)', source)
         self.assertIn('self.on_after_allocate()', source)
-        self.assertIn('self.document_stack_overlay = HeaderbarHostOverlay()', source)
+        self.assertIn('self.work_area_overlay = HeaderbarHostOverlay()', source)
         self.assertIn('self.welcome_overlay = HeaderbarHostOverlay()', source)
 
 

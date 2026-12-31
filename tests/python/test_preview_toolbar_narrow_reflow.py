@@ -44,7 +44,6 @@ if gtk_ready:
     Adw.init()
     from setzer.workspace.preview_panel.preview_panel_viewgtk import (
         PreviewPanelView)
-    from setzer.widgets.panel_back_button import create_panel_back_button
 
 WORKSPACE_VIEW = REPO / 'setzer/workspace/workspace_viewgtk.py'
 
@@ -97,9 +96,6 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.panel.paging_of_label.set_text('of 120')
         self.panel.page_spin.set_visible(True)
         self.panel.set_item_visible(self.panel.paging_of_label, True)
-        self.back = create_panel_back_button()
-        self.back.set_visible(True)
-        self.panel.toolbar.prepend(self.back)
         self.controls = Gtk.WindowControls(side=Gtk.PackType.END)
         self.controls.set_visible(True)
         self.panel.toolbar.append(self.controls)
@@ -123,8 +119,8 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
 
     def test_narrow_width_keeps_window_controls_inside_toolbar(self):
         # 页码胶囊移出工具栏后，480 宽已放得下全部工具按钮（见下一条）；
-        # 更窄的 340 才触发收敛，窗口按钮必须仍完整落在工具栏内。
-        self._set_width(340)
+        # 更窄的 300 才触发收敛，窗口按钮必须仍完整落在工具栏内。
+        self._set_width(300)
         content_width = self.panel.toolbar.get_width()
         self.assertLess(self.controls.get_allocation().width, 200)
         self.assertLessEqual(self._allocation_right(self.controls),
@@ -134,7 +130,7 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.assertTrue(self.panel.page_spin.get_visible())
         self.assertTrue(self.panel.more_button.get_visible())
         self.assertFalse(self.panel.detach_button.get_visible())
-        self.assertFalse(self.panel.magnifier_toggle.get_visible())
+        self.assertFalse(self.panel.area_select_toggle.get_visible())
 
     def test_min_window_width_fits_toolbar_without_overflow(self):
         # 页码不再占工具栏宽度：480px 最小窗口下不需要收进 More 菜单。
@@ -163,12 +159,15 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         while order[-1].get_next_sibling() is not None:
             order.append(order[-1].get_next_sibling())
         self.assertEqual(order, [
-            self.panel.zoom_out_button, self.panel.zoom_level_button,
+            self.panel.magnifier_toggle, self.panel.zoom_out_button, self.panel.zoom_level_button,
             self.panel.zoom_in_button, self.panel.fit_width_button, button])
         self.assertNotIn(button, self.panel._reflow_widgets())
+        # Only there to leave the fullscreen mode.
+        self.assertFalse(button.get_visible())
         # 窄栏收起工具时，全屏按钮仍留在胶囊里。
+        button.set_visible(True)
         self.panel.zoom_controls.set_visible(True)
-        self._set_width(340)
+        self._set_width(300)
         self.assertTrue(self.panel.more_button.get_visible())
         self.assertTrue(button.get_mapped())
 
@@ -176,7 +175,7 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.panel.zoom_controls.set_visible(True)
         width = self.panel.zoom_capsule_minimum_width()
         self.assertGreater(width, 34 * 4)
-        self.panel.presentation_button.set_visible(False)
+        self.panel.presentation_button.set_visible(True)
         self.panel.fit_width_button.set_visible(False)
         self.panel.zoom_controls.set_visible(False)
         self.assertEqual(self.panel.zoom_capsule_minimum_width(), width)
@@ -204,34 +203,72 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
                     presenter.update_buttons()
                     self.assertEqual(
                         self.panel.zoom_controls.get_visible(), presenting)
+                    self.assertEqual(
+                        self.panel.presentation_button.get_visible(), presenting)
                     if presenting:
                         button = self.panel.presentation_button
                         self.assertTrue(button.get_visible())
                         self.assertTrue(button.get_sensitive())
 
-    def test_tool_cluster_sits_left_of_status_and_mode_switch(self):
-        '''三段式行序：常驻工具在左、状态文本居中、档位切换在右。
-
-        与左侧栏「页内控件在左、面板切换器在右」互为镜像。diff 档专属控件排在
-        常驻工具之后，切档不会平移常驻按钮。'''
+    def test_modes_first_tools_last(self):
+        '''The row continues the editor's toolbar: the modes come first, so
+        that no tool of the PDF is next to the editor's search button.'''
         children = self.panel._toolbar_children()
-        index = {child: children.index(child) for child in children}
-        for tool in (self.panel.magnifier_toggle, self.panel.area_select_toggle,
-                     self.panel.detach_button):
-            self.assertLess(index[tool], index[self.panel.diff_view_switch])
-            self.assertLess(index[tool], index[self.panel.stale_label])
-            self.assertLess(index[tool], index[self.panel.mode_switch_overlay])
-        self.assertLess(index[self.panel.diff_refresh_button],
-                        index[self.panel.stale_label])
-        self.assertLess(index[self.panel.stale_label],
-                        index[self.panel.diff_count_label])
-        self.assertLess(index[self.panel.diff_count_label],
-                        index[self.panel.mode_switch_overlay])
-        self.assertLess(index[self.panel.mode_switch_overlay],
-                        index[self.panel.more_button])
-        # 主窗口注入的返回按钮与窗口控制组仍占住行首、行尾。
-        self.assertEqual(index[self.back], 0)
-        self.assertEqual(index[self.controls], len(children) - 1)
+        self.assertEqual(children, [
+            self.panel.mode_switch_overlay,
+            self.panel.diff_view_switch, self.panel.diff_refresh_button,
+            self.panel.center_spacer, self.panel.stale_label,
+            self.panel.diff_count_label, self.panel.area_select_toggle,
+            self.panel.detach_button, self.panel.more_button, self.controls])
+
+    def test_link_address_is_above_the_log(self):
+        from setzer.document.preview.preview_viewgtk import TargetBarRevealer
+        self._set_width(500)
+        self.panel.page_indicator.set_visible(True)
+        self.panel.zoom_controls.set_visible(True)
+        pump(60)
+        page = self.panel.stack.get_height()
+        floating = self.panel.zoom_controls.get_margin_bottom()
+        revealer = TargetBarRevealer()
+        label = Gtk.Label(label='https://example.org/' + 'a' * 300)
+        label.set_ellipsize(3)
+        revealer.set_child(label)
+        bar = self.panel.target_bar_placeholder
+        bar.append(revealer)
+        revealer.set_progress_handler(self.panel.set_target_bar_progress)
+        self.panel.set_zoom_controls_bottom_inset(50)
+        revealer._set_progress(1.0)
+        pump(60)
+        height = label.measure(Gtk.Orientation.VERTICAL, -1)[1]
+        self.assertGreater(height, 0)
+        bounds = bar.compute_bounds(self.panel.stack_overlay)[1]
+        self.assertEqual(
+            round(bounds.get_y() + bounds.get_height()),
+            self.panel.stack_overlay.get_height() - 50)
+        self.assertEqual(round(bounds.get_height()), height)
+        # The page keeps its size and the link below keeps the pointer.
+        self.assertEqual(self.panel.stack.get_height(), page)
+        self.assertFalse(bar.get_can_target())
+        for capsule in (self.panel.zoom_controls, self.panel.page_indicator):
+            self.assertEqual(
+                capsule.get_margin_bottom(), floating + 50 + height)
+        revealer._set_progress(0.0)
+        self.panel.set_zoom_controls_bottom_inset(0)
+        self.assertEqual(self.panel.zoom_controls.get_margin_bottom(), floating)
+
+    def test_stale_text_moves_to_the_log(self):
+        self._set_width(700)
+        minimum = self.panel.core_minimum_width()
+        self.panel.stale_label.set_text('Old PDF')
+        for in_log in (True, False):
+            self.panel.set_stale_text_in_log(in_log)
+            pump(60)
+            self.assertEqual(self.panel.stale_label.get_visible(), not in_log)
+            self.assertEqual(self.panel.center_spacer.get_visible(), in_log)
+            self.assertEqual(self.panel.core_minimum_width(), minimum)
+            # The tools stay at the end of the row.
+            self.assertGreater(
+                self.panel.area_select_toggle.get_allocation().x, 350)
 
     def test_capsule_visibility_follows_its_children(self):
         # 先给足够宽度，避免自然宽度很小触发窄宽让位。
@@ -289,7 +326,7 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
             + self.panel.zoom_controls.get_height())
 
     def test_wide_width_restores_overflow_items(self):
-        self._set_width(340)
+        self._set_width(300)
         self.assertTrue(self.panel.more_button.get_visible())
         self._set_width(900)
         self.assertFalse(self.panel.more_button.get_visible())
@@ -306,7 +343,7 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.assertTrue(self.panel.magnifier_toggle.get_visible())
 
     def test_overflow_action_drives_original_button(self):
-        self._set_width(340)
+        self._set_width(300)
         button = self.panel.detach_button
         clicks = []
         button.connect('clicked', lambda source: clicks.append(source))
@@ -356,13 +393,13 @@ class WorkspaceWidthWiringTest(unittest.TestCase):
         self.assertIn('self.preview_panel.set_size_request(-1, -1)', block)
         self.assertIn('self.preview_panel.core_minimum_width()', block)
 
-    def test_threshold_includes_hidden_window_controls(self):
+    def test_threshold_does_not_include_window_controls(self):
+        '''窗口按钮留在横跨两列的标题栏里，不占预览工具栏的宽度。'''
         source = WORKSPACE_VIEW.read_text(encoding='utf-8')
         start = source.index('def _measure_panel_threshold_width')
         end = source.index('def _measure_toolbar_width', start)
         block = source[start:end]
-        self.assertIn('self.preview_window_controls', block)
-        self.assertIn('_measure_hidden_control_width', block)
+        self.assertNotIn('self.preview_window_controls', block)
 
 
 if __name__ == '__main__':

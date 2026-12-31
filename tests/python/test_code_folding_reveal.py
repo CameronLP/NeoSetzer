@@ -72,7 +72,8 @@ def _load_method(path, class_name, method_name, namespace=None):
                       if isinstance(node, ast.ClassDef) and node.name == class_name)
     method = next(node for node in class_node.body
                   if isinstance(node, ast.FunctionDef) and node.name == method_name)
-    namespace = namespace or {}
+    namespace = dict(namespace or {})
+    namespace.setdefault('_reveal_editor', lambda: None)
     exec(compile(ast.Module(body=[method], type_ignores=[]), path, 'exec'), namespace)
     return namespace[method_name]
 

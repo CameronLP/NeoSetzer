@@ -157,6 +157,9 @@ class Workspace(Observable):
         # 置 False，后续成功构建不再自动关闭它。
         self.build_log_auto_shown = False
         self.show_preview = self.settings.get_value('window_state', 'show_preview')
+        # PDF view: the preview fills the work area. Restored by
+        # restore_preview_state() once the documents are open.
+        self.preview_only = False
         # The symbols used to be a sidebar page. Where a saved state still says
         # so, the document structure takes its place.
         self.show_symbols = False
@@ -3102,6 +3105,11 @@ class Workspace(Observable):
             if self.preview_popped_out and restore_maximized:
                 self.set_preview_maximized(True)
             return
+        if (self.settings.get_value('window_state', 'preview_only')
+                and self.show_preview):
+            self.preview_only = True
+            self.presenter.update_preview_visibility(
+                False, allow_collapsed=True)
         if self.settings.get_value('window_state', 'preview_presentation'):
             self.set_preview_presentation(True)
 
@@ -3707,6 +3715,8 @@ class Workspace(Observable):
         if self.preview_presentation:
             self.set_preview_presentation(False)
         show_preview = bool(show_preview)
+        if not show_preview:
+            self._set_preview_only(False)
         if show_preview != self.show_preview:
             self.show_preview = show_preview
             self._persist_pane_state('show_preview', show_preview)
@@ -3714,6 +3724,67 @@ class Workspace(Observable):
         # 而自动收起时，按钮同步为未按下；用户再点按钮值不变，仍需触发
         # presenter 的手动展开路径（suppress_unbuilt=False 强制展开）。
         self.add_change_code('set_show_preview')
+
+    def _set_preview_only(self, preview_only):
+        if preview_only != self.preview_only:
+            self.preview_only = preview_only
+            self.settings.set_value(
+                'window_state', 'preview_only', preview_only)
+
+    def set_work_area_view(self, view):
+        '''Show the editor, the PDF ('pdf') or both ('split').'''
+        if view != 'editor' and self.preview_popped_out:
+            self.pop_in_preview()
+        self._set_preview_only(view == 'pdf')
+        self.set_show_preview(view != 'editor')
+
+    def toggle_preview(self):
+        '''Show or hide the PDF, going by what is really on the screen.
+
+        show_preview can be on while nothing is shown, for a document that
+        was never built.
+        '''
+        shown = self.main_window.preview_split.get_show_sidebar()
+        self.set_show_preview(not shown)
+
+    def show_line_in_pdf(self, document, line_number):
+        '''In the PDF view, go to a line (from 0) of the source in the PDF.
+
+        Returns False if the editor is visible or the PDF cannot follow; the
+        caller then goes to the line in the text.
+        '''
+        if not self.main_window.is_pdf_view():
+            return False
+        target = self.get_preview_target_document()
+        preview = getattr(target, 'preview', None)
+        build_system = getattr(target, 'build_system', None)
+        filename = document.get_filename()
+        if preview is None or build_system is None or not filename:
+            return False
+
+        if getattr(preview, 'can_forward_sync_diff', lambda: False)():
+            return bool(preview.forward_sync_diff(
+                document, cursor_line=line_number + 1))
+        if not build_system.can_forward_sync():
+            return False
+
+        presenter = self.main_window.preview_panel.presenter
+        if presenter.get_mode() != 'pdf':
+            presenter.set_mode('pdf')
+        buffer = document.source_buffer
+        start = buffer.get_iter_at_line(line_number)[1]
+        end = start.copy()
+        if not end.ends_line():
+            end.forward_to_line_end()
+        build_system.forward_sync_to_line(
+            filename, line_number + 1, buffer.get_text(start, end, False))
+        return True
+
+    def reveal_editor(self):
+        '''Leave the PDF view because something in the text is needed.'''
+        if self.preview_presentation:
+            return
+        self.presenter.reveal_editor()
 
     def set_show_symbols_or_document_structure(self, show_symbols, show_document_structure,
                                                page='document_structure'):

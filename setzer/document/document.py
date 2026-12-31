@@ -77,6 +77,15 @@ from setzer.app.font_manager import FontManager
 # 淡/再浓,改这个常量即可。详见 begin_end_highlight._BEGIN_END_HIGHLIGHT_ALPHA。
 _HIGHLIGHT_SECTION_MAX_ALPHA = 0.20
 
+def _reveal_editor():
+    '''A jump into the text must not end behind the PDF.'''
+    if not ServiceLocator.is_initialized():
+        return
+    reveal = getattr(ServiceLocator.get_workspace(), 'reveal_editor', None)
+    if callable(reveal):
+        reveal()
+
+
 class Document(Observable):
 
     # 改动高亮所用的脏行区间列表上限，见 _mark_dirty_lines。
@@ -556,14 +565,6 @@ class Document(Observable):
             except (TypeError, KeyError, AttributeError):
                 pass
 
-        # statusbar 连接了 workspace.build_log(进程级单例),需断开,否则
-        # 关闭文档后构建完成仍回调已关闭文档的状态栏,单例持有引用阻碍 GC。
-        statusbar = getattr(self, 'statusbar', None)
-        if statusbar is not None:
-            try:
-                statusbar.shutdown()
-            except Exception:
-                pass
         # LaTeX 专属模块,可能尚未构造。
         # parser 挂有防抖定时器(GLib.timeout_add),需取消以免对已关闭文档
         # 的 buffer 触发解析回调。
@@ -1651,6 +1652,7 @@ class Document(Observable):
         （on_cursor_position_change），折叠未解开时那一步用的是塌缩几何，会把
         目标判成"已在视口内"而完全不滚动。mode ∈ onscreen / center / top / context。
         命中高亮（highlight_section）留在调用方，只有构建日志与 synctex 需要。'''
+        _reveal_editor()
         self.unfold_for_reveal(line)
         self.place_cursor(line, offset)
         if self.view.scrolled_window.get_allocated_height() <= 0:
@@ -1706,6 +1708,7 @@ class Document(Observable):
         end_offset 给定时表示这次落点只能精修到一段高亮区间（例如整行/整段
         源码），滚动锚点取整个区间的垂直中心，而不是只居中区间起点。
         '''
+        _reveal_editor()
         if self.view.scrolled_window.get_allocated_height() <= 0:
             self._when_view_has_size(
                 lambda: self.reveal_cursor(mode=mode, end_offset=end_offset))

@@ -150,6 +150,9 @@ class HamburgerMenu(object):
         # 全窗口 PDF 预览：编辑器整列收起，只留 PDF。与系统全屏（F11）
         # 相互独立，可叠加。
         self.view_section.append(_('Fullscreen PDF Preview'), 'win.toggle-preview-presentation')
+        self.view_section.append(_('Swap Editor and PDF'), 'win.swap-editor-and-preview')
+        # There is no button for the log after a clean build.
+        self.view_section.append(_('Build Log'), 'win.toggle-build-log')
         section_groups.append_submenu(_('View'), self.view_section)
         section_groups.append(_('Command Palette'), 'win.show-command-palette')
         self.menu_model.append_section(None, section_groups)

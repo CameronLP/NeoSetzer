@@ -32,6 +32,11 @@ PREVIEW_MAX_FRACTION = 0.85
 # 两处必须同源，避免阈值与真实中间列下限漂移。
 EDITOR_MIN_WIDTH = 200
 
+# 右侧预览内联时，左侧栏仍保持平铺所要求的编辑器宽度。低于它才把左侧栏
+# 收成覆盖抽屉。取值低于 WINDOW_MIN_WIDTH：看 PDF 时能同时保留左侧栏，
+# 比更长的编辑行更重要；仍明显高于列下限，正文不会被边距与行号槽吃掉。
+EDITOR_COMFORT_WIDTH = 320
+
 # 窄窗折叠抽屉的左栏宽度上限（sp）。
 # Adw.OverlaySplitView 折叠时忽略 sidebar-width-fraction，改用
 # max-sidebar-width；宽窗为了允许大比例拖动把 max 设成 4000，若不收窄，
@@ -63,12 +68,12 @@ def narrow_layout_threshold(left_min_width, right_min_width,
 def left_sidebar_should_collapse(window_width, left_min_width,
                                  right_min_width, right_inline,
                                  left_preferred_width=None,
-                                 editor_comfort_width=WINDOW_MIN_WIDTH):
+                                 editor_comfort_width=EDITOR_COMFORT_WIDTH):
     '''左侧栏是否应折叠为覆盖抽屉（比右侧更积极让位）。
 
     三栏平铺的绝对下限（left + EDITOR_MIN_WIDTH + right）只保证编辑器
     列不消失；右侧预览/帮助内联时，再要求编辑器至少保留
-    WINDOW_MIN_WIDTH 的可用宽度。左侧按用户偏好的分栏宽度（不低于
+    EDITOR_COMFORT_WIDTH 的可用宽度。左侧按用户偏好的分栏宽度（不低于
     实测最小宽）计算，达不到就把左侧栏收成限宽抽屉，让预览、帮助和
     编辑器优先占位；窗口窄到连三栏最低配置都放不下时，左侧也必须折叠
     （右侧由 breakpoint 同时折叠）。

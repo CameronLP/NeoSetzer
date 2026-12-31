@@ -463,15 +463,31 @@ class BuildSystem(Observable):
                 builder.shadow_runner = runner
             runner.notify_dirty()
 
-    def forward_sync(self, active_document):
-        if not self.can_forward_sync(): return
+    def _can_start_forward_sync(self):
+        if not self.can_forward_sync(): return False
         # 非 live：前向的精确数据来自影子 synctex；源码已改而影子还没重跑时
         # 宁可提示，也不能拿陈旧 gz 跳到错位置（与反查直查同一门控）。
         if not self._forward_sync_via_origins() and not self.synctex_is_fresh():
             toast.show(_('Sync data is being updated in the background. Try again in a moment.'), timeout=2)
-            return
+            return False
+        return True
+
+    def forward_sync(self, active_document):
+        if not self._can_start_forward_sync(): return
 
         self.set_forward_sync_arguments(active_document)
+        self.set_build_mode('forward_sync')
+        self.start_building()
+
+    def forward_sync_to_line(self, filename, line, text):
+        '''Scroll the PDF to a line (from 1) of a file, wherever the cursor is.
+
+        `text` is the text of the line, see set_forward_sync_arguments.
+        '''
+        if not self._can_start_forward_sync(): return
+
+        self.forward_sync_arguments = {
+            'filename': filename, 'line': line, 'line_offset': 1, 'text': text}
         self.set_build_mode('forward_sync')
         self.start_building()
 

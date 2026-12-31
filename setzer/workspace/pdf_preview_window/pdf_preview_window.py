@@ -399,11 +399,10 @@ class PdfPreviewWindow(Adw.Window):
             self._settle_timeout_id = None
 
     def _main_window_toolbar_controls(self):
-        '''由 MainWindow 注入、只控制主窗口的两个工具栏控件。'''
+        '''由 MainWindow 注入、只控制主窗口的工具栏控件。'''
         if self.main_window is None:
             return ()
         return tuple(widget for widget in (
-            getattr(self.main_window, 'preview_back_button', None),
             getattr(self.main_window, 'preview_window_controls', None),
         ) if widget is not None)
 
@@ -442,10 +441,11 @@ class PdfPreviewWindow(Adw.Window):
             handle.set_child(None)
         elif toolbar.get_parent() is not None:
             toolbar.unparent()
-        # 与面板内同构：常驻工具与状态文本进 HeaderBar 左组，模式切换档位与
+        # 与面板内同构：模式切换档位与状态文本进 HeaderBar 左组，常驻工具与
         # More 收纳进右组，标题仍按窗口全宽居中。
         right_group = tuple(widget for widget in (
-            getattr(panel, 'mode_switch_overlay', None),
+            getattr(panel, 'area_select_toggle', None),
+            getattr(panel, 'detach_button', None),
             getattr(panel, 'more_button', None)) if widget is not None)
         for child in self._toolbar_children:
             child.unparent()

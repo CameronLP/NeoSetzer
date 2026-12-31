@@ -15,19 +15,18 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-'''窄窗抽屉：动态折叠阈值、左侧让位、左栏限宽、右栏返回按钮。
+'''窄窗抽屉：动态折叠阈值、左侧让位、左栏限宽。
 
 折叠阈值不是固定像素，而是三栏平铺所需的最小总宽（左栏 toolbar
 最小宽 + 编辑器列 EDITOR_MIN_WIDTH + 右栏 toolbar 最小宽），由
 workspace_viewgtk._refresh_adaptive_widths 实测后写回 breakpoint 的
 condition；breakpoint 只折叠右侧预览。左侧栏更积极：右侧内联时
-若保留左侧会把编辑器压到低于 WINDOW_MIN_WIDTH，左侧先折叠为覆盖抽屉
+若保留左侧会把编辑器压到低于 EDITOR_COMFORT_WIDTH，左侧先折叠为覆盖抽屉
 （left_sidebar_should_collapse / _update_left_collapse），抽屉限宽
 SIDEBAR_NARROW_MAX_WIDTH 由这里设置，抽屉外留出可点击区域。
 
-右栏预览保留全宽抽屉（PDF 需要空间），在面板工具栏行首放一个返回按钮
-（位于页码控件左侧）；内联时其 `min-sidebar-width` 按含窗口按钮/返回
-按钮的实测最小宽兜底，不会被 fraction 压窄裁切。帮助已移出右栏（独立
+右栏预览在窄窗里是占满工作区的一页，由标题栏的视图切换进出，没有返回
+按钮；内联时其 `min-sidebar-width` 按工具栏实测最小宽兜底，不会被 fraction 压窄裁切。帮助已移出右栏（独立
 资料窗口，见 help_window），因此这里只校验预览一条路径。
 
 窄窗下两个标题栏侧栏开关还必须是单击动作：折叠时按钮恒为未按下，
@@ -40,10 +39,6 @@ SIDEBAR_NARROW_MAX_WIDTH 由这里设置，抽屉外留出可点击区域。
 `notify::show-sidebar` 会把关闭意图同步回 workspace，窗口再拉宽也不会
 重新出现。两个 split 都设了 `pin-sidebar`，Adw 不会在展开时自动
 show-sidebar；显隐完全由 presenter 控制。
-
-视图层只暴露按钮外观与显隐开关；显示时机由
-workspace_viewgtk._sync_preview_back_buttons 按 collapsed（以及右侧面板
-是否仍挂在 stack 的当前页）计算，需要完整主窗口，不在本用例内构造。
 
 无显示环境时 GTK 用例整体跳过（同 tests/python 下其它 GTK 视图用例）。
 '''
@@ -71,7 +66,6 @@ except Exception:
     gtk_ready = False
 
 if gtk_ready:
-    from setzer.widgets.panel_back_button import create_panel_back_button
     from setzer.workspace.workspace_presenter import WorkspacePresenter
 
 WORKSPACE_VIEW = REPO / 'setzer/workspace/workspace_viewgtk.py'
@@ -80,18 +74,6 @@ WORKSPACE_CONTROLLER = REPO / 'setzer/workspace/workspace_controller.py'
 WORKSPACE_PRESENTER = REPO / 'setzer/workspace/workspace_presenter.py'
 SHORTCUT_ACCELS = REPO / 'setzer/keyboard_shortcuts/shortcut_accels.py'
 WORKSPACE_ACTIONS = REPO / 'setzer/workspace/actions/actions.py'
-
-
-@unittest.skipUnless(gtk_ready, 'GTK display not available')
-class TestPanelBackButton(unittest.TestCase):
-
-    def test_defaults_hidden_with_reused_back_label(self):
-        button = create_panel_back_button()
-        self.assertEqual(button.get_icon_name(), 'go-previous-symbolic')
-        self.assertTrue(button.has_css_class('flat'))
-        self.assertFalse(button.get_visible())
-        # tooltip 与无障碍名共用既有 'Back' msgid，不新增翻译条目。
-        self.assertEqual(button.get_tooltip_text(), 'Back')
 
 
 class TestNarrowDrawerExits(unittest.TestCase):
@@ -130,7 +112,7 @@ class TestNarrowDrawerExits(unittest.TestCase):
         self.assertIn('narrow_layout_threshold(', source)
         self.assertIn('self.narrow_breakpoint.set_condition(', source)
         self.assertIn('_update_narrow_breakpoint(', source)
-        # 返回按钮 / 窗口按钮随折叠显隐，右栏阈值必须按与状态无关的最坏
+        # 右栏阈值必须按与状态无关的最坏
         # 情况计算，否则阈值本身会随折叠状态变化而在边界抖动。
         self.assertIn('_measure_panel_threshold_width(', source)
         # 折叠前后工具栏可见按钮不同，实测阈值有几像素差；用死区避免在
@@ -140,18 +122,10 @@ class TestNarrowDrawerExits(unittest.TestCase):
         # 左侧动态让位同样留死区。
         self.assertIn('probe_width', source)
 
-    def test_preview_gets_leading_back_button(self):
-        '''右栏保留全宽抽屉，预览面板在工具栏最左端退出。'''
-        source = WORKSPACE_VIEW.read_text(encoding='utf-8')
-        self.assertIn(
-            'self.preview_panel.toolbar.prepend(self.preview_back_button)',
-            source)
-        # 帮助不再是右栏的一页，右栏里不应再出现第二个返回按钮。
-        self.assertNotIn('help_back_button', source)
-        controller = WORKSPACE_CONTROLLER.read_text(encoding='utf-8')
-        self.assertIn(
-            "self.main_window.preview_back_button.connect('clicked'", controller)
-        self.assertNotIn('help_back_button', controller)
+    def test_preview_has_no_back_button(self):
+        '''窄窗里 PDF 是标题栏视图切换的一档，工具栏里不再放返回按钮。'''
+        for path in (WORKSPACE_VIEW, WORKSPACE_CONTROLLER):
+            self.assertNotIn('back_button', path.read_text(encoding='utf-8'))
 
     def test_window_has_min_width_floor(self):
         '''整窗有最小总宽度，折叠成单栏后编辑器不会被压到裁切。'''
@@ -165,7 +139,6 @@ class TestNarrowDrawerExits(unittest.TestCase):
         '''窄窗侧栏按钮是单击动作：开/关抽屉用抽屉显隐判断，按钮不保留按下。'''
         controller = WORKSPACE_CONTROLLER.read_text(encoding='utf-8')
         self.assertIn('def _toggle_narrow_sidebar(', controller)
-        self.assertIn('def _toggle_narrow_preview(', controller)
         self.assertIn('def _reset_toggle_active(', controller)
         # 只按 split 的真实显隐判断，不能被强制熄灭的按钮状态带偏。
         self.assertIn('if split.get_collapsed():', controller)
@@ -178,11 +151,10 @@ class TestNarrowDrawerExits(unittest.TestCase):
         self.assertIn("'notify::collapsed'", presenter)
         self.assertIn('def _sync_sidebar_toggle(', presenter)
         self.assertIn('def _on_split_collapsed_changed(', presenter)
-        # 两个同步函数在折叠时都必须把按钮强制为未按下。
-        preview_start = presenter.index('def _sync_preview_toggle(')
+        # 左侧抽屉的按钮在折叠时强制为未按下。右侧没有抽屉：窄窗里
+        # 预览是占满工作区的一页，按钮反映它是否显示。
         sidebar_start = presenter.index('def _sync_sidebar_toggle(')
         collapse_start = presenter.index('def _on_split_collapsed_changed(')
-        self.assertIn('get_collapsed()', presenter[preview_start:sidebar_start])
         self.assertIn('get_collapsed()', presenter[sidebar_start:collapse_start])
 
         # 页面快捷键在窄窗下不再借 toggle 状态推断，直接操作抽屉。

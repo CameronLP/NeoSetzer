@@ -356,7 +356,7 @@ class DocumentView(Gtk.Box):
         # shortcutsbar 与 document_stack 同处一个垂直 Gtk.Box
         # （workspace_viewgtk.py:65-67），shortcutsbar reflow 改变自身高度时
         # document_stack 分配高度随之变化，本方法会被调用——因此 shortcutsbar
-        # 高度变化已覆盖。headerbar 高度变化经 document_stack_wrapper 的
+        # 高度变化已覆盖。headerbar 高度变化经 work_area_stack 的
         # margin_top 调整后同样传导到此。
         Gtk.Box.do_size_allocate(self, width, height, baseline)
         # 用 source_view 实际分配高度而非 DocumentView 外层 height：外层

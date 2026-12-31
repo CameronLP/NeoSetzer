@@ -16,6 +16,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>
 
+import math
+
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
@@ -72,19 +74,18 @@ class PreviewPanelView(Gtk.Box):
 
     Pass-12 重构：与左侧栏（Symbols / Document Structure）保持一致的
     "内嵌工具栏 + 内容区" 结构：
-      - 顶部 .sidebar-toolbar 工具栏按三段排列（与左侧栏「页内控件在左、
-        面板切换器在右」互为镜像）：放大镜/区域选择/弹出按钮与当前
-        档位专属控件在左，构建失败提示与 Diff 计数居中，模式切换档位与
+      - 顶部 .sidebar-toolbar 工具栏按三段排列：模式切换档位与当前档位
+        专属控件在左，构建失败提示与 Diff 计数居中，区域选择/弹出按钮与
         More 收纳在右（主题重着色与外部查看器在右键菜单）；页码在内容区
-        左下角悬浮胶囊，缩放四件套与全屏按钮悬浮在内容区右下角——底边
+        左下角悬浮胶囊，放大镜、缩放四件套与全屏按钮悬浮在内容区右下角——底边
         左右对称，都不占工具栏。
       - 下方 .preview-card 内容区：PDF stack，带边距与圆角，呈"卡片"外观；
         构建日志的 AdwBottomSheet 宿主也放在这层卡片内部，只在卡片范围内
         覆盖 PDF 下部。
     工具栏样式与左侧栏统一（.sidebar-toolbar CSS class），不再使用 Gtk.ActionBar
     （原 ActionBar 在面板顶部绘制了一条 inset 分隔线，与左侧栏样式不一致）。
-    标题栏不再覆盖预览面板，由 workspace_viewgtk 将 headerbar overlay 移到
-    document_stack_wrapper 上，预览侧栏整体（含工具栏）与左侧栏行为一致。
+    主窗口标题栏横跨编辑器与预览两列（workspace_viewgtk.work_area_overlay），
+    本面板整体排在它下方，工具栏与编辑器快捷栏处在同一行。
     '''
 
     # 悬浮胶囊距卡片内缘的默认间距（原 18px 减去卡片 6px 外边距）。
@@ -96,7 +97,6 @@ class PreviewPanelView(Gtk.Box):
     FLOATING_CAPSULES_GAP = 6
     # 卡片左右外边距 6×2 与 stack 内缩 1×2：把面板宽度换算成 overlay 宽度。
     FLOATING_OVERLAY_INSET = 14
-    # 卡片底边距：目标提示条滑入时由 set_target_bar_progress 收拢到 0。
     CARD_BOTTOM_MARGIN = 6
 
     # 收起顺序：先隐藏瞬时状态，再隐藏低频操作。演示按钮在右下
@@ -106,7 +106,7 @@ class PreviewPanelView(Gtk.Box):
     # 保住常驻控件的位置。
     _COLLAPSE_ORDER = (
         'diff_view_switch', 'diff_count_label', 'diff_refresh_button',
-        'detach_button', 'magnifier_toggle', 'area_select_toggle',
+        'detach_button', 'area_select_toggle',
     )
     # 模式切换档位的图标盒（GTK 默认 symbolic 图标尺寸）；"有新改动"
     # 圆点按它定位到 Diff 图标的右上角。
@@ -119,8 +119,7 @@ class PreviewPanelView(Gtk.Box):
     # 的宽度已扣除它；写给面板/分栏的 size request 是外宽，需要加回。
     _TOOLBAR_HORIZONTAL_PADDING = 20
     _ACTIONABLE_OVERFLOW = frozenset((
-        'magnifier_toggle', 'area_select_toggle',
-        'detach_button', 'diff_refresh_button'))
+        'area_select_toggle', 'detach_button', 'diff_refresh_button'))
 
     def __init__(self):
         Gtk.Box.__init__(self)
@@ -130,6 +129,7 @@ class PreviewPanelView(Gtk.Box):
         # 构建日志底部面板展开/露头时，悬浮胶囊（缩放 + 页码）按此额外上移，
         # 避免被盖住。
         self._floating_bottom_inset = 0
+        self._target_bar_height = 0
         self._floating_bottom_margin = _scaled_px(self.ZOOM_CONTROLS_MARGIN)
         # 悬浮胶囊窄宽适配状态：先收掉 of N 文本，再整体让位隐藏页码胶囊。
         self._floating_measuring = False
@@ -305,8 +305,14 @@ class PreviewPanelView(Gtk.Box):
         self.stale_label.add_css_class('preview-stale-label')
         self.stale_label.add_css_class('heading')
 
+        # PDF 视图里失败提示写在底部日志条的胶囊中（见 set_stale_text_in_log），
+        # 这个空盒接替 stale_label 撑住工具栏中段。
+        self.center_spacer = Gtk.Box()
+        self.center_spacer.set_visible(False)
+        self._stale_text_in_log = False
+
         # 缩放控件：构造后装入内容区右下角的悬浮胶囊（见 stack 构造处）。
-        self.zoom_out_button = Gtk.Button(icon_name='loupe-minus-symbolic')
+        self.zoom_out_button = Gtk.Button(icon_name='list-remove-symbolic')
         self.zoom_out_button.set_tooltip_text(_('Zoom Out'))
         self.zoom_out_button.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Zoom Out')])
@@ -338,7 +344,7 @@ class PreviewPanelView(Gtk.Box):
         self.zoom_level_button.add_css_class('flat')
         self.zoom_level_button.set_child(self.zoom_level_label)
 
-        self.zoom_in_button = Gtk.Button(icon_name='loupe-plus-symbolic')
+        self.zoom_in_button = Gtk.Button(icon_name='list-add-symbolic')
         self.zoom_in_button.set_tooltip_text(_('Zoom In'))
         self.zoom_in_button.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Zoom In')])
@@ -347,7 +353,7 @@ class PreviewPanelView(Gtk.Box):
         # 放大镜开关：开启时按住左键显示放大镜；关闭则左键不触发放大镜
         # （悬停光标也恢复普通箭头），便于将来按住拖动选择 PDF 文字等交互。
         self.magnifier_toggle = Gtk.ToggleButton()
-        self.magnifier_toggle.set_icon_name('edit-find-symbolic')
+        self.magnifier_toggle.set_icon_name('preview-magnifier-symbolic')
         self.magnifier_toggle.set_tooltip_text(
             _('Magnifier: hold left mouse button on the PDF to zoom'))
         self.magnifier_toggle.update_property(
@@ -370,8 +376,8 @@ class PreviewPanelView(Gtk.Box):
         # 两者都是低频动作，收进预览区右键菜单（Open in external PDF viewer
         # 也在同一组）。
 
-        # 全窗口预览（编辑器整列收起，窗口只留 PDF）。ToggleButton 的
-        # active 态表示当前处于演示；presenter 会同步图标/tooltip/读屏名。
+        # 退出全窗口演示。只在演示中显示：平时只看 PDF 用标题栏的视图切换，
+        # 进入演示用 View 菜单或快捷键。ToggleButton 的 active 态表示处于演示；presenter 会同步图标/tooltip/读屏名。
         self.presentation_button = Gtk.ToggleButton()
         self.presentation_button.set_icon_name('view-fullscreen-symbolic')
         presentation_tooltip = _('Fullscreen PDF Preview')
@@ -379,6 +385,7 @@ class PreviewPanelView(Gtk.Box):
         self.presentation_button.update_property(
             [Gtk.AccessibleProperty.LABEL], [presentation_tooltip])
         self.presentation_button.add_css_class('flat')
+        self.presentation_button.set_visible(False)
 
         # 弹出为独立窗口：多显示器场景下把预览拖到另一块屏。图标 window-new-symbolic
         # 是 GNOME「新建/弹出窗口」惯用图标。popped_out 状态下此按钮由 presenter 隐藏
@@ -505,19 +512,20 @@ class PreviewPanelView(Gtk.Box):
         a11y.label_widget(self.more_button, _('More Options'))
 
         # 工具栏行序集中在此声明——构造顺序不表达布局意图，读代码时只需要看
-        # 这一处。三段式与左侧栏互为镜像（常驻控件在左、面板/档位切换在右）：
-        #   左：常驻工具 → 当前档位专属控件
+        # 这一处。本行与编辑器快捷栏在同一水平线上，行首放档位切换：它说明这一列
+        # 正在看什么，也把编辑器的查找按钮与 PDF 工具隔开。
+        #   左：模式切换档位 → 当前档位专属控件
         #   中：瞬态状态文本（hexpand 弹簧，构建失败提示与 Diff 计数二选一）
-        #   右：模式切换档位 + More 收纳入口
-        # 常驻工具排在 diff 专属控件之前，切档不会平移它们；MainWindow 之后
+        #   右：常驻工具 + More 收纳入口
+        # MainWindow 之后
         # 还会 prepend 返回按钮、append 窗口控制组，占住行首与行尾。
         # 首次分配前 more_button 保持可见，让 _refresh_width_cache 量到真实
         # 宽度；宽窗的第一次 do_allocate 会在绘制前把它收起，不会闪一帧。
         for widget in (
-            self.magnifier_toggle, self.area_select_toggle,
-            self.detach_button, self.diff_view_switch, self.diff_refresh_button,
-            self.stale_label, self.diff_count_label,
-            self.mode_switch_overlay, self.more_button,
+            self.mode_switch_overlay, self.diff_view_switch,
+            self.diff_refresh_button,
+            self.center_spacer, self.stale_label, self.diff_count_label,
+            self.area_select_toggle, self.detach_button, self.more_button,
         ):
             self.toolbar.append(widget)
 
@@ -560,7 +568,8 @@ class PreviewPanelView(Gtk.Box):
         self.stack.add_named(self.snippet_view, 'snippet')
 
         # ---- 缩放悬浮组：覆盖在内容区右下角（参考 GNOME Papers）----
-        # 单胶囊承载 − / 百分比 / + / 适应页宽 / 全屏。宿主用面板级 overlay 而非
+        # 单胶囊承载 放大镜 / − / 百分比 / + / 适应页宽 / 全屏。放大镜排在行首：
+        # 胶囊靠右对齐，它随档位显隐时其余按钮不移位。宿主用面板级 overlay 而非
         # PreviewView.overlay：片段视图是 stack 的兄弟页，没有 PreviewView。
         self.zoom_controls = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=_scaled_px(6))
         self.zoom_controls.add_css_class('preview-zoom-controls')
@@ -571,7 +580,8 @@ class PreviewPanelView(Gtk.Box):
         # 底部面板出现时由 set_zoom_controls_bottom_inset() 继续上移。
         self.zoom_controls.set_margin_end(_scaled_px(self.ZOOM_CONTROLS_RIGHT_MARGIN))
         self.zoom_controls.set_margin_bottom(self._floating_bottom_margin)
-        for widget in (self.zoom_out_button, self.zoom_level_button,
+        for widget in (self.magnifier_toggle,
+                       self.zoom_out_button, self.zoom_level_button,
                        self.zoom_in_button, self.fit_width_button,
                        self.presentation_button):
             self.zoom_controls.append(widget)
@@ -579,7 +589,8 @@ class PreviewPanelView(Gtk.Box):
         self.zoom_controls.set_visible(False)
         self.zoom_controls.connect(
             'notify::visible', self._on_floating_visibility_changed)
-        for widget in (self.zoom_out_button, self.zoom_level_button,
+        for widget in (self.magnifier_toggle,
+                       self.zoom_out_button, self.zoom_level_button,
                        self.zoom_in_button, self.fit_width_button,
                        self.presentation_button):
             widget.connect(
@@ -612,6 +623,16 @@ class PreviewPanelView(Gtk.Box):
         self.page_spin.connect(
             'value-changed', lambda spin: self.controls_fader.show())
 
+        # The address of the link under the pointer, on the bottom edge of the
+        # page or right above the build log. PreviewPanelPresenter puts the
+        # target_label_revealer of the current PreviewView into it. It covers
+        # the page instead of resizing it, and must not take the pointer from
+        # the link below it.
+        self.target_bar_placeholder = Gtk.Box()
+        self.target_bar_placeholder.set_can_target(False)
+        self.target_bar_placeholder.set_valign(Gtk.Align.END)
+        self.stack_overlay.add_overlay(self.target_bar_placeholder)
+
         # The build log opens here when it is set to the preview side.
         self.build_log_host = Adw.BottomSheet()
         self.build_log_host.set_vexpand(True)
@@ -634,13 +655,6 @@ class PreviewPanelView(Gtk.Box):
         self.content_frame.set_margin_bottom(_scaled_px(self.CARD_BOTTOM_MARGIN))
         self.content_frame.append(self.toast_overlay)
         self.append(self.content_frame)
-
-        # 链接目标提示栏：由 PreviewPanelPresenter 在文档切换时将当前
-        # PreviewView 的 target_label_revealer 挂到此处（卡片之外），
-        # 避免被卡片的 overflow:HIDDEN 裁剪。
-        self.target_bar_placeholder = Gtk.Box()
-        self.target_bar_placeholder.set_hexpand(True)
-        self.append(self.target_bar_placeholder)
 
     # ------- 窄宽度连续收敛 -------
 
@@ -965,14 +979,20 @@ class PreviewPanelView(Gtk.Box):
     def _sync_center_spring(self):
         '''确保中段空白始终有一个控件占据 hexpand 弹簧。
 
-        diff_count_label 可见时由它居中；否则由 stale_label 占据。弹出到独立
+        diff_count_label 可见时由它居中；否则由 stale_label（PDF 视图里为
+        center_spacer）占据。弹出到独立
         窗口时宽度由 HeaderBar 的左右两组自己分配，弹簧会把居中标题挤偏，
         两处都不占（见 pdf_preview_window._move_toolbar_into_headerbar）。
         '''
         count_shown = self.diff_count_label.get_visible()
         expand = not count_shown and self._reflow_enabled
-        if self.stale_label.get_hexpand() != expand:
-            self.stale_label.set_hexpand(expand)
+        in_log = self._stale_text_in_log
+        for widget, shown in ((self.stale_label, not in_log),
+                              (self.center_spacer, in_log)):
+            if widget.get_visible() != shown:
+                widget.set_visible(shown)
+            if widget.get_hexpand() != expand:
+                widget.set_hexpand(expand)
 
     def _update_diff_center_text(self):
         '''把刷新状态、计数与来源说明合并为一行居中显示。
@@ -996,6 +1016,16 @@ class PreviewPanelView(Gtk.Box):
             self.diff_count_label.set_text('')
             self.diff_count_label.set_tooltip_text(None)
             self.set_item_visible(self.diff_count_label, False)
+        self._sync_center_spring()
+        self._last_reflow_width = None
+        self.request_reflow()
+
+    def set_stale_text_in_log(self, in_log):
+        '''In the PDF view the log at the bottom says that the PDF is old.
+
+        The label keeps its text, the log reads it from there.
+        '''
+        self._stale_text_in_log = bool(in_log)
         self._sync_center_spring()
         self._last_reflow_width = None
         self.request_reflow()
@@ -1075,8 +1105,7 @@ class PreviewPanelView(Gtk.Box):
         '''量出缩放胶囊与页码胶囊的完整 / 紧凑（无 of N）宽度。
 
         两个胶囊在无内容、片段模式下可能整体或部分隐藏；measure() 对
-        隐藏控件返回 0，所以临时显示后测量并在 finally 恢复原状态
-        （与 workspace_viewgtk._measure_hidden_control_width 同一做法）。'''
+        隐藏控件返回 0，所以临时显示后测量并在 finally 恢复原状态。'''
         widgets = (self.zoom_controls, self.page_indicator,
                    self.page_spin, self.paging_of_label)
         saved = tuple((widget, widget.get_visible()) for widget in widgets)
@@ -1167,14 +1196,11 @@ class PreviewPanelView(Gtk.Box):
     def _create_overflow_item(self, name, widget):
         '''为收起的按钮建立等价菜单项，点击仍走原按钮的控制器。'''
         labels = {
-            'magnifier_toggle':
-                _('Magnifier: hold left mouse button on the PDF to zoom'),
             'area_select_toggle': _('Select an Area for AI Annotation'),
             'detach_button': _('Detach Preview to Separate Window'),
             'diff_refresh_button': _('Refresh Diff'),
         }
         action_names = {
-            'magnifier_toggle': 'magnifier',
             'area_select_toggle': 'area-select',
             'detach_button': 'detach',
             'diff_refresh_button': 'diff-refresh',
@@ -1236,11 +1262,15 @@ class PreviewPanelView(Gtk.Box):
         widgets = [self.zoom_controls]
         child = self.zoom_controls.get_first_child()
         while child is not None:
-            widgets.append(child)
+            # 全屏按钮只在全屏演示中出现，不计入窗口布局的下限。
+            if child is not self.presentation_button:
+                widgets.append(child)
             child = child.get_next_sibling()
         hidden = [widget for widget in widgets if not widget.get_visible()]
+        presenting = self.presentation_button.get_visible()
         self._floating_measuring = True
         try:
+            self.presentation_button.set_visible(False)
             for widget in hidden:
                 widget.set_visible(True)
             # measure() 已包含胶囊自身的 margin。
@@ -1248,6 +1278,7 @@ class PreviewPanelView(Gtk.Box):
         finally:
             for widget in hidden:
                 widget.set_visible(False)
+            self.presentation_button.set_visible(presenting)
             self._floating_measuring = False
         return width + _scaled_px(self.FLOATING_OVERLAY_INSET)
 
@@ -1286,26 +1317,31 @@ class PreviewPanelView(Gtk.Box):
             [Gtk.AccessibleProperty.DESCRIPTION], [text])
 
     def set_target_bar_progress(self, progress):
-        '''与链接目标提示条同帧收拢卡片底边距（6px → 0）。
-
-        卡片视觉边界现在是 content_frame，提示条在它下方；进度驱动同一
-        条动画时钟，避免 CSS 过渡与 Adw 动画两套时钟错位造成底缘弹跳。
-        '''
-        self.content_frame.set_margin_bottom(
-            round(_scaled_px(self.CARD_BOTTOM_MARGIN) * (1.0 - progress)))
+        '''链接目标提示条滑入 / 滑出时，悬浮胶囊同帧让位。'''
+        revealer = self.target_bar_placeholder.get_first_child()
+        label = revealer.get_child() if revealer is not None else None
+        height = (label.measure(Gtk.Orientation.VERTICAL, -1)[1]
+                  if label is not None and progress > 0 else 0)
+        self._target_bar_height = math.ceil(height * progress)
+        self._update_floating_bottom_margin()
 
     def set_zoom_controls_bottom_inset(self, inset):
-        '''把底部两枚悬浮胶囊一起上移，避开覆盖在预览区底部的构建日志面板。
+        '''把底部的悬浮胶囊与链接目标提示条一起上移，避开构建日志面板。
 
-        inset 是面板可见高度；0 表示恢复默认贴底位置。右下缩放胶囊与
-        左下页码胶囊必须同步，否则两者会一高一低地错开。只在值变化时写
-        margin，避免布局回调里反复触发重排。
+        inset 是面板可见高度；0 表示恢复默认贴底位置。
         '''
         inset = max(0, int(inset))
         if inset == self._floating_bottom_inset:
             return
         self._floating_bottom_inset = inset
-        margin = _scaled_px(self.ZOOM_CONTROLS_MARGIN) + inset
+        self.target_bar_placeholder.set_margin_bottom(inset)
+        self._update_floating_bottom_margin()
+
+    def _update_floating_bottom_margin(self):
+        '''右下缩放胶囊与左下页码胶囊必须同步，否则会一高一低地错开。
+        只在值变化时写 margin，避免布局回调里反复触发重排。'''
+        margin = (_scaled_px(self.ZOOM_CONTROLS_MARGIN)
+                  + self._floating_bottom_inset + self._target_bar_height)
         if margin == self._floating_bottom_margin:
             return
         self._floating_bottom_margin = margin

@@ -110,16 +110,22 @@ class AvailabilityTest(unittest.TestCase):
 
 class HeaderBarButtonTest(unittest.TestCase):
 
-    def _bar(self, enabled):
+    def _bar(self, enabled, embedded=False):
         bar = HeaderBar.__new__(HeaderBar)
         bar.workspace = SimpleNamespace(
             settings=FakeSettings(enabled),
             get_root_or_active_latex_document=lambda: object())
         bar.view = SimpleNamespace(agent_terminal_button=mock.Mock())
+        bar._has_embedded_agent_terminal = lambda: embedded
         return bar
 
     def test_hidden_when_disabled(self):
         bar = self._bar(False)
+        HeaderBar.update_agent_terminal_button_visibility(bar)
+        bar.view.agent_terminal_button.set_visible.assert_called_once_with(False)
+
+    def test_hidden_when_the_sidebar_has_a_terminal(self):
+        bar = self._bar(True, embedded=True)
         HeaderBar.update_agent_terminal_button_visibility(bar)
         bar.view.agent_terminal_button.set_visible.assert_called_once_with(False)
 

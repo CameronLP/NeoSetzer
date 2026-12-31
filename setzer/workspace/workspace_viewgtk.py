@@ -35,9 +35,8 @@ import setzer.workspace.sidebar.sidebar_viewgtk as sidebar_view
 import setzer.workspace.welcome_screen.welcome_screen_viewgtk as welcome_screen_view
 import setzer.workspace.build_log.build_log_placement as build_log_placement
 from setzer.widgets.split_resize_handle import SplitResizeHandle
-from setzer.widgets.panel_back_button import create_panel_back_button
 from setzer.helpers.split_widths import (
-    EDITOR_MIN_WIDTH,
+    EDITOR_COMFORT_WIDTH, EDITOR_MIN_WIDTH,
     SIDEBAR_MIN_FRACTION, SIDEBAR_MAX_FRACTION,
     SIDEBAR_NARROW_MAX_WIDTH,
     PREVIEW_MIN_FRACTION, PREVIEW_MAX_FRACTION,
@@ -178,11 +177,11 @@ class MainWindow(Adw.ApplicationWindow):
         # @view_bg_color）。.inline 移除默认 headerbar 背景，让 tabbar
         # 与 shortcutsbar 同色，组成一条连续的工具带。这是 libadwaita
         # 文档对"非 headerbar 上下文"的明确建议。
-        # 垂直对齐：标签条顶部不设 margin，顶边由 document_stack_wrapper 的
+        # 垂直对齐：标签条顶部不设 margin，顶边由 work_area_stack 的
         # margin_top（= 浮动标题栏高度）决定；libadwaita 默认的
         # `tabbar tabbox { padding-top: 6px }` 已在 style_gtk.css 里对
-        # `.inline` 清零，使标签顶边与右侧预览卡片（.preview-card，顶边 =
-        # 侧栏工具栏下沿）齐平。别在 Python 侧再加 padding/margin 破坏该对齐。
+        # `.inline` 清零，使标签顶边与预览工具栏的按钮
+        # 顶边齐平。别在 Python 侧再加 padding/margin 破坏该对齐。
         # shortcuts 设为 ALL（去掉 Ctrl+Tab/Ctrl+Shift+Tab，保留其余）。
         self.document_tabs = Adw.TabBar()
         self.document_tabs.add_css_class('inline')
@@ -216,15 +215,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.document_stack_wrapper.append(self.shortcutsbar_overlay)
         self.document_stack_wrapper.append(self.document_stack)
 
-        # Pass-12: headerbar 只覆盖编辑器区域（document_stack_wrapper），
-        # 不再覆盖 preview_paned_overlay（那会把预览/帮助侧栏也压在标题栏下）。
-        # 把 document_stack_wrapper 包进 document_stack_overlay，headerbar 作为
-        # 其 overlay。这样预览/帮助侧栏出现时，document_stack_overlay（连同
-        # headerbar）随编辑器列一起被推到左侧——与左侧 sidebar_split 的行为一致：
-        # 侧栏占自己的空间，标题栏按钮被推开而非被覆盖。
-        # 当侧栏关闭时，document_stack_overlay 占满 preview_split 的内容列，
-        # 标题栏按钮回到右侧靠边位置。
-        self.document_stack_overlay = HeaderbarHostOverlay()
+        # 编辑器列：只承载拖放浮层。标题栏在 work_area_overlay 上，横跨
+        # 编辑器与 PDF 预览两列（见下）。
+        self.document_stack_overlay = Gtk.Overlay()
         self.document_stack_overlay.set_child(self.document_stack_wrapper)
 
         # Build Log 面板的编辑器宿主不再是列级控件：每个 DocumentView 在
@@ -261,7 +254,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_sidebar_overlay = Gtk.Overlay()
         self.preview_sidebar_overlay.set_child(self.preview_panel)
         self.preview_split.set_sidebar(self.preview_sidebar_overlay)
-        self.preview_split.set_sidebar_position(Gtk.PackType.END)  # 预览在右侧
+        # 默认在编辑器右侧；用户可换边（见 set_preview_position）。
+        self.preview_split.set_sidebar_position(Gtk.PackType.END)
         # min/max 保持宽松；实际拖动范围由 SplitResizeHandle 与偏好滑杆共同
         # 限制，Adw 仍按子内容最小宽度做最终分配钳制。单位用 PX：下面的
         # min-sidebar-width 来自工具栏实测像素，不能按 SP 再乘一次文本缩放。
@@ -271,21 +265,32 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_split.set_sidebar_width_fraction(0.5)
         self.preview_window_controls = self._create_panel_window_controls()
         self.preview_panel.toolbar.append(self.preview_window_controls)
-        # 右栏回退按钮：预览抽屉保留全宽（表格/PDF 需要空间），抽屉盖住
-        # 标题栏时用面板工具栏行首的返回按钮退出。预览放在 page spinner
-        # 之前；宽窗（inline 侧栏）由 _sync_preview_back_buttons 隐藏。
-        self.preview_back_button = create_panel_back_button()
-        self.preview_panel.toolbar.prepend(self.preview_back_button)
         self.preview_split.connect(
             'notify::show-sidebar', self._on_panel_window_controls_changed)
         self.preview_panel.connect(
             'notify::root', self._on_panel_window_controls_changed)
         self.preview_resize_handle = SplitResizeHandle(
             self.preview_split, Gtk.PackType.END,
-            PREVIEW_MIN_FRACTION, PREVIEW_MAX_FRACTION)
+            PREVIEW_MIN_FRACTION, PREVIEW_MAX_FRACTION, inside_sidebar=True)
         self.preview_sidebar_overlay.add_overlay(self.preview_resize_handle)
         self.preview_sidebar_overlay.set_measure_overlay(self.preview_resize_handle, False)
-        self.preview_paned_overlay.set_child(self.preview_split)
+        # 工作区 = 编辑器 + PDF 预览，共用一条标题栏：窗口按钮始终在工作区
+        # 右上角，预览开合时不再跳到预览面板的工具栏里。单独一层 Overlay，
+        # 而不直接挂在 preview_paned_overlay 上：后者的浮层（自动补全、
+        # 左栏拖动热区）必须始终叠在标题栏之上。
+        self.work_area_overlay = HeaderbarHostOverlay()
+        self.work_area_overlay.add_css_class('work-area')
+        # 分栏与「只看 PDF」是同一层的两页。PDF 页承接的是整个
+        # preview_sidebar_overlay 而不是面板本身：演示层与独立窗口仍只从
+        # 该 overlay 取放面板，退出后自然回到原来的视图。
+        self.pdf_view_host = Gtk.Box()
+        self.work_area_stack = Gtk.Stack()
+        # 隐藏页的最小宽度不得撑大当前页。
+        self.work_area_stack.set_hhomogeneous(False)
+        self.work_area_stack.add_named(self.preview_split, 'split')
+        self.work_area_stack.add_named(self.pdf_view_host, 'pdf')
+        self.work_area_overlay.set_child(self.work_area_stack)
+        self.preview_paned_overlay.set_child(self.work_area_overlay)
 
         # sidebar_split: Adw.OverlaySplitView —— 原生可折叠侧边栏。
         # 宽窗口：侧边栏内联（与内容并排，等价原 Gtk.Paned 行为）；
@@ -310,13 +315,13 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_paned_overlay.add_overlay(self.sidebar_resize_handle)
         self.preview_paned_overlay.set_measure_overlay(self.sidebar_resize_handle, False)
 
-        # 预览抽屉的返回按钮显隐：collapsed 由 breakpoint 驱动；面板还可能
+        # 预览列的宽度下限：collapsed 由 breakpoint 驱动；面板还可能
         # 被临时迁出右栏（演示层 / 独立预览窗口），两者都要重算。
         self.preview_split.connect(
-            'notify::collapsed', self._sync_preview_back_buttons)
+            'notify::collapsed', self._update_preview_min_width)
         self.preview_panel.connect(
-            'notify::root', self._sync_preview_back_buttons)
-        self._sync_preview_back_buttons()
+            'notify::root', self._update_preview_min_width)
+        self._update_preview_min_width()
 
         self.welcome_screen = welcome_screen_view.WelcomeScreenView()
 
@@ -326,7 +331,7 @@ class MainWindow(Adw.ApplicationWindow):
         # 会隐藏 headerbar 的 open 按钮；新建文档入口本来就在汉堡菜单里，无需隐藏），
         # headerbar 仅保留居中标题与菜单按钮；
         # 迁到 welcome_overlay 是为了让这个菜单/标题在欢迎页依然可见可用。headerbar 是
-        # 单一控件，通过 reparent_headerbar() 在 welcome_overlay 与 document_stack_overlay
+        # 单一控件，通过 reparent_headerbar() 在 welcome_overlay 与 work_area_overlay
         # 之间迁移，详见该方法注释。
         self.welcome_overlay = HeaderbarHostOverlay()
         self.welcome_overlay.set_child(self.welcome_screen)
@@ -352,27 +357,24 @@ class MainWindow(Adw.ApplicationWindow):
         # 兜底值与实际高度一致，首帧 headerbar 尚未分配时编辑器卡片/标签条
         # 不会比侧栏卡片高/低一像素闪一下。welcome_screen 同样留上边距，
         # 否则欢迎页顶部的图标/标题会被浮层 headerbar 遮住。
-        # Pass-12: preview_panel 不再设 margin_top——它不再
-        # 被标题栏覆盖（侧栏有自己的 .sidebar-toolbar 工具栏）。
-        self.document_stack_wrapper.set_margin_top(
+        # 边距设在 work_area_stack 上：编辑器列与预览列一起让到标题栏下方。
+        self.work_area_stack.set_margin_top(
             UIZoomManager.scale_px(headerbar_view.HEADERBAR_FALLBACK_HEIGHT))
         self.welcome_screen.set_margin_top(
             UIZoomManager.scale_px(headerbar_view.HEADERBAR_FALLBACK_HEIGHT))
-        self.document_stack_overlay.on_after_allocate = self._sync_headerbar_content_insets
+        self.work_area_overlay.on_after_allocate = self._sync_headerbar_content_insets
         self.welcome_overlay.on_after_allocate = self._sync_headerbar_content_insets
 
-        # Pass-12: headerbar 作为 document_stack_overlay 的 overlay（只覆盖编辑器列）。
-        # 不再放在 preview_paned_overlay 上——那样会连预览/帮助侧栏一起覆盖，
-        # 与左侧栏行为不一致。现在侧栏出现时 headerbar 随编辑器列被推开，
-        # 侧栏关闭时 headerbar 回到右侧靠边位置，与 sidebar_split 一致。
+        # headerbar 作为 work_area_overlay 的 overlay：横跨编辑器与预览两列，
+        # 左侧栏仍是整窗高度、把标题栏推向右侧。
         # 欢迎页模式下 headerbar 由 reparent_headerbar 迁移到 welcome_overlay，
         # 保证无文档时汉堡菜单（含新建文档入口）依然可见可用。
         self.headerbar.widget.set_valign(Gtk.Align.START)
-        self.document_stack_overlay.add_overlay(self.headerbar.widget)
-        # 标题栏按钮组参与中间列的尺寸测量，保证编辑器列下限放得下它们。
+        self.work_area_overlay.add_overlay(self.headerbar.widget)
+        # 标题栏按钮组参与工作区的尺寸测量，保证工作区下限放得下它们。
         # Gtk.Overlay 默认不测量 overlay 子件；只取标题栏的 minimum width，
         # 长文件名/目录不会进入下限（省略仍由 Adw.WindowTitle 负责）。
-        self.document_stack_overlay.set_measure_overlay(self.headerbar.widget, True)
+        self.work_area_overlay.set_measure_overlay(self.headerbar.widget, True)
 
         # Build Log 面板宿主选择与 reparent。created after all split views /
         # stacks exist; the panel itself is attached later by BuildLog.__init__.
@@ -391,7 +393,8 @@ class MainWindow(Adw.ApplicationWindow):
         #      即被置 True，延时回调会跳过隐藏。
         self.headerbar.sidebar_toggle.connect('clicked', self._on_headerbar_clicked)
         self.headerbar.center_button.connect('clicked', self._on_headerbar_clicked)
-        self.headerbar.preview_toggle.connect('clicked', self._on_headerbar_clicked)
+        self.headerbar.view_switch.connect(
+            'notify::active-name', self._on_headerbar_clicked)
         # Gtk.MenuButton（汉堡菜单）没有 clicked 信号，用 activate 替代。
         self.headerbar.menu_button.connect('activate', self._on_menu_button_activate)
 
@@ -478,7 +481,7 @@ class MainWindow(Adw.ApplicationWindow):
         # 否则它会抢走 drag/drop 事件导致 on_drop 收不到。enter 时显示、
         # leave 时隐藏，motion 时根据可接受文件数更新标签文字。
         # 文件类型不可接受时叠加 .drop-reject（描边转错误色），配合 GTK「禁止」光标。
-        # 该浮层随 headerbar 在 welcome_overlay 与 document_stack_overlay 间迁移：
+        # 该浮层随模式在 welcome_overlay 与 document_stack_overlay 间迁移：
         # welcome 模式下覆盖整窗；documents 模式下只覆盖编辑器列，并通过 .editor-mode 类
         # 复用 .editor-card 的 8px 圆角与 6px 内边距，正好盖在编辑器卡片上。
         self.drop_highlight = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -498,7 +501,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.drop_label.set_halign(Gtk.Align.CENTER)
         self.drop_label.set_text(_('Drop to Open File'))
         self.drop_highlight.append(self.drop_label)
-        # 初始挂到 document_stack_overlay，与 headerbar 初始位置一致（_headerbar_in_welcome=False）；
+        # 初始挂到 document_stack_overlay，对应文档模式（_headerbar_in_welcome=False）；
         # 欢迎模式下 reparent_headerbar(True) 会把 headerbar 与浮层一并迁到 welcome_overlay。
         self.document_stack_overlay.add_overlay(self.drop_highlight)
         self._drop_highlight_in_welcome = False
@@ -514,7 +517,7 @@ class MainWindow(Adw.ApplicationWindow):
         #     返回按钮退出（抽屉可能盖满整窗，没有可点的外部）。
         # preview_split 之前显式保持 collapsed=False，导致窄窗时预览（min 300px）inline
         # 挤死编辑器（360px 窗口下编辑器仅剩 ~60px）。折叠为 drawer 后编辑器不再被挤，
-        # 预览按需打开（preview_toggle / Shift+F9），与 sidebar 行为对称。
+        # 预览按需打开（view_switch / Shift+F9），与 sidebar 行为对称。
         # collapsed 属性 presenter 从不触碰（只调 set_show_sidebar），add_setter 无冲突。
         # 700 只是样式测量完成前的占位；首个 idle 会换成实测的三栏总宽。
         self.narrow_breakpoint = self._build_narrow_breakpoint(700)
@@ -662,7 +665,7 @@ class MainWindow(Adw.ApplicationWindow):
         #   隐藏时回落 12px。圆角沿用 .drop-highlight 的 12px。
         # - documents 模式：浮层在 document_stack_overlay（仅编辑器列），通过 .editor-mode 类
         #   复用 .editor-card 的 8px 圆角（与卡片同形），左右 6px 内边距也与 .editor-card 对齐；
-        #   顶部跳过浮层标题栏与快捷键栏，正好落在编辑器卡片上沿，使圆角框覆盖在卡片之上。
+        #   顶部跳过快捷键栏，正好落在编辑器卡片上沿，使圆角框覆盖在卡片之上。
         # 每次 motion 都重算，覆盖拖放期间标题栏显隐的动态变化。
         if self._headerbar_in_welcome:
             top = 12
@@ -679,7 +682,7 @@ class MainWindow(Adw.ApplicationWindow):
             # 卡片几何会随快捷键栏有无、全屏/标题栏显隐等动态变化，故直接取当前文档
             # 编辑器卡片在编辑器列 overlay 中的实际矩形来对齐（8px 圆角由 .editor-mode
             # 复用卡片形状；左右内边距随卡片自身的 6px margin 一同对齐）。底部额外留 6px
-            # 呼吸空隙。compute_bounds 不可用时回退到按标题栏/快捷键栏高度估算。
+            # 呼吸空隙。compute_bounds 不可用时回退到按快捷键栏高度估算。
             self.drop_highlight.add_css_class('editor-mode')
             overlay = self.document_stack_overlay
             geom = self._get_card_geom_in_overlay(overlay)
@@ -693,10 +696,8 @@ class MainWindow(Adw.ApplicationWindow):
                 self.drop_highlight.set_margin_start(max(0, int(x)))
                 self.drop_highlight.set_margin_end(max(0, int(overlay_w - x - w)))
             else:
-                in_fullscreen_hidden = self._is_fullscreen and not self._headerbar_visible_in_fullscreen
-                headerbar_height = 0 if in_fullscreen_hidden else self.headerbar.widget.get_allocated_height()
                 shortcuts_height = self.shortcutsbar.get_allocated_height() if self.shortcutsbar.get_visible() else 0
-                self.drop_highlight.set_margin_top(headerbar_height + shortcuts_height)
+                self.drop_highlight.set_margin_top(shortcuts_height)
                 self.drop_highlight.set_margin_bottom(UIZoomManager.scale_px(6))
                 self.drop_highlight.set_margin_start(UIZoomManager.scale_px(6))
                 self.drop_highlight.set_margin_end(UIZoomManager.scale_px(6))
@@ -904,8 +905,43 @@ class MainWindow(Adw.ApplicationWindow):
                 pass
         return False
 
+    def is_pdf_view(self):
+        '''工作区是否只显示 PDF（不含全窗口演示）。'''
+        return self.pdf_view_host.get_first_child() is not None
+
+    def set_pdf_view(self, enabled):
+        '''让 PDF 预览占满工作区，或放回编辑器旁边。'''
+        if enabled == self.is_pdf_view():
+            return
+        overlay = self.preview_sidebar_overlay
+        if enabled:
+            self.preview_split.set_sidebar(None)
+            overlay.set_hexpand(True)
+            self.pdf_view_host.append(overlay)
+        else:
+            self.pdf_view_host.remove(overlay)
+            overlay.set_hexpand(False)
+            self.preview_split.set_sidebar(overlay)
+        self.preview_resize_handle.set_enabled(not enabled)
+        self.work_area_stack.set_visible_child_name(
+            'pdf' if enabled else 'split')
+        placement = getattr(self, 'build_log_placement', None)
+        if placement is not None:
+            placement.refresh()
+        self._schedule_left_collapse()
+        self._schedule_adaptive_widths()
+
+    def set_preview_position(self, position):
+        '''把 PDF 预览放到编辑器的末端（'end'）或起始端（'start'）。'''
+        pack_type = (Gtk.PackType.START if position == 'start'
+                     else Gtk.PackType.END)
+        if self.preview_split.get_sidebar_position() == pack_type:
+            return
+        self.preview_split.set_sidebar_position(pack_type)
+        self.preview_resize_handle.set_position(pack_type)
+
     def _create_panel_window_controls(self):
-        '''创建右侧面板末端的原生窗口按钮组。'''
+        '''创建预览工具栏末端的原生窗口按钮组（只在全窗口演示中显示）。'''
         controls = Gtk.WindowControls()
         controls.set_side(Gtk.PackType.END)
         controls.set_valign(Gtk.Align.CENTER)
@@ -916,74 +952,38 @@ class MainWindow(Adw.ApplicationWindow):
         return controls
 
     def _on_panel_window_controls_changed(self, *args):
-        '''让右侧预览面板承接窗口按钮，并避免与主标题栏重复。
+        '''全窗口演示时由预览工具栏承接窗口按钮，其余时间留在标题栏。
 
-        Adw.HeaderBar 位于 OverlaySplitView 的 content 侧，右栏展开时会按
-        分栏边缘规则删除 end 侧按钮。这里在右栏可见时改由面板工具栏最右端
-        的 Gtk.WindowControls 提供同一组按钮；右栏收起、回到欢迎页或 PDF
-        面板移入独立窗口后，恢复主标题栏（独立 PDF 窗口则使用自己的
-        Adw.HeaderBar）。显隐不依赖 collapsed：窄屏抽屉打开时也应只有一份
-        按钮，且位于当前可见面板的右上角。
-
-        右栏只有预览这一页，不再有"两份按钮交替显示"的问题。
+        标题栏横跨编辑器与预览两列，预览开合不影响窗口按钮的位置。只有
+        演示层会把标题栏整层遮住，这时按钮必须出现在预览工具栏最右端，
+        否则用户既看不到也点不到最小化/关闭。独立 PDF 窗口使用自己的
+        Adw.HeaderBar。
         '''
         if (not hasattr(self, 'headerbar') or not hasattr(self, 'mode_stack')
                 or not hasattr(self, 'preview_window_controls')):
             return
 
-        in_documents = self.mode_stack.get_visible_child_name() == 'documents'
-        sidebar_shown = self.preview_split.get_show_sidebar()
-        # pop_out_preview() 会把 preview_panel 搬到 PdfPreviewWindow。
-        # 直接比较 root，避免 gtk_widget_is_ancestor() 容易混淆的参数方向；
-        # 面板尚未 rooted 时 get_root() 为 None，同样按未嵌入处理。
-        preview_root = self.preview_panel.get_root()
-        preview_embedded = preview_root is not None and preview_root == self
         workspace = (ServiceLocator.get_workspace()
                      if ServiceLocator.is_initialized() else None)
         presenting = (workspace is not None
                       and workspace.is_preview_presentation())
-        if presenting:
-            # 演示中 headerbar 被整层遮住，窗口按钮必须由预览面板工具栏承接，
-            # 否则用户既看不到也点不到最小化/关闭。
-            panel_active = True
-        else:
-            panel_active = in_documents and sidebar_shown and preview_embedded
         self.preview_window_controls.set_visible(
-            panel_active and not self.preview_window_controls.get_empty())
+            presenting and not self.preview_window_controls.get_empty())
         # set_show_end_title_buttons(False) 会移除 Adw 自动创建的控件；
         # 恢复 True 时由 Adw 按当前分栏状态决定是否重建，不触碰内部子件。
-        self.headerbar.widget.set_show_end_title_buttons(not panel_active)
+        self.headerbar.widget.set_show_end_title_buttons(not presenting)
         # 右栏显隐会改变左侧栏是否需要让位（left_sidebar_should_collapse），
-        # 也会改变工具栏实际包含的窗口按钮，顺带重测一次。
+        # 顺带重测一次。
         self._schedule_left_collapse()
         self._schedule_adaptive_widths()
 
-    def _sync_preview_back_buttons(self, *args):
-        '''同步右侧预览抽屉工具栏行首返回按钮的显隐。
-
-        preview_split 折叠（窄窗 breakpoint）时，右栏以覆盖内容区的浮层
-        抽屉出现，标题栏里的侧栏开关被挡住；预览工具栏行首返回按钮是抽屉
-        里唯一可见的退出入口。宽窗 inline 侧栏不需要，隐藏后也不参与工具栏
-        最小宽度测量。
-
-        只看 collapsed、不看 show-sidebar：抽屉收起动画期间按钮保持可见，
-        避免它在滑动途中突然消失导致工具栏控件跳位；抽屉收起后整块侧栏
-        未映射，按钮自然不可见也点不到。
-
-        面板还可能被临时迁出（演示层 / 独立预览窗口），因此只有仍挂在
-        右栏容器里时才显示返回按钮。
-        '''
-        collapsed = self.preview_split.get_collapsed()
-        # 折叠为全宽抽屉时立刻解除 min-sidebar-width，避免首帧仍按内联
-        # 最小宽把抽屉撑出窗口；展开时先恢复到已测值（随后 idle 再精测）。
+    def _update_preview_min_width(self, *args):
+        '''窄窗（折叠）时预览占满工作区，不能再受分栏的最小宽约束。'''
+        # 折叠时立刻解除 min-sidebar-width，避免首帧仍按内联最小宽把预览
+        # 撑出窗口；展开时先恢复到已测值（随后 idle 再精测）。
         self.preview_split.set_min_sidebar_width(
-            1 if collapsed else max(1, self._panel_min_width))
-        preview_in_panel = (self.preview_panel.get_parent()
-                            is self.preview_sidebar_overlay)
-        self.preview_back_button.set_visible(collapsed and preview_in_panel)
-        # 返回按钮显隐会改变工具栏最小宽度（侧栏宽度下限来自该测量），
-        # 因此顺带重测一次三栏下限。set_size_request 只在值变化时写入，
-        # 不会与布局通知形成循环。
+            1 if self.preview_split.get_collapsed()
+            else max(1, self._panel_min_width))
         self._schedule_adaptive_widths()
 
     def do_size_allocate(self, width, height, baseline):
@@ -997,13 +997,13 @@ class MainWindow(Adw.ApplicationWindow):
         self._schedule_left_collapse()
 
     def _sync_headerbar_content_insets(self):
-        '''按标题栏实际高度设置编辑器/欢迎页顶部留白。
+        '''按标题栏实际高度设置工作区（编辑器 + 预览）/欢迎页顶部留白。
 
         可由窗口 allocate、HeaderBar 所在 Overlay allocate、全屏显隐和
         标题栏迁移调用。所有入口都收敛到这里；只有 margin 真的变化才写入，
         防止分配回调与布局属性互相触发。
         '''
-        if not hasattr(self, 'headerbar') or not hasattr(self, 'document_stack_wrapper'):
+        if not hasattr(self, 'headerbar') or not hasattr(self, 'work_area_stack'):
             return
 
         # 全屏隐藏 headerbar 时内容占满全高；其余状态即使 HeaderBar 透明，
@@ -1017,8 +1017,8 @@ class MainWindow(Adw.ApplicationWindow):
                     headerbar_view.HEADERBAR_FALLBACK_HEIGHT)
             target_margin = headerbar_height
 
-        if self.document_stack_wrapper.get_margin_top() != target_margin:
-            self.document_stack_wrapper.set_margin_top(target_margin)
+        if self.work_area_stack.get_margin_top() != target_margin:
+            self.work_area_stack.set_margin_top(target_margin)
         if hasattr(self, 'welcome_screen') and self.welcome_screen.get_margin_top() != target_margin:
             self.welcome_screen.set_margin_top(target_margin)
 
@@ -1160,7 +1160,7 @@ class MainWindow(Adw.ApplicationWindow):
         '''按当前窗口宽度决定左侧栏是否折叠为覆盖抽屉（让位给右侧）。
 
         右侧预览/帮助内联时，左侧栏比右侧更积极让位：保留左侧若会让
-        编辑器低于 WINDOW_MIN_WIDTH 的可用宽度，就把左侧收成限宽抽屉；
+        编辑器低于 EDITOR_COMFORT_WIDTH 的可用宽度，就把左侧收成限宽抽屉；
         窄到连三栏最低配置都放不下时，左侧也折叠（右侧由 breakpoint 折叠）。
         '''
         if window_width is None:
@@ -1168,7 +1168,8 @@ class MainWindow(Adw.ApplicationWindow):
         if (window_width <= 0 or self._left_min_width <= 0
                 or self._panel_min_width <= 0):
             return
-        right_inline = (self.preview_split.get_show_sidebar()
+        right_inline = (not self.is_pdf_view()
+                        and self.preview_split.get_show_sidebar()
                         and not self.preview_split.get_collapsed())
         left_preferred = round(
             window_width * self.sidebar_split.get_sidebar_width_fraction())
@@ -1184,7 +1185,7 @@ class MainWindow(Adw.ApplicationWindow):
         collapsed = left_sidebar_should_collapse(
             probe_width, self._left_min_width, self._panel_min_width,
             right_inline, left_preferred_width=left_preferred,
-            editor_comfort_width=UIZoomManager.scale_px(WINDOW_MIN_WIDTH))
+            editor_comfort_width=UIZoomManager.scale_px(EDITOR_COMFORT_WIDTH))
         if self.sidebar_split.get_collapsed() == collapsed:
             return
         # 折叠后再收窄 max-sidebar-width：Adw 折叠时忽略 fraction、使用
@@ -1201,18 +1202,11 @@ class MainWindow(Adw.ApplicationWindow):
     def _measure_panel_threshold_width(self, preview_width):
         '''右栏在「三栏平铺」判定中要预留的最小宽度（与折叠状态无关）。
 
-        core_minimum_width 只包含当前可见的窗口按钮；返回按钮与窗口按钮随
-        collapsed / show-sidebar 显隐。两者隐藏时都按自身宽度补入，使折叠、
-        展开以及预览开关各状态算出同一个值，避免 breakpoint 边界抖动。
+        窗口按钮不计入：它们只在全窗口演示中出现在这条工具栏里，那时面板
+        不在右栏。
         '''
         if self.preview_panel.get_parent() is not self.preview_sidebar_overlay:
             return preview_width
-        if not self.preview_back_button.get_visible():
-            preview_width += self._measure_hidden_control_width(
-                self.preview_back_button)
-        if not self.preview_window_controls.get_visible():
-            preview_width += self._measure_hidden_control_width(
-                self.preview_window_controls)
         # 窗口按钮很少时，工具栏可能比右下缩放胶囊还窄。
         return max(preview_width, self.preview_panel.zoom_capsule_minimum_width())
 
@@ -1221,21 +1215,6 @@ class MainWindow(Adw.ApplicationWindow):
         result = toolbar.measure(Gtk.Orientation.HORIZONTAL, -1)
         minimum = result[0]
         return minimum if minimum > 0 else 0
-
-    @staticmethod
-    def _measure_hidden_control_width(widget):
-        '''measure() 对不可见控件返回 0；临时显示以取得当前主题的真实宽度。
-
-        这里只在 idle 宽度测量中同步切换并恢复 visible，不经过绘制，也不
-        触发窗口按钮归属变化（监听的是 empty/root/show-sidebar，而不是
-        visible）。不要用固定 108/34 代替：字体、缩放与 WM 布局都会改变它。'''
-        was_visible = widget.get_visible()
-        if not was_visible:
-            widget.set_visible(True)
-        width = MainWindow._measure_toolbar_width(widget)
-        if not was_visible:
-            widget.set_visible(False)
-        return width
 
     @staticmethod
     def _request_min_width(widget, width):
@@ -1527,31 +1506,23 @@ class MainWindow(Adw.ApplicationWindow):
         return True
 
     def reparent_headerbar(self, to_welcome):
-        '''在 welcome_overlay 与 document_stack_overlay 之间迁移 headerbar。
+        '''在 welcome_overlay 与 work_area_overlay 之间迁移 headerbar。
 
-        根因（为什么必须搬运，而不是更简单的方式）：
-        - headerbar 是单一控件实例（按钮/信号/菜单气泡唯一绑定），同一时刻只能有
-          一个父容器，无法同时出现在两个 overlay 上。
-        - 设计上 headerbar 在文档模式下只浮在「编辑器列」上方（document_stack_overlay），
-          以便左右预览/帮助侧栏保留各自顶部那一条 .sidebar-toolbar，不被标题栏遮挡。
-        - 但欢迎模式没有「编辑器列/侧栏」这套结构，headerbar 必须改挂到 welcome_overlay
-          才能盖住整个欢迎页。于是切模式时只能把它从一处物理搬到另一处。
+        headerbar 是单一控件实例（按钮/信号/菜单气泡唯一绑定），同一时刻
+        只能有一个父容器。文档模式下它横跨工作区（编辑器 + PDF 预览），左侧
+        栏保留整窗高度与自己的 .sidebar-toolbar；欢迎模式没有这套结构，
+        必须改挂到 welcome_overlay 才能盖住整个欢迎页。
 
-        为什么不干脆做成窗口级标题栏（set_titlebar）来彻底避免搬运？
-        ——那样标题栏会横跨整窗宽度，左右侧栏顶部工具栏会被压到标题栏下方，破坏
-        「侧栏工具栏与标题栏顶对齐」的观感。当前设计优先保留该观感，因此接受搬运的
-        脆弱性（可能丢焦点/关闭已打开的菜单气泡/触发断点重算），属刻意为之。
+        不用窗口级标题栏：那样会横跨左侧栏，把它的工具栏压到标题栏下方，
+        破坏「左侧栏工具栏与标题栏顶对齐」的观感。因此接受搬运的脆弱性
+        （可能丢焦点/关闭已打开的菜单气泡/触发断点重算）。
 
-        无文档时 mode_stack 显示 welcome_screen，headerbar 叠在 welcome_overlay 上，
-        使欢迎页仍能显示菜单按钮与「Welcome to NeoSetzer」标题（open/create 按钮已在
-        欢迎页正文，由 activate_welcome_screen_mode 隐藏）；有文档时回到
-        document_stack_overlay，只覆盖编辑器列。迁移由 presenter 在 mode_stack 切页
-        前后调用，避免可见瞬间的空标题栏。'''
+        迁移由 presenter 在 mode_stack 切页前后调用，避免可见瞬间的空标题栏。'''
         if to_welcome == self._headerbar_in_welcome:
             return
         hb = self.headerbar.widget
         if to_welcome:
-            self.document_stack_overlay.remove_overlay(hb)
+            self.work_area_overlay.remove_overlay(hb)
             self.welcome_overlay.add_overlay(hb)
             # 欢迎页不按标题栏宽度约束（标题栏只保留菜单/标题，不应把
             # 欢迎页最小宽度撑大）。
@@ -1559,19 +1530,19 @@ class MainWindow(Adw.ApplicationWindow):
             self._headerbar_in_welcome = True
         else:
             self.welcome_overlay.remove_overlay(hb)
-            self.document_stack_overlay.add_overlay(hb)
-            # 回到编辑器列后恢复测量，令中间列下限容得下标题栏按钮。
-            self.document_stack_overlay.set_measure_overlay(hb, True)
+            self.work_area_overlay.add_overlay(hb)
+            # 回到工作区后恢复测量，令工作区下限容得下标题栏按钮。
+            self.work_area_overlay.set_measure_overlay(hb, True)
             self._headerbar_in_welcome = False
         self._on_panel_window_controls_changed()
-        # 拖放高亮浮层与 headerbar 始终位于同一 overlay：documents 模式下它只覆盖
+        # 拖放高亮浮层随模式一起迁移：documents 模式下它只覆盖
         # 编辑器列（与卡片同形），welcome 模式下覆盖整窗。二者随模式切换同步迁移。
         self._reparent_drop_highlight(to_welcome)
         self._sync_headerbar_content_insets()
 
     def _reparent_drop_highlight(self, to_welcome):
-        '''把拖放高亮浮层随 headerbar 一起在 welcome_overlay 与 document_stack_overlay
-        间迁移，使其始终与标题栏同处一个 overlay（从而自动对齐到对应区域）。'''
+        '''把拖放高亮浮层随模式在 welcome_overlay 与 document_stack_overlay 间迁移，
+        使其覆盖整个欢迎页或仅编辑器列。'''
         if to_welcome == self._drop_highlight_in_welcome:
             return
         if to_welcome:
@@ -1735,9 +1706,9 @@ class MainWindow(Adw.ApplicationWindow):
         if not self._popover_open:
             self._schedule_hide_headerbar()
 
-    def _on_headerbar_clicked(self, button):
+    def _on_headerbar_clicked(self, *args):
         '''无 popover 的 headerbar 按钮（sidebar_toggle / 主操作区 /
-        preview_toggle / center）：点击后取消待隐藏计时，保持顶栏可见。'''
+        view_switch / center）：点击后取消待隐藏计时，保持顶栏可见。'''
         if not (self._is_fullscreen and self._headerbar_visible_in_fullscreen):
             return
         self._cancel_hide_headerbar()

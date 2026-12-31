@@ -49,6 +49,8 @@ class BuildLogPlacement(object):
         mw.preview_split.connect('notify::collapsed', self._schedule_refresh)
         # 演示层进出会搬动预览面板。
         mw.preview_panel.connect('notify::root', self._schedule_refresh)
+        mw.preview_panel.stale_label.connect(
+            'notify::label', self._on_stale_text_changed)
         mw.mode_stack.connect(
             'notify::visible-child-name', self._schedule_refresh)
         for prop in ('notify::sheet-height', 'notify::bottom-bar-height',
@@ -106,7 +108,8 @@ class BuildLogPlacement(object):
                     workspace.get_root_or_active_buildable_document()
                     is not None)):
             return None
-        if shows_on_preview_side(
+        # In the PDF view there is no editor to put the log under.
+        if self.main_window.is_pdf_view() or shows_on_preview_side(
                 workspace.settings.get_value(
                     'preferences', 'build_log_position'),
                 self.main_window.preview_split.get_show_sidebar(),
@@ -136,6 +139,10 @@ class BuildLogPlacement(object):
         # item is None after a reset or an import of all settings.
         if item == 'build_log_position' or item is None:
             self._schedule_refresh()
+
+    def _on_stale_text_changed(self, *args):
+        if self.panel is not None and self.main_window.is_pdf_view():
+            self.panel.refresh_strip()
 
     def _on_preview_host_changed(self, *args):
         self.update_zoom_inset()
@@ -175,6 +182,8 @@ class BuildLogPlacement(object):
             # 状态落地由 workspace_presenter.apply_build_log_state 负责，
             # 这里只同步高度预算，避免把动画降级成无动画重放。
             self.update_height_budget()
+            # 进出 PDF 视图时宿主可能不变，但收起的日志条要跟着出现 / 消失。
+            panel.refresh_strip()
             return
 
         panel.prepare_for_reparent()

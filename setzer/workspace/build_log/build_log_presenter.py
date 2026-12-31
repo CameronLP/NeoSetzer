@@ -489,7 +489,8 @@ class BuildLogPanelPresenter(object):
             self.view.bottom_bar.set_summary(0, 0, built=False)
             return
         self.view.bottom_bar.set_summary(
-            build_system.get_error_count(), build_system.get_warning_count(), built=True)
+            build_system.get_error_count(), build_system.get_warning_count(),
+            built=True, old_pdf=self.view.shows_old_pdf())
 
     def _update_header_title(self, has_been_built_implicit):
         '''根据构建结果更新 HeaderBar 副标题。

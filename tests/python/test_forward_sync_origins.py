@@ -118,6 +118,7 @@ class ForwardSyncGateTest(unittest.TestCase):
                    if isinstance(node, ast.ClassDef)
                    and node.name == 'BuildSystem')
         names = ('_forward_sync_via_origins', 'can_forward_sync',
+                 '_can_start_forward_sync',
                  'forward_sync')
         nodes = [node for node in cls.body
                  if isinstance(node, ast.FunctionDef) and node.name in names]

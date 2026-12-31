@@ -44,6 +44,7 @@ _IMPORT_ENUM_VALUES = {
     'autoshow_build_log': ('errors', 'errors_warnings', 'all', 'never'),
     'auto_build_autoshow_log': ('errors', 'errors_warnings', 'all', 'never'),
     'build_log_position': ('automatic', 'editor'),
+    'preview_position': ('end', 'start'),
     'build_option_system_commands': ('disable', 'restricted', 'enable'),
     'latexmk_output_chain': ('pdf', 'pdfps'),
     'build_timer': ('auto', 'always', 'never'),
@@ -329,6 +330,8 @@ class Settings(Observable):
         self.defaults['window_state']['sidebar_paned_position'] = -1
         self.defaults['window_state']['sidebar_width_fraction'] = 0.20
         self.defaults['window_state']['show_preview'] = True
+        # Only the PDF in the work area, without the editor beside it.
+        self.defaults['window_state']['preview_only'] = False
         # 预览布局：是否弹出独立窗口、独立窗口是否系统全屏、是否全窗口预览演示。
         # 只记状态（v1 不记独立窗口几何）；三者互斥。
         self.defaults['window_state']['preview_popped_out'] = False
@@ -386,6 +389,8 @@ class Settings(Observable):
         self.defaults['preferences']['auto_build_autoshow_log'] = 'errors'
         # automatic: on the preview side while the PDF is open there.
         self.defaults['preferences']['build_log_position'] = 'automatic'
+        # Side of the editor the PDF is on: end (right) or start (left).
+        self.defaults['preferences']['preview_position'] = 'end'
         # Also close a log the user opened, when a build has nothing to report.
         self.defaults['preferences']['close_build_log_when_clean'] = False
         self.defaults['preferences']['latex_interpreter'] = 'xelatex'

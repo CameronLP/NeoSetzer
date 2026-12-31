@@ -179,16 +179,23 @@ class AutocompleteWidget(object):
             height = max(height, measured_height)
         return width, height
 
+    def _get_editor_x_offset(self):
+        '''编辑器列在 overlay 中的左缘；PDF 放在左侧时不为 0。'''
+        coords = self.main_window.document_stack_overlay.translate_coordinates(
+            self.main_window.preview_paned_overlay, 0, 0)
+        return max(0, int(coords[0])) if coords is not None else 0
+
     def update_margins(self):
         card_width, card_height = self.get_card_size()
         vertical_cutoff = self.document.view.scrolled_window.get_allocated_height() - card_height - self.line_height
-        horizontal_cutoff = self.main_window.preview_split.get_allocated_width() - card_width
+        x_adjust = self._get_editor_x_offset()
+        horizontal_cutoff = self.main_window.preview_split.get_allocated_width() - card_width - x_adjust
 
         # 用 translate_coordinates 获取 source_view 顶部相对 overlay 的 y 偏移。
-        # 这包含 document_stack_wrapper 的 margin_top（headerbar 高度，46px）等
+        # 这包含 work_area_stack 的 margin_top（headerbar 高度，46px）等
         # 所有嵌套偏移。原先用 shortcutsbar_height（34px）是错的——shortcutsbar
         # 不在 overlay 内，overlay 顶部已在 shortcutsbar 下方，source_view 顶部
-        # 还在 overlay 下方 46px（document_stack_wrapper margin_top），导致
+        # 还在 overlay 下方 46px（work_area_stack margin_top），导致
         # popover 偏上 12px，跑到当前行中间遮挡文字。
         # GTK4 PyGObject：成功返回 (x, y) 二元组，失败（widget 未 realize、
         # 不在同一 widget 树，如失焦/文档切换过程中）返回 None。
@@ -208,7 +215,7 @@ class AutocompleteWidget(object):
             self.view.set_margin_top(max(0, top))
 
         if self.x_position >= 0 and self.x_position <= horizontal_cutoff:
-            self.view.set_margin_start(self.x_position)
+            self.view.set_margin_start(self.x_position + x_adjust)
         else:
             self.view.set_margin_start(max(0, self.main_window.preview_split.get_allocated_width() - card_width))
 
@@ -218,4 +225,4 @@ class AutocompleteWidget(object):
         return ((self.y_position >= 0) and
             (self.y_position <= self.document.view.scrolled_window.get_allocated_height()) and
             (self.x_position >= 0) and
-            (self.x_position < self.main_window.preview_split.get_allocated_width()))
+            (self.x_position < self.main_window.preview_split.get_allocated_width() - self._get_editor_x_offset()))

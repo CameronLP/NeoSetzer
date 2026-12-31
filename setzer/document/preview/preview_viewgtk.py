@@ -22,7 +22,7 @@ import os
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Gtk, GLib, Graphene
+from gi.repository import Gtk, GLib, Graphene, Pango
 from gi.repository import Adw
 
 from setzer.app.ui_zoom import UIZoomManager
@@ -142,7 +142,7 @@ class TargetBarRevealer(Gtk.Widget):
         self.set_accessible_role(Gtk.AccessibleRole.GROUP)
 
     def set_progress_handler(self, handler):
-        '''每帧进度回调（0..1），供宿主同步卡片底边距等伴随几何。'''
+        '''每帧进度回调（0..1），供宿主同步悬浮胶囊等伴随几何。'''
         self._progress_handler = handler
 
     def set_child(self, child):
@@ -382,13 +382,12 @@ class PreviewView(Gtk.Box):
         self.content_box.append(self.external_pdf_banner)
         self.content_box.append(self.card_box)
 
-        # 链接目标提示：位于卡片下方（与编辑器状态栏同款设计）。
+        # 链接目标提示：盖在页面底边上（与编辑器状态栏同款文字）。
         # 注意：revealer 不加入 self 的 widget tree，而是由 PreviewPanelPresenter
-        # 在文档切换时挂到 PreviewPanelView 层级（stack 之外），避免被 stack 的
-        # overflow:HIDDEN 裁剪到圆角内。
+        # 在文档切换时挂到 PreviewPanelView 的浮层，才能停在构建日志上方。
         # 不用 Gtk.Revealer：它的曲线固定且尾段偏拖沓。TargetBarRevealer
-        # 用 ease-out-quad；挂载时由 presenter 把进度回调接到面板外框，
-        # 卡片底边距与滑入共用同一时钟。
+        # 用 ease-out-quad；挂载时由 presenter 把进度回调接到面板，
+        # 悬浮胶囊让位与滑入共用同一时钟。
         self.target_label_revealer = TargetBarRevealer()
         self.target_label_revealer.add_css_class('preview-target-bar')
 
@@ -396,6 +395,7 @@ class PreviewView(Gtk.Box):
         self.target_label.add_css_class('caption')
         self.target_label.add_css_class('dimmed')
         self.target_label.set_halign(Gtk.Align.START)
+        self.target_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.target_label.set_can_target(False)
         self.target_label.add_css_class('preview-target-label')
         self.target_label_revealer.set_child(self.target_label)
@@ -800,11 +800,10 @@ class PreviewView(Gtk.Box):
         if target_string != self._current_link_target:
             self._current_link_target = target_string
             self.target_label.set_text(target_string)
-            # 卡片外观由外层内容区承担，提示条只负责自身滑入滑出。
             self.target_label_revealer.set_reveal_child(target_string != '')
 
     def set_link_target_at_top(self, at_top):
-        '''链接目标提示已在卡片下方，不再需要上下翻转。保留接口兼容。'''
+        '''链接目标提示固定在底边，不再需要上下翻转。保留接口兼容。'''
 
     def set_page_indicator_click_handler(self, callback):
         '''注册点击徽章的回调。callback 签名: callback(page_number_1based)'''

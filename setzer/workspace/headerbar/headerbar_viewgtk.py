@@ -22,7 +22,7 @@ gi.require_version('Adw', '1')
 from gi.repository import Gtk, Adw, GLib
 
 from setzer.app.ui_zoom import UIZoomManager
-from setzer.helpers import animation_prefs
+from setzer.helpers import a11y, animation_prefs
 from setzer.helpers.ellipsize import ellipsize_window_title
 from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.popovers.popover_manager import PopoverManager
@@ -44,7 +44,7 @@ def title_needs_compact_mode(required_height, content_height=TOOLBAR_CONTENT_HEI
 class HeaderBar(object):
     '''组合持有 Adw.HeaderBar（Adw.HeaderBar 是 final 类型，不能被子类化）。
 
-    所有子控件作为本 wrapper 的普通属性暴露，外部属性访问（preview_toggle /
+    所有子控件作为本 wrapper 的普通属性暴露，外部属性访问（view_switch /
     center_button / menu_button 等）零改动；唯一需要 .widget 前缀的是把
     headerbar 本身加进容器的调用（见 workspace_viewgtk add_top_bar）。
     '''
@@ -78,7 +78,7 @@ class HeaderBar(object):
         # AI 按钮：两态，由 presenter 按批注条数切换图标与提示——无批注时裸启动
         # AI Fix 配置的 Agent CLI（不预填 prompt，用户自行输入，工作目录 = 活动
         # LaTeX 文档所在目录），有批注时把所有已打开文档的批注发给 Agent。
-        # 仅当有 root/active latex 文档时显示（update_toggles 收敛），初始隐藏。
+        # 只在内嵌终端不可用时显示：否则侧栏 AI 页已有同样的入口。初始隐藏。
         # 图标句柄单独存一份：presenter 换的是 paintable，不重建 child。
         self.agent_terminal_button = Gtk.Button()
         self.agent_terminal_icon = Gtk.Image(icon_name='ai-slop-symbolic')
@@ -106,34 +106,20 @@ class HeaderBar(object):
         self.hamburger = PopoverManager.create_popover('hamburger_menu')
         self.menu_button = self.hamburger.get_menu_button()
 
-        # PDF 预览开关：右栏只剩预览一件事（帮助已迁到独立窗口）。
-        self.preview_toggle = Gtk.ToggleButton()
-        self.preview_toggle.set_child(Gtk.Image(icon_name='sidebar-show-right-symbolic'))
-        # Shift+F9 为 GNOME 约定的右侧栏开关（Shift 反转/扩展 F9）
-        shortcut_tooltips.set_tooltip(self.preview_toggle, _('Toggle PDF Preview'), 'sidebar_right')
-        self.preview_toggle.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_('Toggle PDF Preview')])
+        # 工作区视图：编辑器 / 分栏 / 只看 PDF。窄窗放不下分栏，那一档
+        # 整个移除（见 set_split_available）。交换两列在主菜单的 View 里。
+        self.view_switch = Adw.ToggleGroup()
+        self.view_switch.set_valign(Gtk.Align.CENTER)
+        self.view_switch.set_homogeneous(True)
+        self._split_available = None
+        # 程序化同步时压掉 notify::active-name 的回写。
+        self.syncing_view_switch = False
+        self.set_split_available(True)
 
-        # Build log button, next to the build button. Raised: gray, yellow with
-        # only warnings, red with errors (see style_gtk.css).
-        self.build_log_toggle = Gtk.ToggleButton()
-        self.build_log_toggle.set_child(Gtk.Image(icon_name='build-log-symbolic'))
-        shortcut_tooltips.set_tooltip(self.build_log_toggle, _('Build Log'), 'build_log')
-        self.build_log_toggle.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_('Build Log')])
-
-        self.build_log_toggle.add_css_class('raised')
-        self.build_log_toggle.set_visible(False)
-
-        # Pass-12: 预览/帮助按钮回到各自侧栏的内嵌工具栏（与左侧栏一致），
-        # 标题栏不再持有 panel_buttons_stack。pack_end 后入先出，右侧组从左到
-        # 右依次是：build_wrapper → build_log → preview/help toggle → menu。
-        # 布局理由：编译按钮贴着标题右侧、与 build_log_toggle 相邻，构成
-        # 「build → 出错看 build log → 点开 preview 看效果」的连续工作流；
-        # AI Agent 入口移到左侧组最右（见上方 pack_start），与文档操作同侧。
+        # pack_end 后入先出，右侧组从左到右：build_wrapper → 视图切换 → menu。
+        # 构建日志没有标题栏按钮：入口是底部日志抽屉的摘要条。
         self.widget.pack_end(self.menu_button)
-        self.widget.pack_end(self.preview_toggle)
-        self.widget.pack_end(self.build_log_toggle)
+        self.widget.pack_end(self.view_switch)
         self.widget.pack_end(self.build_wrapper)
 
         # title / open documents popover
@@ -166,8 +152,8 @@ class HeaderBar(object):
         # 创建的 build/clean 按钮由 .header-build-group 后代选择器覆盖。
         for toolbar_button in (
                 self.sidebar_toggle,
-                self.agent_terminal_button, self.preview_toggle,
-                self.build_log_toggle, self.center_button):
+                self.agent_terminal_button,
+                self.center_button):
             toolbar_button.add_css_class('headerbar-toolbar-button')
         self.menu_button.add_css_class('headerbar-menu-button')
 
@@ -198,6 +184,42 @@ class HeaderBar(object):
 
         self._install_title_metrics_listeners()
         self.center_button.connect('destroy', self._on_title_button_destroy)
+
+    def set_split_available(self, available):
+        '''A narrow window has no room for the editor and the PDF together.'''
+        if available == self._split_available:
+            return
+        self._split_available = available
+        # Adw.Toggle has no visible property and add() only appends, so the
+        # group is built again.
+        self.syncing_view_switch = True
+        try:
+            active = self.view_switch.get_active_name()
+            self.view_switch.remove_all()
+            self.view_switch.add(Adw.Toggle(
+                name='editor', icon_name='view-editor-symbolic',
+                tooltip=_('Editor')))
+            if available:
+                self.view_switch.add(Adw.Toggle(
+                    name='split', icon_name='view-split-symbolic',
+                    tooltip=_('Editor and PDF')))
+            self.view_switch.add(Adw.Toggle(
+                name='pdf', icon_name='view-pdf-symbolic',
+                tooltip=_('PDF')))
+            a11y.label_toggle_group(self.view_switch)
+            if active == 'split' and not available:
+                active = 'editor'
+            self.view_switch.set_active_name(active or 'editor')
+        finally:
+            self.syncing_view_switch = False
+
+    def set_work_area_view(self, view):
+        '''Show the current view, without asking for a change.'''
+        self.syncing_view_switch = True
+        try:
+            self.view_switch.set_active_name(view)
+        finally:
+            self.syncing_view_switch = False
 
     def set_document_title(self, title, subtitle):
         '''更新完整文档标题；副标题是否可见由垂直空间决定。'''
