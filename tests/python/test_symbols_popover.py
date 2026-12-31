@@ -4,10 +4,13 @@
 
 '''The symbols popover above the editor: opening, searching, inserting.'''
 
+import os
+import sys
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_symbols_page_insert as page_tests
 from test_symbols_page_insert import gtk_ready, _pump
 

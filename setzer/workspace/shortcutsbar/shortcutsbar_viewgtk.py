@@ -20,6 +20,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk
 from gi.repository import GLib
+from gi.repository import GObject
 from gi.repository import Gio
 from setzer.app.ui_zoom import UIZoomManager
 
@@ -124,8 +125,10 @@ class ShortcutsBar(Gtk.Box):
     # 收起判定全程以本常量为唯一裕度来源，别处不得再加 ad-hoc 余量。
     _OVERFLOW_SAFETY_MARGIN = 64
 
-    # Extra space in front of a group of buttons.
-    _GROUP_GAP = 12
+    # Space beside the line between two groups, on top of the spacing of the
+    # buttons, and above and below it, which keeps the line short.
+    _SEPARATOR_MARGIN_X = 3
+    _SEPARATOR_MARGIN_Y = 8
 
     def __init__(self):
         Gtk.Box.__init__(self)
@@ -200,6 +203,8 @@ class ShortcutsBar(Gtk.Box):
         # from the right, so the last group holds what also has a dialog or
         # completion.
         self.left_buttons = []
+        # First button of a group -> the line in front of it.
+        self.group_separators = {}
         self.insert_bold_button()
         self.insert_italic_button()
         self.insert_comment_button()
@@ -217,7 +222,7 @@ class ShortcutsBar(Gtk.Box):
 
         for button in (self.math_inline_button, self.sectioning_button,
                        self.crossref_button):
-            button.set_margin_start(UIZoomManager.scale_px(self._GROUP_GAP))
+            self._add_group_separator(button)
 
         self.insert_bibtex_buttons()
 
@@ -290,6 +295,12 @@ class ShortcutsBar(Gtk.Box):
         cache = {}
         for btn in self.left_buttons:
             cache[id(btn)] = self._measure_width(btn)
+            # The line in front of a group comes and goes with its first
+            # button, so its room counts as part of that button.
+            separator = self.group_separators.get(btn)
+            if separator is not None:
+                cache[id(btn)] += (self._measure_width(separator)
+                                   + UIZoomManager.scale_px(6))
         # 「更多」+ 右组（查找）：都是固定项，不参与收起。
         for btn in [self.button_more, self.button_search]:
             cache[id(btn)] = self._measure_width(btn)
@@ -457,6 +468,22 @@ class ShortcutsBar(Gtk.Box):
         '''Append a new left button to left_box and record it in left_buttons.'''
         self.left_box.append(button)
         self.left_buttons.append(button)
+
+    def _add_group_separator(self, button):
+        '''A short line in front of the first button of a group.
+
+        A narrow window hides the buttons from the right, so the first one is
+        the last of its group to go, and the line goes with it.
+        '''
+        separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
+        separator.set_margin_start(UIZoomManager.scale_px(self._SEPARATOR_MARGIN_X))
+        separator.set_margin_end(UIZoomManager.scale_px(self._SEPARATOR_MARGIN_X))
+        separator.set_margin_top(UIZoomManager.scale_px(self._SEPARATOR_MARGIN_Y))
+        separator.set_margin_bottom(UIZoomManager.scale_px(self._SEPARATOR_MARGIN_Y))
+        self.left_box.insert_child_after(separator, button.get_prev_sibling())
+        button.bind_property('visible', separator, 'visible',
+                             GObject.BindingFlags.SYNC_CREATE)
+        self.group_separators[button] = separator
 
     def _create_action_button(self, icon_name, label, action_name,
                               target=None, tooltip_key=None):

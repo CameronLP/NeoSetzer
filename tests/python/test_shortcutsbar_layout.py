@@ -103,9 +103,9 @@ class ShortcutsBarLayoutTest(unittest.TestCase):
              bar.image_button, bar.table_button]]
         self.assertEqual(bar.left_buttons, sum(groups, []))
         starts = [group[0] for group in groups[1:]]
-        self.assertEqual(
-            [button for button in bar.left_buttons if button.get_margin_start()],
-            starts)
+        self.assertEqual(list(bar.group_separators), starts)
+        for button, separator in bar.group_separators.items():
+            self.assertIs(button.get_prev_sibling(), separator)
 
     def test_image_and_table_open_their_dialogs(self):
         self.assertEqual(self.bar.image_button.get_action_name(),
