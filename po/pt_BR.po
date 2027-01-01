@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer 70\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 02:50+0100\n"
+"POT-Creation-Date: 2027-01-01 03:09+0100\n"
 "PO-Revision-Date: 2026-07-27 00:00+0000\n"
 "Last-Translator: Carlos <carlos157oliveira@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/setzer/application/pt_BR/>\n"
@@ -1474,8 +1474,8 @@ msgstr "Colaboração ao vivo ativa — mostrar link de compartilhamento"
 msgid "Starting live collaboration…"
 msgstr "Iniciando a colaboração ao vivo…"
 
-#: setzer/collab/ui.py:185 setzer/workspace/headerbar/headerbar_viewgtk.py:100
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:102
+#: setzer/collab/ui.py:185 setzer/workspace/headerbar/headerbar_viewgtk.py:102
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:104
 msgid "Share Project for Live Collaboration"
 msgstr "Compartilhar projeto para colaboração ao vivo"
 
@@ -2378,8 +2378,8 @@ msgstr "Agente de IA"
 
 #: setzer/command_palette/catalog.py:189
 #: setzer/workspace/headerbar/headerbar.py:273
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:88
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:90
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:92
 msgid "Open AI Agent in Terminal"
 msgstr "Abrir o agente de IA no terminal"
 
@@ -2785,7 +2785,7 @@ msgstr "URL"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:76
 #: setzer/dialogs/document_properties/document_properties_viewgtk.py:129
 #: setzer/dialogs/preferences/pages/page_editor.py:915
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:208
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:222
 msgid "Editor"
 msgstr "Editor"
 
@@ -4567,7 +4567,7 @@ msgid "Main Menu ▸ Preferences ▸ General ▸ {group}"
 msgstr "Menu Principal ▸ Preferências ▸ Geral ▸ {group}"
 
 #: setzer/dialogs/first_run_tutorial/first_run_tutorial.py:190
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:178
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:181
 msgid "Welcome to NeoSetzer"
 msgstr "Boas-vindas ao NeoSetzer"
 
@@ -7976,7 +7976,7 @@ msgid "Show Keyboard Shortcuts"
 msgstr "Mostrar atalhos de teclado"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:297
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:149
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:151
 msgid "Show Open Documents"
 msgstr "Mostrar documentos abertos"
 
@@ -11776,17 +11776,21 @@ msgstr "Sessão do agente pronta na barra lateral"
 msgid "Agent session ready in a separate window"
 msgstr "Sessão do agente pronta em uma janela separada"
 
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:69
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:72
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:71
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:74
 msgid "Toggle Sidebar"
 msgstr ""
 
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:212
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:223
 msgid "Editor and PDF"
 msgstr ""
 
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:215
-#: setzer/workspace/preview_panel/mode_switch.py:74
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:223
+msgid "Split"
+msgstr ""
+
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:224
+#: setzer/workspace/preview_panel/mode_switch.py:75
 msgid "PDF"
 msgstr ""
 
@@ -11871,7 +11875,7 @@ msgid "Show the PDF"
 msgstr ""
 
 #: setzer/workspace/preview_panel/mode_switch.py:53
-#: setzer/workspace/preview_panel/mode_switch.py:115
+#: setzer/workspace/preview_panel/mode_switch.py:116
 #: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:172
 msgid "Change View"
 msgstr ""
@@ -11880,15 +11884,15 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_switch.py:74
+#: setzer/workspace/preview_panel/mode_switch.py:75
 msgid "TikZ Snippet"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_switch.py:100
+#: setzer/workspace/preview_panel/mode_switch.py:101
 msgid "Review Changes"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_switch.py:102
+#: setzer/workspace/preview_panel/mode_switch.py:103
 msgid "Review Changes (New)"
 msgstr ""
 
@@ -13660,17 +13664,17 @@ msgstr "Arquivo indisponível"
 msgid "Unsaved changes"
 msgstr "Alterações não salvas"
 
-#: setzer/workspace/workspace_viewgtk.py:505
-#: setzer/workspace/workspace_viewgtk.py:770
-#: setzer/workspace/workspace_viewgtk.py:777
+#: setzer/workspace/workspace_viewgtk.py:506
+#: setzer/workspace/workspace_viewgtk.py:771
+#: setzer/workspace/workspace_viewgtk.py:778
 msgid "Drop to Open File"
 msgstr "Solte para abrir o arquivo"
 
-#: setzer/workspace/workspace_viewgtk.py:775
+#: setzer/workspace/workspace_viewgtk.py:776
 #, python-brace-format
 msgid "Will open {count} files"
 msgstr "Abrirá {count} arquivos"
 
-#: setzer/workspace/workspace_viewgtk.py:779
+#: setzer/workspace/workspace_viewgtk.py:780
 msgid "Cannot Open This File Type"
 msgstr "Não é possível abrir este tipo de arquivo"
