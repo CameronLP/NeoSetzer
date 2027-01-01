@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 03:09+0100\n"
+"POT-Creation-Date: 2027-01-01 12:55+0100\n"
 "PO-Revision-Date: 2026-12-28 00:00+0100\n"
 "Last-Translator: Cameron <6821396+CameronLP@users.noreply.github.com>\n"
 "Language-Team: Norwegian Bokmål\n"
@@ -408,7 +408,7 @@ msgid "Embedded terminal is not available on this system"
 msgstr "Innebygd terminal er ikke tilgjengelig på dette systemet"
 
 #: setzer/ai_fix/agent_session.py:213 setzer/ai_fix/annotation_sender.py:475
-#: setzer/workspace/build_log/build_log_controller.py:486
+#: setzer/workspace/build_log/build_log_controller.py:501
 #: setzer/workspace/headerbar/headerbar.py:336
 #: setzer/workspace/sidebar/git/git_section.py:883
 #: setzer/workspace/sidebar/git/git_section.py:1075
@@ -418,9 +418,9 @@ msgstr "Ingen agentverktøy er satt opp. Legg til et i Innstillinger → KI."
 #: setzer/ai_fix/agent_session.py:221 setzer/ai_fix/annotation_sender.py:255
 #: setzer/ai_fix/annotation_sender.py:391
 #: setzer/ai_fix/annotation_sender.py:408
-#: setzer/workspace/build_log/build_log_controller.py:471
-#: setzer/workspace/build_log/build_log_controller.py:604
-#: setzer/workspace/build_log/build_log_controller.py:609
+#: setzer/workspace/build_log/build_log_controller.py:486
+#: setzer/workspace/build_log/build_log_controller.py:619
+#: setzer/workspace/build_log/build_log_controller.py:624
 #: setzer/workspace/headerbar/headerbar.py:320
 #: setzer/workspace/sidebar/ai_page/ai_page.py:680
 msgid "Please save the document first"
@@ -497,7 +497,7 @@ msgstr "Agentverktøyet er endret"
 #: setzer/dialogs/save_document/save_document.py:386
 #: setzer/dialogs/workspace_missing_documents/workspace_missing_documents.py:96
 #: setzer/document/preview/diff_change_dialog.py:81
-#: setzer/document/preview/preview_controller.py:1997
+#: setzer/document/preview/preview_controller.py:1970
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:177
 #: setzer/workspace/actions/actions.py:836
 #: setzer/workspace/actions/actions.py:937
@@ -553,9 +553,9 @@ msgstr "Ny økt (i mappen til det aktive dokumentet)"
 #: setzer/ai_fix/agent_terminal_tabs.py:122
 #: setzer/ai_fix/agent_terminal_tabs.py:346
 #: setzer/ai_fix/agent_terminal_tabs.py:348
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:366
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:368
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1110
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:326
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:328
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:950
 msgid "Open in a Separate Window"
 msgstr "Åpne i eget vindu"
 
@@ -619,7 +619,7 @@ msgstr "Ingen KI-kommentarer å sende"
 
 #: setzer/ai_fix/annotation_sender.py:126
 #: setzer/ai_fix/annotation_sender.py:165
-#: setzer/workspace/build_log/build_log_controller.py:466
+#: setzer/workspace/build_log/build_log_controller.py:481
 #: setzer/workspace/headerbar/headerbar.py:316
 msgid "No active document"
 msgstr "Ingen aktivt dokument"
@@ -636,8 +636,8 @@ msgid "The selected task is no longer available. Choose another task and try aga
 msgstr "Den valgte oppgaven er ikke lenger tilgjengelig. Velg en annen oppgave og prøv igjen."
 
 #: setzer/ai_fix/annotation_sender.py:270
-#: setzer/workspace/build_log/build_log_controller.py:188
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:627
+#: setzer/workspace/build_log/build_log_controller.py:203
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:671
 #: setzer/workspace/sidebar/ai_page/ai_page.py:639
 #: setzer/workspace/sidebar/symbols_page/symbols_page.py:642
 msgid "Copied to clipboard"
@@ -648,13 +648,13 @@ msgid "No annotations to resend"
 msgstr "Ingen KI-kommentarer å sende på nytt"
 
 #: setzer/ai_fix/annotation_sender.py:385
-#: setzer/workspace/build_log/build_log_controller.py:457
+#: setzer/workspace/build_log/build_log_controller.py:472
 #: setzer/workspace/headerbar/headerbar.py:310
 msgid "AI agent is disabled. Enable it in Preferences → AI."
 msgstr "KI-agenten er slått av. Slå den på i Innstillinger → KI."
 
 #: setzer/ai_fix/annotation_sender.py:462
-#: setzer/workspace/build_log/build_log_controller.py:588
+#: setzer/workspace/build_log/build_log_controller.py:603
 #: setzer/workspace/sidebar/git/git_section.py:1121
 msgid "Added to trusted projects"
 msgstr "Lagt til i klarerte prosjekter"
@@ -1219,8 +1219,8 @@ msgid "Comments & Chat"
 msgstr "Kommentarer og chat"
 
 #: setzer/collab/discuss_window.py:259
-#: setzer/workspace/build_log/build_log_controller.py:269
-#: setzer/workspace/build_log/build_log_controller.py:276
+#: setzer/workspace/build_log/build_log_controller.py:284
+#: setzer/workspace/build_log/build_log_controller.py:291
 #: setzer/workspace/build_log/build_log_filter_popover.py:102
 #: setzer/workspace/build_log/build_log_filter_popover.py:106
 #: setzer/workspace/build_log/build_log_filter_popover.py:182
@@ -1249,7 +1249,7 @@ msgstr "Alle"
 #: setzer/collab/session.py:1671
 #: setzer/dialogs/open_document/open_document.py:46
 #: setzer/dialogs/preferences/pages/page_appearance.py:1807
-#: setzer/document/preview/preview_controller.py:1998
+#: setzer/document/preview/preview_controller.py:1971
 #: setzer/workspace/actions/actions.py:1078
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:268
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:155
@@ -1471,8 +1471,8 @@ msgstr "Sanntidssamarbeid er aktivt – vis delingslenke"
 msgid "Starting live collaboration…"
 msgstr "Starter sanntidssamarbeid…"
 
-#: setzer/collab/ui.py:185 setzer/workspace/headerbar/headerbar_viewgtk.py:102
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:104
+#: setzer/collab/ui.py:185 setzer/workspace/headerbar/headerbar_viewgtk.py:113
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:115
 msgid "Share Project for Live Collaboration"
 msgstr "Del prosjektet for sanntidssamarbeid"
 
@@ -1930,7 +1930,7 @@ msgstr "Eksporter prosjektpakke"
 
 #: setzer/command_palette/catalog.py:122
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:293
-#: setzer/document/preview/preview_presenter.py:1849
+#: setzer/document/preview/preview_presenter.py:1826
 msgid "Print"
 msgstr "Skriv ut"
 
@@ -1989,19 +1989,19 @@ msgstr "Vis byggelogg"
 #: setzer/command_palette/catalog.py:130
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:318
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:155
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:119
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:131
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:200
-#: setzer/workspace/build_log/build_log_presenter.py:503
-#: setzer/workspace/build_log/build_log_presenter.py:508
-#: setzer/workspace/build_log/build_log_presenter.py:542
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:173
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:180
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:249
+#: setzer/workspace/build_log/build_log_presenter.py:529
+#: setzer/workspace/build_log/build_log_presenter.py:534
+#: setzer/workspace/build_log/build_log_presenter.py:568
 #: setzer/workspace/build_log/build_log_resize_handle.py:52
 msgid "Build Log"
 msgstr "Byggelogg"
 
 #: setzer/command_palette/catalog.py:131
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:84
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:207
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:122
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:256
 msgid "Close Build Log"
 msgstr "Lukk byggelogg"
 
@@ -2038,8 +2038,8 @@ msgstr "Rediger"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:331
 #: setzer/dialogs/project_search_replace.py:373
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:191
-#: setzer/workspace/build_log/build_log_controller.py:370
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1432
+#: setzer/workspace/build_log/build_log_controller.py:385
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1436
 #: setzer/workspace/sidebar/ai_page/ai_page.py:553
 #: setzer/workspace/sidebar/document_structure_page/todos.py:78
 msgid "Undo"
@@ -2305,8 +2305,8 @@ msgstr "Fold ut alle"
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:256
 #: setzer/workspace/context_menu/context_menu.py:166
 #: setzer/workspace/context_menu/context_menu.py:167
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:314
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:316
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:274
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:276
 msgid "Zoom In"
 msgstr "Zoom inn"
 
@@ -2316,8 +2316,8 @@ msgstr "Zoom inn"
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:241
 #: setzer/workspace/context_menu/context_menu.py:150
 #: setzer/workspace/context_menu/context_menu.py:151
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:282
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:284
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:250
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:252
 msgid "Zoom Out"
 msgstr "Zoom ut"
 
@@ -2375,8 +2375,8 @@ msgstr "KI-agent"
 
 #: setzer/command_palette/catalog.py:189
 #: setzer/workspace/headerbar/headerbar.py:273
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:90
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:92
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:101
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:103
 msgid "Open AI Agent in Terminal"
 msgstr "Åpne KI-agent i terminal"
 
@@ -2402,9 +2402,9 @@ msgstr "Vis/skjul PDF-forhåndsvisning"
 #: setzer/command_palette/catalog.py:191
 #: setzer/document/preview/context_menu/context_menu.py:187
 #: setzer/document/preview/context_menu/context_menu.py:256
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:360
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:362
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1108
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:320
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:322
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:948
 msgid "Search in PDF"
 msgstr "Søk i PDF"
 
@@ -2439,8 +2439,8 @@ msgstr "Diffvisning"
 #: setzer/command_palette/catalog.py:198
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:152
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1973
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:349
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1970
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:309
 msgid "Fullscreen PDF Preview"
 msgstr "PDF-forhåndsvisning i fullskjerm"
 
@@ -2460,9 +2460,9 @@ msgstr "Rull opp PDF-vinduet"
 
 #: setzer/command_palette/catalog.py:202
 #: setzer/document/preview/context_menu/context_menu.py:236
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:374
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:376
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1111
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:334
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:336
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:952
 msgid "Refresh Diff"
 msgstr "Oppdater diff"
 
@@ -2541,7 +2541,7 @@ msgstr "Typst i NeoSetzer"
 
 #: setzer/command_palette/catalog.py:216 setzer/command_palette/catalog.py:217
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:367
-#: setzer/document/preview/preview_presenter.py:1918
+#: setzer/document/preview/preview_presenter.py:1895
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:127
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:649
 #: setzer/workspace/sidebar/sidebar_viewgtk.py:78
@@ -2779,7 +2779,7 @@ msgstr "URL"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:76
 #: setzer/dialogs/document_properties/document_properties_viewgtk.py:129
 #: setzer/dialogs/preferences/pages/page_editor.py:915
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:222
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:211
 msgid "Editor"
 msgstr "Editor"
 
@@ -2926,7 +2926,7 @@ msgid "Entry Actions"
 msgstr "Handlinger for oppføringen"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:521
-#: setzer/document/preview/preview_presenter.py:354
+#: setzer/document/preview/preview_presenter.py:331
 #: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:193
 #: setzer/workspace/sidebar/document_structure_page/item_details.py:71
 #: setzer/workspace/sidebar/document_structure_page/item_details.py:72
@@ -4776,7 +4776,7 @@ msgid "Enter a page number (1–{pages})"
 msgstr "Skriv inn et sidetall (1–{pages})"
 
 #: setzer/dialogs/go_to_page/go_to_page.py:51
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:190
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:171
 msgid "Page number"
 msgstr "Sidetall"
 
@@ -5999,7 +5999,7 @@ msgid "LaTeX, BibTeX and Typst files"
 msgstr "LaTeX-, BibTeX- og Typst-filer"
 
 #: setzer/dialogs/open_document/open_document.py:58
-#: setzer/workspace/build_log/build_log_controller.py:205
+#: setzer/workspace/build_log/build_log_controller.py:220
 msgid "All files"
 msgstr "Alle filer"
 
@@ -6009,7 +6009,7 @@ msgstr "Dokumentet viser til filer som NeoSetzer ikke kan lese. Hvis de ligger i
 
 #: setzer/dialogs/open_document/open_document.py:127
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:85
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:330
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:379
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:399
 msgid "Open a Folder…"
 msgstr "Åpne en mappe…"
@@ -6712,9 +6712,9 @@ msgstr "Ved oppstart"
 #: setzer/dialogs/preferences/pages/page_appearance.py:1860
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:91
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:106
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:778
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:780
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:845
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:625
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:627
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:692
 msgid "PDF Preview"
 msgstr "PDF-forhåndsvisning"
 
@@ -9134,7 +9134,7 @@ msgid "Skip This Version"
 msgstr "Hopp over denne versjonen"
 
 #: setzer/dialogs/update_page/update_page.py:203
-#: setzer/document/preview/preview_viewgtk.py:766
+#: setzer/document/preview/preview_viewgtk.py:652
 msgid "Try Again"
 msgstr "Prøv igjen"
 
@@ -9653,14 +9653,14 @@ msgid "Revert This Change…"
 msgstr "Tilbakestill denne endringen…"
 
 #: setzer/document/preview/context_menu/context_menu.py:230
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:409
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:411
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:369
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:371
 msgid "Previous Change"
 msgstr "Forrige endring"
 
 #: setzer/document/preview/context_menu/context_menu.py:232
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:425
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:427
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:385
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:387
 msgid "Next Change"
 msgstr "Neste endring"
 
@@ -9694,7 +9694,7 @@ msgid "Close Search"
 msgstr "Lukk søket"
 
 #: setzer/document/preview/context_menu/context_menu.py:531
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1820
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1814
 #, python-brace-format
 msgid "of {total}"
 msgstr "av {total}"
@@ -9726,7 +9726,7 @@ msgid "Revert"
 msgstr "Tilbakestill"
 
 #: setzer/document/preview/diff_change_dialog.py:106
-#: setzer/document/preview/preview_controller.py:1535
+#: setzer/document/preview/preview_controller.py:1508
 #: setzer/document/preview/preview_diff_badges.py:264
 msgid "Change {}"
 msgstr "Endring {}"
@@ -9817,41 +9817,41 @@ msgstr "Kunne ikke finne stedet i kilden: synkronisering tilbake til kilden er i
 msgid "Could not map to the source. Rebuild the document with SyncTeX enabled."
 msgstr "Kunne ikke finne stedet i kilden. Bygg dokumentet på nytt med SyncTeX slått på."
 
-#: setzer/document/preview/preview_controller.py:1389
+#: setzer/document/preview/preview_controller.py:1362
 msgid "Reverted in the file on disk. This one cannot be undone with Ctrl+Z because the file was not open."
 msgstr "Tilbakestilt i filen på disken. Dette kan ikke angres med Ctrl+Z fordi filen ikke var åpen."
 
-#: setzer/document/preview/preview_controller.py:1394
+#: setzer/document/preview/preview_controller.py:1367
 msgid "Could not locate this block in the current text — nothing was changed"
 msgstr "Fant ikke denne blokken i den gjeldende teksten – ingenting ble endret"
 
-#: setzer/document/preview/preview_controller.py:1395
+#: setzer/document/preview/preview_controller.py:1368
 msgid "The document is not editable right now"
 msgstr "Dokumentet kan ikke redigeres akkurat nå"
 
-#: setzer/document/preview/preview_controller.py:1560
-#: setzer/document/preview/preview_controller.py:1945
+#: setzer/document/preview/preview_controller.py:1533
+#: setzer/document/preview/preview_controller.py:1918
 msgid "Hold Ctrl and Click to Open This Link"
 msgstr "Hold Ctrl og klikk for å åpne lenken"
 
-#: setzer/document/preview/preview_controller.py:1562
+#: setzer/document/preview/preview_controller.py:1535
 #, python-brace-format
 msgid "Go to page {n}"
 msgstr "Gå til side {n}"
 
-#: setzer/document/preview/preview_controller.py:1984
+#: setzer/document/preview/preview_controller.py:1957
 msgid "Could not open link"
 msgstr "Kunne ikke åpne lenken"
 
-#: setzer/document/preview/preview_controller.py:1989
+#: setzer/document/preview/preview_controller.py:1962
 msgid "Link blocked: this link type is unsafe"
 msgstr "Lenken ble blokkert: denne lenketypen er utrygg"
 
-#: setzer/document/preview/preview_controller.py:1995
+#: setzer/document/preview/preview_controller.py:1968
 msgid "Open Local File From This PDF?"
 msgstr "Vil du åpne en lokal fil fra denne PDF-en?"
 
-#: setzer/document/preview/preview_controller.py:1996
+#: setzer/document/preview/preview_controller.py:1969
 #, python-brace-format
 msgid ""
 "This link points to a file on your computer:\n"
@@ -9862,149 +9862,145 @@ msgstr ""
 "\n"
 "{uri}"
 
-#: setzer/document/preview/preview_presenter.py:349
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:695
+#: setzer/document/preview/preview_presenter.py:326
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:699
 msgid "Failed to typeset the diff; the document may have errors"
 msgstr "Kunne ikke typesette diffen; dokumentet kan inneholde feil"
 
-#: setzer/document/preview/preview_presenter.py:1787
+#: setzer/document/preview/preview_presenter.py:1764
 msgid "This page is too large to copy or save as an image."
 msgstr "Denne siden er for stor til å kopieres eller lagres som bilde."
 
-#: setzer/document/preview/preview_presenter.py:1801
+#: setzer/document/preview/preview_presenter.py:1778
 msgid "Save Image As"
 msgstr "Lagre bilde som"
 
-#: setzer/document/preview/preview_presenter.py:1908
+#: setzer/document/preview/preview_presenter.py:1885
 msgid "No printer available"
 msgstr "Ingen skriver er tilgjengelig"
 
-#: setzer/document/preview/preview_presenter.py:1913
+#: setzer/document/preview/preview_presenter.py:1890
 msgid "Could not prepare print data"
 msgstr "Kunne ikke klargjøre utskriftsdata"
 
-#: setzer/document/preview/preview_presenter.py:1927
+#: setzer/document/preview/preview_presenter.py:1904
 #, python-brace-format
 msgid "Printing failed: {message}"
 msgstr "Utskriften mislyktes: {message}"
 
-#: setzer/document/preview/preview_viewgtk.py:112
-msgid "Scroll page {} to the top"
-msgstr "Rull til toppen av side {}"
-
-#: setzer/document/preview/preview_viewgtk.py:296
-#: setzer/document/preview/preview_viewgtk.py:299
+#: setzer/document/preview/preview_viewgtk.py:232
+#: setzer/document/preview/preview_viewgtk.py:235
 msgid "PDF Build Failed, Showing Previous Version"
 msgstr "PDF-byggingen mislyktes, viser forrige versjon"
 
-#: setzer/document/preview/preview_viewgtk.py:379
-#: setzer/document/preview/preview_viewgtk.py:764
-#: setzer/document/preview/preview_viewgtk.py:765
+#: setzer/document/preview/preview_viewgtk.py:266
+#: setzer/document/preview/preview_viewgtk.py:650
+#: setzer/document/preview/preview_viewgtk.py:651
 msgid "Reload Preview"
 msgstr "Last inn forhåndsvisningen på nytt"
 
-#: setzer/document/preview/preview_viewgtk.py:764
+#: setzer/document/preview/preview_viewgtk.py:650
 msgid "PDF changed on disk"
 msgstr "PDF-en er endret på disken"
 
-#: setzer/document/preview/preview_viewgtk.py:765
+#: setzer/document/preview/preview_viewgtk.py:651
 msgid "PDF is no longer available on disk; showing the previous version"
 msgstr "PDF-en er ikke lenger tilgjengelig på disken; viser forrige versjon"
 
-#: setzer/document/preview/preview_viewgtk.py:766
+#: setzer/document/preview/preview_viewgtk.py:652
 msgid "The changed PDF is not ready yet; showing the previous version"
 msgstr "Den endrede PDF-en er ikke klar ennå; viser forrige versjon"
 
-#: setzer/document/preview/preview_viewgtk.py:788
+#: setzer/document/preview/preview_viewgtk.py:674
 msgid "PDF build failed, showing previous version"
 msgstr "PDF-byggingen mislyktes, viser forrige versjon"
 
-#: setzer/document/preview/preview_viewgtk.py:972
+#: setzer/document/preview/preview_viewgtk.py:708
 msgid "Building…"
 msgstr "Bygger…"
 
-#: setzer/document/preview/preview_viewgtk.py:1010
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:512
+#: setzer/document/preview/preview_viewgtk.py:746
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:485
 msgid "No Preview Available"
 msgstr "Ingen forhåndsvisning tilgjengelig"
 
-#: setzer/document/preview/preview_viewgtk.py:1011
+#: setzer/document/preview/preview_viewgtk.py:747
 msgid "To show a .pdf preview of your document, click the build button"
 msgstr "Klikk på byggeknappen for å vise en .pdf-forhåndsvisning av dokumentet"
 
-#: setzer/document/preview/preview_viewgtk.py:1014
+#: setzer/document/preview/preview_viewgtk.py:750
 msgid "Build Failed"
 msgstr "Byggingen mislyktes"
 
-#: setzer/document/preview/preview_viewgtk.py:1015
+#: setzer/document/preview/preview_viewgtk.py:751
 msgid "Check the build log for errors"
 msgstr "Se etter feil i byggeloggen"
 
-#: setzer/document/preview/preview_viewgtk.py:1041
-#: setzer/document/preview/preview_viewgtk.py:1152
-#: setzer/document/preview/preview_viewgtk.py:1169
+#: setzer/document/preview/preview_viewgtk.py:777
+#: setzer/document/preview/preview_viewgtk.py:888
+#: setzer/document/preview/preview_viewgtk.py:905
 msgid "Nothing to Compare Yet"
 msgstr "Ingenting å sammenligne ennå"
 
-#: setzer/document/preview/preview_viewgtk.py:1043
-#: setzer/document/preview/preview_viewgtk.py:1157
+#: setzer/document/preview/preview_viewgtk.py:779
+#: setzer/document/preview/preview_viewgtk.py:893
 msgid "Set a baseline first: Diff then shows what changed since that point"
 msgstr "Angi et utgangspunkt først: Diff viser deretter hva som er endret siden da"
 
-#: setzer/document/preview/preview_viewgtk.py:1055
+#: setzer/document/preview/preview_viewgtk.py:791
 msgid "Set Baseline Now"
 msgstr "Angi utgangspunkt nå"
 
-#: setzer/document/preview/preview_viewgtk.py:1056
+#: setzer/document/preview/preview_viewgtk.py:792
 msgid "Compare Against the Document as It Is Right Now"
 msgstr "Sammenlign med dokumentet slik det er akkurat nå"
 
-#: setzer/document/preview/preview_viewgtk.py:1058
+#: setzer/document/preview/preview_viewgtk.py:794
 msgid "Compare With HEAD"
 msgstr "Sammenlign med HEAD"
 
-#: setzer/document/preview/preview_viewgtk.py:1059
+#: setzer/document/preview/preview_viewgtk.py:795
 msgid "Compare the Working Tree Against the Last Commit"
 msgstr "Sammenlign arbeidstreet med siste commit"
 
-#: setzer/document/preview/preview_viewgtk.py:1061
+#: setzer/document/preview/preview_viewgtk.py:797
 #: setzer/workspace/sidebar/collab_page/history_panel.py:354
 msgid "Refresh"
 msgstr "Oppdater"
 
-#: setzer/document/preview/preview_viewgtk.py:1062
+#: setzer/document/preview/preview_viewgtk.py:798
 msgid "Re-Run the Comparison With the Current Baseline"
 msgstr "Kjør sammenligningen på nytt med gjeldende utgangspunkt"
 
-#: setzer/document/preview/preview_viewgtk.py:1150
+#: setzer/document/preview/preview_viewgtk.py:886
 msgid "See What Changed Since the Last Commit"
 msgstr "Se hva som er endret siden siste commit"
 
-#: setzer/document/preview/preview_viewgtk.py:1154
+#: setzer/document/preview/preview_viewgtk.py:890
 msgid "Including your own edits and the agent's. Nothing to commit or install — this is just a view."
 msgstr "Både dine egne og agentens endringer er med. Du trenger ikke å committe eller installere noe – dette er bare en visning."
 
-#: setzer/document/preview/preview_viewgtk.py:1159
+#: setzer/document/preview/preview_viewgtk.py:895
 msgid "No Changes"
 msgstr "Ingen endringer"
 
-#: setzer/document/preview/preview_viewgtk.py:1161
+#: setzer/document/preview/preview_viewgtk.py:897
 msgid "The document is identical to the baseline"
 msgstr "Dokumentet er identisk med utgangspunktet"
 
-#: setzer/document/preview/preview_viewgtk.py:1163
+#: setzer/document/preview/preview_viewgtk.py:899
 msgid "No Typeset Changes"
 msgstr "Ingen typesatte endringer"
 
-#: setzer/document/preview/preview_viewgtk.py:1165
+#: setzer/document/preview/preview_viewgtk.py:901
 msgid "The source differs from the baseline, but the typeset PDF is unchanged. Edits such as comments or preamble-only lines do not appear in the PDF."
 msgstr "Kilden er forskjellig fra utgangspunktet, men den typesatte PDF-en er uendret. Endringer i for eksempel kommentarer eller linjer som bare gjelder preamblen, vises ikke i PDF-en."
 
-#: setzer/document/preview/preview_viewgtk.py:1172
+#: setzer/document/preview/preview_viewgtk.py:908
 msgid "Comparing against: {}. Waiting for a build to produce changes."
 msgstr "Sammenligner med: {}. Venter på at en bygging skal gi endringer."
 
-#: setzer/document/preview/preview_viewgtk.py:1176
+#: setzer/document/preview/preview_viewgtk.py:912
 msgid "A baseline is set. Waiting for a build to produce changes."
 msgstr "Et utgangspunkt er angitt. Venter på at en bygging skal gi endringer."
 
@@ -10090,10 +10086,10 @@ msgstr "Bare hele ord"
 
 #: setzer/document/search/search_viewgtk.py:232
 #: setzer/document/search/search_viewgtk.py:234
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:218
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:219
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:469
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:470
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:267
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:268
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:439
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:440
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:743
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:744
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
@@ -10679,8 +10675,6 @@ msgid "Main Menu"
 msgstr "Hovedmeny"
 
 #: setzer/popovers/preview_zoom_level/preview_zoom_level_viewgtk.py:50
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:291
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:293
 msgid "Fit to Width"
 msgstr "Tilpass til bredden"
 
@@ -11528,63 +11522,63 @@ msgstr "Agentterminal"
 msgid "Keep This Window on Top"
 msgstr "Hold dette vinduet øverst"
 
-#: setzer/workspace/auto_build/auto_build.py:192
+#: setzer/workspace/auto_build/auto_build.py:196
 msgid "Auto-build is not available for unsaved documents. Save the document to enable it."
 msgstr "Automatisk bygging er ikke tilgjengelig for ulagrede dokumenter. Lagre dokumentet for å slå det på."
 
-#: setzer/workspace/build_log/build_log_controller.py:160
+#: setzer/workspace/build_log/build_log_controller.py:175
 msgid "Could not open file"
 msgstr "Kunne ikke åpne filen"
 
-#: setzer/workspace/build_log/build_log_controller.py:184
+#: setzer/workspace/build_log/build_log_controller.py:199
 msgid "The log is empty, nothing to copy"
 msgstr "Loggen er tom, ingenting å kopiere"
 
-#: setzer/workspace/build_log/build_log_controller.py:193
+#: setzer/workspace/build_log/build_log_controller.py:208
 msgid "The log is empty, nothing to save"
 msgstr "Loggen er tom, ingenting å lagre"
 
-#: setzer/workspace/build_log/build_log_controller.py:196
+#: setzer/workspace/build_log/build_log_controller.py:211
 msgid "Save Build Log As"
 msgstr "Lagre byggelogg som"
 
-#: setzer/workspace/build_log/build_log_controller.py:201
+#: setzer/workspace/build_log/build_log_controller.py:216
 msgid "Text files"
 msgstr "Tekstfiler"
 
-#: setzer/workspace/build_log/build_log_controller.py:231
+#: setzer/workspace/build_log/build_log_controller.py:246
 msgid "Failed to save build log"
 msgstr "Kunne ikke lagre byggeloggen"
 
-#: setzer/workspace/build_log/build_log_controller.py:288
+#: setzer/workspace/build_log/build_log_controller.py:303
 #: setzer/workspace/build_log/build_log_presenter.py:94
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:457
 msgid "Undefined reference"
 msgstr "Udefinert referanse"
 
-#: setzer/workspace/build_log/build_log_controller.py:290
+#: setzer/workspace/build_log/build_log_controller.py:305
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:459
 msgid "Missing package"
 msgstr "Manglende pakke"
 
-#: setzer/workspace/build_log/build_log_controller.py:292
+#: setzer/workspace/build_log/build_log_controller.py:307
 #: setzer/workspace/build_log/build_log_presenter.py:383
 #: setzer/workspace/build_log/build_log_presenter.py:461
 msgid "Syntax error"
 msgstr "Syntaksfeil"
 
-#: setzer/workspace/build_log/build_log_controller.py:294
+#: setzer/workspace/build_log/build_log_controller.py:309
 msgid "All types"
 msgstr "Alle typer"
 
-#: setzer/workspace/build_log/build_log_controller.py:368
+#: setzer/workspace/build_log/build_log_controller.py:383
 #, python-brace-format
 msgid "Ignored “{label}” warnings"
 msgstr "Ignorerer advarsler av typen «{label}»"
 
-#: setzer/workspace/build_log/build_log_controller.py:441
+#: setzer/workspace/build_log/build_log_controller.py:456
 msgid "No visible log items to send"
 msgstr "Ingen synlige loggoppføringer å sende"
 
@@ -11606,84 +11600,86 @@ msgid "Show Types"
 msgstr "Vis typer"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:125
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:343
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:392
 msgid "Errors"
 msgstr "Feil"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:126
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:344
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:393
 msgid "Warnings"
 msgstr "Advarsler"
 
 #: setzer/workspace/build_log/build_log_filter_popover.py:127
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:345
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:394
 msgid "Badboxes"
 msgstr "Badboxer"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:80
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:106
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:107
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:112
+msgid "Go to Error"
+msgstr ""
+
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:118
 msgid "Expand Build Log"
 msgstr "Utvid byggeloggen"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:127
-msgid "Showing the previous PDF"
-msgstr ""
-
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:211
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:260
 msgid "Collapse to Summary Bar"
 msgstr "Skjul til sammendragslinjen"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:229
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:278
 msgid "Copy All Log Entries"
 msgstr "Kopier alle loggoppføringer"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:230
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:279
 msgid "Save Log to File"
 msgstr "Lagre loggen til fil"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:237
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:286
 msgid "Fix All Errors With AI"
 msgstr "Rett alle feil med KI"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:245
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:246
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:294
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:295
 msgid "Filter Log Entries"
 msgstr "Filtrer loggoppføringer"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:250
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:299
 msgid "Restore Ignored Warnings"
 msgstr "Gjenopprett ignorerte advarsler"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:258
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:259
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:307
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:308
 msgid "Search Build Log"
 msgstr "Søk i byggeloggen"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:358
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:407
 msgid "Collapse or Expand Group"
 msgstr "Skjul eller utvid gruppen"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:374
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:423
 msgid "No Build Log Items to Show"
 msgstr "Ingen oppføringer i byggeloggen å vise"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:491
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:494
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:535
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:538
 #, python-brace-format
 msgid "Restore {count} ignored warning type(s)"
 msgstr "Gjenopprett {count} ignorert(e) advarselstype(r)"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:598
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:599
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:642
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:643
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:687
 msgid "Copy to Clipboard"
 msgstr "Kopier til utklippstavlen"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:608
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:609
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:652
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:653
 msgid "Fix This Error With AI"
 msgstr "Rett denne feilen med KI"
 
-#: setzer/workspace/build_log/build_log_panel_viewgtk.py:648
+#: setzer/workspace/build_log/build_log_panel_viewgtk.py:692
 #, python-brace-format
 msgid "Ignore “{label}” warnings"
 msgstr "Ignorer advarsler av typen «{label}»"
@@ -11733,22 +11729,32 @@ msgstr "Advarsel"
 msgid "The Flatpak sandbox can see only this file. If the build uses images, included files or bibliographies from its folder, open the folder to give access."
 msgstr "Flatpak-sandkassen ser bare denne filen. Hvis byggingen bruker bilder, inkluderte filer eller bibliografifiler fra mappen, må du åpne mappen for å gi tilgang."
 
-#: setzer/workspace/build_log/build_log_presenter.py:522
+#: setzer/workspace/build_log/build_log_presenter.py:516
+#, python-brace-format
+msgid "Line {line}: {message}"
+msgstr ""
+
+#: setzer/workspace/build_log/build_log_presenter.py:518
+#, python-brace-format
+msgid "{file}, line {line}: {message}"
+msgstr ""
+
+#: setzer/workspace/build_log/build_log_presenter.py:548
 msgid "Building successful"
 msgstr "Byggingen er fullført"
 
-#: setzer/workspace/build_log/build_log_presenter.py:524
+#: setzer/workspace/build_log/build_log_presenter.py:550
 #, python-brace-format
 msgid "Building failed with {amount} error"
 msgid_plural "Building failed with {amount} errors"
 msgstr[0] "Byggingen mislyktes med {amount} feil"
 msgstr[1] "Byggingen mislyktes med {amount} feil"
 
-#: setzer/workspace/build_log/build_log_presenter.py:529
+#: setzer/workspace/build_log/build_log_presenter.py:555
 msgid "no warnings or badboxes"
 msgstr "ingen advarsler eller badboxer"
 
-#: setzer/workspace/build_log/build_log_presenter.py:531
+#: setzer/workspace/build_log/build_log_presenter.py:557
 #, python-brace-format
 msgid "{amount} warning or badbox"
 msgid_plural "{amount} warnings or badboxes"
@@ -11775,15 +11781,11 @@ msgstr "Agentøkten er klar i et eget vindu"
 msgid "Toggle Sidebar"
 msgstr ""
 
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:223
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:215
 msgid "Editor and PDF"
 msgstr ""
 
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:223
-msgid "Split"
-msgstr ""
-
-#: setzer/workspace/headerbar/headerbar_viewgtk.py:224
+#: setzer/workspace/headerbar/headerbar_viewgtk.py:218
 #: setzer/workspace/preview_panel/mode_switch.py:75
 msgid "PDF"
 msgstr ""
@@ -11847,24 +11849,24 @@ msgstr "WebKit6 kreves for å vise hjelpesidene. Du kan fortsatt søke – klikk
 msgid "Help pages render with JavaScript disabled for security. Static documentation displays normally; interactive examples that depend on JavaScript will not run."
 msgstr "Hjelpesidene vises med JavaScript slått av av sikkerhetshensyn. Statisk dokumentasjon vises som normalt; interaktive eksempler som er avhengige av JavaScript, kjører ikke."
 
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:135
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:136
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:124
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:125
 msgid "Minimize Window"
 msgstr "Minimer vinduet"
 
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:288
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:268
 msgid "Maximize Window"
 msgstr "Maksimer vinduet"
 
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:288
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:268
 msgid "Restore Window"
 msgstr "Gjenopprett vinduet"
 
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:358
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:335
 msgid "Roll Up Window"
 msgstr "Rull opp vinduet"
 
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:358
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:335
 msgid "Show the PDF"
 msgstr "Vis PDF-en"
 
@@ -11890,214 +11892,213 @@ msgstr ""
 msgid "Review Changes (New)"
 msgstr ""
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:200
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:204
 msgid "Refresh the diff to update its colors"
 msgstr "Oppdater Diff for å endre fargene"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:710
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:714
 msgid "Click Refresh to typeset the diff"
 msgstr "Klikk på «Oppdater» for å typesette diffen"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:797
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:801
 #, python-brace-format
 msgid "the last commit ({sha})"
 msgstr "siste commit ({sha})"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:798
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:802
 msgid "the last commit"
 msgstr "siste commit"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:800
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:804
 msgid "a snapshot you took"
 msgstr "et øyeblikksbilde du tok"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:802
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:806
 msgid "the document before the AI task"
 msgstr "dokumentet før KI-oppgaven"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:803
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:807
 msgid "an earlier snapshot"
 msgstr "et tidligere øyeblikksbilde"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:862
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:866
 msgid "Typeset diffs need PhiTeX 1.0.3 or newer"
 msgstr "Typesatte differ krever PhiTeX 1.0.3 eller nyere"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:863
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:867
 msgid "Typeset diffs need latexdiff (install it with TeX Live or MiKTeX)"
 msgstr "Typesatte differ krever latexdiff (installer det med TeX Live eller MiKTeX)"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:865
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:869
 msgid "No LaTeX compiler is available for typeset diffs"
 msgstr "Ingen LaTeX-kompilator er tilgjengelig for typesatte differ"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1063
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1067
 msgid "The source differs from the baseline, but the typeset PDF is unchanged"
 msgstr "Kilden er forskjellig fra utgangspunktet, men den typesatte PDF-en er uendret"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1067
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1071
 msgid "No changes since the baseline"
 msgstr "Ingen endringer siden utgangspunktet"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1070
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1074
 msgid "Set a baseline first"
 msgstr "Angi et utgangspunkt først"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1073
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1403
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1077
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1407
 msgid "The typeset diff needs a running PhiTeX build"
 msgstr "Den typesatte diffen krever en PhiTeX-bygging som kjører"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1077
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1409
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1081
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1413
 msgid "The typeset diff needs latexdiff and a working LaTeX compiler"
 msgstr "Den typesatte diffen krever latexdiff og en LaTeX-kompilator som virker"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1084
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1088
 msgid "Diff works on LaTeX documents only"
 msgstr "Diff virker bare for LaTeX-dokumenter"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1085
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1089
 msgid "Save the document before taking a baseline"
 msgstr "Lagre dokumentet før du angir et utgangspunkt"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1086
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1090
 msgid "This document has no build chain yet"
 msgstr "Dette dokumentet har ingen byggekjede ennå"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1087
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1091
 msgid "Could not take a baseline snapshot here"
 msgstr "Kunne ikke ta et øyeblikksbilde som utgangspunkt her"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1088
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1092
 msgid "This folder is not a Git repository"
 msgstr "Denne mappen er ikke et Git-repo"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1255
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1259
 msgid "Accept Others ({})"
 msgstr "Godta de andre ({})"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1257
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1261
 msgid "Accept all pending changes except those marked as undecided"
 msgstr "Godta alle ventende endringer unntatt dem som er merket som ikke avgjort"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1259
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1327
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1263
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1112
 msgid "Accept All"
 msgstr "Godta alle"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1260
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1264
 msgid "Accept all pending changes"
 msgstr "Godta alle ventende endringer"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1404
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1408
 msgid "Could not build the accepted-state preview: a pending change could not be located"
 msgstr "Kunne ikke lage forhåndsvisningen med godtatte endringer: fant ikke en av de ventende endringene"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1412
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1416
 msgid "Could not build the accepted-state preview"
 msgstr "Kunne ikke lage forhåndsvisningen med godtatte endringer"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1429
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1433
 msgid "Accepted {} change"
 msgid_plural "Accepted {} changes"
 msgstr[0] "Godtok {} endring"
 msgstr[1] "Godtok {} endringer"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1457
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1461
 msgid "Showing accepted changes — click one to restore it"
 msgstr "Viser godtatte endringer – klikk på en for å gjenopprette den"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1460
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1464
 msgid "This file is not in the last commit, so all of it shows as added"
 msgstr "Denne filen er ikke med i siste commit, så hele filen vises som lagt til"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1463
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1467
 msgid "Comparing the working tree with the last commit"
 msgstr "Sammenligner arbeidstreet med siste commit"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1716
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1714
 msgid "Maximum zoom level reached"
 msgstr "Største zoomnivå er nådd"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1718
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1716
 msgid "Minimum zoom level reached"
 msgstr "Minste zoomnivå er nådd"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1802
-msgid "Build failed — showing the previous PDF"
-msgstr "Byggingen mislyktes – viser forrige PDF"
-
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1828
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1829
-msgid "No Preview"
-msgstr "Ingen forhåndsvisning"
-
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1972
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1969
 msgid "Exit Fullscreen PDF Preview"
 msgstr "Avslutt PDF-forhåndsvisning i fullskjerm"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:236
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:213
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:63
 msgid "Pending"
 msgstr "Ventende"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:237
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:214
 msgid "Show changes awaiting review"
 msgstr "Vis endringer som venter på gjennomgang"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:239
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:216
 msgid "Accepted"
 msgstr "Godtatt"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:240
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:217
 msgid "Show accepted changes (click one to restore it)"
 msgstr "Vis godtatte endringer (klikk på en for å gjenopprette den)"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:307
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:309
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:243
+msgid "Build failed. Showing the previous PDF"
+msgstr ""
+
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:266
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:268
 msgid "Set Zoom Level"
 msgstr "Angi zoomnivå"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:324
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:327
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:284
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:287
 msgid "Magnifier: hold left mouse button on the PDF to zoom"
 msgstr "Forstørrelsesglass: hold venstre museknapp inne på PDF-en for å zoome"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:335
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1109
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:295
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:949
 msgid "Select an Area for AI Annotation"
 msgstr "Velg et område for KI-kommentar"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:418
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:378
 msgid "Accept This Change (Stop Marking It)"
 msgstr "Godta denne endringen (slutt å markere den)"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:421
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:381
 msgid "Accept this change"
 msgstr "Godta denne endringen"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:518
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:491
 #: setzer/workspace/preview_panel/snippet_preview_view.py:116
 msgid "TikZ Snippet Preview"
 msgstr "Forhåndsvisning av TikZ-kode"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:520
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:493
 #: setzer/workspace/preview_panel/snippet_preview_view.py:118
 #: setzer/workspace/preview_panel/snippet_preview_view.py:169
 #: setzer/workspace/preview_panel/snippet_preview_view.py:196
 msgid "Put the cursor inside a tikzpicture to preview it here"
 msgstr "Plasser markøren i en tikzpicture for å forhåndsvise den her"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:965
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:874
 msgid "Updating…"
 msgstr "Oppdaterer…"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1301
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:951
+msgid "Magnifier"
+msgstr ""
+
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1086
 msgid "{} accepted"
 msgstr "{} godtatt"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1304
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1089
 msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] "{} endring"
@@ -13642,33 +13643,33 @@ msgstr "Kunne ikke åpne arbeidsområdet: {name}"
 msgid "Could not save workspace state: {error}"
 msgstr "Kunne ikke lagre tilstanden til arbeidsområdet: {error}"
 
-#: setzer/workspace/workspace_presenter.py:1326
+#: setzer/workspace/workspace_presenter.py:1315
 msgid "Pinned tabs cannot be closed. Unpin the tab first."
 msgstr "Festede faner kan ikke lukkes. Løsne fanen først."
 
-#: setzer/workspace/workspace_presenter.py:1331
+#: setzer/workspace/workspace_presenter.py:1320
 msgid "Unpin and Close"
 msgstr "Løsne og lukk"
 
-#: setzer/workspace/workspace_presenter.py:1529
+#: setzer/workspace/workspace_presenter.py:1518
 msgid "File unavailable"
 msgstr "Filen er ikke tilgjengelig"
 
-#: setzer/workspace/workspace_presenter.py:1532
+#: setzer/workspace/workspace_presenter.py:1521
 msgid "Unsaved changes"
 msgstr "Ulagrede endringer"
 
-#: setzer/workspace/workspace_viewgtk.py:506
-#: setzer/workspace/workspace_viewgtk.py:771
-#: setzer/workspace/workspace_viewgtk.py:778
+#: setzer/workspace/workspace_viewgtk.py:505
+#: setzer/workspace/workspace_viewgtk.py:770
+#: setzer/workspace/workspace_viewgtk.py:777
 msgid "Drop to Open File"
 msgstr "Slipp for å åpne filen"
 
-#: setzer/workspace/workspace_viewgtk.py:776
+#: setzer/workspace/workspace_viewgtk.py:775
 #, python-brace-format
 msgid "Will open {count} files"
 msgstr "Åpner {count} filer"
 
-#: setzer/workspace/workspace_viewgtk.py:780
+#: setzer/workspace/workspace_viewgtk.py:779
 msgid "Cannot Open This File Type"
 msgstr "Kan ikke åpne denne filtypen"
