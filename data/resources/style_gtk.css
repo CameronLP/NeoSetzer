@@ -245,7 +245,8 @@ headerbar.setzer-headerbar .header-build-group button,
 headerbar.setzer-headerbar .pdf-preview-toolbar > button,
 headerbar.setzer-headerbar .pdf-preview-toolbar > menubutton > button,
 .sidebar-toolbar > button,
-.sidebar-toolbar > menubutton > button {
+.sidebar-toolbar > menubutton > button,
+.sidebar-title-end > menubutton > button {
     padding-top: 0;
     padding-bottom: 0;
     min-height: 34px;
@@ -862,11 +863,13 @@ toolbarview > * > * > * {
  * 尺寸与位置由 DrawingArea 的 draw_func 计算（见
  * PreviewPanelView._draw_diff_badge），这里只管配色：用 accent 色，
  * 与 Adwaita 里"未读/活动"的语义一致，深浅主题自动适配。
- * 圆点由 DrawingArea 自绘（见 PreviewPanelView._draw_diff_badge），
- * 因此不设 background——避免在自绘之上再叠一层方块底。
  */
 .diff-unread-badge {
-    color: @accent_color;
+    background-color: @accent_bg_color;
+    border-radius: 9999px;
+    min-width: 8px;
+    min-height: 8px;
+    margin: 3px;
 }
 
 /*
@@ -1670,8 +1673,21 @@ list.git-remote-list > row {
     border-radius: 6px;
 }
 
-/* A button in a list row that only shows on the row in use, so that a long
- * list stays calm. The context menu of the row has the same action. */
+/* The details button of a list row. Always visible, as there is no pointer
+ * on a touch screen, but dimmed, so that a long list stays calm. */
+.structure-sidebar row .row-details-button {
+    opacity: var(--dim-opacity);
+    min-height: 24px;
+    min-width: 24px;
+    padding: 0;
+}
+.structure-sidebar row:hover .row-details-button,
+.structure-sidebar row:focus-within .row-details-button {
+    opacity: 1;
+}
+
+/* A button in a list row that only shows on the row in use. The details and
+ * the context menu of the row have the same action. */
 .structure-sidebar row .row-hover-button {
     opacity: 0;
     min-height: 24px;

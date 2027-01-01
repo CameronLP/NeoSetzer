@@ -392,7 +392,7 @@ class ShortcutAccels(object):
         self.workspace.toggle_preview()
 
     def show_hamburger_menu(self, action, parameter):
-        self.main_window.headerbar.menu_button.popup()
+        self.main_window.show_main_menu()
 
 
 class SectionNavigationController(ShortcutController):

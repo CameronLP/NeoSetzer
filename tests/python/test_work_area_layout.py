@@ -336,6 +336,18 @@ class ViewSwitchTest(unittest.TestCase):
         return [switch.get_toggle(index).get_name()
                 for index in range(switch.get_n_toggles())]
 
+    def test_build_is_beside_the_sidebar_button(self):
+        source = (ROOT / 'setzer/workspace/headerbar/headerbar_viewgtk.py'
+                  ).read_text(encoding='utf-8')
+        order = [line.strip() for line in source.splitlines()
+                 if 'self.widget.pack_' in line]
+        self.assertEqual(order[:2], [
+            'self.widget.pack_start(self.sidebar_toggle)',
+            'self.widget.pack_start(self.build_wrapper)'])
+        self.assertEqual(order[-2:], [
+            'self.widget.pack_end(self.menu_slot)',
+            'self.widget.pack_end(self.view_switch)'])
+
     def test_narrow_window_has_no_split(self):
         self.bar.set_work_area_view('split')
         self.bar.set_split_available(False)

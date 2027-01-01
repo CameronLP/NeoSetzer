@@ -52,6 +52,9 @@ SIDEBAR_NARROW_MAX_WIDTH = 320
 # 最小宽决定）。
 WINDOW_MIN_WIDTH = 480
 
+# 窗口窄于此值时主菜单移到侧栏抽屉里，把标题栏的位置让给文件名。
+MAIN_MENU_IN_SIDEBAR_WIDTH = 600
+
 
 def narrow_layout_threshold(left_min_width, right_min_width,
                             editor_min_width=EDITOR_MIN_WIDTH):

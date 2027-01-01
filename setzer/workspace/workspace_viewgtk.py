@@ -38,6 +38,7 @@ from setzer.widgets.split_resize_handle import SplitResizeHandle
 from setzer.helpers.split_widths import (
     EDITOR_COMFORT_WIDTH, EDITOR_MIN_WIDTH,
     SIDEBAR_MIN_FRACTION, SIDEBAR_MAX_FRACTION,
+    MAIN_MENU_IN_SIDEBAR_WIDTH,
     SIDEBAR_NARROW_MAX_WIDTH,
     PREVIEW_MIN_FRACTION, PREVIEW_MAX_FRACTION,
     WINDOW_MIN_WIDTH,
@@ -392,6 +393,8 @@ class MainWindow(Adw.ApplicationWindow):
         #      map 设置标志」的竞态——即便 leave 先到，气泡一旦 map，_popover_open
         #      即被置 True，延时回调会跳过隐藏。
         self.headerbar.sidebar_toggle.connect('clicked', self._on_headerbar_clicked)
+        self.headerbar.sidebar_toggle.connect(
+            'notify::visible', lambda *args: self._schedule_left_collapse())
         self.headerbar.center_button.connect('clicked', self._on_headerbar_clicked)
         self.headerbar.view_switch.connect(
             'notify::active-name', self._on_headerbar_clicked)
@@ -1059,7 +1062,47 @@ class MainWindow(Adw.ApplicationWindow):
     def _do_update_left_collapse(self):
         self._left_collapse_idle = None
         self._update_left_collapse()
+        self._update_main_menu_place()
         return False
+
+    def _update_main_menu_place(self):
+        '''A very narrow window has the main menu in the sidebar drawer.'''
+        width = self.get_width()
+        if width <= 0:
+            return
+        in_sidebar = self.sidebar.main_menu_button is not None
+        # 死区：拖动窗口时菜单不在阈值两侧来回跳。
+        limit = UIZoomManager.scale_px(MAIN_MENU_IN_SIDEBAR_WIDTH)
+        if in_sidebar:
+            limit += 24
+        # 没有侧栏按钮（欢迎页）时抽屉打不开，菜单必须留在标题栏。
+        wanted = (width < limit and self.sidebar_split.get_collapsed()
+                  and self.headerbar.sidebar_toggle.get_visible()
+                  and self.sidebar.get_visible_child() is not None)
+        if wanted == in_sidebar:
+            return
+        button = self.headerbar.menu_button
+        button.popdown()
+        self.sidebar.set_main_menu_button(button if wanted else None)
+        if not wanted:
+            sidebar_view.move_to_box(button, self.headerbar.menu_slot)
+        self.headerbar.menu_slot.set_visible(not wanted)
+
+    def show_main_menu(self):
+        button = self.headerbar.menu_button
+        if button.get_mapped():
+            button.popup()
+            return
+        if self.sidebar.main_menu_button is None:
+            return
+
+        def on_map(button):
+            button.disconnect(handler)
+            GLib.idle_add(lambda: button.popup() and False)
+
+        handler = button.connect('map', on_map)
+        # 与点击侧栏按钮同一路径：滑出抽屉。
+        self.headerbar.sidebar_toggle.set_active(True)
 
     def _build_narrow_breakpoint(self, max_width):
         '''创建窄窗折叠 breakpoint：只负责右侧预览/帮助的折叠。

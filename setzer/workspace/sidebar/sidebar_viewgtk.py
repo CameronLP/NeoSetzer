@@ -84,7 +84,7 @@ def panel_title(name):
 
 
 def build_title_row(name, start_widget=None):
-    '''First row of a sidebar page: its name, and a button in the corner.
+    '''First row of a sidebar page: its name, and buttons in the corners.
 
     The name of the open view goes into the subtitle of ``row.title``. Both
     have a fixed place, so the tabs below never change their width.
@@ -96,6 +96,10 @@ def build_title_row(name, start_widget=None):
     row.set_center_widget(row.title)
     if start_widget is not None:
         row.set_start_widget(start_widget)
+    # For buttons of the page, and the main menu in a very narrow window.
+    row.end_box = Gtk.Box(spacing=UIZoomManager.scale_px(6))
+    row.end_box.add_css_class('sidebar-title-end')
+    row.set_end_widget(row.end_box)
     return row
 
 
@@ -111,6 +115,15 @@ def add_view_menu(row, menu, tooltip):
     button.set_tooltip_text(tooltip)
     row.set_center_widget(button)
     return button
+
+
+def move_to_box(widget, box):
+    parent = widget.get_parent()
+    if parent is box:
+        return
+    if parent is not None:
+        parent.remove(widget)
+    box.append(widget)
 
 
 def build_tab_row(group):
@@ -155,6 +168,7 @@ class Sidebar(Gtk.Box):
         self.toolbars = list()
         self._page_toolbars = dict()
         self._adaptive_width_idle = None
+        self.main_menu_button = None
 
     def register_switch_group(self, name, group):
         '''登记某页工具栏上的面板切换器（见 build_panel_switch_group）。
@@ -168,7 +182,22 @@ class Sidebar(Gtk.Box):
     def set_visible_child_name(self, name):
         self.stack.set_visible_child_name(name)
         self._sync_switch_groups(name)
+        self._place_main_menu()
         self._schedule_adaptive_widths()
+
+    def set_main_menu_button(self, button):
+        '''Show the main menu in the title row of the open page.
+
+        After None it stays where it is until the caller moves it.'''
+        self.main_menu_button = button
+        self._place_main_menu()
+
+    def _place_main_menu(self):
+        button = self.main_menu_button
+        page = self.stack.get_visible_child()
+        if button is None or page is None:
+            return
+        move_to_box(button, page.toolbar.end_box)
 
     def _set_group_active(self, group, name):
         '''把单个切换器拨到 name；name 不是本组档位时保持原状。

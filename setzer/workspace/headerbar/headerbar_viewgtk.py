@@ -57,7 +57,8 @@ class HeaderBar(object):
         self.widget.add_css_class('setzer-headerbar')
 
         # build button wrapper (contains Build / stop / clean / timer)
-        # 编译按钮放在右侧组最左位（pack_end 调用在最后，见下方 agent 按钮之后）。
+        # 主要操作放在标题栏起始侧，紧跟侧栏开关（GNOME HIG, Header Bars）；
+        # 右侧只留视图切换与主菜单。
         self.build_wrapper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.build_wrapper.add_css_class('header-build-group')
 
@@ -65,12 +66,13 @@ class HeaderBar(object):
         self.sidebar_toggle = Gtk.ToggleButton()
         self.sidebar_toggle.set_child(Gtk.Image(icon_name='sidebar-show-symbolic'))
         # tooltip 中的快捷键随设置动态渲染（F9 为 GNOME 约定的左侧栏开关）
-        shortcut_tooltips.set_tooltip(self.sidebar_toggle, _('Toggle Left Sidebar (Document Structure / Symbols)'), 'sidebar_left')
+        shortcut_tooltips.set_tooltip(self.sidebar_toggle, _('Toggle Sidebar'), 'sidebar_left')
         self.sidebar_toggle.update_property(
             [Gtk.AccessibleProperty.LABEL],
-            [_('Toggle Left Sidebar (Document Structure / Symbols)')])
+            [_('Toggle Sidebar')])
 
         self.widget.pack_start(self.sidebar_toggle)
+        self.widget.pack_start(self.build_wrapper)
 
         # 打开与新建文档都不占用顶栏：统一收进汉堡菜单（见
         # HamburgerMenu.build_static_items），打开另有 Ctrl+O 与文档切换器。
@@ -116,11 +118,14 @@ class HeaderBar(object):
         self.syncing_view_switch = False
         self.set_split_available(True)
 
-        # pack_end 后入先出，右侧组从左到右：build_wrapper → 视图切换 → menu。
+        # pack_end 后入先出，右侧组从左到右：视图切换 → menu。
         # 构建日志没有标题栏按钮：入口是底部日志抽屉的摘要条。
-        self.widget.pack_end(self.menu_button)
+        # 极窄窗口里主菜单移到侧栏（见 MainWindow._update_main_menu_place），
+        # 空盒在标题栏里保住它的位置。
+        self.menu_slot = Gtk.Box()
+        self.menu_slot.append(self.menu_button)
+        self.widget.pack_end(self.menu_slot)
         self.widget.pack_end(self.view_switch)
-        self.widget.pack_end(self.build_wrapper)
 
         # title / open documents popover
         self.open_docs_popover = PopoverManager.get_popover('document_switcher')
@@ -156,6 +161,8 @@ class HeaderBar(object):
                 self.center_button):
             toolbar_button.add_css_class('headerbar-toolbar-button')
         self.menu_button.add_css_class('headerbar-menu-button')
+        # Like in a header bar, also when it is in the sidebar.
+        self.menu_button.add_css_class('flat')
 
         # 完整标题/目录与当前可见副标题分开保存：空间不足时只暂时隐藏
         # subtitle，不能把 presenter 写入的目录路径真正丢掉。

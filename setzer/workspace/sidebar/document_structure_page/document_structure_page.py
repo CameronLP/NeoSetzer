@@ -176,7 +176,7 @@ class DocumentStructurePage(Gtk.Box):
         self.filter_button.set_tooltip_text(_('Filter and Sort'))
         a11y.label_widget(self.filter_button, _('Filter and Sort'))
         self.filter_button.set_visible(False)
-        self.toolbar.set_end_widget(self.filter_button)
+        self.toolbar.end_box.append(self.filter_button)
         self._sync_title()
 
         self.search_revealer = Gtk.Revealer()

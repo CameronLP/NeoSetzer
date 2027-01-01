@@ -114,6 +114,49 @@ class SidebarTabNamesTest(unittest.TestCase):
             self.assertTrue(
                 page.switch_group.is_ancestor(title_row.get_next_sibling()))
 
+    def test_main_menu_moves_into_the_open_page(self):
+        from types import SimpleNamespace
+        from setzer.workspace.sidebar.files_page_viewgtk import FilesPage
+        from setzer.workspace.workspace_viewgtk import MainWindow
+        sidebar = self.sidebar.Sidebar()
+        pages = {'document_structure': self.make_page(),
+                 'files': FilesPage(Gtk.Box())}
+        for name, page in pages.items():
+            sidebar.add_named(page, name)
+        slot = Gtk.Box()
+        button = Gtk.MenuButton()
+        slot.append(button)
+        state = SimpleNamespace(width=900, collapsed=True, toggle=True)
+        window = SimpleNamespace(
+            get_width=lambda: state.width, sidebar=sidebar,
+            sidebar_split=SimpleNamespace(
+                get_collapsed=lambda: state.collapsed),
+            headerbar=SimpleNamespace(
+                menu_button=button, menu_slot=slot,
+                sidebar_toggle=SimpleNamespace(
+                    get_visible=lambda: state.toggle)))
+
+        def place(**values):
+            vars(state).update(values)
+            MainWindow._update_main_menu_place(window)
+            return button.get_parent()
+
+        self.assertIs(place(), slot)
+        sidebar.set_visible_child_name('document_structure')
+        self.assertIs(place(width=500),
+                      pages['document_structure'].toolbar.end_box)
+        self.assertFalse(slot.get_visible())
+        sidebar.set_visible_child_name('files')
+        self.assertIs(button.get_parent(), pages['files'].toolbar.end_box)
+        # It does not jump back and forth at the limit.
+        self.assertIs(place(width=610), pages['files'].toolbar.end_box)
+        self.assertIs(place(width=700), slot)
+        self.assertTrue(slot.get_visible())
+        # Without a sidebar button, nobody could reach it in there.
+        self.assertIs(place(width=500, toggle=False), slot)
+        sidebar.set_visible_child_name('document_structure')
+        self.assertIs(button.get_parent(), slot)
+
     def test_width_of_the_tabs_counts_for_the_sidebar(self):
         from setzer.workspace.sidebar.files_page_viewgtk import FilesPage
         sidebar = self.sidebar.Sidebar()
