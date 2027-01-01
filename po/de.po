@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:29+0100\n"
+"POT-Creation-Date: 2027-01-01 21:54+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/setzer/application/de/>\n"
@@ -9544,24 +9544,24 @@ msgstr "Kein LaTeX-Befehl an der Cursorposition"
 msgid "Open Full Page"
 msgstr "Vollständige Seite öffnen"
 
-#: setzer/document/document.py:1260
+#: setzer/document/document.py:1269
 msgid "Not saved: parts of the file could not be decoded"
 msgstr "Nicht gespeichert: Teile der Datei konnten nicht dekodiert werden"
 
-#: setzer/document/document.py:1283
+#: setzer/document/document.py:1292
 msgid "Not saved: the file has changed on disk"
 msgstr "Nicht gespeichert: Die Datei wurde auf der Festplatte geändert"
 
-#: setzer/document/document.py:1292
+#: setzer/document/document.py:1301
 msgid "Not saved: the document could not be loaded. Use Locate… or Retry before saving."
 msgstr "Nicht gespeichert: Das Dokument konnte nicht geladen werden. Verwenden Sie vor dem Speichern „Dokument suchen…“ oder „Erneut versuchen“."
 
-#: setzer/document/document.py:1317
+#: setzer/document/document.py:1326
 #, python-brace-format
 msgid "the document contains characters that cannot be encoded as {encoding}"
 msgstr "das Dokument enthält Zeichen, die nicht als {encoding} kodiert werden können"
 
-#: setzer/document/document.py:1368
+#: setzer/document/document.py:1377
 #, python-brace-format
 msgid "Could not save document: {error}"
 msgstr "Das Dokument konnte nicht gespeichert werden: {error}"
@@ -9594,7 +9594,7 @@ msgstr "Dokument nicht verfügbar"
 msgid "The file could not be loaded. It may have been moved, deleted, or is temporarily inaccessible."
 msgstr "Die Datei konnte nicht geladen werden. Möglicherweise wurde sie verschoben, gelöscht oder ist vorübergehend nicht erreichbar."
 
-#: setzer/document/overview_map/overview_map_viewgtk.py:259
+#: setzer/document/overview_map/overview_map_viewgtk.py:332
 msgid "Overview map width"
 msgstr ""
 

@@ -1,4 +1,4 @@
-# generated on fr. 01. jan. 20:06:01 +0000 2027
+# generated on fr. 01. jan. 20:54:12 +0000 2027
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -239,6 +239,8 @@
 ./setzer/document/document_viewgtk.py
 ./setzer/document/gutter/gutter.py
 ./setzer/document/gutter/__init__.py
+./setzer/document/hanging_indent/hanging_indent.py
+./setzer/document/hanging_indent/__init__.py
 ./setzer/document/ime_preedit.py
 ./setzer/document/include_edit.py
 ./setzer/document/__init__.py

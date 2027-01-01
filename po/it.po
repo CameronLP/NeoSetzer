@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:29+0100\n"
+"POT-Creation-Date: 2027-01-01 21:54+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/setzer/application/it/>\n"
@@ -9543,24 +9543,24 @@ msgstr "Nessun comando LaTeX alla posizione del cursore"
 msgid "Open Full Page"
 msgstr "Apri la pagina completa"
 
-#: setzer/document/document.py:1260
+#: setzer/document/document.py:1269
 msgid "Not saved: parts of the file could not be decoded"
 msgstr "Non salvato: alcune parti del file non possono essere decodificate"
 
-#: setzer/document/document.py:1283
+#: setzer/document/document.py:1292
 msgid "Not saved: the file has changed on disk"
 msgstr "Non salvato: il file è cambiato sul disco"
 
-#: setzer/document/document.py:1292
+#: setzer/document/document.py:1301
 msgid "Not saved: the document could not be loaded. Use Locate… or Retry before saving."
 msgstr "Non salvato: impossibile caricare il documento. Usa «Individua…» o «Riprova» prima di salvare."
 
-#: setzer/document/document.py:1317
+#: setzer/document/document.py:1326
 #, python-brace-format
 msgid "the document contains characters that cannot be encoded as {encoding}"
 msgstr "il documento contiene caratteri che non possono essere codificati come {encoding}"
 
-#: setzer/document/document.py:1368
+#: setzer/document/document.py:1377
 #, python-brace-format
 msgid "Could not save document: {error}"
 msgstr "Impossibile salvare il documento: {error}"
@@ -9593,7 +9593,7 @@ msgstr "Documento non disponibile"
 msgid "The file could not be loaded. It may have been moved, deleted, or is temporarily inaccessible."
 msgstr "Impossibile caricare il file. Potrebbe essere stato spostato, eliminato o temporaneamente non accessibile."
 
-#: setzer/document/overview_map/overview_map_viewgtk.py:259
+#: setzer/document/overview_map/overview_map_viewgtk.py:332
 msgid "Overview map width"
 msgstr ""
 

@@ -9,7 +9,7 @@ msgstr ""
 "#-#-#-#-#  sources.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:29+0100\n"
+"POT-Creation-Date: 2027-01-01 21:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9929,26 +9929,26 @@ msgstr ""
 msgid "The selected file could not be opened"
 msgstr ""
 
-#: setzer/document/document.py:1260
+#: setzer/document/document.py:1269
 msgid "Not saved: parts of the file could not be decoded"
 msgstr ""
 
-#: setzer/document/document.py:1283
+#: setzer/document/document.py:1292
 msgid "Not saved: the file has changed on disk"
 msgstr ""
 
-#: setzer/document/document.py:1292
+#: setzer/document/document.py:1301
 msgid ""
 "Not saved: the document could not be loaded. Use Locate… or Retry before "
 "saving."
 msgstr ""
 
-#: setzer/document/document.py:1317
+#: setzer/document/document.py:1326
 #, python-brace-format
 msgid "the document contains characters that cannot be encoded as {encoding}"
 msgstr ""
 
-#: setzer/document/document.py:1368
+#: setzer/document/document.py:1377
 #, python-brace-format
 msgid "Could not save document: {error}"
 msgstr ""
@@ -9963,7 +9963,7 @@ msgid ""
 "temporarily inaccessible."
 msgstr ""
 
-#: setzer/document/overview_map/overview_map_viewgtk.py:259
+#: setzer/document/overview_map/overview_map_viewgtk.py:332
 msgid "Overview map width"
 msgstr ""
 

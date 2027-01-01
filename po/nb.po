@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:29+0100\n"
+"POT-Creation-Date: 2027-01-01 21:54+0100\n"
 "PO-Revision-Date: 2026-12-28 00:00+0100\n"
 "Last-Translator: Cameron <6821396+CameronLP@users.noreply.github.com>\n"
 "Language-Team: Norwegian Bokmål\n"
@@ -9539,24 +9539,24 @@ msgstr "Ingen LaTeX-kommando ved markøren"
 msgid "Open Full Page"
 msgstr "Åpne hele siden"
 
-#: setzer/document/document.py:1260
+#: setzer/document/document.py:1269
 msgid "Not saved: parts of the file could not be decoded"
 msgstr "Ikke lagret: Deler av filen kunne ikke dekodes"
 
-#: setzer/document/document.py:1283
+#: setzer/document/document.py:1292
 msgid "Not saved: the file has changed on disk"
 msgstr "Ikke lagret: Filen er endret på disk"
 
-#: setzer/document/document.py:1292
+#: setzer/document/document.py:1301
 msgid "Not saved: the document could not be loaded. Use Locate… or Retry before saving."
 msgstr "Ikke lagret: Dokumentet kunne ikke lastes inn. Bruk «Finn filen…» eller «Prøv igjen» før du lagrer."
 
-#: setzer/document/document.py:1317
+#: setzer/document/document.py:1326
 #, python-brace-format
 msgid "the document contains characters that cannot be encoded as {encoding}"
 msgstr "dokumentet inneholder tegn som ikke kan kodes som {encoding}"
 
-#: setzer/document/document.py:1368
+#: setzer/document/document.py:1377
 #, python-brace-format
 msgid "Could not save document: {error}"
 msgstr "Kunne ikke lagre dokumentet: {error}"
@@ -9589,7 +9589,7 @@ msgstr "Dokumentet er ikke tilgjengelig"
 msgid "The file could not be loaded. It may have been moved, deleted, or is temporarily inaccessible."
 msgstr "Kunne ikke laste inn filen. Den kan være flyttet, slettet eller midlertidig utilgjengelig."
 
-#: setzer/document/overview_map/overview_map_viewgtk.py:259
+#: setzer/document/overview_map/overview_map_viewgtk.py:332
 msgid "Overview map width"
 msgstr "Bredde på oversiktskartet"
 

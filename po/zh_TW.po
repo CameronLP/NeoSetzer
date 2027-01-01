@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:29+0100\n"
+"POT-Creation-Date: 2027-01-01 21:54+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -9531,24 +9531,24 @@ msgstr "游標處沒有 LaTeX 指令"
 msgid "Open Full Page"
 msgstr "開啟完整頁面"
 
-#: setzer/document/document.py:1260
+#: setzer/document/document.py:1269
 msgid "Not saved: parts of the file could not be decoded"
 msgstr "未儲存：檔案部分內容無法解碼"
 
-#: setzer/document/document.py:1283
+#: setzer/document/document.py:1292
 msgid "Not saved: the file has changed on disk"
 msgstr "未儲存：檔案已在磁碟上被變更"
 
-#: setzer/document/document.py:1292
+#: setzer/document/document.py:1301
 msgid "Not saved: the document could not be loaded. Use Locate… or Retry before saving."
 msgstr "未儲存：無法載入此文件。請先使用「定位…」或「重試」，再進行儲存。"
 
-#: setzer/document/document.py:1317
+#: setzer/document/document.py:1326
 #, python-brace-format
 msgid "the document contains characters that cannot be encoded as {encoding}"
 msgstr "文件中包含無法以 {encoding} 編碼的字元"
 
-#: setzer/document/document.py:1368
+#: setzer/document/document.py:1377
 #, python-brace-format
 msgid "Could not save document: {error}"
 msgstr "無法儲存文件：{error}"
@@ -9581,7 +9581,7 @@ msgstr "文件無法使用"
 msgid "The file could not be loaded. It may have been moved, deleted, or is temporarily inaccessible."
 msgstr "無法載入檔案。它可能已被移動、刪除，或暫時無法存取。"
 
-#: setzer/document/overview_map/overview_map_viewgtk.py:259
+#: setzer/document/overview_map/overview_map_viewgtk.py:332
 msgid "Overview map width"
 msgstr ""
 
