@@ -6,6 +6,7 @@
 
 '''The labels in all files of a LaTeX project, open or not.'''
 
+import bisect
 import os
 import re
 
@@ -28,6 +29,13 @@ class ClosedFile(object):
         self.labels = [(match.group(1).strip(), match.start())
                        for match in _LABEL_REGEX.finditer(masked)
                        if match.group(1).strip()]
+
+        self._line_starts = [0]
+        self._line_starts.extend(
+            match.end() for match in re.finditer('\n', text))
+
+    def get_line(self, offset):
+        return bisect.bisect_right(self._line_starts, offset) - 1
 
     def get_displayname(self):
         return os.path.basename(self.filename)

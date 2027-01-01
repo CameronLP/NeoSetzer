@@ -6,8 +6,8 @@
 """左侧栏第 5 个一级面板 Collaboration：聚合历史标签、评论、AI 批注与聊天。
 
 结构与其他侧栏页一致：
-- ``self.view``：Gtk.Box（第一行 .sidebar-toolbar 右侧是互相同步的五档面板切换器
-  ``self.switch_group``；第二行是 Collaboration 内部 4 档子页切换器）；
+- ``self.view``：Gtk.Box（第一行是页名，第二行是互相同步的五档面板切换器
+  ``self.switch_group``；第三行是 Collaboration 内部 4 档子页切换器）；
 - 内部 ``Gtk.Stack`` 管理 4 个子面板，只有可见页与可见子页激活轮询。
 - Start Sharing 所在的 Live Collaboration 表单保留在原来的独立居中弹窗中，
   本页左上角分享图标与空态引导按钮都会打开该独立弹窗。
@@ -21,7 +21,8 @@ from gi.repository import Adw, GLib, Gtk
 from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers import a11y
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
-from setzer.workspace.sidebar.sidebar_viewgtk import name_panel_tabs
+from setzer.workspace.sidebar.sidebar_viewgtk import (
+    build_drag_area, build_tab_row, build_title_row)
 from setzer.workspace.sidebar.collab_page.history_panel import CollabHistoryView
 from setzer.workspace.sidebar.collab_page.comments_panel import CollabCommentsView
 from setzer.workspace.sidebar.collab_page.ai_panel import CollabAiPanel
@@ -48,17 +49,13 @@ class CollabPage(Gtk.Box):
         self._active = False
         self._syncing_subview = False
 
-        self.toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
-        self.toolbar.add_css_class('sidebar-toolbar')
-        self.toolbar.set_valign(Gtk.Align.START)
-        spacer = Gtk.Box()
-        spacer.set_hexpand(True)
-        self.toolbar.append(spacer)
+        self.toolbar = build_title_row('collaboration')
         self.switch_group = build_panel_switch_group()
-        self.toolbar.append(name_panel_tabs(self.switch_group))
+        self.tab_toolbar = build_tab_row(self.switch_group)
         self.toolbar_handle = Gtk.WindowHandle()
         self.toolbar_handle.set_child(self.toolbar)
         self.append(self.toolbar_handle)
+        self.append(build_drag_area(self.tab_toolbar))
 
         self.subview_toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
         self.subview_toolbar.add_css_class('sidebar-toolbar')
@@ -76,6 +73,8 @@ class CollabPage(Gtk.Box):
         self.subview_toolbar_handle.set_child(self.subview_toolbar)
         self.append(self.subview_toolbar_handle)
         self.subview_switch_group.connect('notify::active', self._on_subview_changed)
+        self.subview_switch_group.connect('notify::active', self._sync_title)
+        self._sync_title()
 
         self.stack = Gtk.Stack()
         # 关闭横向均一宽度：隐藏子页不应把可见子页/整个左栏的最小宽度撑大。
@@ -205,6 +204,11 @@ class CollabPage(Gtk.Box):
 
     def _on_settings_changed(self, settings, parameter):
         self._sync_active_states()
+
+    def _sync_title(self, group=None, pspec=None):
+        name = self.subview_switch_group.get_active_name()
+        self.toolbar.title.set_subtitle(
+            self._subview_tooltip(name, None) if name else '')
 
     def _on_subview_changed(self, group, pspec=None):
         name = group.get_active_name()

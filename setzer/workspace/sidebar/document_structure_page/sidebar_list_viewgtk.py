@@ -18,7 +18,7 @@
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 
 
 class SidebarListView(Gtk.Box):
@@ -88,6 +88,14 @@ class SidebarListView(Gtk.Box):
 
         self._sections = {}
         self._items = list()
+        self._details_item = None
+
+        # For the button next to the title, see DocumentStructurePage.
+        # filter_text says what is left out; on_filter_changed() after a change.
+        self.filter_menu = None
+        self.filter_actions = Gio.SimpleActionGroup()
+        self.filter_text = ''
+        self.on_filter_changed = None
 
         # 签名短路：与 StructureWidget.populate_if_changed 同机制。打字时
         # 数据未变 → 跳过重建；签名含 id(document) → 文档切换强制重建。
@@ -130,6 +138,40 @@ class SidebarListView(Gtk.Box):
         if suffix is not None:
             item.set_suffix(suffix)
         return item
+
+    def add_filter_action(self, name, value, callback):
+        '''Radio items of the filter menu: 'filter.name::value'.'''
+        action = Gio.SimpleAction.new_stateful(
+            name, GLib.VariantType.new('s'), GLib.Variant.new_string(value))
+
+        def activate(action, parameter):
+            action.set_state(parameter)
+            callback(parameter.get_string())
+
+        action.connect('activate', activate)
+        self.filter_actions.add_action(action)
+
+    def set_filter_text(self, text):
+        self.filter_text = text
+        if self.on_filter_changed is not None:
+            self.on_filter_changed()
+
+    def make_suffix(self, *widgets):
+        box = Gtk.Box()
+        for widget in widgets:
+            box.append(widget)
+        return box
+
+    def set_details_item(self, item):
+        '''Remember the row of a context menu. It is reset when that closes,
+        which can be before its action runs.'''
+        if item is not None:
+            self._details_item = item
+
+    def show_details(self):
+        item = self._details_item
+        if item is not None and item in self._items:
+            item.details_button.popup()
 
     def append_item(self, section_name, item):
         self._sections[section_name].append(item)

@@ -19,53 +19,28 @@
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Gtk, GLib, Adw
-from setzer.app.ui_zoom import UIZoomManager
+from gi.repository import Gtk, Gio, GLib, Adw
 
 from setzer.widgets.search_entry.search_entry import SearchEntry
 from setzer.helpers import a11y
 from setzer.helpers import animation_prefs
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
-from setzer.workspace.sidebar.sidebar_viewgtk import name_panel_tabs
-from setzer.workspace.sidebar.sidebar_viewgtk import NamedTabs
+from setzer.workspace.sidebar.sidebar_viewgtk import (
+    add_view_menu, build_drag_area, build_tab_row, build_title_row)
 
 
-# 子视图档位：切换式重构后，原「纵向堆叠的 PreferencesPage 长页」拆为五页
-# （Adw.Sidebar 内建滚动视口塞不进整页滚动流，见 adw-sidebar.c:2183）。
-# 档位顺序即默认页序，图标全部取自本库/Adwaita 已有素材。
-SUBVIEW_OPTIONS = (
-    ('structure', 'catlog-symbolic', 'Document Structure'),
-    ('bookmarks', 'bookmark-symbolic', 'Bookmarks'),
-    ('labels', 'tag-symbolic', 'Labels'),
-    ('bibliography', 'library-symbolic', 'Bibliography'),
-    ('todos', 'circle-check-cross-symbolic', 'To-Dos'),
-)
+# 子视图，顺序即标题菜单里的顺序与 Alt+Up/Down 的循环顺序。
+SUBVIEWS = ('structure', 'bookmarks', 'labels', 'bibliography', 'todos')
 
 
-def build_subview_switch_group():
-    '''构建子视图切换器（Adw.ToggleGroup 图标档）。
-
-    与顶层面板切换器（build_panel_switch_group）同款写法：图标档位 +
-    当前档高亮，不加 .flat 保留分段底槽。
-    '''
-    group = Adw.ToggleGroup()
-    group.set_valign(Gtk.Align.CENTER)
-    group.set_homogeneous(True)
-    for name, icon_name, label in SUBVIEW_OPTIONS:
-        group.add(Adw.Toggle(name=name, icon_name=icon_name, tooltip=_(label)))
-    # Adw.Toggle 是 model，无障碍名落在 ToggleGroup 内部的按钮子件上。
-    a11y.label_toggle_group(group)
-    return group
-
-
-def name_subview_tabs(group):
-    return NamedTabs(group, {
+def subview_title(name):
+    return {
         'structure': _('Outline'),
         'bookmarks': _('Bookmarks'),
         'labels': _('Labels'),
         'bibliography': _('Bibliography'),
         'todos': _('To-Dos'),
-    })
+    }[name]
 
 
 class DocumentStructurePage(Gtk.Box):
@@ -77,10 +52,6 @@ class DocumentStructurePage(Gtk.Box):
         self.sections = dict()
         self.section_widgets = dict()
         self._filter_idle_id = None
-        # 子视图切换防递归：ToggleGroup notify::active → set_visible_child_name，
-        # stack notify::visible-child → set_active_name，双向同步需打标。
-        self._syncing_subview = False
-
         self.add_buttons()
 
         # 五页子视图 stack（content 态的实体）。
@@ -111,18 +82,7 @@ class DocumentStructurePage(Gtk.Box):
         self.search_entry.connect('stop-search', self.on_search_stopped)
         self.search_entry.connect('changed', self.on_search_changed)
 
-        # 子视图切换器与 view_stack 双向同步（同 Sidebar 面板切换器的镜像
-        # 模式；权威状态是 stack 的可见子页）。初始对齐延迟到首个 add_section：
-        # __init__ 时 sidebar.py 尚未调用 add_section，view_stack 还是空的
-        # （set_visible_child_name 会打 CRITICAL）；而 Gtk.Stack 默认显示第一个
-        # 添加的页（files 先于 structure 注册），与 ToggleGroup 默认激活的第一档
-        # （structure）错位——首个子页落位时按档位切正。
-        self.subview_switch_group.connect('notify::active', self._on_subview_switch_activated)
-        self.view_stack.connect('notify::visible-child', self._on_view_stack_changed)
-        # 默认档固定为第一档——不能在此读 get_active_name()：add_section 时
-        # Gtk.Stack 首页注册会发射 notify 把 ToggleGroup 拨到 files，读到的
-        # 是被污染的状态（详见 _align_initial_subview）。
-        self._pending_initial_subview = SUBVIEW_OPTIONS[0][0]
+        self.view_stack.connect('notify::visible-child', self._on_view_changed)
 
         # widget 销毁时取消待执行的过滤去抖。
         self.connect('destroy', self._on_destroy)
@@ -149,18 +109,9 @@ class DocumentStructurePage(Gtk.Box):
         self.view_stack.add_named(container, name)
         self.sections[name] = container
         self.section_widgets[name] = widget
-        # 默认档位页落位时才对齐两端：add_section 首页（files）注册时
-        # Gtk.Stack 自动设其为可见页并发射 notify，_on_view_stack_changed
-        # 会把 ToggleGroup 拨到 files——对齐值不能用此时的 get_active_name()
-        # （被污染），必须用 pending 本身。
-        if name == self._pending_initial_subview:
-            self._pending_initial_subview = None
-            self._syncing_subview = True
-            try:
-                self.subview_switch_group.set_active_name(name)
-                self.view_stack.set_visible_child_name(name)
-            finally:
-                self._syncing_subview = False
+        if hasattr(widget, 'filter_menu'):
+            widget.on_filter_changed = self._sync_title
+        self._on_view_changed()
         return container
 
     def _wrap_tree_view(self, widget):
@@ -191,12 +142,7 @@ class DocumentStructurePage(Gtk.Box):
         self.content_stack.set_visible_child_name('content')
 
     def add_buttons(self):
-        # 第一行工具栏：左上搜索开关，右侧顶层面板切换器（Document
-        # Structure / Symbols / Git / AI Agent）。两页（Document Structure /
-        # Symbols）共享 .sidebar-toolbar 外观。
-        self.toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
-        self.toolbar.add_css_class('sidebar-toolbar')
-
+        # 第一行：左上搜索开关，居中是页名与当前子视图名。
         self.search_button = Gtk.ToggleButton()
         self.search_button.set_icon_name('edit-find-symbolic')
         self.search_button.set_can_focus(True)
@@ -204,27 +150,34 @@ class DocumentStructurePage(Gtk.Box):
         self.search_button.set_tooltip_text(_('Search Document Structure'))
         self.search_button.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Search Document Structure')])
-        self.toolbar.append(self.search_button)
+        self.toolbar = build_title_row('document_structure', self.search_button)
 
-        # 弹性隔断：把顶层面板切换器推到右侧。
-        spacer = Gtk.Box()
-        spacer.set_hexpand(True)
-        self.toolbar.append(spacer)
-
-        # 面板切换：Adw.ToggleGroup 图标档（当前档高亮），取代原来「单按钮、
+        # 第二行，面板切换：Adw.ToggleGroup 图标档（当前档高亮），取代原来「单按钮、
         # 图标显示目标面板」的写法；同步由 Sidebar.set_visible_child_name() 统一做。
         self.switch_group = build_panel_switch_group()
-        self.toolbar.append(name_panel_tabs(self.switch_group))
+        self.tab_toolbar = build_tab_row(self.switch_group)
 
-        # 第二行：五档子视图切换器单独一行（Jump-to-section 菜单已被其
-        # 取代——原长页的分区跳转对象不复存在）。.subview-row 顶距归零：
-        # 行间空隙由第一行的 6px 底距单独承担，见 style_gtk.css。
-        self.subview_toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
-        self.subview_toolbar.add_css_class('sidebar-toolbar')
-        self.subview_toolbar.add_css_class('subview-row')
-        self.subview_switch_group = build_subview_switch_group()
-        self.subview_switch_group.set_hexpand(True)
-        self.subview_toolbar.append(name_subview_tabs(self.subview_switch_group))
+        # 标题是打开子视图菜单的按钮；右侧的筛选按钮只在当前视图有筛选或
+        # 排序时出现。这样每页标题下只有一行档位。
+        menu = Gio.Menu()
+        for name in SUBVIEWS:
+            menu.append(subview_title(name), 'document-page.view::' + name)
+        self.view_action = Gio.SimpleAction.new_stateful(
+            'view', GLib.VariantType.new('s'), GLib.Variant.new_string(SUBVIEWS[0]))
+        self.view_action.connect(
+            'activate', lambda action, name: self.show_view(name.get_string()))
+        actions = Gio.SimpleActionGroup()
+        actions.add_action(self.view_action)
+        self.insert_action_group('document-page', actions)
+        self.view_button = add_view_menu(self.toolbar, menu, _('Change View'))
+
+        self.filter_button = Gtk.MenuButton(icon_name='filter-symbolic')
+        self.filter_button.add_css_class('flat')
+        self.filter_button.set_tooltip_text(_('Filter and Sort'))
+        a11y.label_widget(self.filter_button, _('Filter and Sort'))
+        self.filter_button.set_visible(False)
+        self.toolbar.set_end_widget(self.filter_button)
+        self._sync_title()
 
         self.search_revealer = Gtk.Revealer()
         animation_prefs.set_transition(
@@ -243,36 +196,38 @@ class DocumentStructurePage(Gtk.Box):
         # 空白处拖动 / 双击最大化行为，按钮等子控件仍照常接收点击。
         self.toolbar_handle = Gtk.WindowHandle()
         self.toolbar_handle.set_child(self.toolbar)
-        self.subview_toolbar_handle = Gtk.WindowHandle()
-        self.subview_toolbar_handle.set_child(self.subview_toolbar)
 
         self.append(self.toolbar_handle)
-        self.append(self.subview_toolbar_handle)
+        self.append(build_drag_area(self.tab_toolbar))
         self.append(self.search_revealer)
 
     # ---------- 子视图切换 ----------
 
-    def _on_subview_switch_activated(self, group, pspec):
-        if self._syncing_subview:
-            return
-        name = group.get_active_name()
-        if name is not None:
-            self._syncing_subview = True
-            try:
-                self.view_stack.set_visible_child_name(name)
-            finally:
-                self._syncing_subview = False
+    def get_view(self):
+        # Nothing is in the stack while the page is being built.
+        stack = getattr(self, 'view_stack', None)
+        return stack and stack.get_visible_child_name() or SUBVIEWS[0]
 
-    def _on_view_stack_changed(self, stack, pspec):
-        if self._syncing_subview:
-            return
-        name = stack.get_visible_child_name()
-        self._syncing_subview = True
-        try:
-            if name is not None and self.subview_switch_group.get_toggle_by_name(name) is not None:
-                self.subview_switch_group.set_active_name(name)
-        finally:
-            self._syncing_subview = False
+    def show_view(self, name):
+        self.view_stack.set_visible_child_name(name)
+
+    def _on_view_changed(self, stack=None, pspec=None):
+        name = self.get_view()
+        self.view_action.set_state(GLib.Variant.new_string(name))
+        widget = self.section_widgets.get(name)
+        menu = getattr(widget, 'filter_menu', None)
+        self.filter_button.set_menu_model(menu)
+        self.filter_button.insert_action_group(
+            'filter', widget.filter_actions if menu is not None else None)
+        self.filter_button.set_visible(menu is not None)
+        self._sync_title()
+
+    def _sync_title(self):
+        name = self.get_view()
+        # What is left out must be visible without opening the menu.
+        text = getattr(self.section_widgets.get(name), 'filter_text', '')
+        self.toolbar.title.set_subtitle(
+            ' · '.join(filter(None, (subview_title(name), text))))
 
     def scroll_next_section(self):
         '''Alt+Down 快捷键：原为长页内跨分区滚动，切换式重构后对象消失，
@@ -285,17 +240,8 @@ class DocumentStructurePage(Gtk.Box):
         self._cycle_subview(-1)
 
     def _cycle_subview(self, direction):
-        names = [option[0] for option in SUBVIEW_OPTIONS]
-        current = self.view_stack.get_visible_child_name()
-        try:
-            index = names.index(current)
-        except ValueError:
-            index = 0
-        self._syncing_subview = True
-        try:
-            self.view_stack.set_visible_child_name(names[(index + direction) % len(names)])
-        finally:
-            self._syncing_subview = False
+        index = SUBVIEWS.index(self.get_view())
+        self.show_view(SUBVIEWS[(index + direction) % len(SUBVIEWS)])
 
     # ---------- 搜索过滤 ----------
 

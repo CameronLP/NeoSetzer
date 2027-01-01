@@ -279,6 +279,11 @@ textview gutter {
     background: transparent;
 }
 
+/* Buttons are bold, but this is a title with a subtitle. */
+.sidebar-title-button .subtitle {
+    font-weight: normal;
+}
+
 .sidebar-search-bar {
     /* 顶距归零：上方子视图工具栏的 6px 底距已提供行间空隙，不再叠加。
        底距 6px 分隔搜索框与下方列表；水平为 --setzer-spacing-edge，与
@@ -301,6 +306,12 @@ textview gutter {
 .structure-sidebar .heading {
     margin-left: var(--setzer-spacing-edge);
     margin-right: var(--setzer-spacing-edge);
+}
+/* The details of a row are a popover inside of the list. */
+.structure-sidebar popover row,
+.structure-sidebar popover .heading {
+    margin-left: 0;
+    margin-right: 0;
 }
 
 /*

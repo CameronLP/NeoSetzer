@@ -49,7 +49,8 @@ from setzer.helpers import animation_prefs
 from setzer.app.ui_zoom import UIZoomManager
 
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
-from setzer.workspace.sidebar.sidebar_viewgtk import name_panel_tabs
+from setzer.workspace.sidebar.sidebar_viewgtk import (
+    build_drag_area, build_tab_row, build_title_row)
 
 class GitPageView(Gtk.Box):
 
@@ -59,15 +60,11 @@ class GitPageView(Gtk.Box):
         self.content = content
 
         # ---- 顶部工具栏（与其他侧栏页同款 .sidebar-toolbar）----
-        self.toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
-        self.toolbar.add_css_class('sidebar-toolbar')
-        self.toolbar.set_valign(Gtk.Align.START)
+        self.toolbar = build_title_row('git')
 
-        # 右：与其他页互为镜像的面板切换器（sidebar_viewgtk 统一同步）。
+        # 第二行：与其他页互为镜像的面板切换器（sidebar_viewgtk 统一同步）。
         self.switch_group = build_panel_switch_group()
-        self.switch_group.set_halign(Gtk.Align.END)
-        self.switch_group.set_hexpand(True)
-        self.toolbar.append(name_panel_tabs(self.switch_group))
+        self.tab_toolbar = build_tab_row(self.switch_group)
 
         # 工具栏包进 Gtk.WindowHandle：侧栏顶部不是窗口标题栏，否则整条
         # 工具栏不可拖动窗口（issue #15）。空白处可拖动 / 双击最大化，
@@ -75,8 +72,9 @@ class GitPageView(Gtk.Box):
         self.toolbar_handle = Gtk.WindowHandle()
         self.toolbar_handle.set_child(self.toolbar)
         self.append(self.toolbar_handle)
+        self.append(build_drag_area(self.tab_toolbar))
 
-        # Second row: Changes / Commits by name, like the views of the
+        # Third row: Changes / Commits by name, like the views of the
         # Document page. Only a repository has them.
         self.view_toggle = Adw.ToggleGroup()
         self.view_toggle.set_homogeneous(True)
@@ -104,7 +102,7 @@ class GitPageView(Gtk.Box):
         self.search_button.set_tooltip_text(_('Search Commits'))
         self.search_button.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Search Commits')])
-        self.toolbar.prepend(self.search_button)
+        self.toolbar.set_start_widget(self.search_button)
         search_box = Gtk.Box()
         search_box.add_css_class('sidebar-search-bar')
         search_box.append(content.history_search)

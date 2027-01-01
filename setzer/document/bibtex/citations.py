@@ -7,6 +7,7 @@
 r'''Text helpers for listing BibTeX entries and for \cite commands.'''
 
 import re
+import unicodedata
 
 _CITE_COMMAND = r'\\[A-Za-z]*[Cc]ite[A-Za-z]*\*?'
 _OPTIONS = r'(?:\s*\[[^\[\]]*\])*'
@@ -23,10 +24,17 @@ _YEAR_REGEX = re.compile(r'\d{4}')
 def extract_cited_keys(text):
     r'''The keys in all \cite commands; '*' stands for \nocite{*}.'''
     keys = set()
-    for match in _CITE_REGEX.finditer(text):
-        for group in _GROUP_REGEX.findall(match.group(1)):
-            keys.update(key.strip() for key in group.split(',') if key.strip())
+    for _offset, cited in iter_citations(text):
+        keys.update(cited)
     return keys
+
+
+def iter_citations(text):
+    r'''The offset and the keys of every \cite command.'''
+    for match in _CITE_REGEX.finditer(text):
+        yield match.start(), {
+            key.strip() for group in _GROUP_REGEX.findall(match.group(1))
+            for key in group.split(',') if key.strip()}
 
 
 def get_citation_edit(before, after, key):
@@ -71,9 +79,21 @@ def _get_last_name(name):
     return words[-1] if words else ''
 
 
+def get_sort_key(text):
+    '''Without accents, so that 'É' is not listed after 'Z'.'''
+    text = unicodedata.normalize('NFD', text)
+    return ''.join(
+        character for character in text
+        if not unicodedata.combining(character)).casefold()
+
+
+def split_authors(field):
+    return [name for name in _AND_REGEX.split(field.strip()) if name.strip()]
+
+
 def format_authors(field):
     '''"Ruddick", "Ruddick & Brando" or "Ruddick et al."'''
-    names = [name for name in _AND_REGEX.split(field.strip()) if name.strip()]
+    names = split_authors(field)
     if not names:
         return ''
     first = _get_last_name(names[0])

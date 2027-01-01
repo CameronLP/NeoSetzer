@@ -2,7 +2,7 @@
 # Copyright (C) 2026-present Sam-Fic
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-'''The active sidebar tab shows its name when there is room for all of it.'''
+'''The sidebar shows the name of the open page above icon-only tabs.'''
 
 import builtins
 import unittest
@@ -11,7 +11,7 @@ import gi
 gi.require_version('Gdk', '4.0')
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Gdk, Gtk, Adw
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
 builtins.__dict__.setdefault('_', lambda text: text)
 builtins.__dict__.setdefault('ngettext', lambda one, many, n: one if n == 1 else many)
@@ -19,10 +19,9 @@ builtins.__dict__.setdefault('ngettext', lambda one, many, n: one if n == 1 else
 gtk_ready = Gtk.init_check() and Gdk.Display.get_default() is not None
 
 
-def names(group):
-    toggles = [group.get_toggle(i) for i in range(group.get_n_toggles())]
-    return {toggle.get_name(): toggle.get_label() for toggle in toggles
-            if toggle.get_label()}
+def labels(group):
+    return [group.get_toggle(i).get_label() for i in range(group.get_n_toggles())
+            if group.get_toggle(i).get_label()]
 
 
 def minimum(widget):
@@ -40,69 +39,91 @@ class SidebarTabNamesTest(unittest.TestCase):
         self.sidebar = sidebar_viewgtk
         self.page = document_structure_page
 
-    def panel_tabs(self):
-        return self.sidebar.name_panel_tabs(self.sidebar.build_panel_switch_group())
+    def make_page(self):
+        page = self.page.DocumentStructurePage()
+        for name in self.page.SUBVIEWS:
+            widget = Gtk.Box()
+            if name == 'todos':
+                widget.filter_menu = Gio.Menu()
+                widget.filter_actions = Gio.SimpleActionGroup()
+                widget.filter_text = ''
+            page.add_section(name, '', widget)
+        return page
 
-    def subview_tabs(self):
-        return self.page.name_subview_tabs(self.page.build_subview_switch_group())
+    def test_title_names_the_page_and_the_open_view(self):
+        page = self.make_page()
+        title = page.toolbar.title
+        self.assertEqual((title.get_title(), title.get_subtitle()),
+                         ('Document', 'Outline'))
+        for name, text in (('labels', 'Labels'), ('todos', 'To-Dos'),
+                           ('structure', 'Outline')):
+            # Like a click in the menu of the title.
+            page.view_button.activate_action(
+                'document-page.view', GLib.Variant.new_string(name))
+            self.assertEqual(page.view_stack.get_visible_child_name(), name)
+            self.assertEqual(page.view_action.get_state().get_string(), name)
+            self.assertEqual(title.get_subtitle(), text)
+            self.assertEqual(title.get_title(), 'Document')
 
-    def test_only_the_active_tab_has_a_name(self):
-        group = self.page.build_subview_switch_group()
-        self.tabs = self.page.name_subview_tabs(group)
-        self.assertEqual(names(group), {'structure': 'Outline'})
-        for name, label in (('labels', 'Labels'), ('todos', 'To-Dos'),
-                            ('structure', 'Outline')):
-            group.set_active_name(name)
-            self.assertEqual(names(group), {name: label})
+    def test_filter_button_only_where_there_is_a_filter(self):
+        page = self.make_page()
+        self.assertFalse(page.filter_button.get_visible())
+        page.show_view('todos')
+        self.assertTrue(page.filter_button.get_visible())
+        todos = page.section_widgets['todos']
+        self.assertIs(page.filter_button.get_menu_model(), todos.filter_menu)
+        # The title tells that something is filtered.
+        todos.filter_text = 'All Documents'
+        todos.on_filter_changed()
+        self.assertEqual(
+            page.toolbar.title.get_subtitle(), 'To-Dos · All Documents')
+        page.show_view('labels')
+        self.assertFalse(page.filter_button.get_visible())
+        self.assertEqual(page.toolbar.title.get_subtitle(), 'Labels')
 
-    def test_every_tab_has_a_short_name(self):
-        for tabs, options in (
-                (self.panel_tabs(), self.sidebar.PANEL_SWITCH_OPTIONS),
-                (self.subview_tabs(), self.page.SUBVIEW_OPTIONS)):
-            group = tabs.group
-            for option in options:
-                group.set_active_name(option[0])
-                self.assertEqual(list(names(group)), [option[0]])
+    def test_shortcut_for_the_next_view(self):
+        page = self.make_page()
+        page.scroll_next_section()
+        self.assertEqual(page.view_stack.get_visible_child_name(), 'bookmarks')
+        self.assertEqual(page.view_action.get_state().get_string(), 'bookmarks')
+        self.assertEqual(page.toolbar.title.get_subtitle(), 'Bookmarks')
+        page.scroll_prev_section()
+        page.scroll_prev_section()
+        self.assertEqual(page.toolbar.title.get_subtitle(), 'To-Dos')
 
-    def test_name_survives_hiding_and_showing_other_tabs(self):
-        sidebar = self.sidebar.Sidebar()
-        tabs = self.panel_tabs()
-        group = tabs.group
+    def test_every_page_and_view_has_a_name(self):
         for option in self.sidebar.PANEL_SWITCH_OPTIONS:
-            sidebar.add_named(Gtk.Box(), option[0])
-        sidebar.register_switch_group('git', group)
-        sidebar.set_visible_child_name('git')
-        for visible in (False, True):
-            sidebar.set_switch_option_visible('ai_agent', visible)
-            self.assertEqual(names(group), {'git': 'Git'})
-            sidebar.set_switch_option_visible('files', visible)
-            self.assertEqual(names(group), {'git': 'Git'})
+            self.assertTrue(self.sidebar.panel_title(option[0]))
+        for name in self.page.SUBVIEWS:
+            self.assertTrue(self.page.subview_title(name))
 
-    def test_width_does_not_depend_on_the_name_being_shown(self):
-        for tabs in (self.panel_tabs(), self.subview_tabs()):
-            shown = tabs.get_widths()
-            self.assertGreater(shown[1], shown[0])
-            tabs.name_shown = False
-            tabs.update()
-            self.assertEqual(names(tabs.group), {})
-            self.assertEqual(tabs.get_widths(), shown)
+    def test_tabs_are_icons_and_keep_their_width(self):
+        page = self.page.DocumentStructurePage()
+        group = page.switch_group
+        width = minimum(group)
+        for option in self.sidebar.PANEL_SWITCH_OPTIONS:
+            group.set_active_name(option[0])
+            self.assertEqual(labels(group), [])
+            self.assertEqual(minimum(group), width)
 
-    def test_whole_name_or_only_the_icon(self):
-        tabs = self.panel_tabs()
-        icons, named = tabs.get_widths()
-        for width, expected in ((named, {'document_structure': 'Document'}),
-                                (named - 1, {}), (icons, {}),
-                                (named, {'document_structure': 'Document'})):
-            tabs.get_width = lambda width=width: width
-            tabs._apply_width()
-            self.assertEqual(names(tabs.group), expected, width)
+    def test_tabs_are_below_the_title(self):
+        from setzer.workspace.sidebar.files_page_viewgtk import FilesPage
+        for page in (self.page.DocumentStructurePage(), FilesPage(Gtk.Box())):
+            title_row = page.get_first_child()
+            self.assertTrue(page.toolbar.is_ancestor(title_row))
+            self.assertTrue(
+                page.switch_group.is_ancestor(title_row.get_next_sibling()))
 
-    def test_the_row_needs_no_room_for_the_name(self):
-        tabs = self.panel_tabs()
-        plain = self.sidebar.build_panel_switch_group()
-        plain.set_homogeneous(False)
-        plain.set_can_shrink(False)
-        self.assertEqual(minimum(tabs), minimum(plain))
+    def test_width_of_the_tabs_counts_for_the_sidebar(self):
+        from setzer.workspace.sidebar.files_page_viewgtk import FilesPage
+        sidebar = self.sidebar.Sidebar()
+        page = FilesPage(Gtk.Box())
+        sidebar.add_named(page, 'files')
+        sidebar.set_visible_child_name('files')
+        window = Gtk.Window(child=sidebar)
+        self.assertGreaterEqual(
+            sidebar.measure_minimum_width(), minimum(page.tab_toolbar))
+        window.destroy()
 
 
 if __name__ == '__main__':

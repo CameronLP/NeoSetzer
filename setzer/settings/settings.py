@@ -346,6 +346,8 @@ class Settings(Observable):
         self.defaults['window_state']['build_log_height_fraction'] = 0
         # todos 侧栏：是否显示所有文档的 todos。True=全部文档, False=仅当前文档。
         self.defaults['window_state']['todos_show_all_documents'] = False
+        # 'author', 'year', 'title' or 'file'
+        self.defaults['window_state']['bibliography_sort'] = 'author'
         self.defaults['window_state']['preview_paned_position'] = -1
         # preview 宽度占比（Adw.OverlaySplitView）。旧版用像素 preview_paned_position，
         # 由 workspace_presenter.setup_paneds 一次性迁移到 fraction；此处保留旧键默认值

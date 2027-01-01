@@ -180,7 +180,7 @@ class TestPreviewZoomOverlayPlacement(unittest.TestCase):
     def test_zoom_buttons_in_stack_overlay(self):
         self.assertIn('self.stack_overlay = Gtk.Overlay()', self.body)
         self.assertIn('self.stack_inset.append(self.stack)', self.body)
-        self.assertIn('self.stack_overlay.set_child(self.stack_inset)',
+        self.assertIn('AboveBuildLog(self.build_log_host, self.stack_inset)',
                       self.body)
         self.assertIn('self.stack_overlay.add_overlay(self.zoom_controls)',
                       self.body)
@@ -243,7 +243,7 @@ class TestAdaptiveColumnMinWidth(unittest.TestCase):
 
     def test_sidebar_measures_page_toolbars(self):
         self.assertIn('def measure_minimum_width', self.sidebar_body)
-        self.assertIn("'toolbar', 'subview_toolbar', 'category_toolbar'",
+        self.assertIn("'toolbar', 'tab_toolbar', 'subview_toolbar', 'category_toolbar'",
                       self.sidebar_body)
 
     def test_window_applies_measured_width_requests(self):

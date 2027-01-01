@@ -21,6 +21,7 @@ gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, Gdk
 
 from setzer.app.service_locator import ServiceLocator
+from setzer.helpers.toast import show as show_toast
 import setzer.workspace.sidebar.document_structure_page.todos_viewgtk as todos_section_view
 
 
@@ -54,6 +55,41 @@ class TodosSection(object):
         text = todo[0]
         clipboard = Gdk.Display.get_default().get_clipboard()
         clipboard.set(text)
+
+    def mark_as_done(self, todo):
+        '''Remove the to-do from the text, and offer to bring it back.'''
+        if todo is None or todo[2] is None:
+            return False
+        document = todo[2]
+        buffer = document.source_buffer
+        before = buffer.get_slice(*buffer.get_bounds(), True)
+        self.delete_todo(todo)
+        after = buffer.get_slice(*buffer.get_bounds(), True)
+        length = len(before) - len(after)
+        if length <= 0:
+            return False
+        # The text was removed in one piece, at or before the to-do.
+        start = min(todo[1], len(after))
+        while before[:start] != after[:start]:
+            start -= 1
+        removed = before[start:start + length]
+        # A mark, so that it also fits after other edits.
+        mark = buffer.create_mark(None, buffer.get_iter_at_offset(start), True)
+        show_toast(_('To-do marked as done'), button_label=_('Undo'),
+                   on_button_clicked=lambda: self._bring_back(
+                       document, mark, removed), timeout=8, throttle_ms=None)
+        return True
+
+    def _bring_back(self, document, mark, text):
+        if document not in self.data_provider.workspace.get_all_documents():
+            return
+        buffer = document.source_buffer
+        with document.user_action_group():
+            buffer.insert(buffer.get_iter_at_mark(mark), text)
+        buffer.delete_mark(mark)
+
+    def get_line(self, todo):
+        return todo[2].source_buffer.get_iter_at_offset(todo[1]).get_line()
 
     def delete_todo(self, todo):
         if todo is None:

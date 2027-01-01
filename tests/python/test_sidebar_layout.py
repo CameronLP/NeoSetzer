@@ -36,8 +36,8 @@ class SidebarLayoutTest(unittest.TestCase):
         pages = [option[0] for option in sidebar_viewgtk.PANEL_SWITCH_OPTIONS]
         self.assertEqual(pages[:2], ['document_structure', 'files'])
         self.assertEqual(
-            [option[0] for option in document_structure_page.SUBVIEW_OPTIONS],
-            ['structure', 'bookmarks', 'labels', 'bibliography', 'todos'])
+            document_structure_page.SUBVIEWS,
+            ('structure', 'bookmarks', 'labels', 'bibliography', 'todos'))
 
     def test_search_filters_the_files(self):
         from setzer.workspace.sidebar.files_page_viewgtk import FilesPage

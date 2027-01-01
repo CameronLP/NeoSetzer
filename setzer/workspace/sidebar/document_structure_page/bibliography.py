@@ -7,14 +7,16 @@
 import os.path
 from collections import Counter
 
-from gi.repository import GLib
-
 import setzer.workspace.sidebar.document_structure_page.bibliography_viewgtk as bibliography_section_view
+from setzer.app.service_locator import ServiceLocator
 from setzer.document.bibtex import citations
 from setzer.document.bibtex.entry_store import BibTeXEntryStore
 from setzer.document.parser.parser_latex import ParserLaTeX
 from setzer.helpers import path as path_helpers
 from setzer.helpers.toast import show as show_toast
+from setzer.document.usages import find_usages
+from setzer.workspace.sidebar.document_structure_page.item_details import (
+    reveal_when_ready, show_usage)
 
 
 class BibliographySection(object):
@@ -29,10 +31,18 @@ class BibliographySection(object):
         self.cited_keys = None
         self._parsed = dict()
         self._dirty = True
+        self.sort_by = ServiceLocator.get_settings().get_value(
+            'window_state', 'bibliography_sort')
 
         self.view = bibliography_section_view.BibliographySectionView(self)
         self.view.connect('map', self._on_map)
         self.data_provider.connect('data_updated', self.update_items)
+
+    def set_sort_by(self, sort_by):
+        self.sort_by = sort_by
+        ServiceLocator.get_settings().set_value(
+            'window_state', 'bibliography_sort', sort_by)
+        self.view.populate()
 
     def _on_map(self, view):
         if self._dirty:
@@ -98,7 +108,18 @@ class BibliographySection(object):
                 'line': text.count('\n', 0, entry.start),
                 'search': citations.clean_tex(' '.join(
                     (entry.key, authors, title, year, source))).casefold(),
-                'sort': (names.casefold(), year, title.casefold()),
+                'type': entry.entry_type,
+                'authors': '; '.join(
+                    citations.clean_tex(name) for name
+                    in citations.split_authors(authors)),
+                'year': year,
+                'source': citations.clean_tex(
+                    entry.get('journal') or entry.get('journaltitle')
+                    or entry.get('booktitle') or entry.get('publisher')),
+                'doi': entry.get('doi').strip(),
+                'url': entry.get('url').strip(),
+                'sort': (citations.get_sort_key(names or title or entry.key),
+                         year, citations.get_sort_key(title)),
             })
         entries.sort(key=lambda entry: entry['sort'])
         # Author and year are enough, unless there are several such entries.
@@ -150,18 +171,13 @@ class BibliographySection(object):
         if not is_open:
             # There is nothing to scroll before the new view has its size.
             document.source_view.add_tick_callback(
-                self._reveal_when_ready, document, entry['line'])
+                reveal_when_ready, document, entry['line'])
 
-    @staticmethod
-    def _reveal_when_ready(source_view, frame_clock, document, line):
-        if source_view.get_height() <= 0:
-            return GLib.SOURCE_CONTINUE
-        buffer = document.source_buffer
-        cursor = buffer.get_iter_at_mark(buffer.get_insert())
-        # Leave it alone if the user is somewhere else by now.
-        if cursor.get_line() == line:
-            document.reveal_line(line, mode='context')
-        return GLib.SOURCE_REMOVE
+    def get_usages(self, entry):
+        return find_usages(self.data_provider, 'citation', entry['key'])
+
+    def show_usage(self, usage):
+        show_usage(self.workspace, usage)
 
     def insert_citation(self, entry):
         document = self.workspace.get_active_document()

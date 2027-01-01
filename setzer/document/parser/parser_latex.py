@@ -768,6 +768,12 @@ class ParserLaTeX(Observable):
         return dependencies
 
     @staticmethod
+    def find_references(masked, name):
+        r'''The offsets of all \ref-like commands with this label.'''
+        return [match.start() for match in _SOURCE_REFS.finditer(masked)
+                if name in (entry.strip() for entry in match.group(2).split(','))]
+
+    @staticmethod
     def extract_source_symbols(text):
         r'''从源码提取 label/bibitem/reference/include/bibliography。
 

@@ -44,7 +44,8 @@ from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers import a11y
 from setzer.helpers.clamp import create_scaled_preferences_page
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
-from setzer.workspace.sidebar.sidebar_viewgtk import name_panel_tabs
+from setzer.workspace.sidebar.sidebar_viewgtk import (
+    build_drag_area, build_tab_row, build_title_row)
 
 # AI 页内部档位：(档位名, 图标)。纯视图层状态，控制器连 notify::active
 # 驱动内容栈（ToggleGroup 无 toggled 信号）。图标：comment = 批注
@@ -67,9 +68,7 @@ class AiPageView(Gtk.Box):
         self.terminal_panel = terminal_panel
 
         # ---- 顶部工具栏（与其他侧栏页同款 .sidebar-toolbar）----
-        self.toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
-        self.toolbar.add_css_class('sidebar-toolbar')
-        self.toolbar.set_valign(Gtk.Align.START)
+        self.toolbar = build_title_row('ai_agent')
 
         # 左：AI 页内部 批注/终端 图标档位（同 Git 页 Changes/Commits）。
         # 用 libadwaita 内置的 .round 变体：整组为全圆角胶囊底槽、选中档为
@@ -86,16 +85,11 @@ class AiPageView(Gtk.Box):
         self.view_toggle.set_homogeneous(True)
         self._agent_panel_attached = False
         self._build_view_toggle(include_agent=True)
-        self.toolbar.append(self.view_toggle)
+        self.toolbar.set_start_widget(self.view_toggle)
 
-        # 弹性空档：把面板切换器推到最右（档位固定在左）。
-        spacer = Gtk.Box()
-        spacer.set_hexpand(True)
-        self.toolbar.append(spacer)
-
-        # 与其他页互为镜像的面板切换器（sidebar_viewgtk 统一同步）。
+        # 第二行：与其他页互为镜像的面板切换器（sidebar_viewgtk 统一同步）。
         self.switch_group = build_panel_switch_group()
-        self.toolbar.append(name_panel_tabs(self.switch_group))
+        self.tab_toolbar = build_tab_row(self.switch_group)
 
         # 工具栏包进 Gtk.WindowHandle：侧栏顶部不是窗口标题栏，否则整条
         # 工具栏不可拖动窗口（issue #15）。空白处可拖动 / 双击最大化，
@@ -103,6 +97,7 @@ class AiPageView(Gtk.Box):
         self.toolbar_handle = Gtk.WindowHandle()
         self.toolbar_handle.set_child(self.toolbar)
         self.append(self.toolbar_handle)
+        self.append(build_drag_area(self.tab_toolbar))
 
         # ---- 内容单栈：批注列表 / Agent 终端。档位是单一事实源，栈由
         # 控制器的 notify::active 回调驱动；弹出/收回由 detach/attach 摘装。

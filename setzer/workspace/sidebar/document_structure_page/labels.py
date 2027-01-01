@@ -25,6 +25,9 @@ import sys
 import setzer.workspace.sidebar.document_structure_page.labels_viewgtk as labels_section_view
 from setzer.document.label_check import analyze_labels
 from setzer.document.project_labels import ClosedFile, ProjectLabels
+from setzer.document.usages import find_usages
+from setzer.workspace.sidebar.document_structure_page.item_details import (
+    reveal_when_ready, show_usage)
 
 
 class LabelsSection(object):
@@ -61,18 +64,18 @@ class LabelsSection(object):
         document.reveal_line(line, mode='context', grab_focus=True)
         # There is nothing to scroll before the new view has its size.
         document.source_view.add_tick_callback(
-            self._reveal_when_ready, document, line)
+            reveal_when_ready, document, line)
 
-    @staticmethod
-    def _reveal_when_ready(source_view, frame_clock, document, line):
-        if source_view.get_height() <= 0:
-            return GLib.SOURCE_CONTINUE
-        buffer = document.source_buffer
-        cursor = buffer.get_iter_at_mark(buffer.get_insert())
-        # Leave it alone if the user is somewhere else by now.
-        if cursor.get_line() == line:
-            document.reveal_line(line, mode='context')
-        return GLib.SOURCE_REMOVE
+    def get_line(self, label):
+        if isinstance(label[2], ClosedFile):
+            return label[2].get_line(label[1])
+        return label[2].source_buffer.get_iter_at_offset(label[1]).get_line()
+
+    def get_usages(self, label):
+        return find_usages(self.data_provider, 'label', label[0])
+
+    def show_usage(self, usage):
+        show_usage(self.data_provider.workspace, usage)
 
     def _disk_references(self, document):
         r'''根文档可达、但尚未打开的 include 文件里的引用集合。

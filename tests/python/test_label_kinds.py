@@ -50,7 +50,8 @@ class LabelsViewTest(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.document = SimpleNamespace(get_displayname=lambda: 'main.tex')
         self.model = SimpleNamespace(
-            labels=list(), data_provider=SimpleNamespace(document=self.document))
+            labels=list(), data_provider=SimpleNamespace(document=self.document),
+            get_line=lambda label: label[1])
         self.view = labels_viewgtk.LabelsSectionView(self.model)
 
     def populate(self, *names):
@@ -77,6 +78,7 @@ class LabelsViewTest(unittest.TestCase):
         self.view.populate()
         self.assertEqual(self.view._items, items)
         self.assertEqual([item.item_data[1] for item in items], [20, 30, 10])
+        self.assertEqual(items[0].get_subtitle(), 'Line 21')
 
     def test_no_title_without_known_kinds(self):
         self.assertEqual(self.populate('a', 'b'), [''])

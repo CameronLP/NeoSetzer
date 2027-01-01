@@ -16,6 +16,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not to, see <http://www.gnu.org/licenses/>
 
+import os.path
+
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
@@ -24,6 +26,9 @@ from gi.repository import Gtk, Gdk, Gio
 import setzer.workspace.sidebar.document_structure_page.sidebar_list_viewgtk as sidebar_list_view
 from setzer.app.service_locator import ServiceLocator
 from setzer.document.label_kinds import get_label_kind
+from setzer.document.project_labels import ClosedFile
+from setzer.workspace.sidebar.document_structure_page.item_details import (
+    DetailsPopover, get_section_title, line_text, make_details_button)
 
 
 class LabelsSectionView(sidebar_list_view.SidebarListView):
@@ -57,7 +62,9 @@ class LabelsSectionView(sidebar_list_view.SidebarListView):
         if not self.populate_if_changed(signature):
             # The same rows, but the labels can be at other places now.
             for item in self._items:
-                item.item_data = groups[get_label_kind(item.item_data[0])].pop(0)
+                label = groups[get_label_kind(item.item_data[0])].pop(0)
+                item.item_data = label
+                item.set_subtitle(line_text(self.model.get_line(label)))
             return
         self.clear_items()
         # Emptying the list also forgets the signature.
@@ -80,9 +87,17 @@ class LabelsSectionView(sidebar_list_view.SidebarListView):
             for label in labels:
                 item = self.make_item(
                     label[0], icon_name=icon_name,
+                    subtitle=line_text(self.model.get_line(label)),
                     tooltip=label[2].get_displayname())
-                self._apply_problem_badge(item, label)
                 item.item_data = label
+                item.details_button = make_details_button(
+                    lambda item=item: self._create_details(item))
+                badge = self._apply_problem_badge(item, label)
+                if badge is None:
+                    item.set_suffix(item.details_button)
+                else:
+                    item.set_suffix(
+                        self.make_suffix(item.details_button, badge))
                 self.append_item(kind, item)
         self.select_first()
 
@@ -98,17 +113,31 @@ class LabelsSectionView(sidebar_list_view.SidebarListView):
             text, tooltip, css_class = (
                 _('Duplicate'), _('This label is defined more than once'), 'error')
         else:
-            return
+            return None
         badge = Gtk.Label(label=text)
         badge.add_css_class(css_class)
         badge.set_tooltip_text(tooltip)
         badge.set_valign(Gtk.Align.CENTER)
-        item.set_suffix(badge)
         # 有问题时行 tooltip 换成问题说明（比 label 名更有用）。
         item.set_tooltip(tooltip)
+        return badge
+
+    def _create_details(self, item):
+        label = item.item_data
+        name, offset, file = label[:3]
+        popover = DetailsPopover(name)
+        popover.add_row(_('File'), os.path.basename(
+            file.get_displayname()) + ' · ' + line_text(self.model.get_line(label)))
+        if not isinstance(file, ClosedFile):
+            popover.add_row(_('Section'), get_section_title(file, offset))
+        popover.add_usages(self.model.get_usages(label), self.model.show_usage)
+        popover.add_button(
+            _('Jump To'), lambda: self.model.on_row_activated(item))
+        return popover
 
     def _build_menu_model(self):
         menu = Gio.Menu()
+        menu.append(_('Details'), 'win.label-ctx-details')
 
         # Actions section
         actions_section = Gio.Menu()
@@ -137,6 +166,7 @@ class LabelsSectionView(sidebar_list_view.SidebarListView):
             action.connect('activate', callback)
             main_window.add_action(action)
 
+        add('label-ctx-details', lambda *args: self.show_details())
         add('label-ctx-copy-ref', self._copy_ref)
         add('label-ctx-copy-pageref', self._copy_pageref)
         add('label-ctx-copy-autoref', self._copy_autoref)
@@ -146,6 +176,7 @@ class LabelsSectionView(sidebar_list_view.SidebarListView):
         # 这里再尝试一次（_register_context_actions 内部幂等）。
         self._register_context_actions()
         # 记录被右键的 label（点空白处时 item 为 None）。
+        self.set_details_item(item)
         self._ctx_label = getattr(item, 'item_data', None) if item is not None else None
         # 空白处右键也走同一条 setup-menu 通路：三项一律置灰，避免点了
         # 无反应（曾因 _ctx_label 为 None 在复制方法里抛 TypeError）。
@@ -155,7 +186,7 @@ class LabelsSectionView(sidebar_list_view.SidebarListView):
         main_window = ServiceLocator.get_main_window()
         if main_window is None:
             return
-        for name in ('label-ctx-copy-ref', 'label-ctx-copy-pageref', 'label-ctx-copy-autoref'):
+        for name in ('label-ctx-details', 'label-ctx-copy-ref', 'label-ctx-copy-pageref', 'label-ctx-copy-autoref'):
             action = main_window.lookup_action(name)
             if action is not None:
                 action.set_enabled(enabled)

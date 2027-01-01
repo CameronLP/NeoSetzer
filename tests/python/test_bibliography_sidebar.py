@@ -19,7 +19,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Gdk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, Gtk
+from gi.repository import Adw, Gdk, GLib, Gtk
 
 from setzer.document.bibtex import citations
 
@@ -96,6 +96,12 @@ class BibliographySectionTest(unittest.TestCase):
             'get_main_window', lambda: None)
         patch.start()
         self.addCleanup(patch.stop)
+        settings = mock.Mock()
+        settings.get_value.return_value = 'author'
+        patch = mock.patch.object(
+            bibliography.ServiceLocator, 'get_settings', lambda: settings)
+        patch.start()
+        self.addCleanup(patch.stop)
         self.section = bibliography.BibliographySection(self.provider)
         self.section.view.get_mapped = lambda: True
         self.section.update_items()
@@ -116,9 +122,14 @@ class BibliographySectionTest(unittest.TestCase):
         return [item.item_data[1]['key'] for item in view._items
                 if view._matches(item)]
 
-    def switch_labels(self):
-        switch = self.section.view.group_switch
-        return [switch.get_toggle(i).get_label() for i in range(2)]
+    def group_labels(self):
+        menu = self.section.view._group_menu
+        return [menu.get_item_attribute_value(i, 'label').get_string()
+                for i in range(menu.get_n_items())]
+
+    def choose(self, name, value):
+        self.section.view.filter_actions.activate_action(
+            name, GLib.Variant.new_string(value))
 
     def test_entries(self):
         entries = self.section.files[0]['entries']
@@ -138,36 +149,69 @@ class BibliographySectionTest(unittest.TestCase):
 
     def test_cited_and_unused_groups(self):
         view = self.section.view
-        self.assertTrue(view.group_bar.get_visible())
-        self.assertEqual(self.switch_labels(), ['Cited (1)', 'Unused (1)'])
+        self.assertEqual(
+            self.group_labels(), ['All (2)', 'Cited (1)', 'Unused (1)'])
+        self.assertEqual(self.shown(), ['ruddick2024', 'adams1999'])
+        self.assertEqual(view.filter_text, '')
+        self.choose('group', 'cited')
         self.assertEqual(self.shown(), ['ruddick2024'])
-        view.group_switch.set_active_name('unused')
+        self.choose('group', 'unused')
         self.assertEqual(self.shown(), ['adams1999'])
-        # Everything is cited now: do not stay in the empty group.
+        self.assertEqual(view.filter_text, 'Unused')
         self.write('part.tex', r'\nocite{*}')
         self.section.update_items()
-        self.assertEqual(self.switch_labels(), ['Cited (2)', 'Unused (0)'])
-        self.assertEqual(self.shown(), ['ruddick2024', 'adams1999'])
+        self.assertEqual(
+            self.group_labels(), ['All (2)', 'Cited (2)', 'Unused (0)'])
+        self.assertEqual(self.shown(), [])
 
     def test_no_groups_when_citations_are_not_known(self):
+        self.choose('group', 'unused')
         self.provider.get_files_main = lambda: {'filename': self.file('main.typ')}
         self.section.update_items()
-        self.assertFalse(self.section.view.group_bar.get_visible())
+        self.assertEqual(self.group_labels(), [])
+        self.assertEqual(self.section.view.filter_text, '')
         self.assertEqual(self.shown(), ['ruddick2024', 'adams1999'])
 
-    def test_search_goes_to_the_group_with_results(self):
-        self.section.view.filter_items('oceans')
-        self.assertEqual(self.switch_labels(), ['Cited (0)', 'Unused (1)'])
+    def test_search_counts_the_groups(self):
+        self.assertEqual(self.section.view.filter_items('oceans'), 1)
+        self.assertEqual(
+            self.group_labels(), ['All (1)', 'Cited (0)', 'Unused (1)'])
         self.assertEqual(self.shown(), ['adams1999'])
+
+    def test_sort_and_sections(self):
+        self.write('refs.bib', BIB + (
+            '@misc{e, author={Émile, A}, title={A note}, year=2024}\n'
+            '@misc{n, author={Zed, B}, title={4 ways}}\n'))
+        self.write('part.tex', r'\nocite{*}')
+        self.section.update_items()
+        view = self.section.view
+        for sort_by, sections in (
+                ('author', [('E', 'e'), ('R', 'ruddick2024'),
+                            ('W', 'adams1999'), ('Z', 'n')]),
+                ('year', [('2024', 'e'), ('2024', 'ruddick2024'),
+                          ('1999', 'adams1999'), ('No Year', 'n')]),
+                ('title', [('#', 'n'), ('A', 'e'), ('H', 'ruddick2024'),
+                           ('O', 'adams1999')]),
+                ('file', [('refs.bib', 'ruddick2024'), ('refs.bib', 'adams1999'),
+                          ('refs.bib', 'e'), ('refs.bib', 'n')])):
+            self.choose('sort', sort_by)
+            self.assertEqual(
+                [(item.get_section().get_title(), item.item_data[1]['key'])
+                 for item in view._items], sections)
+            # The name of the section fits to what the row shows.
+            self.assertEqual(
+                view._items[0].get_title(),
+                '4 ways' if sort_by == 'title'
+                else sections[0][1] == 'e' and 'Émile 2024' or 'Ruddick et al. 2024')
 
     def test_same_author_and_year_also_show_the_title(self):
         self.write('refs.bib', BIB + '@misc{r, author={Ruddick, K and A, B and C, D}, year=2024, title={Other}}')
         self.section.update_items()
-        subtitles = {item.item_data[1]['key']: item.get_subtitle() or None
+        subtitles = {item.item_data[1]['key']: item.get_subtitle()
                      for item in self.section.view._items}
         self.assertEqual(subtitles, {
-            'ruddick2024': 'HYPERNETS: Water & Land', 'r': 'Other',
-            'adams1999': None})
+            'ruddick2024': 'Line 1 · HYPERNETS: Water & Land',
+            'r': 'Line 13 · Unused · Other', 'adams1999': 'Line 8 · Unused'})
 
     def test_unused_entries_in_all_files_of_the_project(self):
         cited, unused = self.section.files[0]['entries']
