@@ -238,9 +238,10 @@ class PreviewPanelView(Gtk.Box):
         self.center_spacer = Gtk.Box(hexpand=True)
 
         # 构建失败而仍显示上一版 PDF 时，工具栏下方的横幅。它说的是持续状态，
-        # 下一次成功构建才消失，所以没有关闭按钮；错误本身在底部日志条里。
+        # 下一次成功构建后消失，也可以用按钮提前收起；错误本身在底部日志条里。
         self.stale_banner = Adw.Banner(
-            title=_('Build failed. Showing the previous PDF'))
+            title=_('Build failed. Showing the previous PDF'),
+            button_label=_('Dismiss'))
 
         # 缩放右侧的弹簧，与左侧那段空白一起把页码和缩放放在中间。
         self.end_spacer = Gtk.Box(hexpand=True)

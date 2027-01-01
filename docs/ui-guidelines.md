@@ -523,7 +523,7 @@ accelerator 字符串对大小写和 keysym 名敏感，写错不报错、只是
 - 行序集中在 `preview_panel_viewgtk` 构造末尾的一处 append 块声明，不在各控件的构造点分散 `toolbar.append()`——构造顺序不表达布局意图，读布局只需要看那一处。
 - 常驻工具排在档位专属控件**之前**：进入 Diff 档多出切换器与刷新按钮时，常驻按钮的位置不平移。
 - 中段空白由 `center_spacer` / `diff_count_label` 之一占据 hexpand 弹簧（`_sync_center_spring` 二选一）；弹簧同时是 `Gtk.WindowHandle` 下的拖动热区（issue #15），不要让任何一行被按钮铺满。
-- 构建失败而仍显示上一版 PDF 时，工具栏下方出现 `Adw.Banner`（`stale_banner`），下一次成功构建后自动消失，没有关闭按钮。横幅只说「PDF 是旧的」，错误内容与跳转在底部日志条里，两处不重复。自动构建失败时等用户停止输入 2 秒后才显示，免得页面上下跳动。
+- 构建失败而仍显示上一版 PDF 时，工具栏下方出现 `Adw.Banner`（`stale_banner`），下一次成功构建后自动消失；也可点「Dismiss」提前收起，此后该文档的失败构建不再显示它，直到有一次构建成功（`Preview.stale_banner_dismissed`）。横幅只说「PDF 是旧的」，错误内容与跳转在底部日志条里，两处不重复。自动构建失败时等用户停止输入 2 秒后才显示，免得页面上下跳动。
 - 弹出为独立窗口时工具栏留在面板里、位于 HeaderBar 下一行，与主窗口用同一套收敛规则；HeaderBar 只有标题和窗口按钮。窗口下限取两行中较宽的一行。
 
 **行规格**

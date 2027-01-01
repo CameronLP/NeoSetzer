@@ -126,6 +126,8 @@ class PreviewPanelPresenter(object):
         # 分支）时自动前移基线并重算，不必等用户切档位或按 Refresh。
         self._diff_git_repo = None
         self._stale_banner_timer = None
+        self.view.stale_banner.connect(
+            'button-clicked', self._on_stale_banner_dismissed)
         # 空状态页三个按钮的回调（跨文档稳定）。传下去由预览侧挂到每文档
         # 一份的空状态页上，见 Preview.show_diff_empty。
         self._diff_empty_handlers = (
@@ -1796,7 +1798,8 @@ class PreviewPanelPresenter(object):
             # diff 视图里"构建失败—显示上一版 PDF"说的是正式 PDF，与眼前
             # 排出来的 diff 无关：不给这条提示（页码照常，那是 diff PDF 的）。
             self._sync_stale_banner(
-                self.mode != 'diff' and preview.pdf_is_stale)
+                self.mode != 'diff' and preview.pdf_is_stale
+                and not preview.stale_banner_dismissed)
             has_pdf = preview.poppler_document is not None
             self.view.page_spin.set_visible(has_pdf)
             set_paging_visible(has_pdf)
@@ -1846,6 +1849,14 @@ class PreviewPanelPresenter(object):
             return 0
         now = GLib.get_monotonic_time() // 1000
         return last_edit + self.STALE_BANNER_QUIET_MS - now
+
+    def _on_stale_banner_dismissed(self, banner):
+        '''Automatic builds fail again and again while an error is there, so
+        the banner stays away until a build works.'''
+        preview = getattr(self.document, 'preview', None)
+        if preview is not None:
+            preview.stale_banner_dismissed = True
+        self._sync_stale_banner(False)
 
     def _on_stale_banner_timer(self):
         self._stale_banner_timer = None

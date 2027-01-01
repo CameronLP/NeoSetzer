@@ -185,7 +185,8 @@ class StaleBannerTest(unittest.TestCase):
         self.now = 10000
         self.revealed = False
         self.preview = SimpleNamespace(
-            pdf_is_stale=True, is_typst_preview=False, layout=None,
+            pdf_is_stale=True, stale_banner_dismissed=False,
+            is_typst_preview=False, layout=None,
             poppler_document=SimpleNamespace(get_n_pages=lambda: 3),
             view=SimpleNamespace(
                 content=SimpleNamespace(scrolling_offset_y=0)))
@@ -202,7 +203,8 @@ class StaleBannerTest(unittest.TestCase):
                     get_revealed=lambda: self.revealed,
                     set_revealed=self._set_revealed)))
         for name in ('update_label', '_sync_stale_banner',
-                     '_stale_banner_wait', '_on_stale_banner_timer'):
+                     '_stale_banner_wait', '_on_stale_banner_timer',
+                     '_on_stale_banner_dismissed'):
             method = _load_method(
                 PRESENTER, 'PreviewPanelPresenter', name, namespace)
             setattr(self.presenter, name, method.__get__(self.presenter))
@@ -216,6 +218,29 @@ class StaleBannerTest(unittest.TestCase):
         self.preview.pdf_is_stale = False
         self.presenter.update_label()
         self.assertFalse(self.revealed)
+
+    def test_dismissed_until_a_build_works(self):
+        # The real method, which starts over when the state changes.
+        set_stale = _load_method(
+            PREVIEW, 'Preview', 'set_pdf_is_stale', {}).__get__(self.preview)
+        self.preview.add_change_code = (
+            lambda change_code: self.presenter.update_label())
+        self.presenter.update_label()
+        self.presenter._on_stale_banner_dismissed(None)
+        self.assertFalse(self.revealed)
+        set_stale(True)
+        self.assertFalse(self.revealed)
+        set_stale(False)
+        set_stale(True)
+        self.assertTrue(self.revealed)
+
+    def test_dismissed_for_one_document_only(self):
+        self.presenter._on_stale_banner_dismissed(None)
+        other = SimpleNamespace(**vars(self.preview))
+        other.stale_banner_dismissed = False
+        self.presenter.document.preview = other
+        self.presenter.update_label()
+        self.assertTrue(self.revealed)
 
     def test_hidden_in_the_other_modes(self):
         for mode in ('diff', 'snippet'):

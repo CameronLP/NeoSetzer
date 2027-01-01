@@ -130,6 +130,9 @@ class Preview(Observable):
         # 上一次成功的 PDF」横幅，避免用户误以为构建成功。由 build_system 或
         # PDF 加载失败路径置 True，成功提交新文档 / reset_pdf_data 置 False。
         self.pdf_is_stale = False
+        # The user closed the banner about the old PDF. Counts until a build
+        # works again.
+        self.stale_banner_dismissed = False
         self.recolor_pdf = self.document.settings.get_value('preferences', 'recolor_pdf')
         self.color_blind_diff = bool(self.document.settings.get_value(
             'preferences', 'diff_color_blind'))
@@ -444,6 +447,7 @@ class Preview(Observable):
         '''
         if self.pdf_is_stale != stale:
             self.pdf_is_stale = stale
+            self.stale_banner_dismissed = False
             self.add_change_code('pdf_stale_changed')
         elif stale:
             # 状态没变但仍在失败构建：提示的显隐还取决于“是否自动
