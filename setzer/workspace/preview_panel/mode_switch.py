@@ -54,7 +54,8 @@ class ModeSwitch(Gtk.Box):
         self.append(self.menu_button)
 
         self.review_button = Gtk.ToggleButton(label=_('Review'))
-        self.review_button.add_css_class('flat')
+        # Toolbars make buttons flat; a lone word would look like a label.
+        self.review_button.add_css_class('raised')
         self.review_button.connect('toggled', self._on_review_toggled)
         # A dot in the corner: there are changes that nobody has looked at.
         self.badge = Gtk.Box()
