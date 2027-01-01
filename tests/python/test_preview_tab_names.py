@@ -2,7 +2,7 @@
 # Copyright (C) 2026-present Sam-Fic
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-'''The active preview mode shows its name when there is room for it.'''
+'''The menu button that names what the PDF area shows.'''
 
 import builtins
 import os
@@ -24,7 +24,7 @@ MODES = ('pdf', 'snippet', 'diff')
 
 
 @unittest.skipUnless(gtk_ready, 'needs a display')
-class PreviewTabNamesTest(unittest.TestCase):
+class PreviewModeMenuTest(unittest.TestCase):
 
     def setUp(self):
         Adw.init()
@@ -49,41 +49,52 @@ class PreviewTabNamesTest(unittest.TestCase):
         while context.iteration(False):
             pass
 
-    def buttons(self):
-        return [child for child in self.group
-                if isinstance(child, Gtk.ToggleButton)]
+    def items(self):
+        menu = self.group.get_menu_model()
+        result = []
+        for i in range(menu.get_n_items()):
+            target = menu.get_item_attribute_value(i, 'target')
+            result.append((
+                menu.get_item_attribute_value(i, 'label').get_string(),
+                target and target.get_string()))
+        return result
 
-    def test_modes_are_icons_with_a_tooltip(self):
-        for mode in MODES:
-            self.group.set_active_name(mode)
-            for index in range(self.group.get_n_toggles()):
-                toggle = self.group.get_toggle(index)
-                self.assertFalse(toggle.get_label())
-                self.assertTrue(toggle.get_icon_name())
-                self.assertTrue(toggle.get_tooltip())
+    def test_menu_changes_the_mode_and_the_name(self):
+        changes = []
+        self.group.connect(
+            'mode-changed', lambda group: changes.append(group.get_active_name()))
+        for mode, title in (('snippet', 'TikZ Snippet'),
+                            ('diff', 'Review Changes'), ('pdf', 'PDF')):
+            self.assertIn((title, mode), self.items())
+            self.group.activate_action(
+                'preview-mode.show', GLib.Variant.new_string(mode))
+            self.assertEqual(self.group.label.get_label(), title)
+            self.assertEqual(self.group._action.get_state().get_string(), mode)
+        self.assertEqual(changes, ['snippet', 'diff', 'pdf'])
+        self.group.set_active_name('pdf')
+        self.assertEqual(len(changes), 3)
 
-    def test_switcher_never_changes_its_width(self):
-        widths = set()
-        for mode in MODES:
-            self.group.set_active_name(mode)
-            for width in (900, 901, 300):
-                self.set_width(width)
-                widths.add(self.group.get_width())
-                self.assertEqual(
-                    len({button.get_width() for button in self.buttons()}), 1)
-        self.assertEqual(len(widths), 1)
+    def test_no_review_without_a_toolchain(self):
+        self.panel.set_diff_toggle_visible(False)
+        self.assertEqual(self.items()[2], ('Review Changes', None))
 
-    def test_new_changes_dot_stays_on_the_diff_icon(self):
+    def test_new_changes_show_a_dot_and_say_so(self):
+        self.assertFalse(self.panel.diff_badge.get_visible())
         self.panel.set_diff_unread(True)
+        self.assertTrue(self.panel.diff_badge.get_visible())
+        self.assertEqual(self.items()[2], ('Review Changes (New)', 'diff'))
+        self.assertIn('New changes', self.group.get_tooltip_text())
+        self.panel.set_diff_unread(False)
+        self.assertFalse(self.panel.diff_badge.get_visible())
+        self.assertEqual(self.items()[2][0], 'Review Changes')
+
+    def test_fits_in_a_narrow_pane(self):
         for mode in MODES:
             self.group.set_active_name(mode)
-            for width in (901, 201):
-                self.set_width(width)
-                button = self.buttons()[2]
-                _found, bounds = button.compute_bounds(self.panel.diff_badge)
-                x, _y = self.panel._diff_icon_corner()
-                self.assertGreater(x, bounds.get_x())
-                self.assertLess(x, bounds.get_x() + 34)
+            self.set_width(300)
+            found, bounds = self.group.compute_bounds(self.panel.toolbar)
+            self.assertTrue(found)
+            self.assertLessEqual(bounds.get_x() + bounds.get_width(), 300)
 
 
 if __name__ == '__main__':

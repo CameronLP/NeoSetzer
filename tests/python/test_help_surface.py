@@ -60,12 +60,9 @@ class PreviewSidebarHoldsOnlyPreview(unittest.TestCase):
         self.assertNotIn('help_panel', self.view)
         self.assertNotIn('help_back_button', self.view)
 
-    def test_mode_switch_has_three_toggles(self):
-        panel = source('setzer/workspace/preview_panel/preview_panel_viewgtk.py')
-        self.assertEqual(panel.count('self.mode_switch.add('), 3)
-        self.assertNotIn('help_toggle', panel)
-        for name in ("name='pdf'", "name='snippet'", "name='diff'"):
-            self.assertIn(name, panel)
+    def test_help_is_not_a_mode_of_the_preview(self):
+        menu = source('setzer/workspace/preview_panel/mode_menu.py')
+        self.assertIn("MODES = ('pdf', 'snippet', 'diff')", menu)
 
     def test_help_panel_is_a_bare_view(self):
         '''帮助视图不再自带工具栏/窗口按钮：都由 HelpWindow 摆进标题栏。'''

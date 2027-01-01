@@ -23,13 +23,13 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 
-from setzer.app.color_manager import ColorManager
 from setzer.app.ui_zoom import UIZoomManager
 from setzer.document.ime_preedit import ImePreeditTracker
 from setzer.helpers import a11y
 from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.popovers.popover_manager import PopoverManager
 from setzer.workspace.preview_panel.controls_fader import ControlsFader
+from setzer.workspace.preview_panel.mode_menu import ModeMenu
 from setzer.workspace.build_log.above_build_log import AboveBuildLog
 
 # ngettext 在生产环境由启动脚本注入 builtins；这里取 builtins 上的那份，
@@ -109,9 +109,6 @@ class PreviewPanelView(Gtk.Box):
         'diff_view_switch', 'diff_count_label', 'diff_refresh_button',
         'detach_button', 'area_select_toggle', 'search_button',
     )
-    # 模式切换档位的图标盒（GTK 默认 symbolic 图标尺寸）；"有新改动"
-    # 圆点按它定位到 Diff 图标的右上角。
-    _MODE_TOGGLE_ICON_SIZE = 16
     # 判定余量覆盖按钮阴影、CSS 取整与 1px 渲染误差；放宽时额外要求一个
     # 迟滞带，避免分栏宽度 ±1px 抖动让按钮反复进出 More 菜单。
     _REFLOW_SAFETY_MARGIN = 4
@@ -167,38 +164,10 @@ class PreviewPanelView(Gtk.Box):
         self._menu_action_group = None
         self._more_button_width = 0
 
-        # 预览内容模式切换（整篇 PDF / TikZ 片段图 / Diff）：Adw.ToggleGroup
-        # 分段控件（图标档）。三档纯图标、无文字，tooltip 兼作无障碍名。
-        # presenter 按**档位名**裁决（不按索引），恒有一档亮着。
-        #
-        # 三档都是「当前文档的投影」：同一份源码、随文档切换、按文档存状态。
-        # 帮助曾经作为第四档挂在这里，那是分类错误——LaTeX2e 手册与当前文档
-        # 无关，塞进同一个分段控件会让查手册顶掉正在看的 PDF。它现在是独立
-        # 参考资料窗口（help_window.py），这里的档位不该再出现。
-        #
-        # 档位**全部在构造时建好**，之后不再增删：Adw.ToggleGroup 动态 add
-        # 之后不会重新测量底板，新档位会带着选中底"悬"在胶囊底板之外。
-        self.mode_switch = Adw.ToggleGroup()
-        self.mode_switch.set_valign(Gtk.Align.CENTER)
-        # Icons only and all equally wide, like the tabs in the left sidebar.
-        self.mode_switch.set_homogeneous(True)
-        self.mode_switch.set_can_shrink(False)
-        self.mode_switch.add(Adw.Toggle(
-            name='pdf', icon_name='view-paged-symbolic',
-            tooltip=_('Full PDF Preview')))
-        self.mode_switch.add(Adw.Toggle(
-            name='snippet', icon_name='image-x-generic-symbolic',
-            tooltip=_('TikZ Snippet Preview')))
-        # view-dual-symbolic 是 Adwaita symbolic/actions 里确有的一张
-        # （双栏对照的语感）；别用 changes-prevent-symbolic——那名字只在
-        # 第三方主题（breeze/HighContrast）里，Adwaita 下会退化成破图标。
-        self.diff_toggle = Adw.Toggle(
-            name='diff', icon_name='view-dual-symbolic',
-            tooltip=_('Review Changes Since the Baseline'))
-        self.mode_switch.add(self.diff_toggle)
-        # Adw.Toggle 是 model，无障碍名落在 ToggleGroup 内部的按钮子件上。
-        a11y.label_toggle_group(self.mode_switch)
-        self.mode_switch.set_active(0)
+        # 预览内容模式（整篇 PDF / TikZ 片段图 / 审阅改动）：写着当前模式名的
+        # 菜单按钮，见 mode_menu.py。三种模式都是「当前文档的投影」；帮助与
+        # 当前文档无关，是独立参考资料窗口（help_window.py），不该出现在这里。
+        self.mode_switch = ModeMenu()
 
         # 页码指示器（可输入跳转）— SpinButton + "of N" 标签，合在一个
         # 悬浮胶囊里，叠在内容区左下角（与右下角缩放胶囊左右对称）。
@@ -394,9 +363,9 @@ class PreviewPanelView(Gtk.Box):
         self.search_button.add_css_class('flat')
 
         self.detach_button = Gtk.Button(icon_name='window-new-symbolic')
-        self.detach_button.set_tooltip_text(_('Detach Preview to Separate Window'))
+        self.detach_button.set_tooltip_text(_('Open in a Separate Window'))
         self.detach_button.update_property(
-            [Gtk.AccessibleProperty.LABEL], [_('Detach Preview to Separate Window')])
+            [Gtk.AccessibleProperty.LABEL], [_('Open in a Separate Window')])
         self.detach_button.add_css_class('flat')
 
         # 手动刷新 diff 按钮：非 PhiTeX 引擎（latexdiff）时显示，
@@ -474,6 +443,9 @@ class PreviewPanelView(Gtk.Box):
                                    self._on_button_state_changed)
         self.mode_switch.connect('notify::visible',
                                  self._on_core_item_visibility_changed)
+        # 模式名长短不同，换模式后工具栏要重新收敛。
+        self.mode_switch.connect('mode-changed',
+                                 self._on_core_item_visibility_changed)
         self.diff_accept_button.connect(
             'clicked', lambda button: self._on_diff_accept_current
             and self._on_diff_accept_current())
@@ -485,22 +457,17 @@ class PreviewPanelView(Gtk.Box):
         # 分段控件在窗口控制组之前；窗口控制组由 MainWindow 接到其后，
         # 仅在主窗口内嵌右栏展开时可见。
         #
-        # 用 Overlay 包一层，是为了在 Diff 档上叠一个"有新改动"的小圆点：
-        # Adw.Toggle 是纯 GObject、不是 widget，没法单独给它加叠层。圆点
-        # 画在一张铺满整组的 DrawingArea 上，位置由 Diff 图标的实际分配
-        # 在 draw_func 里算（GTK4 的 GtkWidget 没有可靠的
-        # width 通知，不能靠 margin 跟随分配宽度）。
+        # Overlay 在按钮右上角叠一个「有新改动」的小圆点。圆点纯装饰，语义由
+        # 菜单项文字与无障碍名承载（见 ModeMenu.set_unread）。
         self.mode_switch_overlay = Gtk.Overlay()
         self.mode_switch_overlay.set_valign(Gtk.Align.CENTER)
         self.mode_switch_overlay.set_child(self.mode_switch)
-        self.diff_badge = Gtk.DrawingArea()
-        self.diff_badge.set_halign(Gtk.Align.FILL)
-        self.diff_badge.set_valign(Gtk.Align.FILL)
+        self.diff_badge = Gtk.Box()
+        self.diff_badge.set_halign(Gtk.Align.END)
+        self.diff_badge.set_valign(Gtk.Align.START)
         self.diff_badge.set_can_target(False)
         self.diff_badge.add_css_class('diff-unread-badge')
         self.diff_badge.set_visible(False)
-        # 圆点本身：纯装饰，语义由 tooltip/无障碍名承载（见 set_diff_unread）。
-        self.diff_badge.set_draw_func(self._draw_diff_badge)
         self.mode_switch_overlay.add_overlay(self.diff_badge)
 
         # 窄宽收纳入口：被收起的按钮/状态在这里仍可操作。默认在首次 reflow
@@ -781,7 +748,7 @@ class PreviewPanelView(Gtk.Box):
         self._last_reflow_width = None
         self.request_reflow()
 
-    def _on_core_item_visibility_changed(self, widget, parameter):
+    def _on_core_item_visibility_changed(self, widget, parameter=None):
         '''模式切换不参与收起，但会改变核心宽度。'''
         self._last_reflow_width = None
         self.request_reflow()
@@ -1151,7 +1118,7 @@ class PreviewPanelView(Gtk.Box):
         labels = {
             'search_button': _('Search in PDF'),
             'area_select_toggle': _('Select an Area for AI Annotation'),
-            'detach_button': _('Detach Preview to Separate Window'),
+            'detach_button': _('Open in a Separate Window'),
             'diff_refresh_button': _('Refresh Diff'),
         }
         action_names = {
@@ -1301,87 +1268,14 @@ class PreviewPanelView(Gtk.Box):
         self.page_indicator.set_margin_bottom(margin)
 
     def set_diff_toggle_visible(self, enabled):
-        '''启用/禁用 Diff 档位（**不增删**档位本身）。
-
-        档位在构造时建好、之后常驻（见 __init__ 的说明）。这里只表达
-        "这份文档能不能产出排版级 diff"：非 LaTeX / 没有预览工具链时禁用
-        （置灰），可编译时启用。用禁用而不是移除，既避免了 ToggleGroup
-        动态增删的测量缺陷，也让"这份文档不支持 Diff"这件事在界面上可见
-        （置灰本身就是解释），而不是档位忽隐忽现。
-        '''
-        self.diff_toggle.set_enabled(bool(enabled))
-
-    def _diff_toggle_index(self):
-        '''Diff 档在 ToggleGroup 里的当前位置（按 name 查找，找不到返回 -1）。'''
-        for index in range(self.mode_switch.get_n_toggles()):
-            toggle = self.mode_switch.get_toggle(index)
-            if toggle is not None and toggle.get_name() == 'diff':
-                return index
-        return -1
-
-    def _diff_icon_corner(self):
-        '''The top right corner of the Diff icon, or None before layout.'''
-        index = self._diff_toggle_index()
-        buttons = []
-        child = self.mode_switch.get_first_child()
-        while child is not None:
-            # Skip the separators between the toggles.
-            if isinstance(child, Gtk.ToggleButton):
-                buttons.append(child)
-            child = child.get_next_sibling()
-        if not 0 <= index < len(buttons):
-            return None
-        pending = [buttons[index]]
-        while pending:
-            widget = pending.pop(0)
-            if isinstance(widget, Gtk.Image):
-                found, bounds = widget.compute_bounds(self.diff_badge)
-                if not found or bounds.get_width() <= 0:
-                    return None
-                # The widget can be larger than the icon in its center.
-                half = UIZoomManager.scale_px(self._MODE_TOGGLE_ICON_SIZE) / 2
-                return (bounds.get_x() + bounds.get_width() / 2 + half,
-                        bounds.get_y() + bounds.get_height() / 2 - half)
-            child = widget.get_first_child()
-            while child is not None:
-                pending.append(child)
-                child = child.get_next_sibling()
-        return None
-
-    def _draw_diff_badge(self, area, ctx, width, height):
-        """在 Diff 档图标的右上角画实心小圆点。
-
-        颜色交给 CSS（深浅主题自适应）；DrawingArea 铺满整组，位置取
-        Diff 档图标的实际分配（见 _diff_icon_corner）。
-        """
-        corner = self._diff_icon_corner()
-        if corner is None:
-            return
-        x, y = corner
-        radius = float(UIZoomManager.scale_px(4))
-        ctx.arc(x, y, radius, 0, 2 * 3.141592653589793)
-        # 与 .diff-unread-badge 的 @accent_color 保持一致；高对比度/明暗切换
-        # 交给主题语义色，不写死 RGB。无主窗口（无显示单测）时退回旧蓝色。
-        if ColorManager.main_window is not None:
-            color = ColorManager.get_ui_color('accent_color')
-            ctx.set_source_rgba(color.red, color.green, color.blue, color.alpha)
-        else:
-            ctx.set_source_rgba(0.30, 0.62, 0.98, 1.0)
-        ctx.fill()
+        '''启用/禁用审阅模式。非 LaTeX / 没有预览工具链时菜单项置灰而不是
+        消失，让「这份文档不支持」在界面上可见。'''
+        self.mode_switch.set_diff_enabled(bool(enabled))
 
     def set_diff_unread(self, unread):
-        """显示/隐藏 Diff 档上的"有新改动"圆点。
-
-        `unread` 只表达"有未看过的改动"这个事实，不承担计数——小圆点里
-        塞数字在紧凑侧栏里读不清，具体处数在档位里的导航器与计数里看。
-        """
+        """显示/隐藏「有新改动」圆点。只表达事实，不承担计数。"""
         self.diff_badge.set_visible(bool(unread))
-        toggle = self.mode_switch.get_toggle_by_name('diff')
-        # 禁用态（文档不支持）保留默认 tooltip，不改文案。
-        if toggle is not None and toggle.get_enabled():
-            base = _('Review Changes Since the Baseline')
-            toggle.set_tooltip(
-                _('{base} — new changes').format(base=base) if unread else base)
+        self.mode_switch.set_unread(bool(unread))
 
     def set_diff_refreshing(self, refreshing):
         self._diff_refreshing = bool(refreshing)

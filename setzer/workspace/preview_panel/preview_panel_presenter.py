@@ -96,7 +96,7 @@ class PreviewPanelPresenter(object):
         self.view.fit_width_button.connect('clicked', self._on_fit_width_clicked)
 
         # 模式/面板切换（整篇 PDF / TikZ 片段图 / 帮助面板）与片段视图的 Retry。
-        self.view.mode_switch.connect('notify::active', self._on_mode_switch_changed)
+        self.view.mode_switch.connect('mode-changed', self._on_mode_switch_changed)
         self.view.diff_view_switch.connect(
             'notify::active', self._on_diff_view_switch_changed)
         self.view.set_diff_nav_handlers(self.on_diff_nav_previous,
@@ -1462,14 +1462,9 @@ class PreviewPanelPresenter(object):
         return getattr(document, 'preview', None) if document is not None else None
 
     def _sync_mode_switch(self):
-        '''把 self.mode 落到分段控件上（按**档位名**定位，不按索引）。
-
-        name 定位是刚需：diff 档按需增删，索引会随它漂移。set_active_name
-        对未知名字会打 CRITICAL 并拒绝赋值，所以档位不存在时先降级到 pdf
-        ——这条同时兜住"结果已清但档位还没被移除"的短暂窗口。
-        '''
+        '''把 self.mode 落到模式菜单上；未知的模式名先降级到 pdf。'''
         name = self.mode
-        if self.view.mode_switch.get_toggle_by_name(name) is None:
+        if not self.view.mode_switch.has_mode(name):
             name = 'pdf'
             self.mode = 'pdf'
         self._syncing_mode_switch = True
@@ -1478,15 +1473,10 @@ class PreviewPanelPresenter(object):
         finally:
             self._syncing_mode_switch = False
 
-    def _on_mode_switch_changed(self, group, parameter):
+    def _on_mode_switch_changed(self, group, parameter=None):
         if self._syncing_mode_switch:
             return
         name = group.get_active_name()
-        if name is None:
-            # 全灭兜底：get_active_name() 无选中时返回 None（get_active() 则
-            # 返回 G_MAXUINT）。ToggleGroup 允许全灭，拨回当前档，恒有一档亮。
-            self._sync_mode_switch()
-            return
         if name == 'help':
             # 历史遗留档位名（旧版把帮助塞在第四档）：现在的分组控件里不该
             # 再有它，收到就把档位拨回当前模式，避免停在全灭状态。

@@ -73,11 +73,14 @@ def load_methods(relative_path, class_name, method_names, namespace):
 
 
 class FakeModeSwitch:
-    '''Adw.ToggleGroup 的最小替身：按 name 增删与激活。'''
+    '''ModeMenu / Adw.ToggleGroup 的最小替身：按 name 增删与激活。'''
 
     def __init__(self, names=('pdf', 'snippet')):
         self.names = list(names)
         self.active_name = 'pdf'
+
+    def has_mode(self, name):
+        return name in self.names
 
     def get_toggle_by_name(self, name):
         return object() if name in self.names else None
@@ -511,13 +514,6 @@ class ModeSwitchChangedTest(unittest.TestCase):
         # 拨回当前模式，恒有一档亮着。
         self.assertEqual(presenter.view.mode_switch.active_name, 'pdf')
 
-    def test_no_active_falls_back_to_current(self):
-        presenter = FakePresenter(FakePreview(DIFF_RESULT))
-        presenter.mode = 'snippet'
-        presenter.view.mode_switch.active_name = None
-        presenter._on_mode_switch_changed(presenter.view.mode_switch, None)
-        self.assertEqual(presenter.view.mode_switch.active_name, 'snippet')
-
     def test_diff_name_routes_to_set_mode(self):
         preview = FakePreview(DIFF_RESULT)
         presenter = FakePresenter(preview)
@@ -629,24 +625,6 @@ class ToggleViewGuardTest(unittest.TestCase):
     档位必须按 name 增删、presenter 不许再按索引路由档位。
     '''
 
-    def test_diff_toggle_is_built_statically(self):
-        '''挡位在构造时建好，运行时只置灰、不增删。
-
-        动态 add 之后 Adw.ToggleGroup 不会重新测量胶囊底板，第 4 档会带着
-        选中底"悬"在底板之外（截图实测过）。所以这里钉住：构造期 add 一个
-        name='diff' 的档位，而 set_diff_toggle_visible 只 set_enabled。
-        '''
-        source = (ROOT / 'setzer/workspace/preview_panel/preview_panel_viewgtk.py').read_text(
-            encoding='utf-8')
-        self.assertIn("name='diff'", source)
-        start = source.index('def set_diff_toggle_visible')
-        end = source.index('def set_diff_refreshing', start)
-        body = source[start:end]
-        self.assertIn('set_enabled', body)
-        # 运行时不许再增删（mode_switch.add / .remove 只该出现在构造里）
-        self.assertNotIn('mode_switch.add(', body)
-        self.assertNotIn('mode_switch.remove(', body)
-
     def test_presenter_has_no_index_routing(self):
         source = (ROOT / PRESENTER).read_text(encoding='utf-8')
         # 加档前的写法：set_active(0 if ... else 1) 与 active == 2 指 help。
@@ -749,20 +727,17 @@ class RealToggleGroupTest(unittest.TestCase):
         if Gdk.Display.get_default() is None:
             self.skipTest('no display')
 
-    def test_three_toggles_and_diff_activates(self):
+    def test_three_modes_and_diff_activates(self):
         import builtins
         builtins._ = getattr(builtins, '_', lambda message: message)
         from setzer.workspace.preview_panel.preview_panel_viewgtk import (
             PreviewPanelView)
         view = PreviewPanelView()
         group = view.mode_switch
-        names = [group.get_toggle(i).get_name()
-                 for i in range(group.get_n_toggles())]
-        # 右栏只剩三档：PDF / TikZ 片段 / Diff。帮助是独立窗口，不占档位。
-        self.assertEqual(names, ['pdf', 'snippet', 'diff'])
+        # 只有三种模式：PDF / TikZ 片段 / 审阅。帮助是独立窗口。
+        self.assertEqual(group.MODES, ('pdf', 'snippet', 'diff'))
         group.set_active_name('diff')
         self.assertEqual(group.get_active_name(), 'diff')
-        self.assertEqual(group.get_active(), 2)
 
     def test_diff_toggle_can_be_disabled_without_removal(self):
         import builtins
@@ -772,38 +747,11 @@ class RealToggleGroupTest(unittest.TestCase):
         view = PreviewPanelView()
         view.set_diff_toggle_visible(False)
         group = view.mode_switch
-        # 不增删：档位仍在，只是被禁用。
-        self.assertEqual(group.get_n_toggles(), 3)
-        self.assertFalse(group.get_toggle_by_name('diff').get_enabled())
+        # 菜单项仍在，只是置灰。
+        self.assertEqual(group.get_menu_model().get_n_items(), 3)
+        self.assertFalse(group.get_diff_enabled())
         view.set_diff_toggle_visible(True)
-        self.assertTrue(group.get_toggle_by_name('diff').get_enabled())
-
-
-class DiffBadgeDrawTest(unittest.TestCase):
-    '''“有新改动”圆点画在 Diff 档图标的右上角。
-
-    图标的实际位置由 test_preview_tab_names.py 用真实控件验证。
-    '''
-
-    def _draw(self, corner):
-        namespace = {
-            'UIZoomManager': types.SimpleNamespace(
-                scale_px=lambda value: value),
-            'ColorManager': types.SimpleNamespace(main_window=None),
-        }
-        load_methods(
-            'setzer/workspace/preview_panel/preview_panel_viewgtk.py',
-            'PreviewPanelView', ['_draw_diff_badge'], namespace)
-        context = mock.Mock()
-        view = types.SimpleNamespace(_diff_icon_corner=lambda: corner)
-        namespace['_draw_diff_badge'](view, None, context, 300, 40)
-        return [call.args[:3] for call in context.arc.call_args_list]
-
-    def test_badge_is_drawn_at_the_icon_corner(self):
-        self.assertEqual(self._draw((258.0, 12.0)), [(258.0, 12.0, 4.0)])
-
-    def test_nothing_is_drawn_before_layout(self):
-        self.assertEqual(self._draw(None), [])
+        self.assertTrue(group.get_diff_enabled())
 
 
 class PreviewDiffSaveScopeTest(unittest.TestCase):
