@@ -577,16 +577,12 @@ preferencespage.symbols-page > scrolledwindow > viewport > clamp > box {
 }
 
 /*
- * 标签条垂直对齐：让标签顶边与右侧预览工具栏的按钮顶边齐平。
+ * 标签条垂直间距：标签条在快捷栏与编辑器卡片之间。
  *
  * libadwaita（1.9 默认样式表）给 `tabbar tabbox` 同时设了
- * padding-top: 6px / padding-bottom: 6px（min-height: 34px）。标签条与预览
- * 工具栏都紧接在标题栏下方（见 .work-area .sidebar-toolbar），标题栏的
- * 6px 底距已提供间距；再加 6px 会让标签上方凭空多出一条空白。
- *
- * 下内边距保留 6px：ShortcutsBar 顶部不再叠加 margin，标签条显示时由
- * tabbox 的底内边距提供标签到快捷栏按钮的 6px 间距；单文档时标签条
- * autohide 隐藏，则由 HeaderBar 底部的 6px 内边距提供同一档间距。
+ * padding-top: 6px / padding-bottom: 6px（min-height: 34px）。上方间距已由
+ * 快捷栏的底距（快捷栏隐藏时由标题栏的 6px 底距）提供，顶内边距清零；
+ * 下内边距保留 6px，作为标签到编辑器卡片的间距。
  * 选择器限定主编辑器 .document-tabs，不影响 AI 页 Agent 会话标签条；
  * 后者的上下内边距单独清零，间距由 .agent-terminal-card 的顶距提供。
  */

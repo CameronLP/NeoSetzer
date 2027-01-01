@@ -178,15 +178,12 @@ class MainWindow(Adw.ApplicationWindow):
         # @view_bg_color）。.inline 移除默认 headerbar 背景，让 tabbar
         # 与 shortcutsbar 同色，组成一条连续的工具带。这是 libadwaita
         # 文档对"非 headerbar 上下文"的明确建议。
-        # 垂直对齐：标签条顶部不设 margin，顶边由 work_area_stack 的
-        # margin_top（= 浮动标题栏高度）决定；libadwaita 默认的
-        # `tabbar tabbox { padding-top: 6px }` 已在 style_gtk.css 里对
-        # `.inline` 清零，使标签顶边与预览工具栏的按钮
-        # 顶边齐平。别在 Python 侧再加 padding/margin 破坏该对齐。
+        # 垂直间距由 style_gtk.css 的 .document-tabs 规则决定，
+        # 别在 Python 侧再加 padding/margin。
         # shortcuts 设为 ALL（去掉 Ctrl+Tab/Ctrl+Shift+Tab，保留其余）。
         self.document_tabs = Adw.TabBar()
         self.document_tabs.add_css_class('inline')
-        # 主编辑器标签条专用钩子：只让它的 tabbox 承担到快捷栏的 6px 间距，
+        # 主编辑器标签条专用钩子：只让它的 tabbox 承担到编辑器卡片的 6px 间距，
         # 不波及 AI 页 Agent 会话标签条（后者由卡片 margin-top 提供间距）。
         self.document_tabs.add_css_class('document-tabs')
         self.document_tabs.set_view(self.document_stack)
@@ -196,9 +193,9 @@ class MainWindow(Adw.ApplicationWindow):
         # self.document_tabs.set_end_action_widget(box)。
 
         self.document_stack_wrapper = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        # 三明治布局：[tab_bar, shortcutsbar, tab_view]。
-        # tab_bar 在最上：标签条是切换文档的高频入口，靠近标题栏最显眼。
-        # shortcutsbar 保持在标签与编辑器之间，不被 tab_bar 遮挡。
+        # 布局：[shortcutsbar, tab_bar, tab_view]。
+        # The tabs come and go with the number of files. Below the bar they
+        # do not move its buttons, which stay level with the PDF toolbar.
         # shortcutsbar 外面套一层 Overlay：F8 次级菜单在快捷栏隐藏时需要
         # 一个仍留在原快捷栏位置的锚点，否则 popover 会跟随隐藏控件落到
         # 窗口左上角。锚点 1x1 且不参与尺寸测量，不会把隐藏后的工具带撑开。
@@ -212,8 +209,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.shortcutsbar_anchor.set_can_target(False)
         self.shortcutsbar_overlay.add_overlay(self.shortcutsbar_anchor)
         self.shortcutsbar_overlay.set_measure_overlay(self.shortcutsbar_anchor, False)
-        self.document_stack_wrapper.append(self.document_tabs)
         self.document_stack_wrapper.append(self.shortcutsbar_overlay)
+        self.document_stack_wrapper.append(self.document_tabs)
         self.document_stack_wrapper.append(self.document_stack)
 
         # 编辑器列：只承载拖放浮层。标题栏在 work_area_overlay 上，横跨
