@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer 70\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2026-12-31 17:14+0100\n"
+"POT-Creation-Date: 2027-01-01 02:29+0100\n"
 "PO-Revision-Date: 2026-07-27 00:00+0000\n"
 "Last-Translator: Carlos <carlos157oliveira@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/setzer/application/pt_BR/>\n"
@@ -1075,7 +1075,7 @@ msgstr "Pré-visualizar prompt"
 #: setzer/document/preview/context_menu/context_menu.py:171
 #: setzer/document/preview/context_menu/context_menu.py:251
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:199
-#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:99
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:136
 msgid "Copy"
 msgstr "Copiar"
 
@@ -1239,6 +1239,9 @@ msgstr "Comentários e chat"
 #: setzer/workspace/build_log/build_log_presenter.py:463
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:64
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:269
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:108
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:57
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:61
 msgid "All"
 msgstr "Todos"
 
@@ -1273,7 +1276,7 @@ msgid "Post Comment"
 msgstr "Publicar comentário"
 
 #: setzer/collab/discuss_window.py:338
-#: setzer/workspace/sidebar/collab_page/collab_page.py:239
+#: setzer/workspace/sidebar/collab_page/collab_page.py:243
 msgid "Comments"
 msgstr "Comentários"
 
@@ -1295,7 +1298,7 @@ msgstr "Mensagem… (@nome para mencionar, Enter para enviar)"
 
 #: setzer/collab/discuss_window.py:378
 #: setzer/workspace/sidebar/collab_page/chat_panel.py:121
-#: setzer/workspace/sidebar/collab_page/collab_page.py:242
+#: setzer/workspace/sidebar/collab_page/collab_page.py:246
 msgid "Chat"
 msgstr "Chat"
 
@@ -1811,6 +1814,9 @@ msgstr "Abra um arquivo de projeto salvo antes de iniciar o compartilhamento ao 
 #: setzer/command_palette/catalog.py:124 setzer/command_palette/catalog.py:125
 #: setzer/command_palette/catalog.py:126
 #: setzer/workspace/build_log/build_log_filter_popover.py:101
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:170
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:129
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:117
 msgid "File"
 msgstr "Arquivo"
 
@@ -2031,6 +2037,7 @@ msgstr "Editar"
 #: setzer/workspace/build_log/build_log_controller.py:370
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1412
 #: setzer/workspace/sidebar/ai_page/ai_page.py:553
+#: setzer/workspace/sidebar/document_structure_page/todos.py:78
 msgid "Undo"
 msgstr "Desfazer"
 
@@ -2235,9 +2242,10 @@ msgstr ""
 #: setzer/command_palette/catalog.py:169
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1346
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:603
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:121
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:122
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:129
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:174
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:185
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:186
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:194
 msgid "Insert Citation"
 msgstr "Inserir citação"
 
@@ -2293,8 +2301,8 @@ msgstr "Expandir tudo"
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:256
 #: setzer/workspace/context_menu/context_menu.py:166
 #: setzer/workspace/context_menu/context_menu.py:167
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:346
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:348
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:345
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:347
 msgid "Zoom In"
 msgstr "Aproximar"
 
@@ -2304,8 +2312,8 @@ msgstr "Aproximar"
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:241
 #: setzer/workspace/context_menu/context_menu.py:150
 #: setzer/workspace/context_menu/context_menu.py:151
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:314
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:316
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:313
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:315
 msgid "Zoom Out"
 msgstr "Afastar"
 
@@ -2336,15 +2344,15 @@ msgstr "Símbolos"
 
 #: setzer/command_palette/catalog.py:185
 #: setzer/dialogs/preferences/pages/page_git.py:60
-#: setzer/workspace/sidebar/sidebar_viewgtk.py:192
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:80
 msgid "Git"
 msgstr "Git"
 
 #: setzer/command_palette/catalog.py:186
-#: setzer/workspace/sidebar/collab_page/collab_page.py:202
-#: setzer/workspace/sidebar/collab_page/collab_page.py:279
-#: setzer/workspace/sidebar/sidebar_viewgtk.py:162
-#: setzer/workspace/sidebar/sidebar_viewgtk.py:194
+#: setzer/workspace/sidebar/collab_page/collab_page.py:201
+#: setzer/workspace/sidebar/collab_page/collab_page.py:283
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:50
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:82
 msgid "Collaboration"
 msgstr "Colaboração"
 
@@ -2357,7 +2365,7 @@ msgstr "Atualizar status do Git"
 #: setzer/command_palette/catalog.py:188
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:209
 #: setzer/workspace/sidebar/ai_page/ai_page.py:67
-#: setzer/workspace/sidebar/sidebar_viewgtk.py:193
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:81
 msgid "AI Agent"
 msgstr "Agente de IA"
 
@@ -2390,6 +2398,9 @@ msgstr "Mostrar/ocultar pré-visualização de PDF"
 #: setzer/command_palette/catalog.py:191
 #: setzer/document/preview/context_menu/context_menu.py:187
 #: setzer/document/preview/context_menu/context_menu.py:256
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:391
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:393
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1152
 msgid "Search in PDF"
 msgstr "Pesquisar no PDF"
 
@@ -2424,8 +2435,8 @@ msgstr "Visão Diff"
 #: setzer/command_palette/catalog.py:198
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:152
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1960
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:381
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1963
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:380
 msgid "Fullscreen PDF Preview"
 msgstr "Visualização do PDF em tela cheia"
 
@@ -2445,9 +2456,9 @@ msgstr ""
 
 #: setzer/command_palette/catalog.py:202
 #: setzer/document/preview/context_menu/context_menu.py:236
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:400
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:402
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1196
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:405
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:407
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1155
 msgid "Refresh Diff"
 msgstr "Atualizar Diff"
 
@@ -2529,7 +2540,7 @@ msgstr "Typst no NeoSetzer"
 #: setzer/document/preview/preview_presenter.py:1918
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:127
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:649
-#: setzer/workspace/sidebar/sidebar_viewgtk.py:190
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:78
 msgid "Document"
 msgstr "Documento"
 
@@ -2712,16 +2723,21 @@ msgstr "Alterações não salvas recuperadas"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:65
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:223
 #: setzer/popovers/shortcutsbar/document_menu.py:93
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:53
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:160
 msgid "Author"
 msgstr "Autor"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:66
 #: setzer/dialogs/document_wizard/pages/page_general_settings.py:220
 #: setzer/popovers/shortcutsbar/document_menu.py:94
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:54
 msgid "Title"
 msgstr "Título"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:67
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:53
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:161
 msgid "Year"
 msgstr "Ano"
 
@@ -2750,10 +2766,12 @@ msgid "Pages"
 msgstr "Páginas"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:74
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:167
 msgid "DOI"
 msgstr "DOI"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:75
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:169
 msgid "URL"
 msgstr "URL"
 
@@ -2826,7 +2844,7 @@ msgstr "Ordenar por ano"
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:985
 #: setzer/dialogs/include_bibtex_file/include_bibtex_file_viewgtk.py:97
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:658
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:66
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:41
 #: setzer/workspace/sidebar/sidebar.py:170
 msgid "Bibliography"
 msgstr "Bibliografia"
@@ -2908,16 +2926,23 @@ msgstr "Ações da entrada"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:521
 #: setzer/document/preview/preview_presenter.py:354
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:193
+#: setzer/workspace/sidebar/document_structure_page/item_details.py:72
+#: setzer/workspace/sidebar/document_structure_page/item_details.py:73
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:140
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:131
 msgid "Details"
 msgstr "Detalhes"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:523
 #: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:35
 #: setzer/workspace/build_log/build_log_filter_popover.py:105
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:163
 msgid "Type"
 msgstr "Tipo"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:528
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:164
 msgid "Citation Key"
 msgstr "Chave de citação"
 
@@ -3033,7 +3058,7 @@ msgid "Retry"
 msgstr "Tentar Novamente"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1125
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:28
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:38
 msgid "No Bibliography"
 msgstr "Nenhuma bibliografia"
 
@@ -3147,7 +3172,7 @@ msgid "Bibliography formatted"
 msgstr "Bibliografia formatada"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1725
-#: setzer/workspace/sidebar/document_structure_page/bibliography.py:181
+#: setzer/workspace/sidebar/document_structure_page/bibliography.py:197
 msgid "Citations can only be inserted into a LaTeX document"
 msgstr "Citações só podem ser inseridas em um documento LaTeX"
 
@@ -4750,7 +4775,7 @@ msgid "Enter a page number (1–{pages})"
 msgstr "Digite um número de página (1–{pages})."
 
 #: setzer/dialogs/go_to_page/go_to_page.py:51
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:222
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:221
 msgid "Page number"
 msgstr "Número da página"
 
@@ -4896,6 +4921,7 @@ msgid "Image Source"
 msgstr "Fonte da imagem"
 
 #: setzer/dialogs/insert_image/insert_image_viewgtk.py:104
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:162
 msgid "Source"
 msgstr "Fonte"
 
@@ -6067,7 +6093,7 @@ msgid "Project locations where AI Fix skips the prompt before running."
 msgstr "Locais de projeto em que a correção por IA ignora o aviso antes de executar."
 
 #: setzer/dialogs/preferences/pages/page_appearance.py:148
-#: setzer/workspace/sidebar/collab_page/collab_page.py:241
+#: setzer/workspace/sidebar/collab_page/collab_page.py:245
 msgid "AI Annotations"
 msgstr "Anotações de IA"
 
@@ -6685,9 +6711,9 @@ msgstr "Ao iniciar"
 #: setzer/dialogs/preferences/pages/page_appearance.py:1860
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:91
 #: setzer/workspace/pdf_preview_window/pdf_preview_window.py:106
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:777
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:779
-#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:844
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:778
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:780
+#: setzer/workspace/pdf_preview_window/pdf_preview_window.py:845
 msgid "PDF Preview"
 msgstr "Pré-visualização de PDF"
 
@@ -7861,12 +7887,12 @@ msgstr "Verificação"
 
 #: setzer/dialogs/preferences/pages/page_editor.py:1294
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:160
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:70
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:77
 msgid "Other"
 msgstr "Outros"
 
 #: setzer/dialogs/preferences/pages/page_editor.py:1302
-#: setzer/workspace/sidebar/sidebar_viewgtk.py:191
+#: setzer/workspace/sidebar/sidebar_viewgtk.py:79
 msgid "Files"
 msgstr "Arquivos"
 
@@ -9633,14 +9659,14 @@ msgid "Revert This Change…"
 msgstr "Reverter esta alteração…"
 
 #: setzer/document/preview/context_menu/context_menu.py:230
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:435
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:437
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:440
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:442
 msgid "Previous Change"
 msgstr "Alteração anterior"
 
 #: setzer/document/preview/context_menu/context_menu.py:232
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:451
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:453
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:456
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:458
 msgid "Next Change"
 msgstr "Próxima alteração"
 
@@ -9899,92 +9925,92 @@ msgstr "O PDF alterado ainda não está pronto; a versão anterior está sendo e
 msgid "PDF build failed, showing previous version"
 msgstr "Falha na compilação do PDF, exibindo a versão anterior"
 
-#: setzer/document/preview/preview_viewgtk.py:973
+#: setzer/document/preview/preview_viewgtk.py:972
 msgid "Building…"
 msgstr "Compilando…"
 
-#: setzer/document/preview/preview_viewgtk.py:1011
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:551
+#: setzer/document/preview/preview_viewgtk.py:1010
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:556
 msgid "No Preview Available"
 msgstr "Pré-visualização não disponível"
 
-#: setzer/document/preview/preview_viewgtk.py:1012
+#: setzer/document/preview/preview_viewgtk.py:1011
 msgid "To show a .pdf preview of your document, click the build button"
 msgstr ""
 
-#: setzer/document/preview/preview_viewgtk.py:1015
+#: setzer/document/preview/preview_viewgtk.py:1014
 msgid "Build Failed"
 msgstr "Falha na Compilação"
 
-#: setzer/document/preview/preview_viewgtk.py:1016
+#: setzer/document/preview/preview_viewgtk.py:1015
 msgid "Check the build log for errors"
 msgstr "Verifique o registro de compilação para erros."
 
-#: setzer/document/preview/preview_viewgtk.py:1042
-#: setzer/document/preview/preview_viewgtk.py:1153
-#: setzer/document/preview/preview_viewgtk.py:1170
+#: setzer/document/preview/preview_viewgtk.py:1041
+#: setzer/document/preview/preview_viewgtk.py:1152
+#: setzer/document/preview/preview_viewgtk.py:1169
 msgid "Nothing to Compare Yet"
 msgstr "Nada para comparar ainda"
 
-#: setzer/document/preview/preview_viewgtk.py:1044
-#: setzer/document/preview/preview_viewgtk.py:1158
+#: setzer/document/preview/preview_viewgtk.py:1043
+#: setzer/document/preview/preview_viewgtk.py:1157
 msgid "Set a baseline first: Diff then shows what changed since that point"
 msgstr "Defina primeiro uma base: o Diff mostrará então o que mudou desde esse ponto."
 
-#: setzer/document/preview/preview_viewgtk.py:1056
+#: setzer/document/preview/preview_viewgtk.py:1055
 msgid "Set Baseline Now"
 msgstr "Definir base agora"
 
-#: setzer/document/preview/preview_viewgtk.py:1057
+#: setzer/document/preview/preview_viewgtk.py:1056
 msgid "Compare Against the Document as It Is Right Now"
 msgstr "Comparar com o documento como está agora"
 
-#: setzer/document/preview/preview_viewgtk.py:1059
+#: setzer/document/preview/preview_viewgtk.py:1058
 msgid "Compare With HEAD"
 msgstr "Comparar com HEAD"
 
-#: setzer/document/preview/preview_viewgtk.py:1060
+#: setzer/document/preview/preview_viewgtk.py:1059
 msgid "Compare the Working Tree Against the Last Commit"
 msgstr "Comparar a árvore de trabalho com o último commit"
 
-#: setzer/document/preview/preview_viewgtk.py:1062
+#: setzer/document/preview/preview_viewgtk.py:1061
 #: setzer/workspace/sidebar/collab_page/history_panel.py:354
 msgid "Refresh"
 msgstr "Atualizar"
 
-#: setzer/document/preview/preview_viewgtk.py:1063
+#: setzer/document/preview/preview_viewgtk.py:1062
 msgid "Re-Run the Comparison With the Current Baseline"
 msgstr "Repetir a comparação com a base atual"
 
-#: setzer/document/preview/preview_viewgtk.py:1151
+#: setzer/document/preview/preview_viewgtk.py:1150
 msgid "See What Changed Since the Last Commit"
 msgstr "Veja o que mudou desde o último commit"
 
-#: setzer/document/preview/preview_viewgtk.py:1155
+#: setzer/document/preview/preview_viewgtk.py:1154
 msgid "Including your own edits and the agent's. Nothing to commit or install — this is just a view."
 msgstr "Incluindo suas próprias edições e as do agente. Nada a commitar ou instalar — é apenas uma visualização."
 
-#: setzer/document/preview/preview_viewgtk.py:1160
+#: setzer/document/preview/preview_viewgtk.py:1159
 msgid "No Changes"
 msgstr "Sem alterações"
 
-#: setzer/document/preview/preview_viewgtk.py:1162
+#: setzer/document/preview/preview_viewgtk.py:1161
 msgid "The document is identical to the baseline"
 msgstr "O documento é idêntico à base."
 
-#: setzer/document/preview/preview_viewgtk.py:1164
+#: setzer/document/preview/preview_viewgtk.py:1163
 msgid "No Typeset Changes"
 msgstr "Nenhuma alteração de diagramação"
 
-#: setzer/document/preview/preview_viewgtk.py:1166
+#: setzer/document/preview/preview_viewgtk.py:1165
 msgid "The source differs from the baseline, but the typeset PDF is unchanged. Edits such as comments or preamble-only lines do not appear in the PDF."
 msgstr "O código-fonte difere da linha de base, mas o PDF diagramado não mudou. Edições como comentários ou linhas apenas no preâmbulo não aparecem no PDF."
 
-#: setzer/document/preview/preview_viewgtk.py:1173
+#: setzer/document/preview/preview_viewgtk.py:1172
 msgid "Comparing against: {}. Waiting for a build to produce changes."
 msgstr "Comparando com: {}. Aguardando uma compilação gerar alterações."
 
-#: setzer/document/preview/preview_viewgtk.py:1177
+#: setzer/document/preview/preview_viewgtk.py:1176
 msgid "A baseline is set. Waiting for a build to produce changes."
 msgstr "Uma base foi definida. Aguardando uma compilação gerar alterações."
 
@@ -10042,7 +10068,7 @@ msgid "Clear History"
 msgstr "Limpar histórico"
 
 #: setzer/document/search/search_history_popup.py:90
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:186
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:181
 msgid "No History"
 msgstr "Sem histórico"
 
@@ -10072,8 +10098,8 @@ msgstr "Corresponder palavra inteira"
 #: setzer/document/search/search_viewgtk.py:234
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:218
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:219
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:509
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:510
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:513
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:514
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:743
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:744
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
@@ -10659,8 +10685,8 @@ msgid "Main Menu"
 msgstr "Menu Principal"
 
 #: setzer/popovers/preview_zoom_level/preview_zoom_level_viewgtk.py:50
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:323
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:325
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:322
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:324
 msgid "Fit to Width"
 msgstr "Ajustar para Largura"
 
@@ -10981,6 +11007,8 @@ msgstr "Capítulo"
 
 #: setzer/popovers/shortcutsbar/sectioning_menu.py:38
 #: setzer/popovers/shortcutsbar/sectioning_menu.py:48
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:132
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:119
 msgid "Section"
 msgstr "Seção"
 
@@ -11479,25 +11507,25 @@ msgstr "Selecione texto ou uma imagem dentro da área da página"
 msgid "Could not map the PDF selection to source. Build the document first."
 msgstr "Não foi possível mapear a seleção do PDF para o código-fonte. Compile o documento primeiro."
 
-#: setzer/workspace/actions/actions.py:4251
+#: setzer/workspace/actions/actions.py:4262
 msgid "Could not find “{}” in the PDF"
 msgstr "Não foi possível encontrar “{}” no PDF"
 
-#: setzer/workspace/actions/actions.py:4297
+#: setzer/workspace/actions/actions.py:4308
 msgid "Could not render “{}” as an image"
 msgstr "Não foi possível renderizar “{}” como imagem"
 
-#: setzer/workspace/actions/actions.py:4303
+#: setzer/workspace/actions/actions.py:4314
 msgid "“{}” copied as an image"
 msgstr "“{}” copiado como imagem"
 
-#: setzer/workspace/actions/actions.py:4305
+#: setzer/workspace/actions/actions.py:4316
 msgid "Could not copy “{}” as an image"
 msgstr "Não foi possível copiar “{}” como imagem"
 
 #: setzer/workspace/agent_terminal_window/agent_terminal_window.py:74
 #: setzer/workspace/agent_terminal_window/agent_terminal_window.py:80
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:218
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:213
 msgid "Agent Terminal"
 msgstr "Terminal do agente"
 
@@ -11933,7 +11961,7 @@ msgid "Accept all pending changes except those marked as undecided"
 msgstr "Aceitar todas as alterações pendentes exceto as marcadas como indefinidas"
 
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1239
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1484
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1445
 msgid "Accept All"
 msgstr "Aceitar tudo"
 
@@ -11984,104 +12012,100 @@ msgstr "Falha na compilação — exibindo o PDF anterior"
 msgid "No Preview"
 msgstr "Sem Pré-visualização"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1959
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1962
 msgid "Exit Fullscreen PDF Preview"
 msgstr "Sair da visualização do PDF em tela cheia"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:184
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:188
 msgid "Full PDF Preview"
 msgstr "Visualização do PDF completo"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:187
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:557
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:191
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:562
 #: setzer/workspace/preview_panel/snippet_preview_view.py:116
 msgid "TikZ Snippet Preview"
 msgstr "Visualização de trechos TikZ"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:193
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1421
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:197
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1382
 msgid "Review Changes Since the Baseline"
 msgstr "Revisar alterações desde a base"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:199
-msgid "Diff"
-msgstr "Diff"
-
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:268
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:267
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:63
 msgid "Pending"
 msgstr "Pendente"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:269
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:268
 msgid "Show changes awaiting review"
 msgstr "Mostrar as alterações aguardando revisão"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:271
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:270
 msgid "Accepted"
 msgstr "Aceito"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:272
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:271
 msgid "Show accepted changes (click one to restore it)"
 msgstr "Mostrar as alterações aceitas (clique em uma para restaurá-la)"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:339
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:341
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:338
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:340
 msgid "Set Zoom Level"
 msgstr "Definir nível de zoom"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:356
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:359
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:355
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:358
 msgid "Magnifier: hold left mouse button on the PDF to zoom"
 msgstr "Lupa: segurar o botão esquerdo do mouse sobre o PDF para ampliar"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:367
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1194
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:366
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1153
 msgid "Select an Area for AI Annotation"
 msgstr "Selecionar uma área para anotação de IA"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:392
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:394
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1195
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:397
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:399
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1154
 msgid "Detach Preview to Separate Window"
 msgstr "Destacar visualização em janela separada"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:444
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:449
 msgid "Accept This Change (Stop Marking It)"
 msgstr "Aceitar esta alteração (parar de marcar)"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:447
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:452
 msgid "Accept this change"
 msgstr "Aceitar esta alteração"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:559
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:564
 #: setzer/workspace/preview_panel/snippet_preview_view.py:118
 #: setzer/workspace/preview_panel/snippet_preview_view.py:169
 #: setzer/workspace/preview_panel/snippet_preview_view.py:196
 msgid "Put the cursor inside a tikzpicture to preview it here"
 msgstr "Coloque o cursor dentro de um tikzpicture para vê-lo aqui."
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1000
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1009
 msgid "Updating…"
 msgstr "Atualizando…"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1423
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1384
 #, python-brace-format
 msgid "{base} — new changes"
 msgstr "{base} — novas alterações"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1458
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1419
 msgid "{} accepted"
 msgstr "{} aceitas"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1461
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1422
 msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] "{} alteração"
 msgstr[1] "{} alterações"
 
 #: setzer/workspace/shortcutsbar/insert_target_popover.py:110
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:177
-#: setzer/workspace/sidebar/document_structure_page/sidebar_list_viewgtk.py:147
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:128
+#: setzer/workspace/sidebar/document_structure_page/sidebar_list_viewgtk.py:189
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:425
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:86
 msgid "No Results"
@@ -12179,31 +12203,31 @@ msgstr "Copiar o prompt"
 msgid "Started a new agent session"
 msgstr "Nova sessão de agente iniciada"
 
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:122
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:117
 msgid "Current"
 msgstr "Atuais"
 
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:123
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:118
 msgid "History"
 msgstr "Histórico"
 
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:138
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:133
 msgid "Send All"
 msgstr "Enviar tudo"
 
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:169
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:164
 msgid "No Annotations"
 msgstr "Nenhuma anotação"
 
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:171
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:166
 msgid "Select text in the editor and use the right-click menu or shortcut to add an AI annotation"
 msgstr "Selecione texto no editor e use o menu de contexto ou um atalho para adicionar uma anotação de IA."
 
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:188
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:183
 msgid "Sent annotations will appear here"
 msgstr "As anotações enviadas aparecerão aqui"
 
-#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:218
+#: setzer/workspace/sidebar/ai_page/ai_page_viewgtk.py:213
 msgid "Annotations"
 msgstr "Anotações"
 
@@ -12322,28 +12346,28 @@ msgstr "Abrir o tópico de comentários"
 msgid "Go to this line"
 msgstr "Ir para esta linha"
 
-#: setzer/workspace/sidebar/collab_page/collab_page.py:201
+#: setzer/workspace/sidebar/collab_page/collab_page.py:200
 msgid "Live Collaboration Active"
 msgstr "Colaboração ao vivo ativa"
 
-#: setzer/workspace/sidebar/collab_page/collab_page.py:202
+#: setzer/workspace/sidebar/collab_page/collab_page.py:201
 msgid "Collaboration Starting…"
 msgstr "Iniciando a colaboração…"
 
-#: setzer/workspace/sidebar/collab_page/collab_page.py:235
+#: setzer/workspace/sidebar/collab_page/collab_page.py:239
 msgid "History and Labels"
 msgstr "Histórico e indicadores"
 
-#: setzer/workspace/sidebar/collab_page/collab_page.py:237
+#: setzer/workspace/sidebar/collab_page/collab_page.py:241
 msgid "Collaboration Git"
 msgstr "Colaboração Git"
 
-#: setzer/workspace/sidebar/collab_page/collab_page.py:264
+#: setzer/workspace/sidebar/collab_page/collab_page.py:268
 #, python-brace-format
 msgid "{count} open comments"
 msgstr "{count} comentários abertos"
 
-#: setzer/workspace/sidebar/collab_page/collab_page.py:266
+#: setzer/workspace/sidebar/collab_page/collab_page.py:270
 #, python-brace-format
 msgid "{count} unread chat messages"
 msgstr "{count} mensagens de chat não lidas"
@@ -12877,24 +12901,45 @@ msgstr "Estas contagens são atualizadas após o documento ser salvo."
 msgid "Word counts require <tt>texcount</tt> (part of TeX Live), which was not found. Character and line counts remain available above. See <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">installation guide</a>."
 msgstr "A contagem de palavras requer <tt>texcount</tt> (parte do TeX Live), que não foi encontrado. As contagens de caracteres e linhas permanecem disponíveis acima. Veja o <a href=\"https://en.wikibooks.org/wiki/LaTeX/Installation\">guia de instalação</a>."
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:29
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:39
 msgid "Add \\bibliography{...} or \\addbibresource{...} to see your sources here"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:74
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:54
+msgid "Order in File"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:56
+msgid "Sort By"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:77
+msgid "No Year"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:108
 msgid "Cited"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:74
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:96
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:108
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:147
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:111
 msgid "Unused"
 msgstr "Não usado"
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:130
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:176
+#: setzer/workspace/sidebar/document_structure_page/bookmarks_viewgtk.py:73
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:135
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:120
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:130
+msgid "Jump To"
+msgstr "Ir para"
+
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:195
 msgid "Copy Citation Key"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:131
+#: setzer/workspace/sidebar/document_structure_page/bibliography_viewgtk.py:196
 msgid "Show in BibTeX File"
 msgstr ""
 
@@ -12911,51 +12956,56 @@ msgid "Empty line"
 msgstr "Linha vazia"
 
 #: setzer/workspace/sidebar/document_structure_page/bookmarks_viewgtk.py:64
+#: setzer/workspace/sidebar/document_structure_page/item_details.py:24
 #, python-brace-format
 msgid "Line {number}"
 msgstr "Linha {number}"
-
-#: setzer/workspace/sidebar/document_structure_page/bookmarks_viewgtk.py:73
-#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:94
-msgid "Jump To"
-msgstr "Ir para"
 
 #: setzer/workspace/sidebar/document_structure_page/bookmarks_viewgtk.py:76
 msgid "Remove Bookmark"
 msgstr "Remover favorito"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:63
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:38
 msgid "Outline"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:64
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:39
 #: setzer/workspace/sidebar/sidebar.py:163
 msgid "Bookmarks"
 msgstr "Favoritos"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:65
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:40
 #: setzer/workspace/sidebar/sidebar.py:166
 msgid "Labels"
 msgstr "Indicadores"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:67
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:42
 #: setzer/workspace/sidebar/sidebar.py:173
 msgid "To-Dos"
 msgstr "Tarefas"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:96
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:67
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:112
 msgid "No Document"
 msgstr "Sem Documento"
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:97
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:68
 msgid "Open a document to see its structure"
 msgstr "Abra um documento para ver sua estrutura."
 
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:204
-#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:206
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:150
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:152
 msgid "Search Document Structure"
 msgstr "Pesquisar na estrutura do documento"
+
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:172
+msgid "Change View"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:176
+#: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:177
+msgid "Filter and Sort"
+msgstr ""
 
 #: setzer/workspace/sidebar/document_structure_page/files.py:52
 msgid "Open or save the main LaTeX document of your project first"
@@ -13003,51 +13053,59 @@ msgstr "Salvar Documento Como…"
 msgid "Set as Root"
 msgstr "Definir como Documento Raiz"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:35
+#: setzer/workspace/sidebar/document_structure_page/item_details.py:131
+msgid "Not Used"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/item_details.py:133
+msgid "Used In"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:40
 msgid "No Labels"
 msgstr "Nenhum Rótulo"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:36
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:41
 msgid "Add \\label{...} to create references to figures, sections, and more"
 msgstr "Adicione \\label{...} para criar referências a figuras, seções e mais."
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:66
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:73
 msgid "Figures"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:67
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:74
 msgid "Tables"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:68
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:75
 msgid "Equations"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:69
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:76
 msgid "Sections"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:96
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:111
 msgid "This label is never referenced"
 msgstr "Este rótulo nunca é referenciado."
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:99
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:114
 msgid "Duplicate"
 msgstr "Duplicado"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:99
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:114
 msgid "This label is defined more than once"
 msgstr "Este rótulo está definido mais de uma vez."
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:115
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:144
 msgid "Copy \\ref{...}"
 msgstr "Copiar \\ref{...}"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:116
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:145
 msgid "Copy \\pageref{...}"
 msgstr "Copiar \\pageref{...}"
 
-#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:117
+#: setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py:146
 msgid "Copy \\autoref{...}"
 msgstr "Copiar \\autoref{...}"
 
@@ -13107,28 +13165,35 @@ msgstr "Rebaixar"
 msgid "Delete Section"
 msgstr "Excluir seção"
 
-#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:34
+#: setzer/workspace/sidebar/document_structure_page/todos.py:78
+msgid "To-do marked as done"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:38
 msgid "No To-Dos"
 msgstr "Nenhum to-do"
 
-#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:35
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:39
 msgid "Add \\todo{...} to keep track of tasks"
 msgstr "Adicione \\todo{...} para acompanhar tarefas."
 
-#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:59
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:52
 msgid "This Document"
 msgstr "Este documento"
 
-#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:60
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:53
 msgid "All Documents"
 msgstr "Todos os documentos"
 
-#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:100
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:104
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:105
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:122
+#: setzer/workspace/sidebar/document_structure_page/todos_viewgtk.py:137
 msgid "Mark as Done"
 msgstr "Marcar como concluído"
 
-#: setzer/workspace/sidebar/files_page_viewgtk.py:37
-#: setzer/workspace/sidebar/files_page_viewgtk.py:39
+#: setzer/workspace/sidebar/files_page_viewgtk.py:33
+#: setzer/workspace/sidebar/files_page_viewgtk.py:35
 msgid "Search Files"
 msgstr ""
 
@@ -13144,16 +13209,16 @@ msgstr "Diff truncado: linhas demais para exibir."
 msgid "Select changed file"
 msgstr "Selecionar arquivo alterado"
 
-#: setzer/workspace/sidebar/git/git_page_viewgtk.py:84
+#: setzer/workspace/sidebar/git/git_page_viewgtk.py:82
 msgid "Changes"
 msgstr ""
 
-#: setzer/workspace/sidebar/git/git_page_viewgtk.py:85
+#: setzer/workspace/sidebar/git/git_page_viewgtk.py:83
 msgid "Commits"
 msgstr ""
 
+#: setzer/workspace/sidebar/git/git_page_viewgtk.py:102
 #: setzer/workspace/sidebar/git/git_page_viewgtk.py:104
-#: setzer/workspace/sidebar/git/git_page_viewgtk.py:106
 msgid "Search Commits"
 msgstr ""
 

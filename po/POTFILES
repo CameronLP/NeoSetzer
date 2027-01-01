@@ -1,4 +1,4 @@
-# generated on to. 31. des. 16:14:48 +0000 2026
+# generated on fr. 01. jan. 01:21:41 +0000 2027
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -313,6 +313,7 @@
 ./setzer/document/update_matching_blocks/begin_end_match.py
 ./setzer/document/update_matching_blocks/__init__.py
 ./setzer/document/update_matching_blocks/update_matching_blocks.py
+./setzer/document/usages.py
 ./setzer/example_project/__init__.py
 ./setzer/example_project/opener.py
 ./setzer/example_project/project_store.py
@@ -515,6 +516,7 @@
 ./setzer/workspace/sidebar/document_structure_page/files.py
 ./setzer/workspace/sidebar/document_structure_page/files_viewgtk.py
 ./setzer/workspace/sidebar/document_structure_page/__init__.py
+./setzer/workspace/sidebar/document_structure_page/item_details.py
 ./setzer/workspace/sidebar/document_structure_page/labels.py
 ./setzer/workspace/sidebar/document_structure_page/labels_viewgtk.py
 ./setzer/workspace/sidebar/document_structure_page/sidebar_list_viewgtk.py
