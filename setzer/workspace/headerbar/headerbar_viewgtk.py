@@ -58,7 +58,7 @@ class HeaderBar(object):
 
         # build button wrapper (contains Build / stop / clean / timer)
         # 主要操作放在标题栏起始侧，紧跟侧栏开关（GNOME HIG, Header Bars）；
-        # 右侧只留视图切换与主菜单。
+        # 后面是视图切换；右侧只留主菜单。
         self.build_wrapper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.build_wrapper.add_css_class('header-build-group')
         # Not one group with the sidebar button: a wider gap between them.
@@ -75,6 +75,17 @@ class HeaderBar(object):
 
         self.widget.pack_start(self.sidebar_toggle)
         self.widget.pack_start(self.build_wrapper)
+
+        # 工作区视图：编辑器 / 分栏 / 只看 PDF。窄窗放不下分栏，那一档
+        # 整个移除（见 set_split_available）。交换两列在主菜单的 View 里。
+        self.view_switch = Adw.ToggleGroup()
+        self.view_switch.set_valign(Gtk.Align.CENTER)
+        self.view_switch.set_homogeneous(True)
+        self._split_available = None
+        # 程序化同步时压掉 notify::active-name 的回写。
+        self.syncing_view_switch = False
+        self.set_split_available(True)
+        self.widget.pack_start(self.view_switch)
 
         # 打开与新建文档都不占用顶栏：统一收进汉堡菜单（见
         # HamburgerMenu.build_static_items），打开另有 Ctrl+O 与文档切换器。
@@ -110,24 +121,13 @@ class HeaderBar(object):
         self.hamburger = PopoverManager.create_popover('hamburger_menu')
         self.menu_button = self.hamburger.get_menu_button()
 
-        # 工作区视图：编辑器 / 分栏 / 只看 PDF。窄窗放不下分栏，那一档
-        # 整个移除（见 set_split_available）。交换两列在主菜单的 View 里。
-        self.view_switch = Adw.ToggleGroup()
-        self.view_switch.set_valign(Gtk.Align.CENTER)
-        self._split_available = None
-        self.view_names_shown = False
-        # 程序化同步时压掉 notify::active-name 的回写。
-        self.syncing_view_switch = False
-        self.set_split_available(True)
-
-        # pack_end 后入先出，右侧组从左到右：视图切换 → menu。
+        # 右侧只有主菜单。
         # 构建日志没有标题栏按钮：入口是底部日志抽屉的摘要条。
         # 极窄窗口里主菜单移到侧栏（见 MainWindow._update_main_menu_place），
         # 空盒在标题栏里保住它的位置。
         self.menu_slot = Gtk.Box()
         self.menu_slot.append(self.menu_button)
         self.widget.pack_end(self.menu_slot)
-        self.widget.pack_end(self.view_switch)
 
         # title / open documents popover
         self.open_docs_popover = PopoverManager.get_popover('document_switcher')
@@ -200,39 +200,24 @@ class HeaderBar(object):
         if available == self._split_available:
             return
         self._split_available = available
-        self._build_view_switch()
-
-    def set_view_names_shown(self, shown):
-        '''Names beside the icons, if the window is wide enough for them.'''
-        if shown == self.view_names_shown:
-            return
-        self.view_names_shown = shown
-        self._build_view_switch()
-
-    def _build_view_switch(self):
         # Adw.Toggle has no visible property and add() only appends, so the
         # group is built again.
         self.syncing_view_switch = True
         try:
             active = self.view_switch.get_active_name()
             self.view_switch.remove_all()
-            # Icons are all the same width, names are not.
-            self.view_switch.set_homogeneous(not self.view_names_shown)
-            for name, icon_name, label, tooltip in (
-                    ('editor', 'view-editor-symbolic', _('Editor'), _('Editor')),
-                    ('split', 'view-split-symbolic', _('Split'), _('Editor and PDF')),
-                    ('pdf', 'view-pdf-symbolic', _('PDF'), _('PDF'))):
-                if name == 'split' and not self._split_available:
-                    continue
-                toggle = Adw.Toggle(name=name, tooltip=tooltip)
-                if self.view_names_shown:
-                    toggle.set_child(Adw.ButtonContent(
-                        icon_name=icon_name, label=label))
-                else:
-                    toggle.set_icon_name(icon_name)
-                self.view_switch.add(toggle)
+            self.view_switch.add(Adw.Toggle(
+                name='editor', icon_name='view-editor-symbolic',
+                tooltip=_('Editor')))
+            if available:
+                self.view_switch.add(Adw.Toggle(
+                    name='split', icon_name='view-split-symbolic',
+                    tooltip=_('Editor and PDF')))
+            self.view_switch.add(Adw.Toggle(
+                name='pdf', icon_name='view-pdf-symbolic',
+                tooltip=_('PDF')))
             a11y.label_toggle_group(self.view_switch)
-            if active == 'split' and not self._split_available:
+            if active == 'split' and not available:
                 active = 'editor'
             self.view_switch.set_active_name(active or 'editor')
         finally:

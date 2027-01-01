@@ -113,7 +113,7 @@ class BuildLog(Observable):
         if build_log_states.should_flash(
                 counts['errors'], is_auto,
                 opened=decision not in (None, 'hidden'),
-                visible=self.is_open):
+                visible=self.is_open or self.view.is_strip_shown()):
             self.view.flash()
 
     def signal_finish_adding(self):

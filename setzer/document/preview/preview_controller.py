@@ -803,38 +803,11 @@ class PreviewController(object):
         # 需要重新换算、重渲染并重新定位浮窗。
         if self._magnifier_active:
             self._schedule_magnifier_update()
-        # 滚动时显示每页页码徽章（在 view 的画布 overlay 中摆真正按钮，
-        # 每页一个）。徽章画哪一页由 view 根据传入的 visible_pages 决定，
-        # controller 只算「哪些页在视口里」、把结果交给 view 去定位。
-        layout = self.preview.layout
-        poppler_doc = self.preview.poppler_document
-        if layout is not None and poppler_doc is not None:
-            visible_pages = self._compute_visible_pages(layout, poppler_doc)
-            self.view.show_page_indicator(visible_pages, layout)
         if selecting:
             # 光标视口坐标不变，但文档坐标已随滚动偏移改变。
             self._update_active_text_selection()
         if area_dragging:
             self._update_active_area_selection()
-
-    def _compute_visible_pages(self, layout, poppler_doc):
-        '''计算当前视口内可见的页（1-based 页码列表）。
-
-        用 layout.get_page_by_offset 把视口顶 / 底各自映射到页号。
-        per-page 实现：bisect 在 page_y_starts 上定位,所以即便页面高度
-        不一致,「视口底落在哪页」也是准确的。'''
-        n_pages = poppler_doc.get_n_pages()
-        if n_pages == 0:
-            return []
-        content = self.view.content
-        offset_y = content.scrolling_offset_y
-        viewport_h = content.height
-        first_page = max(0, layout.get_page_by_offset(offset_y) - 1)
-        last_offset = offset_y + viewport_h
-        last_page = min(layout.get_page_by_offset(last_offset) - 1, n_pages - 1)
-        if last_page < first_page:
-            last_page = first_page
-        return [p + 1 for p in range(first_page, last_page + 1)]
 
     def on_zoom_request(self, content, amount):
         # Ctrl+滚轮缩放会重建 layout：放大镜立即取消，避免在旧 layout 上

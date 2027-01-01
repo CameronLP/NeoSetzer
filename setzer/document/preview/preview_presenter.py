@@ -241,30 +241,11 @@ class PreviewPresenter(object):
         # 尺寸/颜色/旋转签名 → surface。同尺寸页面共享一份，避免整本重复占内存。
         self._page_box_cache = dict()
 
-        # 注册页码徽章按钮的点击回调。徽章现在是真正的 Gtk.Button（在
-        # view 的画布 overlay 里），点击 → 滚动到该页顶部。
-        self.view.set_page_indicator_click_handler(self._on_page_indicator_clicked)
-
         build_system = self.preview.document.build_system
         build_system.connect('build_state_change', self.on_build_state_change)
         build_system.connect('build_state', self.on_build_state)
 
         self.show_blank_slate()
-
-    def _on_page_indicator_clicked(self, page_number_1based):
-        '''用户点击页码徽章：把该页滚到视口顶部（保持当前 x 偏移）。
-
-        滚动到 page_y_starts[page-1]（per-page 几何，已含 vertical_padding）。
-        不调 set_synctex_rectangles / start_fade_loop 等额外动作——点击是
-        单纯的位置跳转，不涉及 synctex。'''
-        layout = self.preview.layout
-        if layout is None:
-            return
-        page_top = layout.get_page_scroll_top(page_number_1based - 1)
-        if page_top is None:
-            return
-        content = self.view.content
-        self.preview.scroll_to_position(content.scrolling_offset_x, page_top)
 
     def on_pdf_changed(self, preview):
         self._selection_overlay_cache = dict()
@@ -288,11 +269,7 @@ class PreviewPresenter(object):
         else:
             # 回到空白状态（无旧 PDF 可回退）时也清除失败提示。
             self.view.hide_pdf_load_failed()
-            self.show_blank_slate()        # 文档切换 / PDF 重置:徽章失去意义,取消挂起的 hide 定时器
-        # 并立即隐藏(下一帧 draw 不再画徽章)。
-        self.view.cancel_page_indicator_timer()
-        if self.view.is_page_indicator_visible():
-            self.view._hide_page_indicator()
+            self.show_blank_slate()
 
     def on_pdf_load_failed(self, preview):
         # 新 PDF 加载失败，回退到旧 PDF：显示错误图标，弹出 toast 告知用户。
@@ -988,8 +965,8 @@ class PreviewPresenter(object):
         surface，再用与 draw_rendered_page 同样的 scale 映射绘制：
         分数缩放下 GSK 对矢量路径与图像纹理的变换存在约 0.1% 的相对偏差，
         会随画布绝对坐标（页码）累积——到第 20 页矢量页框相对纹理/浮层
-        （如页码徽章）偏移十余 CSS px，表现为徽章逐页上浮、正文贴近页顶。
-        同映射绘制后页框与纹理/徽章逐像素随动。纹理未就绪时回退矢量。'''
+        偏移十余 CSS px，表现为徽章逐页上浮、正文贴近页顶。
+        同映射绘制后页框与纹理逐像素随动。纹理未就绪时回退矢量。'''
         if page_number is not None and self._draw_page_box_device(
                 ctx, page_number, layout, border_color, bg_color):
             return

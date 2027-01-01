@@ -131,7 +131,7 @@ class TestStatusBarMinWidth(unittest.TestCase):
 
 
 class TestPreviewToolbarMinWidth(unittest.TestCase):
-    '''构建失败文案与缩放百分比不得改变预览工具栏的最小宽度。
+    '''缩放百分比不得改变预览工具栏的最小宽度。
 
     issue #1：长失败提示把侧栏撑到最小分配宽度后，百分比文本的细微宽度
     变化会让 Adw.OverlaySplitView 在比例宽度与最小宽度之间往返，fit-to-width
@@ -140,52 +140,34 @@ class TestPreviewToolbarMinWidth(unittest.TestCase):
     def setUp(self):
         self.body = PREVIEW_PANEL_VIEW.read_text(encoding='utf-8')
 
-    def test_stale_label_ellipsized_and_width_capped(self):
-        start = self.body.index('self.stale_label = Gtk.Label()')
-        end = self.body.index("self.stale_label.add_css_class('heading')", start)
-        block = self.body[start:end]
-        self.assertIn('set_ellipsize(Pango.EllipsizeMode.END)', block)
-        self.assertIn('set_max_width_chars(', block)
-
     def test_zoom_label_has_stable_request_width(self):
         start = self.body.index('self.zoom_level_label = Gtk.Label()')
         end = self.body.index('self.zoom_level_button = Gtk.MenuButton()', start)
         block = self.body[start:end]
-        self.assertIn('set_width_chars(7)', block)
-        self.assertIn('set_max_width_chars(7)', block)
+        self.assertIn('set_width_chars(6)', block)
+        self.assertIn('set_max_width_chars(6)', block)
         self.assertIn('set_ellipsize(Pango.EllipsizeMode.END)', block)
 
-    def test_stale_label_tooltip_keeps_full_message(self):
-        start = self.body.index('self.stale_label = Gtk.Label()')
-        end = self.body.index("self.stale_label.add_css_class('heading')", start)
-        self.assertIn("connect('notify::label', self._on_stale_label_changed)",
-                      self.body[start:end])
-        method_start = self.body.index('def _on_stale_label_changed')
-        method_end = self.body.index('@staticmethod', method_start)
-        self.assertIn('set_tooltip_text(label.get_label() or None)',
-                      self.body[method_start:method_end])
 
-
-class TestPreviewZoomOverlayPlacement(unittest.TestCase):
-    '''缩放四件套悬浮在内容区右下角，不再占顶部工具栏。'''
+class TestPreviewPagePlacement(unittest.TestCase):
+    '''页码与缩放在工具栏里，页面上不悬浮常驻控件。'''
 
     def setUp(self):
         self.body = PREVIEW_PANEL_VIEW.read_text(encoding='utf-8')
+        self.css = (ROOT / 'data/resources/style_gtk.css').read_text(
+            encoding='utf-8')
 
-    def test_zoom_buttons_not_in_toolbar(self):
-        for name in ('zoom_out_button', 'fit_width_button',
-                     'zoom_level_button', 'zoom_in_button'):
-            self.assertNotIn('self.toolbar.append(self.%s)' % name, self.body)
+    def test_nothing_permanent_floats_over_the_page(self):
+        for name in ('zoom_controls', 'page_indicator'):
+            self.assertNotIn(
+                'self.stack_overlay.add_overlay(self.%s)' % name, self.body)
+        self.assertNotIn('preview-zoom-controls', self.css)
+        self.assertNotIn('.preview-page-indicator', self.css)
 
-    def test_zoom_buttons_in_stack_overlay(self):
-        self.assertIn('self.stack_overlay = Gtk.Overlay()', self.body)
+    def test_toasts_cover_the_whole_content(self):
         self.assertIn('self.stack_inset.append(self.stack)', self.body)
         self.assertIn('AboveBuildLog(self.build_log_host, self.stack_inset)',
                       self.body)
-        self.assertIn('self.stack_overlay.add_overlay(self.zoom_controls)',
-                      self.body)
-        # 内容区外层是圆角卡片框，stack overlay 在里面，
-        # 最外层再由面板级 ToastOverlay 包住，toast 盖在所有悬浮胶囊之上。
         self.assertIn('self.build_log_host.set_content(self.stack_overlay)',
                       self.body)
         self.assertIn('self.toast_overlay.set_child(self.build_log_host)',
@@ -193,35 +175,6 @@ class TestPreviewZoomOverlayPlacement(unittest.TestCase):
         self.assertIn('self.content_frame.append(self.toast_overlay)',
                       self.body)
         self.assertIn('self.append(self.content_frame)', self.body)
-
-
-class TestPreviewPageIndicatorPlacement(unittest.TestCase):
-    '''页码胶囊悬浮在内容区左下角，与右下缩放胶囊对称，不占工具栏。'''
-
-    def setUp(self):
-        self.body = PREVIEW_PANEL_VIEW.read_text(encoding='utf-8')
-        self.css = (ROOT / 'data/resources/style_gtk.css').read_text(
-            encoding='utf-8')
-
-    def test_page_indicator_not_appended_to_toolbar(self):
-        self.assertNotIn('self.toolbar.append(self.page_spin)', self.body)
-        self.assertNotIn('self.toolbar.append(self.paging_of_label)', self.body)
-
-    def test_page_indicator_in_stack_overlay_bottom_start(self):
-        self.assertIn('self.stack_overlay.add_overlay(self.page_indicator)',
-                      self.body)
-        start = self.body.index('self.page_indicator = Gtk.Box(')
-        end = self.body.index('self._sync_page_indicator_visibility()',
-                              start)
-        block = self.body[start:end]
-        self.assertIn('set_halign(Gtk.Align.START)', block)
-        self.assertIn('set_valign(Gtk.Align.END)', block)
-        self.assertIn("add_css_class('preview-page-indicator')", block)
-
-    def test_page_indicator_capsule_style(self):
-        self.assertIn('.preview-page-indicator {', self.css)
-        self.assertIn('.preview-page-indicator {', self.css.split(
-            '@media (prefers-contrast: more)', 1)[1])
 
 
 class TestAdaptiveColumnMinWidth(unittest.TestCase):

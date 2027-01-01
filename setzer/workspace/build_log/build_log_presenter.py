@@ -487,10 +487,36 @@ class BuildLogPanelPresenter(object):
         build_system = getattr(document, 'build_system', None) if document is not None else None
         if build_system is None or not getattr(build_system, 'document_has_been_built', False):
             self.view.bottom_bar.set_summary(0, 0, built=False)
+            self.view.bottom_bar.set_error('', False)
             return
         self.view.bottom_bar.set_summary(
             build_system.get_error_count(), build_system.get_warning_count(),
-            built=True, old_pdf=self.view.shows_old_pdf())
+            built=True)
+        error = self.get_first_error()
+        self.view.bottom_bar.set_error(
+            '' if error is None else self._describe_error(error),
+            error is not None and self._has_line(error))
+
+    def get_first_error(self):
+        return next((item for item in self.build_log.items
+                     if item[0] == 'Error'), None)
+
+    @staticmethod
+    def _has_line(item):
+        # BibTeX and Biber stand in the place of the file, without a line.
+        return item[3] > 0 and os.path.isabs(item[2] or '')
+
+    def _describe_error(self, item):
+        stage, filename, line, description = item[1:5]
+        message = ' '.join((description or '').split())
+        if not self._has_line(item):
+            return message if stage == 'LaTeX' else '{}: {}'.format(
+                stage, message)
+        if filename == self.build_log.document.filename:
+            return _('Line {line}: {message}').format(
+                line=line, message=message)
+        return _('{file}, line {line}: {message}').format(
+            file=os.path.basename(filename), line=line, message=message)
 
     def _update_header_title(self, has_been_built_implicit):
         '''根据构建结果更新 HeaderBar 副标题。

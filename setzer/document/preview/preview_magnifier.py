@@ -72,7 +72,7 @@ class PreviewMagnifier(Gtk.DrawingArea):
 
         self.set_content_width(self.diameter)
         self.set_content_height(self.diameter)
-        # 左上角放在画布坐标 (x, y)，与页码徽章同一定位范式（Gtk.Fixed）。
+        # 左上角放在画布坐标 (x, y)（Gtk.Fixed）。
         self.set_can_focus(False)
         # 关键：不参与输入。浮窗常悬停在光标附近，若可命中会吞掉 motion/
         # release 事件，导致放大镜抖动或无法松开消失。

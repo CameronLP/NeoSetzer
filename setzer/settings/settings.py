@@ -277,7 +277,8 @@ class Settings(Observable):
         if 'auto_build_autoshow_log' not in saved:
             mode = saved.get('autoshow_build_log') if enabled else 'never'
             if mode not in ('errors', 'errors_warnings', 'all', 'never'):
-                mode = self.defaults['preferences']['autoshow_build_log']
+                # The default when the switch existed.
+                mode = 'errors'
             saved['auto_build_autoshow_log'] = mode
         self.pickle()
 
@@ -385,10 +386,10 @@ class Settings(Observable):
         #   autoshow_build_log        手动构建（F5/F6）
         #   auto_build_autoshow_log   自动构建（打字停顿触发）
         # 取值 errors / errors_warnings / all / never。
-        # Both open only on errors by default. Warnings still show on the
-        # build log button.
-        self.defaults['preferences']['autoshow_build_log'] = 'errors'
-        self.defaults['preferences']['auto_build_autoshow_log'] = 'errors'
+        # Neither opens the log by default: after a bad build the strip at the
+        # bottom shows the first error and leads to it, see BuildLogPanel.
+        self.defaults['preferences']['autoshow_build_log'] = 'never'
+        self.defaults['preferences']['auto_build_autoshow_log'] = 'never'
         # automatic: on the preview side while the PDF is open there.
         self.defaults['preferences']['build_log_position'] = 'automatic'
         # Side of the editor the PDF is on: end (right) or start (left).

@@ -190,7 +190,7 @@ PDF 页面上的高亮叠加在不可控的纸面、文字和图片上，不是�
 | 关注 / 待处理 | `warning_color` | 需要查看或处理、但不是错误 | 搜索全部/当前命中、AI 批注源文本高亮、diff `change`、待定角标（空心） | 普通选择、删除、错误 |
 | 删除 / 失败 | `destructive_color`（删除）、`error_color`（错误提示） | 删除的内容、真正失败 | diff `del`、构建/加载失败提示 | 搜索命中、AI 批注、待办/待定、普通警告 |
 | 新增 | `success_color` | 新增的内容 | diff `add`、明确的成功/新增状态 | 普通状态、选择 |
-| 中性浮层 / 边界 | `@popover_bg_color`、`@borders`、`@setzer_shadow_*` | 承载浮层和边界，不表达内容语义 | 查找胶囊、页码胶囊、编号角标、阴影 | 作为页面高亮的填充色 |
+| 中性浮层 / 边界 | `@popover_bg_color`、`@borders`、`@setzer_shadow_*` | 承载浮层和边界，不表达内容语义 | 查找胶囊、编号角标、阴影 | 作为页面高亮的填充色 |
 
 - **红与琥珀严格分工**：红色（`destructive_color` / `error_color`）只表示删除或真正失败；搜索命中、AI 批注、diff `change`/待定一律用 `warning_color` 琥珀，不因为“显眼”而升成红色。
 - **Diff 四类语义固定**：add=`success_color`、del=`destructive_color`、moved=`accent_color`、change=`warning_color`；颜色只表达变更类别，不表达作者。颜色之外必须有编号、文字、图标或详情标签（见 §5.7）。
@@ -234,7 +234,7 @@ PDF 页面上的高亮叠加在不可控的纸面、文字和图片上，不是�
 **不画外描边、外发光或投影**：
 
 - 页面高亮不向外扩一圈外框，也不叠加多层描边/外发光/阴影；描边只用与填充相同的语义色。
-- 浮在页面上的控件（查找胶囊、页码胶囊、缩放胶囊、编号角标）按 §3.4：常态用表面色 + 阴影，不画外围描边；聚焦时画内环，高对比度用 inset `@borders` 兜底。编号角标的 inset 描边属于控件与纸面的边界，不是页面内容高亮的外描边。
+- 浮在页面上的控件（查找胶囊、编号角标）按 §3.4：常态用表面色 + 阴影，不画外围描边；聚焦时画内环，高对比度用 inset `@borders` 兜底。编号角标的 inset 描边属于控件与纸面的边界，不是页面内容高亮的外描边。
 
 #### 3.7.4 通道隔离、叠放顺序与绘制约定
 
@@ -310,7 +310,8 @@ PDF 页面上的高亮叠加在不可控的纸面、文字和图片上，不是�
 |------|------|
 | 多行输入统一入口（AI prompt、批注正文、评论输入、Commit/片段正文、信函地址、BibTeX 额外字段等） | [text_input_card.py](../setzer/helpers/text_input_card.py) `create_text_input_card()` / `style_text_input()` |
 | Git commit message（多行，引用同一 `--setzer-entry-*` 变量） | `scrolledwindow.git-commit-message` |
-| 胶囊内嵌输入框（预览页码、PDF 查找胶囊） | `.preview-page-entry` / `.preview-search-entry`：底色由外层胶囊承载、圆角 999px 保持胶囊内圆形按钮形态，**聚焦环颜色仍统一用 `var(--setzer-entry-focus-ring)`** |
+| 胶囊内嵌输入框（PDF 查找胶囊） | `.preview-search-entry`：底色由外层胶囊承载、圆角 999px 保持胶囊内圆形按钮形态，**聚焦环颜色仍统一用 `var(--setzer-entry-focus-ring)`** |
+| 工具栏页码框 | `.preview-page-entry`：常态铺 `@setzer_fill_hover` 表示可输入，聚焦环同上 |
 | 只读预览块（LaTeX / BibTeX / 代码预览） | 复用 `create_text_input_card()` 外框视觉以保持一致，但 `set_editable(False)` + `set_cursor_visible(False)`，不视为输入框语义 |
 
 - 禁止给输入框单独指定其他灰底（固定 hex、自造灰值、`@card_bg_color`、`@view_bg_color`、按明暗主题各写一套）；也禁止复用 PDF/编辑器卡片的 `.card` / `.preview-card` / `.editor-card` 作为输入框样式。
@@ -494,7 +495,7 @@ accelerator 字符串对大小写和 keysym 名敏感，写错不报错、只是
 **容器形态**
 
 - **帮助不是右栏的一页**：LaTeX 手册是与当前文档无关的参考资料，右栏三档（PDF / TikZ / Diff）却都是同一份源码的投影——并进同一个分段控件会在概念上撒谎，还会带来两个真实缺陷（查手册顶掉正在看的预览；帮助显隐跟着文档走，没有 LaTeX 文档时 F1 直接失效）。现在它是独立单例窗口（`setzer/workspace/help_window/help_window.py`，`Adw.Window` + `Adw.ToolbarView`，`set_transient_for(main_window)` 且非模态，关窗只隐藏以保留 WebView 历史/搜索词/几何），`show-help` 动作常驻启用、不受文档前提限制。入口：F1 / 汉堡菜单 / 命令面板（`Open Help` 与手册页结果）、以及编辑器里 Shift+F1 的光标处速查（`setzer/document/command_peek/`）。application accel 不进独立顶层窗口，窗口内的 Ctrl+F 由它自己的 `Gtk.ShortcutController`（GLOBAL 作用域）接管。
-- **工作区**：编辑器与 PDF 预览共用一条标题栏（`work_area_overlay`），窗口按钮不随预览开合移动；左侧栏在工作区之外，保留整窗高度。预览工具栏与编辑器快捷栏同一行。两列可换边（偏好 `preview_position`，动作 `win.swap-editor-and-preview`），下文的「右栏」指预览列，不论它实际在哪一侧。工作区有三种视图（标题栏的 `view_switch`，`Adw.ToggleGroup`）：编辑器、分栏、只看 PDF；窄窗移除分栏一档。构建日志没有标题栏按钮：状态栏也不显示构建结果；构建有错误 / 警告而日志关着时，三种视图的底部都留出日志抽屉的摘要条（彩色胶囊，PDF 视图里失败时一并写明「显示的是上一版 PDF」，× 收起后直到计数变化才再出现，见 `BuildLogPanel._shown_state`）；干净构建都不显示，仍可用 F4 / View 菜单；AI 按钮只在内嵌终端不可用时出现。视图由 `show_preview` + `preview_only` + 折叠状态推导，统一在 `workspace_presenter.update_preview_visibility` 落地。窄窗没有分栏：显示预览就是切到 PDF 视图，不再是覆盖式抽屉；只有用户显式操作才会切过去，构建完成等自动路径不会。跳到正文、切换文件或焦点落进编辑器时自动离开 PDF 视图（`reveal_editor`）；例外是点大纲里的章节：PDF 视图里滚动 PDF（`workspace.show_line_in_pdf`），PDF 无法定位时才回到正文。
+- **工作区**：编辑器与 PDF 预览共用一条标题栏（`work_area_overlay`），窗口按钮不随预览开合移动；左侧栏在工作区之外，保留整窗高度。预览工具栏与编辑器快捷栏同一行。两列可换边（偏好 `preview_position`，动作 `win.swap-editor-and-preview`），下文的「右栏」指预览列，不论它实际在哪一侧。工作区有三种视图（标题栏的 `view_switch`，`Adw.ToggleGroup`）：编辑器、分栏、只看 PDF；窄窗移除分栏一档。构建日志没有标题栏按钮：状态栏也不显示构建结果；构建有错误 / 警告而日志关着时，三种视图的底部都留出日志抽屉的摘要条（彩色胶囊，有错误时还写出第一条错误并给出「Go to Error」按钮，窄时只剩图标；× 收起后，计数变化或下一次手动构建失败才再出现，输入时的自动构建不会把它带回来，见 `BuildLogPanel._shown_state`）；默认只显示摘要条，构建失败不自动展开日志（偏好 `autoshow_build_log` / `auto_build_autoshow_log` 默认 `never`）；干净构建都不显示，仍可用 F4 / View 菜单；AI 按钮只在内嵌终端不可用时出现。视图由 `show_preview` + `preview_only` + 折叠状态推导，统一在 `workspace_presenter.update_preview_visibility` 落地。窄窗没有分栏：显示预览就是切到 PDF 视图，不再是覆盖式抽屉；只有用户显式操作才会切过去，构建完成等自动路径不会。跳到正文、切换文件或焦点落进编辑器时自动离开 PDF 视图（`reveal_editor`）；例外是点大纲里的章节：PDF 视图里滚动 PDF（`workspace.show_line_in_pdf`），PDF 无法定位时才回到正文。
 - 左侧栏（结构/符号/AI/git 四页）= `sidebar_split`，右栏（只有 PDF 预览一个面板）= `preview_split`，均为 `Adw.OverlaySplitView`。右侧预览在窗口窄于「三栏平铺最小总宽」时折叠为浮层抽屉；左侧栏更积极让位：右侧内联时，若保留左侧会让编辑器低于 `EDITOR_COMFORT_WIDTH`（320px）的可用宽度，左侧先折叠为限宽抽屉（`left_sidebar_should_collapse`）；窗口再窄到连三栏最低配置都放不下时两侧都折叠。三栏阈值不是固定像素：由左栏工具栏最小宽 + 编辑器列最小宽（`EDITOR_MIN_WIDTH`）+ 右栏工具栏最小宽实时算出，字体/DPI/缩放变化后重算（`breakpoint.set_condition`），避免在已塞不下三列的宽度上继续挤压。
 - **两栏都打开时不让右栏被压窄**：右栏最小宽按「与折叠状态无关的最坏情况」测量（窗口按钮始终在横跨编辑器与预览的标题栏里，不计入），既作为 `preview_split` 的折叠阈值，也写进 `preview_split` 的 `min-sidebar-width`（PX 单位，仅内联时；折叠为全宽抽屉时重置为 1）。Adw 会按它把侧栏放宽到内容最小宽，编辑器先让位，因此不会出现右栏工具栏/PDF 被裁切。总宽仍不够时由左侧先让位、再整体折叠为抽屉。
 - **抽屉的退出入口**：`Adw.OverlaySplitView` 折叠时忽略 `sidebar-width-fraction`，直接使用 `max-sidebar-width`（宽窗为了允许大比例拖动设为 4000）。左栏在 `_update_left_collapse` 折叠时把 `max-sidebar-width` 收到 `SIDEBAR_NARROW_MAX_WIDTH`（320sp），抽屉不再铺满整窗，点击抽屉外即可收起；整窗另有 `WINDOW_MIN_WIDTH`（480px）下限，避免折叠后单栏编辑器被卡片/正文边距与行号槽裁切；右栏预览不是抽屉而是占满工作区的一页，用标题栏的视图切换离开，工具栏里没有返回按钮。
@@ -518,11 +519,12 @@ accelerator 字符串对大小写和 keysym 名敏感，写错不报错、只是
 
 **预览页头三段式**
 
-- 预览面板工具栏与编辑器快捷栏处在同一行，行首放模式切换档位：说明这一列正在看什么，也避免 PDF 工具紧贴编辑器的查找按钮。行序为：模式切换档位 → 当前档位专属控件（Pending/Accepted 切换、Refresh Diff）→ 居中状态文本（Diff 计数 / 构建失败提示；后者在 PDF 视图里改由底部日志条显示）→ 常驻工具（区域选择 / 弹出窗口）→ More 收纳；放大镜属于缩放，放在右下缩放胶囊首位，用专属图标 `preview-magnifier-symbolic`（不用查找图标，缩放两侧用普通 − / +，避免三个放大镜并排）；全屏按钮只在全屏演示中出现（末位，用于退出），进入走 View 菜单 / 快捷键。主窗口再 append 窗口控制组（只在全窗口演示中显示）占住行尾。
+- 预览面板工具栏与编辑器快捷栏处在同一行，行首放模式切换档位：说明这一列正在看什么，也避免 PDF 工具紧贴编辑器的查找按钮。行序为：模式切换档位 → 当前档位专属控件（Pending/Accepted 切换、Refresh Diff）→ 居中状态文本（Diff 计数）→ 页码与缩放一组（页码框 / − / 百分比 / +），按整行居中 → 查找 → More 菜单。放大镜、区域选择、弹出窗口是低频工具，不论多宽都只在 More 菜单里；适应页宽在百分比菜单里。页面上不悬浮常驻的页码或缩放，正文不被遮挡；放不下时 − / + 最先一起收起，页码最后收起。没有状态栏，页面上也没有页码徽章：页码框是要点击和输入的控件，状态栏那一行太矮；全屏按钮只在全屏演示中出现（末位，用于退出），进入走 View 菜单 / 快捷键。主窗口再 append 窗口控制组（只在全窗口演示中显示）占住行尾。
 - 行序集中在 `preview_panel_viewgtk` 构造末尾的一处 append 块声明，不在各控件的构造点分散 `toolbar.append()`——构造顺序不表达布局意图，读布局只需要看那一处。
 - 常驻工具排在档位专属控件**之前**：进入 Diff 档多出切换器与刷新按钮时，常驻按钮的位置不平移。
-- 中段空白由 `stale_label` / `diff_count_label` 之一占据 hexpand 弹簧（`_sync_center_spring` 二选一），构建失败提示与 Diff 计数都在工具组与档位切换之间居中；弹簧同时是 `Gtk.WindowHandle` 下的拖动热区（issue #15），不要让任何一行被按钮铺满。
-- 弹出为独立窗口时按同一切分迁移：工具与状态文本进 HeaderBar 左组，模式切换与 More 进右组，标题仍按窗口全宽居中；两枚状态文本在独立窗口内取消 hexpand，收回主窗口还原。
+- 中段空白由 `center_spacer` / `diff_count_label` 之一占据 hexpand 弹簧（`_sync_center_spring` 二选一）；弹簧同时是 `Gtk.WindowHandle` 下的拖动热区（issue #15），不要让任何一行被按钮铺满。
+- 构建失败而仍显示上一版 PDF 时，工具栏下方出现 `Adw.Banner`（`stale_banner`），下一次成功构建后自动消失，没有关闭按钮。横幅只说「PDF 是旧的」，错误内容与跳转在底部日志条里，两处不重复。自动构建失败时等用户停止输入 2 秒后才显示，免得页面上下跳动。
+- 弹出为独立窗口时工具栏留在面板里、位于 HeaderBar 下一行，与主窗口用同一套收敛规则；HeaderBar 只有标题和窗口按钮。窗口下限取两行中较宽的一行。
 
 **行规格**
 
@@ -557,9 +559,9 @@ Diff 面板（PDF 矩形高亮与文本详情共用一套管线）按「审阅�
 
 - 变更语义四类：add / del / moved / change。颜色用语义色（success 绿、destructive 红、accent 蓝、warning 琥珀），填充/描边 alpha 与高对比度变体收敛在 presenter 常量里，不在各处手写；颜色与描边遵循 §3.7（普通 diff 块用 1px 同色描边区分边界，不用外发光），颜色之外必须有文字、图标或详情标签（先例：[diff_change_dialog.py](../setzer/document/preview/diff_change_dialog.py) 的分类标签），保证色弱与高对比度下可辨。
 - **不区分作者**：不要重新加入 All / Agent / You 过滤片、归属色带或归属徽章——这是刻意移除的设计，工具栏只显示改动数。
-- **结果通知只靠未读圆点，不发成功 toast**：基线里的 agent 归属是累计标签，不代表本轮是谁改的；按它弹「agent 改了 N 处」会在用户后续手改时反复误报。未在 Diff 档查看的新结果由档位图标右上角的未读圆点（`set_diff_unread` / `_sync_diff_unread`）表达，进 Diff 档即消；toast 只保留给 diff 排版失败，且按**失败链只弹一次**（`_diff_failed_toast_shown` 锁到成功或清空为止，不靠 8s 时间节流重复提醒），持久失败原因连同首条 TeX 错误详情显示在 Diff 空状态页，toast 只给短文案 + `Details` 按钮跳转过去。预览面板的 ToastOverlay 挂在 `PreviewPanelView.content_frame` 最外层（包住 `stack_overlay` 的页码/缩放胶囊），由 `PreviewPanelPresenter` 注入各 `PreviewView`，toast 不压在任何胶囊下面。
+- **结果通知只靠未读圆点，不发成功 toast**：基线里的 agent 归属是累计标签，不代表本轮是谁改的；按它弹「agent 改了 N 处」会在用户后续手改时反复误报。未在 Diff 档查看的新结果由档位图标右上角的未读圆点（`set_diff_unread` / `_sync_diff_unread`）表达，进 Diff 档即消；toast 只保留给 diff 排版失败，且按**失败链只弹一次**（`_diff_failed_toast_shown` 锁到成功或清空为止，不靠 8s 时间节流重复提醒），持久失败原因连同首条 TeX 错误详情显示在 Diff 空状态页，toast 只给短文案 + `Details` 按钮跳转过去。预览面板的 ToastOverlay 挂在 `PreviewPanelView.content_frame` 最外层（包住 `stack_overlay` 的悬浮控件），由 `PreviewPanelPresenter` 注入各 `PreviewView`，toast 不压在任何胶囊下面。
 - 「接受」只改变审阅状态（收起高亮、退出导航与计数），不修改文档；「撤销」才写回旧文本。已接受块的内容再次变化时重新出现。
-- **改动导航与编号**：工具栏只保留改动数与全量/已接受切换；上一处 / 接受当前 / 下一处是 PDF 画布右缘竖排的悬浮胶囊按钮组（外层 6px 内距胶囊承载 `@popover_bg_color` + 软阴影，内层 34px 圆按钮，与下方缩放胶囊同范式；不占工具栏、不参与窄栏 More 折叠）。每处改动高亮左上角挂编号角标（与 AI 批注角标同一锚点），几何复用 AI 批注角标（20px pill、强调色）；编号取 compare 改动号 `n`（与详情弹窗、排版裁剪一致），接受后不重排。当前项角标颜色正常，其余用 `--setzer-opacity-dim` 压暗、悬停恢复。
+- **改动导航与编号**：工具栏只保留改动数与全量/已接受切换；上一处 / 接受当前 / 下一处是 PDF 画布右缘竖排的悬浮胶囊按钮组（外层 6px 内距胶囊承载 `@popover_bg_color` + 软阴影，内层 34px 圆按钮；不占工具栏、不参与窄栏 More 折叠）。每处改动高亮左上角挂编号角标（与 AI 批注角标同一锚点），几何复用 AI 批注角标（20px pill、强调色）；编号取 compare 改动号 `n`（与详情弹窗、排版裁剪一致），接受后不重排。当前项角标颜色正常，其余用 `--setzer-opacity-dim` 压暗、悬停恢复。
 
 - **待定与批量接受**：「待定」是待审块上的标记，不改变文档，入口只放在点击改动打开的详情弹窗里（`Undecided` 切换按钮），不塞进右侧悬浮胶囊。待定块的角标改为空心琥珀描边（`.undecided-badge`），仍参与导航与计数。右侧胶囊上方另挂一枚独立胶囊按钮：无待定块时显示 `Accept All`，有待定块时显示 `Accept Others (N)` 且跳过它们；即使没有待定项也始终显示。批量接受弹出带 `Undo` 的 toast 恢复接受/待定集合。
 - **Accepted 视图**：不再生成合成临时 PDF，而是在完整 diff PDF 上把叠加层反向过滤为只显示已接受块；点击已接受块打开同一详情弹窗，提供 `Restore` 取回，取回后自动切回 Full 并定位到该块。

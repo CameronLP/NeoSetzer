@@ -190,7 +190,7 @@ class NotificationSitesTest(unittest.TestCase):
             ('setzer/workspace/sidebar/document_structure_page/files.py',
              'FilesSection', 'on_row_activated'),
             ('setzer/workspace/build_log/build_log_controller.py',
-             'BuildLogPanelController', 'on_row_activated'),
+             'BuildLogPanelController', 'go_to_line'),
             # 批量拖放常含已打开文件，别堆一串 toast。
             ('setzer/workspace/workspace_viewgtk.py', 'MainWindow',
              '_do_open_dropped_files'),

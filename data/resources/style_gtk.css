@@ -242,8 +242,6 @@ headerbar.setzer-headerbar > windowhandle > box {
 headerbar.setzer-headerbar button.headerbar-toolbar-button,
 headerbar.setzer-headerbar menubutton.headerbar-menu-button > button,
 headerbar.setzer-headerbar .header-build-group button,
-headerbar.setzer-headerbar .pdf-preview-toolbar > button,
-headerbar.setzer-headerbar .pdf-preview-toolbar > menubutton > button,
 .sidebar-toolbar > button,
 .sidebar-toolbar > menubutton > button,
 .sidebar-title-end > menubutton > button {
@@ -822,48 +820,21 @@ toolbarview > * > * > * {
  */
 /* search-toggle: default button sizing, no manual overrides */
 
-/* 预览左下角页码胶囊：可输入的页码框 + "of N" 合在一个悬浮胶囊里。
- * 与右下角 .preview-zoom-controls 同范式：浮在不可控的 PDF 内容上，
- * 用 @popover_bg_color + 软阴影表达浮层高度，不画常驻描边（§3.2、§3.4）。
- * 内层页码框不单独铺输入底色——胶囊表面就是输入控件；悬停给轻填充
- * 提示可编辑，聚焦时才画 2px accent 内环（§4.1 自绘输入框）。 */
-.preview-page-indicator {
-    /* 右缘 18px（lg 档）给 "of N" 留出充足的收尾留白；
-       其余三边 6px（sm 档）与缩放胶囊一致。 */
-    padding: 6px 18px 6px 6px;
-    border-radius: 999px;
-    background-color: @popover_bg_color;
-    box-shadow: 0 1px 3px @setzer_shadow_deep;
-}
-
-/* 页码输入框：居中数字、无描边透明底。
- * 34px 高与右下角缩放胶囊的按钮同档（Adwaita 按钮默认高度）；
- * 999px 圆角让它在胶囊里呈圆按钮，与缩放组子按钮同一锚点。
- * 居中对齐由代码里 set_alignment(0.5) 实现（GTK CSS 不支持 text-align）。 */
+/* 预览工具栏里的页码框：数字居中（见 set_alignment），浅底表示可以输入。 */
 .preview-page-entry {
-    background: transparent;
+    background: @setzer_fill_hover;
     min-height: 34px;
     min-width: 34px;
     /* 6px：给多位页码留横向光学留白，同 --setzer-spacing-sm 档。 */
     padding: 0 6px;
-    border-radius: 999px;
     border: none;
     box-shadow: none;
 }
-.preview-page-entry:hover {
-    background: @setzer_fill_hover;
-}
 .preview-page-entry:focus,
 .preview-page-entry:focus-within {
-    background: transparent;
     /* 聚焦环统一用原生 Entry 口径（--setzer-entry-focus-ring，ui-guidelines §4.1）。 */
     box-shadow: inset 0 0 0 2px var(--setzer-entry-focus-ring);
     outline: none;
-}
-
-/* 构建失败时显示在页码区的红色提示，突出严重性。 */
-.preview-stale-label {
-    color: @error_color;
 }
 
 /*
@@ -881,73 +852,7 @@ toolbarview > * > * > * {
     margin: 3px;
 }
 
-/*
- * 预览页码徽章按钮：每个可见页一个，放在画布 overlay 里的真正 Gtk.Button。
- * 本规则只调整尺寸 / 圆角 / 字号 / 颜色。
- *
- * 设计要点:
- * - 配色全部走标准语义色：浮层底色 @popover_bg_color + 前景 @window_fg_color，
- *   明暗主题自动适配，不再维护浅色/深色的固定灰值。
- * - 深色模式下若 PDF 未开 recoloring（页面为白色），深色浮层底浮在白页上
- *   清晰可见；浅色模式下用 @borders 内描边勾勒轮廓，避免白底与白页融在一起。
- * - 不用强调色、不用阴影。
- * - 圆角 pill：min-height=28 + border-radius=14 让 1-2 位数字按钮是完美
- *   椭圆;3+ 位数字时按钮变宽,圆角仍 14px,看起来像 pill。
- * - 数字字号/字重交给 heading 样式（默认字号 + 700）。
- * - 滚动时才显示(由 view 的 timeout 控制 set_visible),静止后自动隐藏。
- */
-.page-indicator-button {
-    min-height: 28px;
-    /* 10px 水平内边距为 pill 光学例外：圆角半径 14px（= 高 28px 的一半），
-       两侧留白略小于半径以保持数字居中且按钮不显臃肿。 */
-    padding: 0 10px;
-    border-radius: 14px;
-    background-color: @popover_bg_color;
-    color: @window_fg_color;
-    box-shadow: inset 0 0 0 1px @borders;
-}
-/* label 不要再加 padding,否则会把数字从按钮中心推开。 */
-.page-indicator-button label {
-    padding: 0;
-    margin: 0;
-}
-
-/* 预览右下角悬浮缩放组（− / 适应页宽 / 百分比 / +）。
- * 浮在不可控的 PDF 内容上，沿用预览错误徽标的「@popover_bg_color +
- * 软阴影」范式（§3.2、§3.4）：不画 1px 描边，靠阴影表达浮层高度，
- * 避免在纸面上出现一条多余的细线。
- * 不用 .osd：它恒为深色，浅色主题下与卡片底色冲突；
- * 不用 .linked：会把子按钮圆角压成 0，与 pill 外观冲突。
- * 内距与按钮间距同为 6px（spacing-sm）；34px 高为 Adwaita 按钮默认。 */
-.preview-zoom-controls {
-    padding: 6px;
-    border-radius: 999px;
-    background-color: @popover_bg_color;
-    box-shadow: 0 1px 3px @setzer_shadow_deep;
-}
-.preview-zoom-controls > button,
-.preview-zoom-controls > menubutton > button {
-    min-height: 34px;
-    min-width: 34px;
-    padding: 0;
-    border-radius: 999px;
-}
-.preview-zoom-controls > menubutton > button {
-    /* 百分比靠 label 自身的 width_chars(7) 定宽，按钮只留横向光学留白 */
-    padding: 0 6px;
-    /* 部分主题给 menubutton 内层 button 保留凸起底色，会把胶囊切成三段。
-       只清正常态；hover / active 用下面的令牌补回（USER 优先级会盖过主题）。 */
-    background-color: transparent;
-    box-shadow: none;
-}
-.preview-zoom-controls > menubutton > button:hover {
-    background-color: @setzer_fill_hover;
-}
-.preview-zoom-controls > menubutton > button:active {
-    background-color: @setzer_fill_active;
-}
-
-/* 预览区上方居中的悬浮查找胶囊（参考缩放/页码胶囊）。
+/* 预览区上方居中的悬浮查找胶囊。
  * 浮在不可控的 PDF 内容上，用 @popover_bg_color + 软阴影表达浮层高度；
  * 内层 SearchEntry 不单独铺输入底色——胶囊表面就是输入控件，聚焦时才画
  * 2px accent 内环（与 .preview-page-entry 同一套输入框范式）。 */
@@ -1010,7 +915,7 @@ toolbarview > * > * > * {
     color: @theme_selected_fg_color;
 }
 
-/* 源码编辑区右上角协作者胶囊：与 .preview-search-capsule / .preview-zoom-controls
+/* 源码编辑区右上角协作者胶囊：与 .preview-search-capsule
  * 完全同范式——6px（sm 档）内边距 + 34×34px 圆按钮 + 999px 圆角 + 软阴影，不画常驻描边。
  * 34 + 2×6 = 46px 总高，正好对齐项目 46px 垂直基线（§5.5）。 */
 .collab-presence-capsule {
@@ -1097,7 +1002,7 @@ toolbarview > * > * > * {
 }
 
 /* Diff 档右侧悬浮按钮组（上一处 / 接受当前 / 下一处）。
-   外观与下方缩放胶囊同范式：外层竖排胶囊（6px 内距 + 999 圆角）承载
+   外层竖排胶囊（6px 内距 + 999 圆角）承载
    @popover_bg_color 与软阴影，内层三个独立圆按钮只负责 hover/active 填充；
    不套 .linked（linked 会把相邻圆角压平）。 */
 .preview-diff-accept-all {
@@ -1627,9 +1532,6 @@ list.git-remote-list > row {
         box-shadow: inset 0 0 0 1px @borders;
     }
     scrolledwindow.git-commit-message,
-    .preview-page-indicator {
-        box-shadow: inset 0 0 0 1px @borders;
-    }
     .preview-search-capsule {
         box-shadow: inset 0 0 0 1px @borders;
     }

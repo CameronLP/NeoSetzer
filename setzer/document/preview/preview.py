@@ -446,8 +446,8 @@ class Preview(Observable):
             self.pdf_is_stale = stale
             self.add_change_code('pdf_stale_changed')
         elif stale:
-            # 状态没变但仍在失败构建：提示的显隐还取决于“是否 PhiTeX 常驻
-            # 自动构建”（见 PreviewPanelPresenter._hide_stale_banner）。该模式
+            # 状态没变但仍在失败构建：提示的显隐还取决于“是否自动
+            # 构建”（见 PreviewPanelPresenter._sync_stale_banner）。该模式
             # 可随手动 F5 / 偏好切换而变，这里发一条只驱动面板重算的轻量
             # 通知，避免横幅停在上一模式的显示状态。不走 pdf_stale_changed：
             # 那会让批注刷新在每 150ms 一轮的自动构建里被反复触发。

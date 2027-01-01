@@ -23,7 +23,7 @@ from gi.repository import Gtk, Adw, Gdk, Gio, GObject, GLib, Pango
 from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers.clamp import scale_clamp_on_map
 from setzer.helpers import a11y, animation_prefs
-from setzer.helpers.build_status_text import format_build_status, is_clean_build
+from setzer.helpers.build_status_text import format_build_status
 from setzer.helpers.ellipsize import ellipsize_row_subtitle
 from setzer.widgets.search_highlight import highlight
 from setzer.workspace.build_log.build_log_presenter import classify_warning_type
@@ -42,6 +42,20 @@ ICON_MAP = {
 TYPE_ORDER = ['Error', 'Warning', 'Badbox']
 
 
+class _StripLayout(Gtk.BoxLayout):
+    '''Shows the button for the error as an icon when the strip is narrow.
+
+    The size of a widget with a layout manager is only known here, see
+    gtk-pitfalls 3.3.
+    '''
+
+    COMPACT_WIDTH = 520
+
+    def do_allocate(self, widget, width, height, baseline):
+        widget.set_compact(width < UIZoomManager.scale_px(self.COMPACT_WIDTH))
+        Gtk.BoxLayout.do_allocate(self, widget, width, height, baseline)
+
+
 class BuildLogBottomBar(Gtk.Box):
     '''peek 态的底部摘要条。
 
@@ -52,6 +66,8 @@ class BuildLogBottomBar(Gtk.Box):
     def __init__(self):
         Gtk.Box.__init__(self, orientation=Gtk.Orientation.HORIZONTAL,
                          spacing=UIZoomManager.scale_px(6))
+        self.set_layout_manager(
+            _StripLayout(spacing=UIZoomManager.scale_px(6)))
         self.add_css_class('build-log-bottom-bar')
         self.set_margin_top(UIZoomManager.scale_px(6))    # --setzer-spacing-sm
         self.set_margin_bottom(UIZoomManager.scale_px(6))
@@ -63,7 +79,6 @@ class BuildLogBottomBar(Gtk.Box):
                                   spacing=UIZoomManager.scale_px(6))
         self.status_box.set_halign(Gtk.Align.START)
         self.status_box.set_valign(Gtk.Align.CENTER)
-        self.status_box.set_hexpand(True)
         self.append(self.status_box)
 
         self.icon = Gtk.Image(icon_name='build-log-symbolic')
@@ -76,6 +91,29 @@ class BuildLogBottomBar(Gtk.Box):
         self.label.set_valign(Gtk.Align.CENTER)
         self.status_box.append(self.label)
 
+        # What the first error says. It takes the rest of the width and is the
+        # first to be cut off.
+        self.message_label = Gtk.Label()
+        self.message_label.set_xalign(0)
+        self.message_label.set_hexpand(True)
+        self.message_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self.message_label.set_valign(Gtk.Align.CENTER)
+        self.append(self.message_label)
+
+        self.error_button = Gtk.Button()
+        self.error_button.set_valign(Gtk.Align.CENTER)
+        self.error_button.set_visible(False)
+        self.error_button.set_tooltip_text(_('Go to Error'))
+        a11y.label_widget(self.error_button, _('Go to Error'))
+        content = Gtk.Box()
+        self.error_button_icon = Gtk.Image(icon_name='go-jump-symbolic')
+        self.error_button_icon.set_visible(False)
+        content.append(self.error_button_icon)
+        self.error_button_label = Gtk.Label(label=_('Go to Error'))
+        content.append(self.error_button_label)
+        self.error_button.set_child(content)
+        self.append(self.error_button)
+
         self.expand_button = self._make_icon_button(
             'pan-up-symbolic', _('Expand Build Log'))
         self.append(self.expand_button)
@@ -86,6 +124,8 @@ class BuildLogBottomBar(Gtk.Box):
 
         self.on_expand = None
         self.on_close = None
+        self.on_go_to_error = None
+        self.error_button.connect('clicked', self._on_error_clicked)
         self.expand_button.connect('clicked', self._on_expand_clicked)
         self.close_button.connect('clicked', self._on_close_clicked)
 
@@ -107,10 +147,24 @@ class BuildLogBottomBar(Gtk.Box):
         if self.on_close is not None:
             self.on_close()
 
-    def set_summary(self, error_count, warning_count, built=True,
-                    old_pdf=False):
+    def _on_error_clicked(self, button):
+        if self.on_go_to_error is not None:
+            self.on_go_to_error()
+
+    def set_compact(self, compact):
+        if self.error_button_icon.get_visible() != compact:
+            self.error_button_icon.set_visible(compact)
+            self.error_button_label.set_visible(not compact)
+
+    def set_error(self, message, can_go_to):
+        '''The first error; an empty message if there is none.'''
+        self.message_label.set_text(message)
+        self.message_label.set_tooltip_text(message or None)
+        self.error_button.set_visible(can_go_to)
+
+    def set_summary(self, error_count, warning_count, built=True):
         '''更新摘要文字与状态图标。未构建过时只显示面板标题。'''
-        has_errors = built and (error_count > 0 or old_pdf)
+        has_errors = built and error_count > 0
         has_problems = has_errors or (built and warning_count > 0)
         self._set_css_class('build-status-pill', has_problems)
         self._set_css_class('error', has_errors)
@@ -120,12 +174,7 @@ class BuildLogBottomBar(Gtk.Box):
         elif has_problems:
             icon_name = ('dialog-error-symbolic' if has_errors
                          else 'dialog-warning-symbolic')
-            parts = []
-            if not is_clean_build(error_count, warning_count):
-                parts.append(format_build_status(error_count, warning_count))
-            if old_pdf:
-                parts.append(_('Showing the previous PDF'))
-            text = ' · '.join(parts)
+            text = format_build_status(error_count, warning_count)
         else:
             icon_name = 'object-select-symbolic'
             text = _('Build Log') + ' · ' + format_build_status(0, 0)
@@ -398,11 +447,6 @@ class BuildLogPanelView(Gtk.Box):
         from setzer.workspace.build_log.build_log_filter_popover import (
             BuildLogFilterPopover)
         return BuildLogFilterPopover()
-
-    def shows_old_pdf(self):
-        '''Whether the strip has to say that the PDF is an old one.'''
-        return (self.main_window.is_pdf_view() and bool(
-            self.main_window.preview_panel.stale_label.get_text()))
 
     def set_max_content_height(self, height):
         '''展开态滚动区的内容高度上限（由主窗口按宿主高度计算）。'''

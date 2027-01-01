@@ -63,12 +63,14 @@ class BuildLogPanel(object):
         self._flash_timeout_id = None
         # The problems the user closed the strip for, see _shown_state().
         self._dismissed_problems = None
+        self._dismissed_build = None
         # 宿主 → (notify::open, close-attempt) 的 handler id。程序化切换
         # 宿主/状态期间，忽略这两个信号。
         self._host_handler_ids = {}
 
         self.view.bottom_bar.on_expand = self.on_bar_expand
         self.view.bottom_bar.on_close = self.on_bar_close
+        self.view.bottom_bar.on_go_to_error = self.on_go_to_error
         self.view.collapse_button.connect('clicked', self.on_collapse_clicked)
         self.view.close_button.connect('clicked', self.on_close_clicked)
 
@@ -135,7 +137,7 @@ class BuildLogPanel(object):
             return None
         errors = build_system.get_error_count()
         warnings = build_system.get_warning_count()
-        if is_clean_build(errors, warnings) and not self.view.shows_old_pdf():
+        if is_clean_build(errors, warnings):
             return None
         return document, errors, warnings
 
@@ -144,21 +146,32 @@ class BuildLogPanel(object):
 
         It is the only place that shows the errors and warnings. The state of
         the log itself does not change. Once closed, the strip stays away
-        until a build gives other numbers.
+        until a build gives other numbers, or until the next build that the
+        user starts fails. Builds while typing do not bring it back.
         '''
         if state != 'hidden':
             return state
         problems = self._get_problems()
         dismissed = self._dismissed_problems
-        if dismissed is not None and problems != dismissed and (
-                self.build_log.document is dismissed[0]):
-            self._dismissed_problems = None
+        if dismissed is not None and (
+                self.build_log.document is dismissed[0]) and (
+                problems != dismissed or self._has_failed_again(problems)):
+            dismissed = self._dismissed_problems = self._dismissed_build = None
         if problems is None or problems == dismissed:
             return state
         return 'peek'
 
+    def _has_failed_again(self, problems):
+        document, errors = problems[:2]
+        build_system = document.build_system
+        return (errors > 0 and not build_system.is_auto_build
+                and build_system.build_log_data is not self._dismissed_build)
+
+    def is_strip_shown(self):
+        return self.host is not None and self.host.get_reveal_bottom_bar()
+
     def refresh_strip(self):
-        '''The build result, the view or the age of the PDF changed.'''
+        '''The build result changed.'''
         if self._current_state() == 'hidden':
             self.apply_state('hidden')
         else:
@@ -251,12 +264,18 @@ class BuildLogPanel(object):
         self._request('expanded')
 
     def _close(self):
-        self._dismissed_problems = self._get_problems()
+        problems = self._dismissed_problems = self._get_problems()
+        # Every build makes a new one.
+        self._dismissed_build = (None if problems is None else
+                                 problems[0].build_system.build_log_data)
         if self._current_state() == 'hidden':
             # Only the strip was there, so there is no change of state.
             self.apply_state('hidden')
         else:
             self._request('hidden')
+
+    def on_go_to_error(self):
+        self.controller.go_to_first_error()
 
     def on_bar_close(self):
         self._close()

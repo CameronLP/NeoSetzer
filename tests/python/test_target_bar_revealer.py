@@ -90,7 +90,6 @@ class Bar:
         self._target = 0.0
         self._animation = None
         self._child = None
-        self._progress_handler = None
         self.resize_count = 0
 
     def queue_resize(self):
@@ -129,11 +128,8 @@ class TargetBarRevealerTestCase(unittest.TestCase):
 
     def test_reduced_jumps_to_end_without_animation(self):
         bar = make_bar(reduced=True)
-        seen = []
-        bar._progress_handler = seen.append
         bar.set_reveal_child(True)
         self.assertEqual((bar._progress, bar._target), (1.0, 1.0))
-        self.assertEqual(seen, [1.0])
         self.assertIsNone(bar._animation)
         self.assertEqual(FakeAnimation.created, [])
 
@@ -142,14 +138,6 @@ class TargetBarRevealerTestCase(unittest.TestCase):
         bar.set_reveal_child(True)
         bar.set_reveal_child(True)
         self.assertEqual(len(FakeAnimation.created), 1)
-
-    def test_progress_handler_receives_frame_values(self):
-        bar = make_bar()
-        seen = []
-        bar._progress_handler = seen.append
-        bar._set_progress(0.25)
-        bar._set_progress(0.75)
-        self.assertEqual(seen, [0.25, 0.75])
 
     def test_reverse_starts_from_current_progress(self):
         bar = make_bar()

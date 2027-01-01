@@ -126,79 +126,23 @@ class PanelReparentTest(unittest.TestCase):
             button.emit('clicked')
         unmaximize.assert_called_once_with()
 
-    def test_toolbar_merges_into_headerbar_and_restores_order(self):
+    def test_toolbar_stays_in_the_panel(self):
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        # 真实面板把工具栏包在 Gtk.WindowHandle 里；handle 在子件 unparent()
-        # 后会残留旧 child 指针，必须覆盖这条真实结构。
-        handle = Gtk.WindowHandle()
-        handle.set_child(toolbar)
-        panel.toolbar = toolbar
-        panel.toolbar_handle = handle
-        page_spin = Gtk.SpinButton.new_with_range(1, 1, 1)
-        paging_label = Gtk.Label(label='of 1')
-        stale_label = Gtk.Label(label='Build failed')
-        stale_label.set_hexpand(True)
-        diff_count_label = Gtk.Label(label='98 changes')
-        diff_count_label.set_hexpand(True)
-        mode_switch = Gtk.Button(label='Modes')
-        area_button = Gtk.Button(label='Area')
-        more_button = Gtk.Button(label='More')
-        window_controls = Gtk.WindowControls()
-        panel.page_spin = page_spin
-        panel.paging_of_label = paging_label
-        panel.stale_label = stale_label
-        panel.diff_count_label = diff_count_label
-        panel.mode_switch = mode_switch
-        panel.area_select_toggle = area_button
-        panel.more_button = more_button
-        original_children = [
-            mode_switch, page_spin, paging_label, stale_label,
-            diff_count_label, area_button, more_button, window_controls,
-        ]
-        for child in original_children:
-            toolbar.append(child)
-        panel.append(handle)
-        self.parent_window.preview_window_controls = window_controls
-
+        toolbar = Gtk.Box()
+        panel.append(toolbar)
+        panel.core_minimum_width = lambda: 900
         self.window.set_panel(panel)
-
-        # 档位切换与状态文本进 HeaderBar 左组，常驻工具与 More 收纳进右组。
-        for child in (mode_switch, page_spin, paging_label, stale_label, diff_count_label):
-            self.assertIs(child.get_parent(), self.window.toolbar_start)
-        for child in (area_button, more_button):
-            self.assertIs(child.get_parent(), self.window.toolbar_end)
-        # 主窗口专属控件不迁入独立窗口，也不会丢失。
-        self.assertIsNone(window_controls.get_parent())
-        self.assertIsNone(toolbar.get_parent())
-        self.assertFalse(stale_label.get_hexpand())
-        self.assertFalse(diff_count_label.get_hexpand())
-
+        self.assertIs(toolbar.get_parent(), panel)
+        # The window cannot become narrower than the toolbar.
+        self.window._refresh_minimum_width()
+        self.assertEqual(self.window.get_size_request()[0], 900)
         self.window.take_panel()
-
-        restored = []
-        child = toolbar.get_first_child()
-        while child is not None:
-            restored.append(child)
-            child = child.get_next_sibling()
-        self.assertEqual(restored, original_children)
-        # 收回后必须真正挂回 handle；只比较 handle.get_child() 不够——
-        # GTK 会保留旧指针，父级却可能仍是 None。
-        self.assertIs(toolbar.get_parent(), handle)
-        self.assertIs(handle.get_child(), toolbar)
-        self.assertIs(panel.get_first_child(), handle)
-        self.assertTrue(stale_label.get_hexpand())
-        self.assertTrue(diff_count_label.get_hexpand())
-
-        # 同一窗口对象会在下次弹出时复用，必须能完整再迁移一次。
-        if panel.get_parent() is not None:
-            panel.unparent()
+        self.assertIs(toolbar.get_parent(), panel)
+        self.assertEqual(self.window.get_size_request()[0], -1)
+        # The same window is used the next time.
         self.window.set_panel(panel)
-        self.assertIs(stale_label.get_parent(), self.window.toolbar_start)
-        self.assertIs(area_button.get_parent(), self.window.toolbar_end)
+        self.assertIs(panel.get_parent(), self.window.content_box)
         self.window.take_panel()
-        self.assertIs(toolbar.get_parent(), handle)
-        self.assertEqual(self.window._toolbar_connections, [])
 
     def test_document_title_ellipsizes_instead_of_widening_window(self):
         label = self.window.document_title

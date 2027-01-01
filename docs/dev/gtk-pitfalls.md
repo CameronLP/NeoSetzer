@@ -745,7 +745,7 @@ GTK ≥ 4.14 的无显示环境下 `Gtk.init()` **成功**、`Gdk.Display.get_de
 
 - **整幅画布重绘**：滚动本身不重绘（GSK 平移快照纹理），但「视口滚出上次绘制范围就补绘」会在快速滚动时每帧触发一次整幅重绘（Python draw + 若干页 cairo 绘制）。跳转动画期间把超扫扩到覆盖整条路径（`_overscan_height`，最多额外 3 个视口），起点重绘一次就够，动画全程纯平移。
 - **纹理到达引发的重绘**：动画途中页面纹理陆续到达，每批都立刻重绘 = 每帧重画。动画期间合并成最多每 60ms 一次（`_schedule_anim_redraw`）。
-- **页码徽章定位**：徽章坐标只随布局变，不随滚动变。滚动每帧重复 `Gtk.Fixed.move` 会让**画布尺寸**的 Overlay/Fixed 每帧重新布局（长 PDF 上极贵）。位置没变就别动它。
+- **画布角标定位**：角标坐标只随布局变，不随滚动变。滚动每帧重复 `Gtk.Fixed.move` 会让**画布尺寸**的 Overlay/Fixed 每帧重新布局（长 PDF 上极贵）。位置没变就别动它。
 - **命中测试**：`update_cursor()` 在鼠标不在预览上时本就很早返回，通常不是瓶颈。
 
 回归测试：[test_preview_scroll_frame_cost.py](../../tests/python/test_preview_scroll_frame_cost.py)。

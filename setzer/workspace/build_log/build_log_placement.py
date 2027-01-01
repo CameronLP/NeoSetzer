@@ -49,8 +49,6 @@ class BuildLogPlacement(object):
         mw.preview_split.connect('notify::collapsed', self._schedule_refresh)
         # 演示层进出会搬动预览面板。
         mw.preview_panel.connect('notify::root', self._schedule_refresh)
-        mw.preview_panel.stale_label.connect(
-            'notify::label', self._on_stale_text_changed)
         mw.mode_stack.connect(
             'notify::visible-child-name', self._schedule_refresh)
         for prop in ('notify::sheet-height', 'notify::bottom-bar-height',
@@ -140,15 +138,11 @@ class BuildLogPlacement(object):
         if item == 'build_log_position' or item is None:
             self._schedule_refresh()
 
-    def _on_stale_text_changed(self, *args):
-        if self.panel is not None and self.main_window.is_pdf_view():
-            self.panel.refresh_strip()
-
     def _on_preview_host_changed(self, *args):
         self.update_zoom_inset()
 
     def update_zoom_inset(self):
-        '''Keep the zoom buttons and the page number above the log.'''
+        '''Keep the address of a link above the log.'''
         host = self.main_window.build_log_preview_host
         panel = self.panel
         inset = 0
@@ -157,7 +151,7 @@ class BuildLogPlacement(object):
                 inset = host.get_sheet_height()
             elif host.get_reveal_bottom_bar():
                 inset = host.get_bottom_bar_height()
-        self.main_window.preview_panel.set_zoom_controls_bottom_inset(inset)
+        self.main_window.preview_panel.set_bottom_inset(inset)
 
     def refresh(self):
         '''重新选择宿主；必要时搬动面板并重放当前状态。'''

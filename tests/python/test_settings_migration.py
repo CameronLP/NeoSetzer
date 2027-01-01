@@ -108,11 +108,11 @@ class TestMigrateAutoBuildLogPreference(unittest.TestCase):
         self.assertEqual(settings.data['preferences']['auto_build_autoshow_log'], 'all')
         self.assertNotIn('auto_build_autoshow_errors', settings.data['preferences'])
 
-    def test_manual_threshold_falls_back_to_default_when_absent(self):
+    def test_manual_threshold_falls_back_to_the_old_default(self):
         settings = self._settings({'auto_build_autoshow_errors': True})
         settings._migrate_auto_build_log_preference()
         self.assertEqual(settings.data['preferences']['auto_build_autoshow_log'],
-                         'errors_warnings')
+                         'errors')
 
     def test_new_key_already_present_is_kept(self):
         settings = self._settings({'auto_build_autoshow_errors': True,

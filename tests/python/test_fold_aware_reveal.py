@@ -475,7 +475,7 @@ class TestJumpCallSitesUseFunnel(unittest.TestCase):
 
     def test_build_log_uses_funnel(self):
         block = _block(_source('workspace/build_log/build_log_controller.py'),
-                       'on_row_activated')
+                       'go_to_line')
         self.assertIn('reveal_line(line_number, mode=', block)
         self.assertNotIn('code_folding.', block)
         # 命中高亮仍留在调用方

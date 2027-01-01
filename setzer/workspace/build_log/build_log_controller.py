@@ -148,23 +148,38 @@ class BuildLogPanelController(object):
             return
         if row is None or row.filename is None:
             return
+        self.go_to_line(row.filename, row.line_number)
 
+    def go_to_first_error(self):
+        '''The button in the strip of the closed log.'''
+        error = self.presenter.get_first_error()
+        if error is None:
+            return
+        workspace = self.build_log.workspace
+        if workspace.is_preview_presentation():
+            workspace.set_preview_presentation(False)
+        self.go_to_line(error[2], error[3])
+
+    def go_to_line(self, filename, line_number):
         workspace = self.build_log.workspace
         active_document = workspace.get_active_document()
-        target_document = workspace.get_document_by_filename(row.filename)
+        target_document = workspace.get_document_by_filename(filename)
 
         if target_document is None:
             # 目标文档未打开，需要打开它
-            target_document = workspace.open_document_by_filename(row.filename)
+            target_document = workspace.open_document_by_filename(filename)
             if target_document is None:
-                self.view.toast_overlay.add_toast(Adw.Toast.new(_('Could not open file')))
+                # The overlay of the log cannot be seen while it is closed.
+                overlay = (self.view if self.build_log.is_expanded
+                           else self.view.main_window).toast_overlay
+                overlay.add_toast(Adw.Toast.new(_('Could not open file')))
                 return
         elif target_document is not active_document:
             # 目标文档已打开但非活动文档，直接切换（避免 toast）
             workspace.set_active_document(target_document)
         # 如果目标文档已是活动文档，无需任何文档切换操作
 
-        line_number = row.line_number - 1
+        line_number -= 1
         if line_number < 0:
             return
 

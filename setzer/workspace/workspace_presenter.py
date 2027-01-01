@@ -646,19 +646,9 @@ class WorkspacePresenter(object):
 
     def _set_pdf_view(self, enabled):
         self.main_window.set_pdf_view(enabled)
-        self._sync_stale_text()
         if enabled:
             GLib.idle_add(self._focus_covering_preview)
         self._schedule_presentation_zoom_refit()
-
-    def _sync_stale_text(self):
-        '''"Showing the previous PDF" is in the log strip in the PDF view.
-
-        The fullscreen mode has no log, so there it stays in the toolbar.
-        '''
-        self.main_window.preview_panel.set_stale_text_in_log(
-            self.main_window.is_pdf_view()
-            and not self.workspace.is_preview_presentation())
 
     def _editor_is_covered(self):
         '''全窗口演示或 PDF 视图中编辑器不可见，焦点应留在预览。'''
@@ -868,7 +858,6 @@ class WorkspacePresenter(object):
     # ---- 全窗口 PDF 预览演示 ----
 
     def on_preview_presentation_changed(self, workspace, enabled):
-        self._sync_stale_text()
         if enabled:
             self._enter_preview_presentation()
         else:

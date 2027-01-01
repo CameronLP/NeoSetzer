@@ -20,14 +20,7 @@ import math
 from bisect import bisect_right
 from collections import namedtuple
 
-from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers.observable import Observable
-
-
-# Empty space below the last page, so that it can be scrolled clear of the
-# zoom and page controls that float over the page: 12px margin + 46px
-# height + 6px gap (see PreviewPanelView).
-FLOATING_CONTROLS_CLEARANCE = 64
 
 
 # Synctex 高亮矩形（经 scale_factor 缩放后的绘制坐标）。原用 5-key dict，
@@ -104,10 +97,6 @@ class PreviewLayouter(Observable):
             # 形成四周呼吸空间。值取 page_gap 的 3 倍，与页间距视觉协调。
             layout.vertical_padding = layout.page_gap * 1
 
-            # Logical pixels like the controls, so without hidpi_factor.
-            layout.bottom_clearance = UIZoomManager.scale_px(
-                FLOATING_CONTROLS_CLEARANCE)
-
             n_pages = len(self.preview.page_sizes)
             page_y_starts = []
             cumulative = layout.vertical_padding
@@ -132,12 +121,10 @@ class PreviewLayouter(Observable):
             if getattr(self.preview, 'single_page', False):
                 page_y_starts = layout.setup_single_page_slots(
                     page_heights, self.view.content.height)
-            # canvas 高度 = 最后一页底 + 底部 vertical_padding + 悬浮胶囊让位
-            # （页面铺到面板底边，滚到末尾时最后一页仍能完全露出）。
+            # canvas 高度 = 最后一页底 + 底部 vertical_padding。
             if n_pages > 0:
                 layout.canvas_height = (page_y_starts[-1] + page_heights[-1]
-                                        + layout.vertical_padding
-                                        + layout.bottom_clearance)
+                                        + layout.vertical_padding)
             else:
                 layout.canvas_height = 2 * layout.vertical_padding
             if layout.is_single_page() and n_pages > 0:
@@ -271,8 +258,6 @@ class PreviewLayout(object):
         self.border_width = None
         # 画布顶/底缓冲（见 create_layout）。None 表示尚未 layout。
         self.vertical_padding = None
-        # Empty space below the last page (see FLOATING_CONTROLS_CLEARANCE).
-        self.bottom_clearance = 0
         self.canvas_width = None
         self.canvas_height = None
         # 生成该布局时使用的视口宽（见 create_layout）。
@@ -318,13 +303,11 @@ class PreviewLayout(object):
             # viewport to hide its border; that must not become scrollable.
             if page_height <= self.viewport_height + border:
                 slot_height = self.viewport_height
-                clearance = 0
             else:
-                clearance = self.bottom_clearance
-                slot_height = int(math.ceil(page_height)) + border + clearance
+                slot_height = int(math.ceil(page_height)) + border
             self.slot_starts.append(start)
             self.slot_heights.append(slot_height)
-            page_tops.append(start + (slot_height - clearance - page_height) / 2)
+            page_tops.append(start + (slot_height - page_height) / 2)
             start += slot_height + int(math.ceil(self.page_gap))
         return page_tops
 

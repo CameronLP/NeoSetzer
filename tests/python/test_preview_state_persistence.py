@@ -232,7 +232,7 @@ class TestPersistenceCallSites(unittest.TestCase):
     def test_window_maximized_changes_are_persisted(self):
         source = PDF_WINDOW_SOURCE.read_text(encoding='utf-8')
         start = source.index('def _on_maximized_changed(')
-        end = source.index('def _main_window_toolbar_controls(', start)
+        end = source.index('def _watch_display_metrics(', start)
         block = source[start:end]
         self.assertIn(
             "'window_state', 'preview_maximized', self.is_maximized())", block)

@@ -111,7 +111,7 @@ class ScrollingWidget(Observable):
         # pass-through）：它全画布大小盖在 drawing area 上方，若可命中会把
         # 点击 / hover 事件从 drawing area 的 GestureClick / 控制器手里全部
         # 截走（放大镜按住、链接悬停等全部失效）。GTK4 pick 先递归子控件再
-        # 检查自身 can-target，因此其中的交互子控件（页码徽章按钮）仍可点击。
+        # 检查自身 can-target，因此其中的交互子控件（Diff 编号角标）仍可点击。
         self.fixed.set_can_target(False)
         self.canvas.add_overlay(self.fixed)
         self.view.set_child(self.canvas)

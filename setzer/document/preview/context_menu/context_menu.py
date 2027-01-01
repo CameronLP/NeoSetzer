@@ -386,13 +386,13 @@ class ContextMenu(Observable):
         return False
 
     def _build_search_capsule(self):
-        '''构建悬浮在 PDF 预览区上方居中的查找胶囊（与缩放/页码胶囊同范式）。'''
+        '''构建悬浮在 PDF 预览区上方居中的查找胶囊。'''
         capsule = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,
                           spacing=UIZoomManager.scale_px(6))
         capsule.add_css_class('preview-search-capsule')
         capsule.set_halign(Gtk.Align.CENTER)
         capsule.set_valign(Gtk.Align.START)
-        # 12px 与右下缩放胶囊/左下页码胶囊距卡片内缘的间距一致。
+        # 距卡片内缘 12px。
         capsule.set_margin_top(UIZoomManager.scale_px(12))
         capsule.set_margin_start(UIZoomManager.scale_px(12))
         capsule.set_margin_end(UIZoomManager.scale_px(12))

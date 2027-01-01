@@ -71,6 +71,9 @@ class AutoBuild(object):
         self._recheck_counts = dict()
         # 已对“未保存文档无法自动构建”提示过的文档集合，避免每次按键重复弹 toast。
         self._untitled_warned = set()
+        # Time of the last edit by the user, see
+        # PreviewPanelPresenter._stale_banner_wait.
+        self.last_edit_ms = None
 
         self.workspace.connect('new_document', self.on_new_document)
         self.workspace.connect('document_removed', self.on_document_removed)
@@ -137,6 +140,7 @@ class AutoBuild(object):
         auto_build, delay_ms = self._auto_build_values(document)
         if not auto_build:
             return
+        self.last_edit_ms = GLib.get_monotonic_time() // 1000
         if document.get_filename() == None:
             self._warn_untitled(document)
             return
@@ -348,7 +352,7 @@ class AutoBuild(object):
             return False
 
         # 标记本次构建为自动构建触发。build_log.update_items 据此选用
-        # auto_build_autoshow_log 阈值（默认 errors，只露摘要条），
+        # auto_build_autoshow_log 阈值（默认 never，只露摘要条），
         # 与手动构建的 autoshow_build_log 互不覆盖。
         target.build_system.is_auto_build = True
         target.build_system.build_and_forward_sync(active_document)

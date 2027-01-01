@@ -291,7 +291,7 @@ class CollabPresenceCapsule(Gtk.Box):
         # 头像组内部与外部根盒取同一个值，保证「头像之间」与「头像与 chat 之间」严格等距。
         self.set_spacing(scale(6))
         self.avatars_box.set_spacing(scale(6))
-        # 18px：--setzer-spacing-lg，与预览缩放/页码胶囊 ZOOM_CONTROLS_RIGHT_MARGIN
+        # 18px：--setzer-spacing-lg，与预览 FLOATING_RIGHT_MARGIN
         # 一致，同时避让编辑器右侧滚动条。
         self.set_margin_end(scale(18))
         # UI 缩放改变时强制按新头像像素尺寸重建一次。

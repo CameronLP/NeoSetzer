@@ -92,8 +92,8 @@ class PdfPreviewWindow(Adw.Window):
         # 查看器窗口豁免 §6.5 档位：纸张竖版比例（520×720）。
         self.set_default_size(UIZoomManager.scale_px(520), UIZoomManager.scale_px(720))
 
-        # ToolbarView + HeaderBar：弹出时 preview_panel.toolbar 的自有控件
-        # 直接迁入这一行，标题居中，不再另占一行标题栏。
+        # 标题栏只有标题和窗口按钮。预览工具栏留在面板里，与主窗口中一样
+        # 排在下一行并按宽度收敛，窗口因此可以保持纸张的窄长比例。
         self.toolbar_view = Adw.ToolbarView()
         self.headerbar = Adw.HeaderBar()
         # 与主窗口共用 46px / 6px 垂直节奏；按钮样式也复用 setzer-headerbar
@@ -111,17 +111,6 @@ class PdfPreviewWindow(Adw.Window):
         self.document_title.set_valign(Gtk.Align.CENTER)
         self.headerbar.set_title_widget(self.document_title)
 
-        # set_panel() 时按面板内的三段切分：常驻工具与状态文本进入左组，
-        # 模式切换档位与 More 收纳进入右组，顺序都保持原样。
-        # 窗口右侧的最小化/最大化/关闭由 Adw.HeaderBar 按 WM 布局提供，
-        # 不再像主窗口分栏那样另放一组 Gtk.WindowControls。
-        self.toolbar_start = Gtk.Box(
-            orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
-        self.toolbar_start.add_css_class('pdf-preview-toolbar')
-        self.toolbar_end = Gtk.Box(
-            orientation=Gtk.Orientation.HORIZONTAL, spacing=UIZoomManager.scale_px(6))
-        self.toolbar_end.add_css_class('pdf-preview-toolbar')
-        self.headerbar.pack_start(self.toolbar_start)
         # GTK leaves these two buttons out for windows that belong to
         # another window, like this one.
         self.maximize_button = Gtk.Button()
@@ -145,10 +134,9 @@ class PdfPreviewWindow(Adw.Window):
         self.roll_up_button.add_css_class('flat')
         self.roll_up_button.connect('clicked', lambda button: self.toggle_rolled_up())
         self.headerbar.pack_end(self.roll_up_button)
-        self.headerbar.pack_end(self.toolbar_end)
         self.toolbar_view.add_top_bar(self.headerbar)
 
-        # 内容区：pop_out 时把 preview_panel（已移出主工具栏）放进这里。
+        # 内容区：pop_out 时把 preview_panel 放进这里。
         self.content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.toolbar_view.set_content(self.content_box)
         self.set_content(self.toolbar_view)
@@ -164,14 +152,6 @@ class PdfPreviewWindow(Adw.Window):
 
         # 当前 reparent 进来的 preview_panel（同时只在一处）。
         self._panel = None
-        # 原工具栏的直接子控件与主窗口专属控件，供 take_panel 按原顺序还原。
-        self._toolbar = None
-        self._toolbar_children = []
-        self._main_window_controls = set()
-        self._toolbar_connections = []
-        # 面板内充当 hexpand 弹簧的状态文本，迁移期间的原值 [(label, hexpand,
-        # max_chars)]，收回时逐项还原。
-        self._spring_labels = []
         self._min_width_idle = None
         self._display_settings_handlers = []
         # 当前连接了 sync 信号的活动文档 preview（用于切文档时重连）。
@@ -349,9 +329,6 @@ class PdfPreviewWindow(Adw.Window):
 
     def _show_rolled_up_state(self):
         self.content_box.set_visible(not self.rolled_up)
-        # These act on the page, which cannot be seen now.
-        self.toolbar_start.set_visible(not self.rolled_up)
-        self.toolbar_end.set_visible(not self.rolled_up)
         self._update_roll_up_button()
 
     def _update_roll_up_button(self):
@@ -398,82 +375,7 @@ class PdfPreviewWindow(Adw.Window):
             GLib.source_remove(self._settle_timeout_id)
             self._settle_timeout_id = None
 
-    def _main_window_toolbar_controls(self):
-        '''由 MainWindow 注入、只控制主窗口的工具栏控件。'''
-        if self.main_window is None:
-            return ()
-        return tuple(widget for widget in (
-            getattr(self.main_window, 'preview_window_controls', None),
-        ) if widget is not None)
-
-    @staticmethod
-    def _collect_toolbar_children(toolbar):
-        children = []
-        child = toolbar.get_first_child()
-        while child is not None:
-            next_child = child.get_next_sibling()
-            children.append(child)
-            child = next_child
-        return children
-
-    def _move_toolbar_into_headerbar(self, panel):
-        toolbar = getattr(panel, 'toolbar', None)
-        if toolbar is None or not hasattr(toolbar, 'get_first_child'):
-            return False
-
-        # HeaderBar 的左右两组有自己的宽度分配，不运行侧栏的连续收敛；
-        # 先恢复被收纳控件，避免把临时隐藏状态和 More 按钮搬进新窗口。
-        set_reflow_enabled = getattr(panel, 'set_reflow_enabled', None)
-        if callable(set_reflow_enabled):
-            set_reflow_enabled(False)
-
-        self._toolbar = toolbar
-        self._toolbar_children = self._collect_toolbar_children(toolbar)
-        self._main_window_controls = set(self._main_window_toolbar_controls())
-
-        # toolbar 本身暂时离开 panel。presenter 之后仍可调用
-        # toolbar.set_visible(True)，但它没有父对象，不会形成空白第二行。
-        # 必须经 handle 清空 child：直接 unparent() 后 handle 仍持有旧
-        # child 指针，收回时 set_child(同一个 toolbar) 会被当作无变化跳过，
-        # 主窗口预览区顶部整条工具栏就再也挂不回去。
-        handle = getattr(panel, 'toolbar_handle', None)
-        if handle is not None:
-            handle.set_child(None)
-        elif toolbar.get_parent() is not None:
-            toolbar.unparent()
-        # 与面板内同构：模式切换档位与状态文本进 HeaderBar 左组，常驻工具与
-        # More 收纳进右组，标题仍按窗口全宽居中。
-        right_group = tuple(widget for widget in (
-            getattr(panel, 'search_button', None),
-            getattr(panel, 'area_select_toggle', None),
-            getattr(panel, 'detach_button', None),
-            getattr(panel, 'more_button', None)) if widget is not None)
-        for child in self._toolbar_children:
-            child.unparent()
-            if child in self._main_window_controls:
-                # 主窗口的返回按钮和窗口按钮不能控制本窗口；收回时按原
-                # 顺序放回。迁移期间它们随原工具栏一起处于无父状态。
-                continue
-            target = (self.toolbar_end if child in right_group
-                      else self.toolbar_start)
-            target.append(child)
-
-        self._spring_labels = []
-        for label in (getattr(panel, 'stale_label', None),
-                      getattr(panel, 'diff_count_label', None)):
-            if label is None:
-                continue
-            self._spring_labels.append(
-                (label, label.get_hexpand(), label.get_max_width_chars()))
-            # HeaderBar 的左右两组自己分配宽度，弹簧留在这里只会把标题挤偏；
-            # 长错误文本继续省略，完整内容由既有 tooltip 提供，也不能把窗口
-            # 最小宽度撑到上千像素。
-            label.set_hexpand(False)
-            label.set_max_width_chars(24)
-
-        for root in (self.toolbar_start, self.toolbar_end):
-            self._watch_toolbar_layout(root)
-
+    def _watch_display_metrics(self):
         self._disconnect_display_metrics()
         settings = Gtk.Settings.get_default()
         if settings is not None:
@@ -486,80 +388,25 @@ class PdfPreviewWindow(Adw.Window):
         self._scale_handler_id = self.connect(
             'notify::scale-factor', self._on_display_metrics_changed)
         self._schedule_min_width_update()
-        return True
 
-    def _watch_toolbar_layout(self, widget):
-        '''按钮/计数显隐与文本变化后重新测量窗口下限。'''
-        handler_id = widget.connect(
-            'notify::visible', self._on_toolbar_layout_changed)
-        self._toolbar_connections.append((widget, handler_id))
-        if isinstance(widget, Gtk.Label):
-            handler_id = widget.connect(
-                'notify::label', self._on_toolbar_layout_changed)
-            self._toolbar_connections.append((widget, handler_id))
-        elif isinstance(widget, Gtk.SpinButton):
-            handler_id = widget.connect(
-                'notify::value', self._on_toolbar_layout_changed)
-            self._toolbar_connections.append((widget, handler_id))
-        child = widget.get_first_child()
-        while child is not None:
-            self._watch_toolbar_layout(child)
-            child = child.get_next_sibling()
-
-    def _restore_toolbar(self):
-        panel = self._panel
-        toolbar = self._toolbar
-        if panel is None or toolbar is None:
-            return
-        self._disconnect_toolbar_signals()
-        for child in self._toolbar_children:
-            parent = child.get_parent()
-            if parent is not None:
-                child.unparent()
-            toolbar.append(child)
-        handle = getattr(panel, 'toolbar_handle', None)
-        if handle is not None:
-            # 工具栏原本挂在 panel 的 Gtk.WindowHandle 里（空白处拖动窗口，
-            # 见 preview_panel_viewgtk）；挂回 handle 而不是直接 prepend，
-            # 否则会多出一条空 handle 行，且工具栏失去拖动能力。
-            # 先清空再挂：兼容 handle 残留旧 child 指针的情形（见迁移处）。
-            handle.set_child(None)
-            handle.set_child(toolbar)
-        elif toolbar.get_parent() is None:
-            # 原本就是 panel 的第一个子件。
-            panel.prepend(toolbar)
-        for label, hexpand, max_chars in self._spring_labels:
-            label.set_hexpand(hexpand)
-            label.set_max_width_chars(max_chars)
-        self._spring_labels = []
-        set_reflow_enabled = getattr(panel, 'set_reflow_enabled', None)
-        if callable(set_reflow_enabled):
-            set_reflow_enabled(True)
-        self._toolbar = None
-        self._toolbar_children = []
-        self._main_window_controls = set()
+    def _stop_watching_width(self):
         self.set_size_request(-1, -1)
         self._disconnect_display_metrics()
         if self._min_width_idle is not None:
             GLib.source_remove(self._min_width_idle)
             self._min_width_idle = None
 
+    def _schedule_adaptive_widths(self):
+        '''PreviewPanelView 的工具栏核心宽度变化时调用，与主窗口同名。'''
+        self._schedule_min_width_update()
+
     def _on_window_destroy(self, window):
         self._stop_settling()
         self._stop_waiting_for_size()
-        self._disconnect_toolbar_signals()
         self._disconnect_display_metrics()
         if self._min_width_idle is not None:
             GLib.source_remove(self._min_width_idle)
             self._min_width_idle = None
-
-    def _disconnect_toolbar_signals(self):
-        for widget, handler_id in getattr(self, '_toolbar_connections', []):
-            try:
-                widget.disconnect(handler_id)
-            except (TypeError, RuntimeError):
-                pass
-        self._toolbar_connections = []
 
     def _disconnect_display_metrics(self):
         settings = Gtk.Settings.get_default()
@@ -578,23 +425,23 @@ class PdfPreviewWindow(Adw.Window):
                 pass
             self._scale_handler_id = None
 
-    def _on_toolbar_layout_changed(self, widget, parameter):
-        self._schedule_min_width_update()
-
     def _on_display_metrics_changed(self, *args):
         self._schedule_min_width_update()
 
     def _schedule_min_width_update(self):
-        if self._min_width_idle is not None or not self._toolbar_children:
+        if self._min_width_idle is not None or self._panel is None:
             return
         self._min_width_idle = GLib.idle_add(self._refresh_minimum_width)
 
     def _refresh_minimum_width(self):
         self._min_width_idle = None
-        if self._panel is None or not self._toolbar_children:
+        if self._panel is None:
             return False
         result = self.headerbar.measure(Gtk.Orientation.HORIZONTAL, -1)
         minimum = max(0, result[0])
+        get_toolbar_width = getattr(self._panel, 'core_minimum_width', None)
+        if callable(get_toolbar_width):
+            minimum = max(minimum, get_toolbar_width())
         # Adw.Window is at least 200px high unless it asks for something else.
         height = self._get_bar_height() if self.rolled_up else -1
         if minimum > 0 and tuple(self.get_size_request()) != (minimum, height):
@@ -610,7 +457,7 @@ class PdfPreviewWindow(Adw.Window):
         panel.set_hexpand(True)
         panel.set_vexpand(True)
         self.content_box.append(panel)
-        self._move_toolbar_into_headerbar(panel)
+        self._watch_display_metrics()
         self._connect_active_preview()
         # 延迟调用 update_dynamic_zoom_levels，让 GTK 先完成尺寸分配。
         # 否则 fit_to_text_width 等模式的缩放不会根据新窗口尺寸重新计算，
@@ -705,7 +552,7 @@ class PdfPreviewWindow(Adw.Window):
         self._disconnect_active_preview()
         panel = self._panel
         if panel is not None:
-            self._restore_toolbar()
+            self._stop_watching_width()
             if panel.get_parent() is not None:
                 panel.unparent()
             self._panel = None

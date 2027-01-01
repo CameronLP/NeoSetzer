@@ -167,58 +167,88 @@ class FailedBuildPdfRetentionTest(unittest.TestCase):
         document.add_change_code.assert_not_called()
 
 
-class StaleBannerLabelTest(unittest.TestCase):
-    '''失败构建保留旧 PDF 时，工具栏必须给出「显示的是上一版」提示。
+class StaleBannerTest(unittest.TestCase):
+    '''失败构建保留旧 PDF 时，工具栏下方的横幅说明「显示的是上一版」。
 
-    该提示只在 PDF 档、非 PhiTeX 常驻自动构建时出现：后者每 150ms 一轮，
-    提示会不停闪合，错误已有行内波浪线与按钮计数表达。'''
-
-    STALE_MESSAGE = 'Build failed — showing the previous PDF'
+    自动构建在敲到半个命令时也会失败：停止输入后仍失败才显示。'''
 
     def setUp(self):
-        self.method = _load_method(
-            PRESENTER, 'PreviewPanelPresenter', 'update_label',
-            {'_': lambda text: text,
-             'Gtk': SimpleNamespace(
-                 AccessibleProperty=SimpleNamespace(DESCRIPTION='DESCRIPTION')),
-             'a11y': SimpleNamespace(update_property=lambda *args: None)})
-
-    def _run(self, mode='pdf', stale=True, hide=False, has_pdf=True):
-        preview = SimpleNamespace(
-            pdf_is_stale=stale,
-            is_typst_preview=False,
-            poppler_document=(SimpleNamespace(get_n_pages=lambda: 3)
-                              if has_pdf else None),
-            layout=None,
+        self.glib = SimpleNamespace(
+            SOURCE_REMOVE=False, source_remove=mock.Mock(),
+            timeout_add=mock.Mock(return_value=7),
+            get_monotonic_time=lambda: self.now * 1000)
+        namespace = {
+            '_': lambda text: text, 'GLib': self.glib,
+            'Gtk': SimpleNamespace(
+                AccessibleProperty=SimpleNamespace(DESCRIPTION='DESCRIPTION')),
+            'a11y': SimpleNamespace(update_property=lambda *args: None)}
+        self.now = 10000
+        self.revealed = False
+        self.preview = SimpleNamespace(
+            pdf_is_stale=True, is_typst_preview=False, layout=None,
+            poppler_document=SimpleNamespace(get_n_pages=lambda: 3),
             view=SimpleNamespace(
                 content=SimpleNamespace(scrolling_offset_y=0)))
-        stale_label = mock.Mock()
-        model = SimpleNamespace(
-            mode=mode,
-            document=SimpleNamespace(preview=preview),
+        self.build_system = SimpleNamespace(is_auto_build=False)
+        self.auto_build = SimpleNamespace(last_edit_ms=None)
+        self.presenter = SimpleNamespace(
+            mode='pdf', STALE_BANNER_QUIET_MS=2000, _stale_banner_timer=None,
+            workspace=SimpleNamespace(auto_build=self.auto_build),
+            document=SimpleNamespace(
+                preview=self.preview, build_system=self.build_system),
             view=SimpleNamespace(
-                page_spin=mock.Mock(),
-                paging_of_label=mock.Mock(),
-                stale_label=stale_label),
-            _hide_stale_banner=lambda document: hide)
-        self.method(model)
-        return stale_label
+                page_spin=mock.Mock(), paging_of_label=mock.Mock(),
+                stale_banner=SimpleNamespace(
+                    get_revealed=lambda: self.revealed,
+                    set_revealed=self._set_revealed)))
+        for name in ('update_label', '_sync_stale_banner',
+                     '_stale_banner_wait', '_on_stale_banner_timer'):
+            method = _load_method(
+                PRESENTER, 'PreviewPanelPresenter', name, namespace)
+            setattr(self.presenter, name, method.__get__(self.presenter))
 
-    def test_banner_shown_while_previous_pdf_is_retained(self):
-        stale_label = self._run()
-        stale_label.set_text.assert_called_once_with(self.STALE_MESSAGE)
+    def _set_revealed(self, revealed):
+        self.revealed = revealed
 
-    def test_banner_hidden_after_successful_load(self):
-        stale_label = self._run(stale=False)
-        stale_label.set_text.assert_called_once_with('')
+    def test_shown_until_a_build_works(self):
+        self.presenter.update_label()
+        self.assertTrue(self.revealed)
+        self.preview.pdf_is_stale = False
+        self.presenter.update_label()
+        self.assertFalse(self.revealed)
 
-    def test_banner_hidden_in_diff_mode(self):
-        stale_label = self._run(mode='diff')
-        stale_label.set_text.assert_called_once_with('')
+    def test_hidden_in_the_other_modes(self):
+        for mode in ('diff', 'snippet'):
+            self.revealed = True
+            self.presenter.mode = mode
+            self.presenter.update_label()
+            self.assertFalse(self.revealed)
 
-    def test_banner_suppressed_for_phitex_auto_build(self):
-        stale_label = self._run(hide=True)
-        stale_label.set_text.assert_called_once_with('')
+    def test_automatic_build_waits_for_a_pause_in_typing(self):
+        self.build_system.is_auto_build = True
+        self.auto_build.last_edit_ms = 9500
+        self.presenter.update_label()
+        self.assertFalse(self.revealed)
+        self.glib.timeout_add.assert_called_once_with(
+            1500, self.presenter._on_stale_banner_timer)
+        # Typing went on in the meantime.
+        self.now, self.auto_build.last_edit_ms = 11500, 11000
+        self.presenter._on_stale_banner_timer()
+        self.assertFalse(self.revealed)
+        self.assertEqual(self.glib.timeout_add.call_args.args[0], 1500)
+        self.now = 13000
+        self.presenter._on_stale_banner_timer()
+        self.assertTrue(self.revealed)
+
+    def test_a_build_that_works_cancels_the_wait(self):
+        self.build_system.is_auto_build = True
+        self.auto_build.last_edit_ms = 9500
+        self.presenter.update_label()
+        self.preview.pdf_is_stale = False
+        self.presenter.update_label()
+        self.glib.source_remove.assert_called_once_with(7)
+        self.assertIsNone(self.presenter._stale_banner_timer)
+        self.assertFalse(self.revealed)
 
 
 class _FakeIter:

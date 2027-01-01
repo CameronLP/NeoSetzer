@@ -39,7 +39,6 @@ from setzer.helpers.split_widths import (
     EDITOR_COMFORT_WIDTH, EDITOR_MIN_WIDTH,
     SIDEBAR_MIN_FRACTION, SIDEBAR_MAX_FRACTION,
     MAIN_MENU_IN_SIDEBAR_WIDTH,
-    VIEW_NAMES_WIDTH,
     SIDEBAR_NARROW_MAX_WIDTH,
     PREVIEW_MIN_FRACTION, PREVIEW_MAX_FRACTION,
     WINDOW_MIN_WIDTH,
@@ -1064,23 +1063,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._left_collapse_idle = None
         self._update_left_collapse()
         self._update_main_menu_place()
-        self._update_headerbar_labels()
-        return False
-
-    def _update_headerbar_labels(self):
-        '''Names in the view switch and the path need a wide window.
-
-        Only the window decides, so switching views moves nothing.
-        '''
-        width = self.get_width()
-        if width <= 0:
-            return
-        # Without the 24 px, it would jump back and forth at the limit.
-        limit = UIZoomManager.scale_px(VIEW_NAMES_WIDTH)
-        if self.headerbar.view_names_shown:
-            limit -= 24
-        self.headerbar.set_view_names_shown(width >= limit)
         self.headerbar.set_path_hidden(self.preview_split.get_collapsed())
+        return False
 
     def _update_main_menu_place(self):
         '''A very narrow window has the main menu in the sidebar drawer.'''
@@ -1267,8 +1251,7 @@ class MainWindow(Adw.ApplicationWindow):
         '''
         if self.preview_panel.get_parent() is not self.preview_sidebar_overlay:
             return preview_width
-        # 窗口按钮很少时，工具栏可能比右下缩放胶囊还窄。
-        return max(preview_width, self.preview_panel.zoom_capsule_minimum_width())
+        return preview_width
 
     @staticmethod
     def _measure_toolbar_width(toolbar):

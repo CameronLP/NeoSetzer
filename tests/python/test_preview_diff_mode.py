@@ -640,7 +640,7 @@ class ToggleViewGuardTest(unittest.TestCase):
         不再随档位显隐。'''
         source = (ROOT / PRESENTER).read_text(encoding='utf-8')
         self.assertIn('hide_for_mode = snippet_mode or diff_mode', source)
-        self.assertIn('self._set_tool_item_visible(\n            self.view.magnifier_toggle, not hide_for_mode)',
+        self.assertIn('self._set_tool_item_visible(\n            self.view.magnifier_toggle, has_pdf and not hide_for_mode)',
                       source)
         self.assertIn('and not diff_mode', source)
 
@@ -1198,33 +1198,43 @@ class _VisibilityWidget:
         return self.text
 
 
+class _PageSpin(_VisibilityWidget):
+    def set_range(self, first, last):
+        self.range = (first, last)
+
+    def set_value(self, value):
+        self.value = value
+
+
 class DiffEmptyPageIndicatorTest(unittest.TestCase):
-    '''Diff 空状态页没有 PDF 可翻页：左下页码胶囊要收起。'''
+    '''Diff 空状态页没有 PDF 可翻页：工具栏里的页码要收起。'''
 
     def _presenter(self, diff_empty):
-        namespace = {}
+        pdf = None if diff_empty else types.SimpleNamespace(
+            get_n_pages=lambda: 3)
+        namespace = {'a11y': mock.Mock(), 'Gtk': mock.Mock()}
         load_methods(PRESENTER, 'PreviewPanelPresenter',
                      ['update_label'], namespace)
         presenter = type('Fake', (), {'mode': 'diff'})()
         presenter.document = types.SimpleNamespace(
             preview=types.SimpleNamespace(
                 is_typst_preview=False, diff_empty_shown=diff_empty,
-                poppler_document=None))
+                poppler_document=pdf, layout=None))
         presenter.view = types.SimpleNamespace(
-            page_spin=_VisibilityWidget(),
-            paging_of_label=_VisibilityWidget(),
-            stale_label=mock.Mock())
+            page_spin=_PageSpin(),
+            paging_of_label=_VisibilityWidget())
+        presenter._sync_stale_banner = mock.Mock()
         presenter.update_label = types.MethodType(
             namespace['update_label'], presenter)
         return presenter
 
-    def test_empty_diff_hides_page_capsule(self):
+    def test_empty_diff_hides_page_number(self):
         presenter = self._presenter(True)
         presenter.update_label()
         self.assertFalse(presenter.view.page_spin.get_visible())
         self.assertFalse(presenter.view.paging_of_label.get_visible())
 
-    def test_leaving_empty_diff_restores_page_capsule(self):
+    def test_leaving_empty_diff_restores_page_number(self):
         presenter = self._presenter(False)
         presenter.update_label()
         self.assertTrue(presenter.view.page_spin.get_visible())

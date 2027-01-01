@@ -346,9 +346,7 @@ class SelectionOverlayCacheTest(unittest.TestCase):
         pres._get_block_overlay(0, RECT, pres.preview.layout, SW, SH)
         pres.preview.poppler_document = None
         pres.show_blank_slate = lambda: None
-        pres.view = SimpleNamespace(hide_pdf_load_failed=lambda: None,
-                                    cancel_page_indicator_timer=lambda: None,
-                                    is_page_indicator_visible=lambda: False)
+        pres.view = SimpleNamespace(hide_pdf_load_failed=lambda: None)
         pres.on_pdf_changed(pres.preview)
         self.assertEqual(pres._selection_overlay_cache, {})
         self.assertEqual(pres._area_overlay_cache, {})

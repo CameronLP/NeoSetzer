@@ -60,63 +60,6 @@ def _get_animation_bg_provider(display):
 _GPU_PREVIEW = os.environ.get('NEOSETZER_GPU_PREVIEW') == '1'
 
 
-class PageIndicatorButton(Gtk.Button):
-    '''页码徽章按钮：内嵌数字的小型按钮，整体作为一个 Gtk widget，
-    数字自动居中（不再像之前那样分别用 cairo 画圆 + Pango 算位置放数字，
-    数字容易偏离圆心）。
-
-    主题集成：背景 / 前景色由 CSS .page-indicator-button 统一走标准语义色
-    （@popover_bg_color + @window_fg_color，明暗主题自动适配），hover / active
-    等交互态由 GTK 处理，Python 不需要查 ColorManager。
-
-    位置与显隐：实际放上画布定位层（Gtk.Fixed）的是外层 Gtk.Revealer
-    （fade in/out 容器），按钮是 revealer 的子元素。view 在滚动时实时
-    用画布坐标 move 定位 revealer + set_reveal_child()，按钮本身不参与
-    定位/显隐。不用 Gtk margin 定位：margin 是 gint16（上限 32767px），
-    长 PDF 高缩放下 page_top 会超限导致定位失败。
-
-    点击：view 把 'clicked' 信号统一接走，从 button.get_page_number()
-    读出 1-based 页码，回调给 PreviewPresenter 滚动到该页顶部。'''
-
-    def __init__(self):
-        super().__init__()
-        self.add_css_class('page-indicator-button')
-        self.add_css_class('heading')
-        # §4.3：按钮不得 set_can_focus(False) 关键盘可达。徽章常驻 Tab 可达
-        # （屏幕阅读器/键盘用户点页码的路径），只压鼠标点击抢焦点——否则
-        # 点徽章后编辑器失去焦点。滚动瞬间才显示的行为不变。
-        self.set_focus_on_click(False)
-        # tooltip / 无障碍名不在这里设：未分配页码的按钮不会 reveal（调用方
-        # 先 set_page_number 再 set_reveal_child），语义文案随页码在
-        # set_page_number 里更新，让每个徽章可区分。
-        self._label = Gtk.Label()
-        self._label.set_label('1')
-        self.set_child(self._label)
-        self._page_number = None
-        self._badge_width = None
-
-    def set_page_number(self, page_number_1based):
-        '''更新页码。同步设置内部缓存和 label 文本。
-
-        注意要按这个顺序：先改 _page_number 再 set_text。万一 set_text
-        触发了重新布局导致 draw 在老 _page_number 上画了错误数字，
-        设置 _page_number 在前可避免这种情况。
-
-        tooltip 与无障碍名带页码：固定文案「Scroll this page to the top」
-        对屏幕阅读器每个按钮听起来一样，带页码才能区分（§4.3）。'''
-        if self._page_number == page_number_1based:
-            return
-        self._page_number = page_number_1based
-        self._badge_width = None
-        self._label.set_text(str(page_number_1based))
-        accessible_text = _('Scroll page {} to the top').format(page_number_1based)
-        self.set_tooltip_text(accessible_text)
-        self.update_property([Gtk.AccessibleProperty.LABEL], [accessible_text])
-
-    def get_page_number(self):
-        return self._page_number
-
-
 class TargetBarRevealer(Gtk.Widget):
     '''单行提示条的缓动滑入容器，替代 Gtk.Revealer 的 SLIDE_UP。
 
@@ -137,13 +80,8 @@ class TargetBarRevealer(Gtk.Widget):
         self._progress = 0.0
         self._target = 0.0
         self._animation = None
-        self._progress_handler = None
         self.set_overflow(Gtk.Overflow.HIDDEN)
         self.set_accessible_role(Gtk.AccessibleRole.GROUP)
-
-    def set_progress_handler(self, handler):
-        '''每帧进度回调（0..1），供宿主同步悬浮胶囊等伴随几何。'''
-        self._progress_handler = handler
 
     def set_child(self, child):
         if self._child is child:
@@ -200,8 +138,6 @@ class TargetBarRevealer(Gtk.Widget):
         self._progress = value
         if self._child is not None:
             self._child.set_child_visible(value > 0)
-        if self._progress_handler is not None:
-            self._progress_handler(value)
         self.queue_resize()
 
     def do_measure(self, orientation, for_size):
@@ -301,66 +237,17 @@ class PreviewView(Gtk.Box):
         self.error_badge.set_visible(False)
         self.overlay.add_overlay(self.error_badge)
 
-        # 滚动时显示的页码徽章：现在是真正的 Gtk.Button（见 PageIndicatorButton），
-        # 每个按钮放在画布 overlay 里、跟着对应页的纸张一起随滚动平移。
-        # 滚动期间显示，静止 1500ms 后自动隐藏（由 _page_indicator_hide_id 控制）。
-        # 旧实现是在 PreviewPresenter.draw() 用 cairo 现画圆 + Pango 摆数字，
-        # 数字与圆分开绘制，主题色需手动从 ColorManager 取，现在改成原生按钮后
-        # 这些问题都不存在了。
-        self._page_indicator_visible = False
-        self._page_indicator_hide_id = None
-        # 1500ms 是「过几秒」与「不打扰」的折衷:
-        # 800ms 偏短(数字未看清就消失),3000ms 偏长(长期挡视觉焦点)。
-        self._page_indicator_hide_delay_ms = 1500
-        # 预创建按钮池：每个可见页用 1 个。最大并发可见页数一般 3-7,
-        # 但用户缩小缩放时可能更多;16 足够覆盖大多数屏幕,内存开销可忽略。
-        # 池的好处是滚动时不用反复 add/remove widget（GTK widget 构造有成本）。
-        self._max_indicator_buttons = 16
-        # 淡入淡出动画：每个按钮外层套一个 Gtk.Revealer，revealer 是画布
-        # overlay 的子（负责定位 + 显隐动画），按钮是 revealer 的子（负责
-        # 数字 / 主题色 / 点击）。set_reveal_child(True/False) 触发交叉淡
-        # 入淡出过渡，无需手动做定时器 / opacity 计算。
-        self._page_indicator_fade_ms = 200
-        self._page_indicator_buttons = []
-        self._page_indicator_revealers = []
-        # 注意:循环变量不能用 `_`!Python 编译器只要在函数体内看到
-        # `for _ in ...`(或任何给 `_` 赋值的语句)就把整个函数的 `_` 都
-        # 标成局部变量,导致本函数前面所有 `_('msgid')` gettext 调用
-        # 报 UnboundLocalError。这里用 `_i` 显式避开冲突。
-        for _i in range(self._max_indicator_buttons):
-            btn = PageIndicatorButton()
-            revealer = Gtk.Revealer()
-            # CROSSFADE:透明度过渡,比 slide 系列更适合"圆角徽章浮在页面
-            # 上"这种小元素(滑动方向感不强,容易让人误以为在重排)。
-            animation_prefs.set_transition(
-                revealer, Gtk.RevealerTransitionType.CROSSFADE,
-                self._page_indicator_fade_ms)
-            # 定位：revealer 放在画布定位层（Gtk.Fixed）里，由
-            # _update_indicator_button_positions 用画布坐标 move 到对应页
-            # 右上角。不能用 Gtk margin 定位（gint16 上限 32767px，长 PDF
-            # 高缩放下 page_top 超限会定位失败）。
-            revealer.set_can_focus(False)
-            revealer.set_child(btn)
-            # 初始为不可见,等首次 show_page_indicator 时再 reveal。
-            revealer.set_reveal_child(False)
-            self._page_indicator_buttons.append(btn)
-            self._page_indicator_revealers.append(revealer)
-            self.content.add_overlay_widget(revealer)
-            btn.connect('clicked', self._on_indicator_button_clicked)
-        # 外部（presenter）注册的点击回调：收到 (page_number_1based,)
-        self._on_page_indicator_clicked = None
-
         # 放大镜浮窗（按住左键显示）：挂在画布 overlay 层，画布坐标定位、
         # 随滚动平移。can_target=False 不拦截指针事件，交互全部由
         # PreviewController 驱动（press/hover/release → present/dismiss）。
         self.magnifier = PreviewMagnifier()
         self.content.add_overlay_widget(self.magnifier)
         # 注入画布定位函数：Gtk margin 有 int16 上限，长 PDF 高缩放下画布
-        # 坐标会超限，放大镜与页码徽章统一走 Gtk.Fixed 的 float 坐标定位。
+        # 坐标会超限，放大镜统一走 Gtk.Fixed 的 float 坐标定位。
         self.magnifier.set_positioner(self.content.move_overlay_widget)
 
         # toast 宿主由 PreviewPanelPresenter 注入面板级 ToastOverlay（位于
-        # 页码/缩放胶囊之上）；未注入（测试桩等）时回退主窗口 toast_overlay。
+        # 悬浮控件之上）；未注入（测试桩等）时回退主窗口 toast_overlay。
         # 外部 PDF 变更不用 toast，走 Adw.Banner 持续提示。
         self.toast_overlay = None
         # 一条失败链只提示一次 toast：错误徽章常驻，提示消失也不丢状态。
@@ -386,8 +273,7 @@ class PreviewView(Gtk.Box):
         # 注意：revealer 不加入 self 的 widget tree，而是由 PreviewPanelPresenter
         # 在文档切换时挂到 PreviewPanelView 的浮层，才能停在构建日志上方。
         # 不用 Gtk.Revealer：它的曲线固定且尾段偏拖沓。TargetBarRevealer
-        # 用 ease-out-quad；挂载时由 presenter 把进度回调接到面板，
-        # 悬浮胶囊让位与滑入共用同一时钟。
+        # 用 ease-out-quad。
         self.target_label_revealer = TargetBarRevealer()
         self.target_label_revealer.add_css_class('preview-target-bar')
 
@@ -753,7 +639,7 @@ class PreviewView(Gtk.Box):
         self._on_external_pdf_reload_requested = callback
 
     def set_toast_overlay(self, overlay):
-        '''注入面板级 ToastOverlay（盖过页码/缩放胶囊），None 回退主窗口。'''
+        '''注入面板级 ToastOverlay（盖过悬浮控件），None 回退主窗口。'''
         self.toast_overlay = overlay
 
     def set_external_pdf_state(self, state):
@@ -804,156 +690,6 @@ class PreviewView(Gtk.Box):
 
     def set_link_target_at_top(self, at_top):
         '''链接目标提示固定在底边，不再需要上下翻转。保留接口兼容。'''
-
-    def set_page_indicator_click_handler(self, callback):
-        '''注册点击徽章的回调。callback 签名: callback(page_number_1based)'''
-        self._on_page_indicator_clicked = callback
-
-    def show_page_indicator(self, visible_pages=None, layout=None):
-        '''请求显示页码徽章,启动(重置)自动隐藏定时器。
-
-        visible_pages: 当前可见页的 1-based 页码列表（如 [3, 4, 5]）。
-                       每次滚动都重传，所以按钮位置 / 标签 / 显隐都跟得上。
-        layout: PreviewLayout，用于计算按钮在画布坐标系内的位置。
-                传 None 时只重启定时器、不重排按钮（适用于「可见状态没变、
-                但希望徽章重新显示」的场景，目前没有调用方用到，留作扩展）。
-
-        每次滚动回调都调用:可见标志位无变化时也不早退（因为 visible_pages
-        可能变化），定时器始终重置。'''
-        if (not self._page_indicator_visible
-                and animation_prefs.is_sidebar_animating()):
-            # 侧栏滑动引起的滚动偏移是几何重算的副产物；不要让页码徽章
-            # 因此整段动画期间常驻并逐帧重排定位。
-            return
-        if visible_pages is not None and layout is not None:
-            self._update_indicator_button_positions(visible_pages, layout)
-        self._page_indicator_visible = True
-        if self._page_indicator_hide_id is not None:
-            GLib.source_remove(self._page_indicator_hide_id)
-        self._page_indicator_hide_id = GLib.timeout_add(
-            self._page_indicator_hide_delay_ms, self._hide_page_indicator)
-
-    def _update_indicator_button_positions(self, visible_pages, layout):
-        '''把按钮池中的前 N 个按 visible_pages 摆到对应页右上角，其余淡出。
-
-        定位（画布坐标系，Gtk.Fixed 绝对定位，float 坐标无 int16 上限）：
-        - 左上角 y = page_y_starts[page] + 10
-        - 右边缘落在 page_right - 10，故左上角
-          x = canvas_width - (horizontal_margin + 10) - badge_width
-          （badge_width 为按钮的 measured 自然宽度）
-        不用 Gtk margin 定位：margin 是 gint16（上限 32767px），长 PDF 高
-        缩放下 page_top 会超限（Gtk-CRITICAL: margin <= G_MAXINT16）且
-        定位失败。
-
-        显隐用 set_reveal_child：True 触发 crossfade 淡入（200ms）,
-        False 触发淡出。对当前不在 visible_pages 范围内的 revealer 也
-        调 False（滚动时那些页滑出视口,自动淡出）。'''
-        # 必须与绘制端同基准：layout.canvas_width / 页面 margin 都按视口宽
-        # （content.width）算出。不要改用 allocated_width：滚动条等差异
-        # 会让徽章相对页面右边缘偏移。
-        window_width = self.get_viewport_width()
-        h_margin = layout.get_horizontal_margin(window_width)
-        right_edge = layout.canvas_width - (h_margin + 10)
-        for i, (btn, revealer) in enumerate(zip(self._page_indicator_buttons, self._page_indicator_revealers)):
-            if i < len(visible_pages):
-                page_number = visible_pages[i]
-                page_top = layout.get_page_top(page_number - 1)
-                if page_top is None:
-                    if getattr(revealer, '_setzer_indicator_revealed', None) is not False:
-                        revealer.set_reveal_child(False)
-                        try:
-                            revealer._setzer_indicator_revealed = False
-                        except (AttributeError, TypeError):
-                            pass
-                    continue
-                btn.set_page_number(page_number)
-                badge_width = getattr(btn, '_badge_width', None)
-                if badge_width is None:
-                    _, badge_width, _, _ = btn.measure(Gtk.Orientation.HORIZONTAL, -1)
-                    try:
-                        btn._badge_width = badge_width
-                    except (AttributeError, TypeError):
-                        pass
-                indicator_x = right_edge - badge_width
-                indicator_y = page_top + 10
-                # 位置只随布局变，不随滚动变。滚动每帧都重复 Fixed.move 会让
-                # 画布尺寸的 Overlay/Fixed 每帧重新布局（长 PDF 上尤其贵），
-                # 而坐标没变时这一步纯属浪费。
-                if (getattr(revealer, '_setzer_indicator_pos', None)
-                        != (indicator_x, indicator_y)
-                        or getattr(revealer, '_setzer_indicator_layout', None)
-                        is not layout):
-                    self.content.move_overlay_widget(
-                        revealer, indicator_x, indicator_y)
-                    try:
-                        revealer._setzer_indicator_pos = (indicator_x, indicator_y)
-                        revealer._setzer_indicator_layout = layout
-                    except (AttributeError, TypeError):
-                        pass
-                if getattr(revealer, '_setzer_indicator_revealed', None) is not True:
-                    revealer.set_reveal_child(True)
-                    try:
-                        revealer._setzer_indicator_revealed = True
-                    except (AttributeError, TypeError):
-                        pass
-            else:
-                # 池中多余的按钮淡出（被本次可见页列表压缩掉的部分）
-                if getattr(revealer, '_setzer_indicator_revealed', None) is not False:
-                    revealer.set_reveal_child(False)
-                    try:
-                        revealer._setzer_indicator_revealed = False
-                    except (AttributeError, TypeError):
-                        pass
-
-    @staticmethod
-    def _set_indicator_revealed(revealer, revealed):
-        '''幂等设置 reveal 状态；侧栏动画期间滚动回调每帧都会走到这里。'''
-        current = getattr(revealer, '_setzer_indicator_revealed', None)
-        if current is revealed:
-            return
-        revealer.set_reveal_child(revealed)
-        try:
-            revealer._setzer_indicator_revealed = revealed
-        except (AttributeError, TypeError):
-            pass
-
-    def _on_indicator_button_clicked(self, button):
-        '''按钮 clicked 信号统一处理：读出该按钮代表的页码，回调给外部。'''
-        page_number = button.get_page_number()
-        if page_number is None:
-            return
-        if self._on_page_indicator_clicked is not None:
-            self._on_page_indicator_clicked(page_number)
-
-    def _hide_page_indicator(self):
-        '''定时器回调(也供外部强制隐藏):所有 revealer 触发淡出，标志位复位。
-
-        调 set_reveal_child(False) 让 GTK 自己做 200ms 淡出动画;动画结束
-        后 revealer 内部 child (button) 自动变 invisible,无需手动 set_visible。
-        多次调 _hide 是幂等的：revealer 已经在淡出 / 已隐藏,再调 False
-        是 no-op。
-
-        返回 False 让 GLib.timeout_add one-shot 注销本回调。'''
-        self._page_indicator_hide_id = None
-        if self._page_indicator_visible:
-            self._page_indicator_visible = False
-            for revealer in self._page_indicator_revealers:
-                self._set_indicator_revealed(revealer, False)
-        return False
-
-    def is_page_indicator_visible(self):
-        return self._page_indicator_visible
-
-    def cancel_page_indicator_timer(self):
-        '''取消挂起的隐藏定时器(用于文档切换 / widget 销毁)。
-        同时把所有 revealer 淡出,避免定时器未到就残留徽章。'''
-        if self._page_indicator_hide_id is not None:
-            GLib.source_remove(self._page_indicator_hide_id)
-            self._page_indicator_hide_id = None
-        if self._page_indicator_visible:
-            self._page_indicator_visible = False
-            for revealer in self._page_indicator_revealers:
-                self._set_indicator_revealed(revealer, False)
 
 
 class BlankSlateView(Gtk.Box):

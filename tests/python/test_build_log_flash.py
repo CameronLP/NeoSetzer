@@ -34,7 +34,8 @@ class ShouldFlashTest(unittest.TestCase):
 
 class AfterBuildTest(unittest.TestCase):
 
-    def build(self, errors, warnings, state='hidden', mode='errors_warnings'):
+    def build(self, errors, warnings, state='hidden', mode='errors_warnings',
+              strip_shown=False):
         from setzer.workspace.build_log.build_log import BuildLog
         workspace = SimpleNamespace(state=state, build_log_auto_shown=False)
         workspace.get_build_log_state = lambda: workspace.state
@@ -53,6 +54,7 @@ class AfterBuildTest(unittest.TestCase):
         log.settings.get_value.return_value = mode
         log.signal_finish_adding = mock.Mock()
         log.view = mock.Mock()
+        log.view.is_strip_shown.return_value = strip_shown
         log.update_items(just_built=True)
         return log
 
@@ -68,6 +70,11 @@ class AfterBuildTest(unittest.TestCase):
 
     def test_no_flash_when_the_log_is_never_shown(self):
         self.build(errors=1, warnings=0, mode='never').view.flash.assert_not_called()
+
+    def test_flash_when_the_strip_is_still_there(self):
+        log = self.build(errors=1, warnings=0, mode='never', strip_shown=True)
+        self.assertEqual(log.workspace.state, 'hidden')
+        log.view.flash.assert_called_once_with()
 
 
 class PanelFlashTest(unittest.TestCase):

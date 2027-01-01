@@ -19,9 +19,7 @@
 
 - 超扫范围：动画期间扩到覆盖整条路径 → 起点重绘一次就够，动画全程
   都是纯纹理平移；
-- 纹理到达时的重绘：动画期间合并成最多每 60ms 一次；
-- 页码徽章定位：坐标只随布局变，滚动时位置不变 → 不再每帧 Fixed.move
-  （那会让画布尺寸的 Overlay/Fixed 每帧重新布局）。
+- 纹理到达时的重绘：动画期间合并成最多每 60ms 一次。
 
 方法体经 AST 提取 exec，注入轻量桩，不依赖 GTK 显示。
 '''
@@ -33,7 +31,6 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 PRESENTER = ROOT / 'setzer' / 'document' / 'preview' / 'preview_presenter.py'
-VIEW = ROOT / 'setzer' / 'document' / 'preview' / 'preview_viewgtk.py'
 
 
 def _load(path, class_name, method_name, namespace=None):
@@ -74,48 +71,6 @@ class OverscanTest(unittest.TestCase):
         presenter = self._presenter(anim_target=100000.0)
         overscan = self.method(presenter, 800.0, 0.0)
         self.assertLessEqual(overscan, 4.0 * 800.0)
-
-
-class BadgePositionCacheTest(unittest.TestCase):
-    '''页码徽章定位缓存：坐标不变就不重复 move。'''
-
-    def setUp(self):
-        self.method = _load(VIEW, 'PreviewView',
-                            '_update_indicator_button_positions')
-
-    def _view(self):
-        moves = []
-        layout = SimpleNamespace(
-            canvas_width=1200.0,
-            get_horizontal_margin=lambda width: 20.0,
-            get_page_top=lambda index: 100.0 * index)
-        button = SimpleNamespace(_badge_width=40.0, page=None,
-                                set_page_number=lambda number: None)
-        revealer = SimpleNamespace(_setzer_indicator_revealed=True,
-                                  set_reveal_child=lambda value: None)
-        view = SimpleNamespace(
-            _page_indicator_buttons=[button],
-            _page_indicator_revealers=[revealer],
-            get_viewport_width=lambda: 800.0,
-            content=SimpleNamespace(
-                move_overlay_widget=lambda widget, x, y: moves.append((x, y))))
-        return view, layout, moves
-
-    def test_same_layout_moves_badge_only_once(self):
-        '''滚动时坐标没变：第二次调用不应再动 Fixed（每帧重排大画布）。'''
-        view, layout, moves = self._view()
-        self.method(view, [3], layout)
-        self.method(view, [3], layout)
-        self.assertEqual(len(moves), 1)
-
-    def test_new_layout_moves_badge_again(self):
-        view, layout, moves = self._view()
-        self.method(view, [3], layout)
-        self.method(view, [3], SimpleNamespace(
-            canvas_width=1200.0,
-            get_horizontal_margin=lambda width: 20.0,
-            get_page_top=lambda index: 120.0 * index))
-        self.assertEqual(len(moves), 2)
 
 
 class TextureRedrawCoalesceTest(unittest.TestCase):

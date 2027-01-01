@@ -43,6 +43,10 @@ def _set_tool_item_visible(view, widget, visible):
 
 class PreviewPanelPresenter(object):
 
+    # How long typing has to pause before a failed automatic build shows the
+    # banner about the old PDF.
+    STALE_BANNER_QUIET_MS = 2000
+
     def __init__(self, workspace):
         self.workspace = workspace
         self.main_window = ServiceLocator.get_main_window()
@@ -95,7 +99,6 @@ class PreviewPanelPresenter(object):
         self.workspace.connect('preview_pop_state_changed', self.on_preview_pop_state_changed)
 
         self.view.page_spin.connect('activate', self._on_page_spin_activate)
-        self.view.fit_width_button.connect('clicked', self._on_fit_width_clicked)
 
         # 模式/面板切换（整篇 PDF / TikZ 片段图 / 帮助面板）与片段视图的 Retry。
         self.view.mode_switch.connect('mode-changed', self._on_mode_switch_changed)
@@ -122,6 +125,7 @@ class PreviewPanelPresenter(object):
         # 当前订阅了 state_changed 的 git 仓库：HEAD 变化（用户 commit/切
         # 分支）时自动前移基线并重算，不必等用户切档位或按 Refresh。
         self._diff_git_repo = None
+        self._stale_banner_timer = None
         # 空状态页三个按钮的回调（跨文档稳定）。传下去由预览侧挂到每文档
         # 一份的空状态页上，见 Preview.show_diff_empty。
         self._diff_empty_handlers = (
@@ -730,7 +734,7 @@ class PreviewPanelPresenter(object):
                                 handlers=self._diff_empty_handlers,
                                 matches_baseline=matches_baseline,
                                 no_visible_changes=no_visible_changes)
-        # Diff 空状态页出现/刷新时同步页码胶囊显隐（此路径不经过 pdf_changed）。
+        # Diff 空状态页出现/刷新时同步页码显隐（此路径不经过 pdf_changed）。
         update_label = getattr(self, 'update_label', None)
         if callable(update_label):
             update_label()
@@ -1551,11 +1555,16 @@ class PreviewPanelPresenter(object):
     def on_snippet_state_changed(self, tikz):
         '''帧的有无决定 zoom± 的敏感状态（画面本身由片段视图自渲染）。'''
         has_frame = tikz.state.texture is not None
-        # 全屏中保留胶囊：退出按钮在里面。
-        self.view.zoom_controls.set_visible(
-            has_frame or self._is_presentation_active())
+        self._set_zoom_visible(has_frame)
         self.view.zoom_in_button.set_sensitive(has_frame)
         self.view.zoom_out_button.set_sensitive(has_frame)
+
+    def _set_zoom_visible(self, visible):
+        '''片段图只有 − / +，没有缩放档位菜单。'''
+        for widget in (self.view.zoom_out_button, self.view.zoom_in_button):
+            self._set_tool_item_visible(widget, visible)
+        self._set_tool_item_visible(
+            self.view.zoom_level_button, visible and self.mode != 'snippet')
 
     def _on_snippet_retry_clicked(self, button):
         if self._tracked_tikz is not None:
@@ -1608,7 +1617,7 @@ class PreviewPanelPresenter(object):
         self.update_label()
 
     def on_pdf_stale_changed(self, preview):
-        # 构建失败未产出 PDF 时在页码区显示红色提示；只有新 PDF 成功加载
+        # 构建失败未产出 PDF 时在工具栏下方显示横幅；只有新 PDF 成功加载
         # 提交（load_pdf 清除 stale）或预览清空时才隐藏。由
         # preview.set_pdf_is_stale 触发。
         self.update_label()
@@ -1648,18 +1657,7 @@ class PreviewPanelPresenter(object):
             zoom_level is not None and zoom_level > 0.25)
 
     def on_zoom_mode_changed(self, zoom_manager):
-        self._sync_fit_width_button()
-
-    def _sync_fit_width_button(self):
-        '''fit_to_width 模式（本按钮点击后进入的模式）下按钮呈按下（checked）
-        态；text-width / height 两个 fit 模式不亮，与弹窗菜单里的独立档位一致。'''
-        if self.mode == 'snippet':
-            return
-        doc_preview = getattr(self.document, 'preview', None) if self.document != None else None
-        if doc_preview is None:
-            self.view.fit_width_button.set_active(False)
-            return
-        self.view.fit_width_button.set_active(doc_preview.zoom_manager.zoom_mode == 'fit_to_width')
+        self._sync_zoom_action_state()
 
     def _sync_zoom_action_state(self):
         '''同步两个有状态 action 的 state，使弹窗里「当前缩放档位」或「当前 fit
@@ -1768,43 +1766,41 @@ class PreviewPanelPresenter(object):
             # 状态层（叠在图上，窄侧栏也看得见），工具栏不再占位。
             self.view.page_spin.set_visible(False)
             set_paging_visible(False)
-            self.view.stale_label.set_text('')
+            self._sync_stale_banner(False)
             return
         if self.document == None:
             self.view.page_spin.set_visible(False)
             set_paging_visible(False)
-            self.view.stale_label.set_text('')
+            self._sync_stale_banner(False)
         else:
             preview = getattr(self.document, 'preview', None)
             if preview is None:
                 # 工具链未挂接：与「无文档」同样显示占位。
                 self.view.page_spin.set_visible(False)
                 set_paging_visible(False)
-                self.view.stale_label.set_text('')
+                self._sync_stale_banner(False)
                 return
             if getattr(preview, 'is_typst_preview', False):
                 # Web 预览自带页码（页面内），面板不再重复显示。
                 self.view.page_spin.set_visible(False)
                 set_paging_visible(False)
-                self.view.stale_label.set_text('')
+                self._sync_stale_banner(False)
                 return
             if getattr(preview, 'diff_empty_shown', False):
-                # Diff 空状态页没有 PDF 可翻页：页码胶囊整体收起（底层可能
+                # Diff 空状态页没有 PDF 可翻页：页码整体收起（底层可能
                 # 还留着正式 PDF 的旧页数，显示出来只会误导）。
                 self.view.page_spin.set_visible(False)
                 set_paging_visible(False)
-                self.view.stale_label.set_text('')
+                self._sync_stale_banner(False)
                 return
             # diff 视图里"构建失败—显示上一版 PDF"说的是正式 PDF，与眼前
             # 排出来的 diff 无关：不给这条提示（页码照常，那是 diff PDF 的）。
-            if (self.mode != 'diff' and preview.pdf_is_stale
-                    and not self._hide_stale_banner(self.document)):
-                self.view.stale_label.set_text(_('Build failed — showing the previous PDF'))
-            else:
-                self.view.stale_label.set_text('')
-            self.view.page_spin.set_visible(True)
-            set_paging_visible(True)
-            if preview.poppler_document != None:
+            self._sync_stale_banner(
+                self.mode != 'diff' and preview.pdf_is_stale)
+            has_pdf = preview.poppler_document is not None
+            self.view.page_spin.set_visible(has_pdf)
+            set_paging_visible(has_pdf)
+            if has_pdf:
                 total = preview.poppler_document.get_n_pages()
                 if preview.layout != None:
                     offset = preview.view.content.scrolling_offset_y
@@ -1813,9 +1809,7 @@ class PreviewPanelPresenter(object):
                     current = 1
                 self.view.page_spin.set_range(1, max(total, 1))
                 self.view.page_spin.set_value(current)
-                # paging_of_label 的文案变化会改变悬浮胶囊的宽度并触发一次
-                # 窄宽适配（reflow）。页码指示器跟着滚动刷新，若每次都重设
-                # 同样的文本，适配就成了纯浪费：文本没变就不动。
+                # 页码跟着滚动刷新；文本没变就不动，免得读屏描述也跟着重设。
                 paging_label = self.view.paging_of_label
                 paging_text = _('of {total}').format(total=total)
                 if paging_label.get_text() != paging_text:
@@ -1823,28 +1817,40 @@ class PreviewPanelPresenter(object):
                     a11y.update_property(
                         self.view.page_spin,
                         Gtk.AccessibleProperty.DESCRIPTION, paging_text)
-            else:
-                paging_label = self.view.paging_of_label
-                if paging_label.get_text() != _('No Preview'):
-                    paging_label.set_text(_('No Preview'))
 
-    @staticmethod
-    def _hide_stale_banner(document):
-        '''PhiTeX 常驻自动构建下不显示"构建失败，显示的是上一版 PDF"横幅。
+    def _sync_stale_banner(self, stale):
+        '''Show or hide "Build failed. Showing the previous PDF".
 
-        这种模式里自动编译被强制打开、每 150ms 一轮，用户敲到半个命令就是
-        一次失败：横幅会在"失败/恢复"之间每秒闪合好几次，正好挡在页码区。
-        错误本身已有行内波浪线、gutter 色条与按钮区失败计数三处表达，这条
-        横幅在这种节奏下只剩噪音。手动构建（F5）与其它引擎照旧显示。
+        Automatic builds also run on half-typed commands. After one of those
+        the banner waits until the user has stopped typing, otherwise it
+        would move the page up and down all the time.
         '''
-        build_system = getattr(document, 'build_system', None)
-        if build_system is None:
-            return False
-        try:
-            return (bool(getattr(build_system, 'is_auto_build', False))
-                    and bool(build_system.is_phitex_live_build()))
-        except Exception:
-            return False
+        if self._stale_banner_timer is not None:
+            GLib.source_remove(self._stale_banner_timer)
+            self._stale_banner_timer = None
+        banner = self.view.stale_banner
+        if not stale or banner.get_revealed():
+            banner.set_revealed(stale)
+            return
+        wait = self._stale_banner_wait()
+        if wait > 0:
+            self._stale_banner_timer = GLib.timeout_add(
+                wait, self._on_stale_banner_timer)
+        else:
+            banner.set_revealed(True)
+
+    def _stale_banner_wait(self):
+        '''Milliseconds until the user counts as having stopped typing.'''
+        last_edit = self.workspace.auto_build.last_edit_ms
+        if not self.document.build_system.is_auto_build or last_edit is None:
+            return 0
+        now = GLib.get_monotonic_time() // 1000
+        return last_edit + self.STALE_BANNER_QUIET_MS - now
+
+    def _on_stale_banner_timer(self):
+        self._stale_banner_timer = None
+        self.update_label()
+        return GLib.SOURCE_REMOVE
 
     def _sync_target_document(self):
         '''目标文档变了就走 set_preview_document 的完整重接线路径。
@@ -1870,15 +1876,13 @@ class PreviewPanelPresenter(object):
         # 弹出；PDF 专属控件（页码、缩放、放大镜、区域选择）全部隐藏，
         # 避免给出点了没反应的按钮。
         if doc_preview is not None and getattr(doc_preview, 'is_typst_preview', False):
-            self.view.zoom_controls.set_visible(False)
-            for widget in (self.view.magnifier_toggle, self.view.area_select_toggle,
-                           self.view.zoom_out_button,
-                           self.view.fit_width_button, self.view.zoom_level_button,
-                           self.view.zoom_in_button, self.view.page_spin):
-                widget.set_visible(False)
+            self._set_zoom_visible(False)
+            self._set_tool_item_visible(self.view.magnifier_toggle, False)
+            self._set_tool_item_visible(self.view.area_select_toggle, False)
+            self.view.page_spin.set_visible(False)
             self._set_tool_item_visible(self.view.paging_of_label, False)
             self._set_tool_item_visible(self.view.search_button, False)
-            self.view.stale_label.set_text('')
+            self._sync_stale_banner(False)
             self._set_tool_item_visible(
                 self.view.detach_button,
                 not self.workspace.is_preview_popped_out() and not presenting)
@@ -1887,20 +1891,16 @@ class PreviewPanelPresenter(object):
             self._sync_presentation_state(presenting)
             return
         # 片段模式下整篇 PDF 专属的操作（页码、放大镜、区域选择）一并隐藏，
-        # 只留两档切换、悬浮组的 zoom±、detach 与切到 Help。
+        # 只留两档切换、zoom±、detach 与切到 Help。
         # diff 模式同理收缩工具栏，把空间让给改动导航器：
         #   - magnifier：点击语义在 diff 视图已让给"审阅这一处"；
         #   - detach：为逐处审阅把整块预览弹到别的屏不是当下任务。
         hide_for_mode = snippet_mode or diff_mode
         self._set_tool_item_visible(
-            self.view.magnifier_toggle, not hide_for_mode)
+            self.view.magnifier_toggle, has_pdf and not hide_for_mode)
         self._sync_area_tool(doc_preview, has_pdf, hide_for_mode)
         self._set_tool_item_visible(self.view.search_button, not snippet_mode)
         self.view.search_button.set_sensitive(has_pdf)
-        self.view.zoom_out_button.set_visible(True)
-        self.view.fit_width_button.set_visible(not snippet_mode)
-        self.view.zoom_level_button.set_visible(not snippet_mode)
-        self.view.zoom_in_button.set_visible(True)
         # 弹出状态下隐藏 detach 按钮（preview_panel 已在独立窗口内，收回走窗口 X）。
         self._set_tool_item_visible(
             self.view.detach_button,
@@ -1922,17 +1922,15 @@ class PreviewPanelPresenter(object):
         if snippet_mode:
             # 有帧才谈得上缩放；上下限由视图钳制并弹 toast 提示。
             has_frame = self.view.snippet_view.has_frame()
-            self.view.zoom_controls.set_visible(has_frame or presenting)
+            self._set_zoom_visible(has_frame)
             self.view.zoom_in_button.set_sensitive(has_frame)
             self.view.zoom_out_button.set_sensitive(has_frame)
             self.view.page_spin.set_sensitive(False)
-            self._sync_fit_width_button()
             self._sync_presentation_state(presenting)
             return
 
         self.view.magnifier_toggle.set_sensitive(has_pdf)
         self.view.zoom_out_button.set_sensitive(has_pdf)
-        self.view.fit_width_button.set_sensitive(has_pdf)
         self.view.zoom_level_button.set_sensitive(has_pdf)
         self.view.zoom_in_button.set_sensitive(has_pdf)
         self.view.page_spin.set_sensitive(has_pdf)
@@ -1943,11 +1941,10 @@ class PreviewPanelPresenter(object):
             self.view.zoom_out_button.set_sensitive(zoom_level != None and zoom_level > 0.25)
 
         # Diff 空状态页没有可缩放的 PDF（底层文档可能仍有旧 PDF），
-        # 与空白页一样收起悬浮组。全屏中例外：退出按钮在胶囊里。
+        # 与空白页一样收起缩放按钮。
         zoomable = has_pdf and not (
             diff_mode and getattr(doc_preview, 'diff_empty_shown', False))
-        self.view.zoom_controls.set_visible(zoomable or presenting)
-        self._sync_fit_width_button()
+        self._set_zoom_visible(zoomable)
         self._sync_presentation_state(presenting)
 
     def _is_presentation_active(self):
@@ -2013,19 +2010,6 @@ class PreviewPanelPresenter(object):
             return
         preview.scroll_to_position(content.scrolling_offset_x, y)
 
-    def _on_fit_width_clicked(self, button):
-        if self.mode == 'snippet':
-            return
-        if self.document == None:
-            return
-        doc_preview = getattr(self.document, 'preview', None)
-        if doc_preview is None:
-            return
-        doc_preview.zoom_manager.set_zoom_fit_to_width_auto_offset()
-        # 已处于 fit_to_width 时模式未变、不发 zoom_mode_changed，而 ToggleButton
-        # 的 clicked 默认处理已把 active 翻成 False，故此处无条件回写一次。
-        self._sync_fit_width_button()
-
     def _attach_target_bar(self, preview_view):
         # Typst 的 Web 预览没有 PDF 目标栏（目标始终是当前文档）。
         revealer = getattr(preview_view, 'target_label_revealer', None)
@@ -2035,16 +2019,9 @@ class PreviewPanelPresenter(object):
         if parent is not None:
             parent.remove(revealer)
         self.view.target_bar_placeholder.append(revealer)
-        # 悬浮胶囊的位置归面板所有，跨文档切换时按当前提示条状态补一次。
-        revealer.set_progress_handler(self.view.set_target_bar_progress)
-        self.view.set_target_bar_progress(
-            1.0 if revealer.get_reveal_child() else 0.0)
 
     def _detach_target_bar(self):
-        self.view.set_target_bar_progress(0.0)
         placeholder = self.view.target_bar_placeholder
         child = placeholder.get_first_child()
         if child is not None:
-            # 摘下的提示条仍可能因链接目标变化而动画，不能再驱动面板里的胶囊。
-            child.set_progress_handler(None)
             placeholder.remove(child)

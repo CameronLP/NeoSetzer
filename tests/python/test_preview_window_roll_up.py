@@ -49,7 +49,6 @@ class RollUpTest(unittest.TestCase):
         self.roll_up()
         self.assertTrue(self.window.rolled_up)
         self.assertFalse(self.panel.get_mapped())
-        self.assertFalse(self.window.toolbar_start.get_visible())
         self.assertEqual(self.window.get_default_size(),
                          (700, self.window._get_bar_height()))
         pump(lambda: self.window.get_height() < 100, timeout=5)
@@ -96,7 +95,6 @@ class RollUpTest(unittest.TestCase):
         self.roll_up()
         self.window.take_panel()
         self.assertFalse(self.window.rolled_up)
-        self.assertTrue(self.window.toolbar_end.get_visible())
         self.assertEqual(self.window.get_default_size(), (700, 600))
 
     def test_not_while_maximized_or_tiled(self):
