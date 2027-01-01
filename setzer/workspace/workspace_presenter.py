@@ -356,6 +356,7 @@ class WorkspacePresenter(object):
         # CROSSFADE，等于每次切标签都白闪一下。真实的文件读取已由
         # workspace._loading_start/_loading_finish（loading-started/finished
         # → workspace_controller.on_loading_started）覆盖，无需在此重复显示。
+        # At the start the loading page is still there and stays until the end.
         if current_mode == 'welcome_screen':
             self.main_window.show_loading_spinner()
         # 把新活跃文档对应的 page 同步到 Adw.TabView 的 selected。

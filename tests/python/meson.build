@@ -271,6 +271,7 @@ foreach t : [
   ['test_preview_viewport_baseline', 'test_preview_viewport_baseline.py'],
   ['test_project_build_configuration', 'test_project_build_configuration.py'],
   ['test_project_build_configuration_dialog', 'test_project_build_configuration_dialog.py'],
+  ['test_loading_page', 'test_loading_page.py'],
   ['test_project_outline', 'test_project_outline.py'],
   ['test_project_manifests', 'test_project_manifests.py'],
   ['test_project_file_dependencies', 'test_project_file_dependencies.py'],

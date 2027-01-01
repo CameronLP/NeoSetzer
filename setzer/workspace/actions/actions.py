@@ -1706,7 +1706,7 @@ Start writing here.
         '''显示 spinner 并延迟约一帧（16ms）执行重活，让 spinner 先画出来。'''
         main_window = self.main_window
         if main_window is not None and hasattr(main_window, 'show_loading_spinner'):
-            main_window.show_loading_spinner()
+            main_window.show_loading_spinner(whole_workspace=True)
             GLib.timeout_add(
                 16, self._do_load_workspace, filename, data, on_finished,
                 skip_missing, relocated_files)

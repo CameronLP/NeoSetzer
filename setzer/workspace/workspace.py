@@ -1332,7 +1332,7 @@ class Workspace(Observable):
         （16ms ≈ 60Hz 一帧，spinner 能画出第一帧即可）。'''
         main_window = ServiceLocator.get_main_window()
         if main_window is not None and hasattr(main_window, 'show_loading_spinner'):
-            main_window.show_loading_spinner()
+            main_window.show_loading_spinner(whole_workspace=True)
             GLib.timeout_add(16, self._do_load_documents_from_session_file, filename)
         else:
             self.load_documents_from_session_file(filename)

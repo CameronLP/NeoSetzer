@@ -1756,13 +1756,20 @@ class MainWindow(Adw.ApplicationWindow):
             return
         self._cancel_hide_headerbar()
 
-    def show_loading_spinner(self):
+    def show_loading_spinner(self, whole_workspace=False):
         '''显示全屏 loading overlay。
+
+        Only at the start and while a whole workspace is loaded. A single
+        file is there after a moment: fading the window out and in again for
+        it looks like a flash, so what is shown stays until the file is ready.
 
         立即切换到 loading 页（spinner 可见即转动）。取消任何待执行的
         hide（show 优先级高于 hide：若 show 在 deferred hide 之前到达，
         hide 应被取消，否则会错误地隐藏刚显示的 spinner）。
         '''
+        if (not whole_workspace and self.get_mapped()
+                and self._content_stack.get_visible_child_name() != 'loading'):
+            return
         self._spinner_hide_pending = False
         self._content_stack.set_visible_child_name('loading')
 

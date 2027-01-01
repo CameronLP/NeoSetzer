@@ -65,7 +65,7 @@ class WorkspaceController(object):
             # show/hide，但 hide 被 deferred-hide 机制推迟到 idle，确保至少
             # 渲染一帧。set_active_document 触发的 on_new_active_document 会
             # 重新 show（取消 pending hide），文档激活完成后才真正 hide。
-            self.main_window.show_loading_spinner()
+            self.main_window.show_loading_spinner(whole_workspace=True)
             GLib.idle_add(self._deferred_populate_from_disk)
 
     def _deferred_populate_from_disk(self):
