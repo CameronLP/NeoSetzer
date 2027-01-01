@@ -1,4 +1,4 @@
-# generated on fr. 01. jan. 02:29:47 +0000 2027
+# generated on fr. 01. jan. 20:06:01 +0000 2027
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -280,6 +280,7 @@
 ./setzer/document/preview/preview_zoom_manager.py
 ./setzer/document/preview/single_page_scrolling.py
 ./setzer/document/project_labels.py
+./setzer/document/project_outline.py
 ./setzer/document/same_word_highlight/__init__.py
 ./setzer/document/same_word_highlight/same_word_highlight.py
 ./setzer/document/search/__init__.py
@@ -410,6 +411,7 @@
 ./setzer/popovers/theme_selector/theme_selector.py
 ./setzer/project/build_configuration.py
 ./setzer/project/files.py
+./setzer/project/folder_listing.py
 ./setzer/project/__init__.py
 ./setzer/project/package_export.py
 ./setzer/project/preamble_assistant.py
@@ -515,6 +517,7 @@
 ./setzer/workspace/sidebar/document_structure_page/document_structure_page.py
 ./setzer/workspace/sidebar/document_structure_page/files.py
 ./setzer/workspace/sidebar/document_structure_page/files_viewgtk.py
+./setzer/workspace/sidebar/document_structure_page/folder_tree_viewgtk.py
 ./setzer/workspace/sidebar/document_structure_page/__init__.py
 ./setzer/workspace/sidebar/document_structure_page/item_details.py
 ./setzer/workspace/sidebar/document_structure_page/labels.py

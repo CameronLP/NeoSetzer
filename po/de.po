@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 12:55+0100\n"
+"POT-Creation-Date: 2027-01-01 21:06+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/setzer/application/de/>\n"
@@ -505,16 +505,16 @@ msgstr "Agent-Werkzeug gewechselt"
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:177
 #: setzer/workspace/actions/actions.py:836
 #: setzer/workspace/actions/actions.py:937
-#: setzer/workspace/actions/actions.py:1077
-#: setzer/workspace/actions/actions.py:1228
+#: setzer/workspace/actions/actions.py:1081
+#: setzer/workspace/actions/actions.py:1234
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:112
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:208
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:233
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:322
 #: setzer/workspace/sidebar/collab_page/history_panel.py:680
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:469
-#: setzer/workspace/sidebar/document_structure_page/structure.py:516
-#: setzer/workspace/sidebar/document_structure_page/structure.py:683
+#: setzer/workspace/sidebar/document_structure_page/structure.py:495
+#: setzer/workspace/sidebar/document_structure_page/structure.py:662
 #: setzer/workspace/sidebar/git/git_section.py:994
 #: setzer/workspace/sidebar/git/git_section.py:1714
 #: setzer/workspace/sidebar/git/git_section.py:1840
@@ -629,9 +629,9 @@ msgid "No active document"
 msgstr "Kein aktives Dokument"
 
 #: setzer/ai_fix/annotation_sender.py:136
-#: setzer/workspace/actions/actions.py:2599
-#: setzer/workspace/actions/actions.py:2932
-#: setzer/workspace/actions/actions.py:3303
+#: setzer/workspace/actions/actions.py:2605
+#: setzer/workspace/actions/actions.py:2938
+#: setzer/workspace/actions/actions.py:3309
 msgid "Select some text first"
 msgstr "Bitte zuerst Text auswählen"
 
@@ -1152,7 +1152,7 @@ msgstr "„{name}“ wird für alle in diesem Projekt entfernt."
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:202
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:101
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:234
-#: setzer/workspace/sidebar/document_structure_page/structure.py:684
+#: setzer/workspace/sidebar/document_structure_page/structure.py:663
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1251,8 +1251,9 @@ msgstr "Alle"
 #: setzer/dialogs/open_document/open_document.py:46
 #: setzer/dialogs/preferences/pages/page_appearance.py:1807
 #: setzer/document/preview/preview_controller.py:1971
-#: setzer/workspace/actions/actions.py:1078
+#: setzer/workspace/actions/actions.py:1082
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:268
+#: setzer/workspace/sidebar/document_structure_page/folder_tree_viewgtk.py:327
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:155
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:379
 msgid "Open"
@@ -1939,7 +1940,7 @@ msgstr "Drucken"
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:294
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:475
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:476
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:279
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:345
 msgid "Close Document"
 msgstr "Schließen"
 
@@ -2557,7 +2558,7 @@ msgstr "Hauptdokument festlegen…"
 #: setzer/command_palette/catalog.py:217
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:214
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:132
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:275
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:341
 msgid "Unset Root Document"
 msgstr "Hauptdokument-Auswahl zurücksetzen"
 
@@ -2893,7 +2894,7 @@ msgid "Entries"
 msgstr "Einträge"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:421
-#: setzer/workspace/actions/actions.py:1229
+#: setzer/workspace/actions/actions.py:1235
 msgid "Clear"
 msgstr "Leeren"
 
@@ -3059,7 +3060,7 @@ msgstr "Bibliographie konnte nicht geladen werden"
 #: setzer/dialogs/save_document/save_document.py:444
 #: setzer/document/document_viewgtk.py:264
 #: setzer/workspace/preview_panel/snippet_preview_view.py:104
-#: setzer/workspace/workspace.py:406 setzer/workspace/workspace.py:409
+#: setzer/workspace/workspace.py:408 setzer/workspace/workspace.py:411
 msgid "Retry"
 msgstr "Erneut versuchen"
 
@@ -3169,7 +3170,7 @@ msgid "Format"
 msgstr "Formatieren"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1648
-#: setzer/workspace/actions/actions.py:2492
+#: setzer/workspace/actions/actions.py:2498
 msgid "The bibliography already uses the canonical entry style"
 msgstr "Die Bibliographie verwendet bereits den kanonischen Eintragsstil"
 
@@ -7898,6 +7899,7 @@ msgid "Other"
 msgstr "Sonstige"
 
 #: setzer/dialogs/preferences/pages/page_editor.py:1302
+#: setzer/workspace/sidebar/document_structure_page/folder_tree_viewgtk.py:71
 #: setzer/workspace/sidebar/sidebar_viewgtk.py:79
 msgid "Files"
 msgstr "Dateien"
@@ -8004,7 +8006,7 @@ msgid "Right Sidebar"
 msgstr "Rechte Seitenleiste"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:314
-#: setzer/workspace/actions/actions.py:1457
+#: setzer/workspace/actions/actions.py:1463
 msgid "Save and Build"
 msgstr "Speichern und erstellen"
 
@@ -8703,7 +8705,7 @@ msgstr "Profil duplizieren"
 
 #: setzer/dialogs/project_build_configuration_viewgtk.py:200
 #: setzer/dialogs/project_build_configuration_viewgtk.py:377
-#: setzer/workspace/sidebar/document_structure_page/structure.py:517
+#: setzer/workspace/sidebar/document_structure_page/structure.py:496
 msgid "Rename"
 msgstr "Umbenennen"
 
@@ -9450,7 +9452,7 @@ msgstr "Die Bibliographie wurde außerhalb von NeoSetzer geändert"
 
 #: setzer/document/build_system/build_system.py:471
 #: setzer/document/preview/preview.py:3761
-#: setzer/workspace/actions/actions.py:2952
+#: setzer/workspace/actions/actions.py:2958
 msgid "Sync data is being updated in the background. Try again in a moment."
 msgstr "Sync-Daten werden im Hintergrund aktualisiert. Bitte versuchen Sie es gleich erneut."
 
@@ -10560,7 +10562,7 @@ msgid "Transform Selection"
 msgstr "Auswahl umwandeln"
 
 #: setzer/popovers/document_switcher/document_switcher.py:158
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:266
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:332
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:688
 #: setzer/workspace/tab_context_menu.py:83
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:165
@@ -10568,14 +10570,14 @@ msgid "Copy Path"
 msgstr "Pfad kopieren"
 
 #: setzer/popovers/document_switcher/document_switcher.py:163
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:267
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:333
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:689
 #: setzer/workspace/tab_context_menu.py:84
 msgid "Copy Relative Path"
 msgstr "Relativen Pfad kopieren"
 
 #: setzer/popovers/document_switcher/document_switcher.py:168
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:268
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:334
 #: setzer/workspace/tab_context_menu.py:85
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:158
 msgid "Open Containing Folder"
@@ -11443,76 +11445,76 @@ msgstr "Dieser Ordner ist kein lokales Verzeichnis."
 msgid "No LaTeX or Typst document was found in this folder"
 msgstr "In diesem Ordner wurde kein LaTeX- oder Typst-Dokument gefunden"
 
-#: setzer/workspace/actions/actions.py:1071
+#: setzer/workspace/actions/actions.py:1075
 msgid "Main document"
 msgstr "Hauptdokument"
 
-#: setzer/workspace/actions/actions.py:1073
+#: setzer/workspace/actions/actions.py:1077
 msgid "Choose the Main Document"
 msgstr "Hauptdokument wählen"
 
-#: setzer/workspace/actions/actions.py:1074
+#: setzer/workspace/actions/actions.py:1078
 msgid "This folder contains more than one main document. Choose the document to build and preview."
 msgstr "Dieser Ordner enthält mehr als ein Hauptdokument. Wählen Sie das Dokument zum Erstellen und Vorschauen."
 
-#: setzer/workspace/actions/actions.py:1226
+#: setzer/workspace/actions/actions.py:1232
 msgid "Clear Recent List?"
 msgstr "Liste der zuletzt geöffneten leeren?"
 
-#: setzer/workspace/actions/actions.py:1227
+#: setzer/workspace/actions/actions.py:1233
 msgid "This does not delete the files themselves"
 msgstr "Die Dateien selbst werden nicht gelöscht."
 
-#: setzer/workspace/actions/actions.py:1453
+#: setzer/workspace/actions/actions.py:1459
 msgid "Building the last saved version. Unsaved changes are not included."
 msgstr "Die zuletzt gespeicherte Version wird erstellt. Nicht gespeicherte Änderungen sind nicht enthalten."
 
-#: setzer/workspace/actions/actions.py:1481
+#: setzer/workspace/actions/actions.py:1487
 msgid "No PDF yet. Build the document first (F5)."
 msgstr "Noch kein PDF. Erstellen Sie zuerst das Dokument (F5)."
 
-#: setzer/workspace/actions/actions.py:2068
+#: setzer/workspace/actions/actions.py:2074
 #, python-brace-format
 msgid "Closed {closed}, {pinned} pinned tab kept"
 msgid_plural "Closed {closed}, {pinned} pinned tabs kept"
 msgstr[0] "{closed} geschlossen, {pinned} angehefteter Tab bleibt"
 msgstr[1] "{closed} geschlossen, {pinned} angeheftete Tabs bleiben"
 
-#: setzer/workspace/actions/actions.py:2073
+#: setzer/workspace/actions/actions.py:2079
 #, python-brace-format
 msgid "Closed {closed} tab"
 msgid_plural "Closed {closed} tabs"
 msgstr[0] "{closed} Tab geschlossen"
 msgstr[1] "{closed} Tabs geschlossen"
 
-#: setzer/workspace/actions/actions.py:2486
+#: setzer/workspace/actions/actions.py:2492
 msgid "The entries are already in this order"
 msgstr ""
 
-#: setzer/workspace/actions/actions.py:2983
+#: setzer/workspace/actions/actions.py:2989
 msgid "Select text or an image inside the page area"
 msgstr "Text oder Bild im Seitenbereich auswählen"
 
-#: setzer/workspace/actions/actions.py:2985
-#: setzer/workspace/actions/actions.py:2992
-#: setzer/workspace/actions/actions.py:3000
-#: setzer/workspace/actions/actions.py:3024
+#: setzer/workspace/actions/actions.py:2991
+#: setzer/workspace/actions/actions.py:2998
+#: setzer/workspace/actions/actions.py:3006
+#: setzer/workspace/actions/actions.py:3030
 msgid "Could not map the PDF selection to source. Build the document first."
 msgstr "Die PDF-Auswahl konnte nicht dem Quelltext zugeordnet werden. Bitte das Dokument zuerst erstellen."
 
-#: setzer/workspace/actions/actions.py:4262
+#: setzer/workspace/actions/actions.py:4268
 msgid "Could not find “{}” in the PDF"
 msgstr "„{}“ wurde im PDF nicht gefunden"
 
-#: setzer/workspace/actions/actions.py:4308
+#: setzer/workspace/actions/actions.py:4314
 msgid "Could not render “{}” as an image"
 msgstr "„{}“ konnte nicht als Bild gerendert werden"
 
-#: setzer/workspace/actions/actions.py:4314
+#: setzer/workspace/actions/actions.py:4320
 msgid "“{}” copied as an image"
 msgstr "„{}“ wurde als Bild kopiert"
 
-#: setzer/workspace/actions/actions.py:4316
+#: setzer/workspace/actions/actions.py:4322
 msgid "Could not copy “{}” as an image"
 msgstr "„{}“ konnte nicht als Bild kopiert werden"
 
@@ -12111,6 +12113,7 @@ msgstr[1] "{} Änderungen"
 
 #: setzer/workspace/shortcutsbar/insert_target_popover.py:110
 #: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:128
+#: setzer/workspace/sidebar/document_structure_page/folder_tree_viewgtk.py:155
 #: setzer/workspace/sidebar/document_structure_page/sidebar_list_viewgtk.py:189
 #: setzer/workspace/sidebar/git/git_section_viewgtk.py:425
 #: setzer/workspace/sidebar/symbols_page/symbols_page_viewgtk.py:86
@@ -13009,49 +13012,68 @@ msgstr "Dokumentstruktur durchsuchen"
 msgid "Filter and Sort"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/files.py:52
+#: setzer/workspace/sidebar/document_structure_page/files.py:84
+msgid "Could not open the file"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/files.py:94
 msgid "Open or save the main LaTeX document of your project first"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:43
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:44
+#: setzer/workspace/sidebar/document_structure_page/folder_tree_viewgtk.py:155
 msgid "No Files"
 msgstr "Keine Dateien"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:44
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:45
 msgid "The main document is always shown. Add \\input{...} or \\include{...} to include other files."
 msgstr "Das Hauptdokument wird immer angezeigt. Fügen Sie \\input{...} oder \\include{...} hinzu, um weitere Dateien einzubinden."
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:48
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:49
 msgid "New File…"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:50
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:51
 msgid "Create a File in This Project"
 msgstr ""
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:103
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:80
+msgid "All Files"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:81
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:107
+msgid "Used in Document"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:84
+msgid "Show Build Files"
+msgstr ""
+
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:168
+#: setzer/workspace/sidebar/document_structure_page/folder_tree_viewgtk.py:322
 msgid "Main Document"
 msgstr "Hauptdokument"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:117
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:182
 msgid "Included Files"
 msgstr "Eingebundene Dateien"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:129
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:194
 msgid "Bibliographies"
 msgstr "Literaturverzeichnisse"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:269
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:335
 #: setzer/workspace/tab_context_menu.py:86
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:160
 msgid "Open Terminal"
 msgstr "Terminal öffnen"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:273
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:339
 msgid "Save Document As…"
 msgstr "Speichern unter"
 
-#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:274
+#: setzer/workspace/sidebar/document_structure_page/files_viewgtk.py:340
 msgid "Set as Root"
 msgstr "Als Hauptdokument festlegen"
 
@@ -13111,23 +13133,23 @@ msgstr "\\pageref{...} kopieren"
 msgid "Copy \\autoref{...}"
 msgstr "\\autoref{...} kopieren"
 
-#: setzer/workspace/sidebar/document_structure_page/structure.py:515
+#: setzer/workspace/sidebar/document_structure_page/structure.py:494
 msgid "Rename Section"
 msgstr "Abschnitt umbenennen"
 
-#: setzer/workspace/sidebar/document_structure_page/structure.py:524
+#: setzer/workspace/sidebar/document_structure_page/structure.py:503
 msgid "Title:"
 msgstr "Titel:"
 
-#: setzer/workspace/sidebar/document_structure_page/structure.py:535
+#: setzer/workspace/sidebar/document_structure_page/structure.py:514
 msgid "Label:"
 msgstr "Label:"
 
-#: setzer/workspace/sidebar/document_structure_page/structure.py:681
+#: setzer/workspace/sidebar/document_structure_page/structure.py:660
 msgid "Delete Section?"
 msgstr "Abschnitt löschen?"
 
-#: setzer/workspace/sidebar/document_structure_page/structure.py:682
+#: setzer/workspace/sidebar/document_structure_page/structure.py:661
 msgid "This action cannot be undone"
 msgstr "Diese Aktion kann nicht rückgängig gemacht werden."
 
@@ -13139,31 +13161,31 @@ msgstr "Keine Dokumentstruktur"
 msgid "Add \\section{}, \\chapter{}, or other sectioning commands to outline your document"
 msgstr "Fügen Sie \\section{}, \\chapter{} oder andere Gliederungsbefehle hinzu, um Ihr Dokument zu strukturieren."
 
-#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:240
+#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:241
 msgid "Copy Title"
 msgstr "Titel kopieren"
 
-#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:247
+#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:248
 msgid "Copy Reference"
 msgstr "Referenz kopieren"
 
-#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:249
+#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:250
 msgid "Copy Label"
 msgstr "Label kopieren"
 
-#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:255
+#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:256
 msgid "Rename Section…"
 msgstr "Abschnitt umbenennen …"
 
-#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:268
+#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:269
 msgid "Promote"
 msgstr "Höherstufen"
 
-#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:269
+#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:270
 msgid "Demote"
 msgstr "Herabstufen"
 
-#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:279
+#: setzer/workspace/sidebar/document_structure_page/structure_viewgtk.py:280
 msgid "Delete Section"
 msgstr "Abschnitt löschen"
 
@@ -13197,6 +13219,11 @@ msgstr "Als erledigt markieren"
 #: setzer/workspace/sidebar/files_page_viewgtk.py:33
 #: setzer/workspace/sidebar/files_page_viewgtk.py:35
 msgid "Search Files"
+msgstr ""
+
+#: setzer/workspace/sidebar/files_page_viewgtk.py:40
+#: setzer/workspace/sidebar/files_page_viewgtk.py:41
+msgid "Filter"
 msgstr ""
 
 #: setzer/workspace/sidebar/git/diff_dialog.py:684
@@ -13616,34 +13643,34 @@ msgstr "Prüfen…"
 msgid "Documents you open will appear here for quick access"
 msgstr "Dokumente, die Sie öffnen, erscheinen hier für den schnellen Zugriff."
 
-#: setzer/workspace/workspace.py:353
+#: setzer/workspace/workspace.py:355
 #, python-brace-format
 msgid "{name} is already open"
 msgstr "{name} ist bereits geöffnet"
 
-#: setzer/workspace/workspace.py:592
+#: setzer/workspace/workspace.py:594
 #, python-brace-format
 msgid "Untitled Document {number}"
 msgstr "Unbenanntes Dokument {number}"
 
-#: setzer/workspace/workspace.py:1522
+#: setzer/workspace/workspace.py:1530
 #, python-brace-format
 msgid "Workspace was not opened: {count} document could not be found."
 msgid_plural "Workspace was not opened: {count} documents could not be found."
 msgstr[0] "Workspace wurde nicht geöffnet: {count} Dokument wurde nicht gefunden."
 msgstr[1] "Workspace wurde nicht geöffnet: {count} Dokumente wurden nicht gefunden."
 
-#: setzer/workspace/workspace.py:1530
+#: setzer/workspace/workspace.py:1538
 #, python-brace-format
 msgid "Workspace was not opened: none of its documents could be loaded (files may have been moved or deleted): {name}"
 msgstr "Arbeitsbereich wurde nicht geöffnet: Keines seiner Dokumente konnte geladen werden (Dateien wurden möglicherweise verschoben oder gelöscht): {name}"
 
-#: setzer/workspace/workspace.py:1602
+#: setzer/workspace/workspace.py:1610
 #, python-brace-format
 msgid "Could not open workspace: {name}"
 msgstr "Arbeitsbereich konnte nicht geöffnet werden: {name}"
 
-#: setzer/workspace/workspace.py:2034
+#: setzer/workspace/workspace.py:2043
 #, python-brace-format
 msgid "Could not save workspace state: {error}"
 msgstr "Arbeitsbereichszustand konnte nicht gespeichert werden: {error}"
