@@ -43,6 +43,7 @@ class OverviewMapView(Gtk.Overlay):
 
     def __init__(self, source_view):
         Gtk.Overlay.__init__(self)
+        self.add_css_class('overview-map')
         # on_resize(width, start_width, start_font_size), on_resize_done()
         # and on_reset() are set by OverviewMap.
         self.on_resize = None

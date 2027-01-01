@@ -721,6 +721,19 @@ textview.GtkSourceMap > text {
 }
 textview.GtkSourceMap > slider {
     background-color: @setzer_accent_selected;
+    box-shadow: inset 0 0 0 1px alpha(@accent_color, 0.5);
+}
+/* A line and a light tint set the map apart from the text. Both come from the
+   text color, so they fit every color scheme of the editor. */
+.overview-map {
+    border-left: 1px solid alpha(currentColor, 0.15);
+}
+.overview-map:dir(rtl) {
+    border-left: none;
+    border-right: 1px solid alpha(currentColor, 0.15);
+}
+.overview-map > textview.GtkSourceMap {
+    background-image: image(alpha(currentColor, 0.05));
 }
 
 /*
