@@ -68,6 +68,12 @@ class AboveBuildLogTest(unittest.TestCase):
         self.settle()
         self.assertEqual(self.hidden(), 0)
 
+    def test_hidden_height(self):
+        self.assertEqual(self.content.get_hidden_height(), 0)
+        self.sheet.set_open(True)
+        self.settle()
+        self.assertEqual(self.content.get_hidden_height(), self.hidden())
+
     def test_callback_gets_every_change(self):
         self.sheet.set_open(True)
         self.settle()

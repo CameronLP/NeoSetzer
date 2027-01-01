@@ -444,6 +444,7 @@ class PdfPreviewWindow(Adw.Window):
         # 与面板内同构：模式切换档位与状态文本进 HeaderBar 左组，常驻工具与
         # More 收纳进右组，标题仍按窗口全宽居中。
         right_group = tuple(widget for widget in (
+            getattr(panel, 'search_button', None),
             getattr(panel, 'area_select_toggle', None),
             getattr(panel, 'detach_button', None),
             getattr(panel, 'more_button', None)) if widget is not None)

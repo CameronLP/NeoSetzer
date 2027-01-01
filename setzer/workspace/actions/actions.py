@@ -3357,9 +3357,20 @@ Start writing here.
         # 帮助窗口里的 Ctrl+F 由该窗口自己的快捷键控制器处理（application
         # accel 不会进入独立顶层窗口）。这里只处理编辑器查找。
         if self.workspace.get_active_document() == None: return
+        if self._is_pdf_in_use() and self.actions['preview-search-pdf'].get_enabled():
+            self.preview_search_pdf()
+            return
 
         self.workspace.get_active_document().search.set_mode_search(
             reseed_if_open=True)
+
+    def _is_pdf_in_use(self):
+        '''The PDF is the only view, or has the keyboard focus beside the code.'''
+        if self.main_window.is_pdf_view():
+            return True
+        focus = self.main_window.get_focus()
+        return (focus is not None
+                and focus.is_ancestor(self.main_window.preview_panel))
 
     def start_search_and_replace(self, action=None, parameter=None):
         if self.workspace.get_active_document() == None: return

@@ -218,7 +218,8 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
             self.panel.mode_switch_overlay,
             self.panel.diff_view_switch, self.panel.diff_refresh_button,
             self.panel.center_spacer, self.panel.stale_label,
-            self.panel.diff_count_label, self.panel.area_select_toggle,
+            self.panel.diff_count_label, self.panel.search_button,
+            self.panel.area_select_toggle,
             self.panel.detach_button, self.panel.more_button, self.controls])
 
     def test_link_address_is_above_the_log(self):

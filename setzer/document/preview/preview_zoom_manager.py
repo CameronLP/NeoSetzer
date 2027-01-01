@@ -18,6 +18,7 @@
 
 from setzer.helpers.observable import Observable
 from setzer.app.service_locator import ServiceLocator
+from setzer.workspace.build_log.above_build_log import AboveBuildLog
 
 
 class PreviewZoomManager(Observable):
@@ -117,7 +118,12 @@ class PreviewZoomManager(Observable):
         self.zoom_level_fit_to_text_width = self.zoom_level_fit_to_width * (self.preview.page_width / (self.preview.page_width - 2 * self.preview.vertical_margin))
 
     def update_fit_to_height(self):
-        self.zoom_level_fit_to_height = (self.view.stack.get_allocated_height() + self.preview.layout.border_width) / (self.preview.page_height * self.preview.layout.hidpi_factor)
+        # As if the build log was closed: opening it must not change the zoom.
+        height = self.view.stack.get_allocated_height()
+        above_log = self.view.stack.get_ancestor(AboveBuildLog)
+        if above_log is not None:
+            height += above_log.get_hidden_height()
+        self.zoom_level_fit_to_height = (height + self.preview.layout.border_width) / (self.preview.page_height * self.preview.layout.hidpi_factor)
 
     def set_zoom_fit_to_height(self):
         self.zoom_mode = 'fit_to_height'

@@ -30,6 +30,7 @@ from setzer.helpers import a11y
 from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.popovers.popover_manager import PopoverManager
 from setzer.workspace.preview_panel.controls_fader import ControlsFader
+from setzer.workspace.build_log.above_build_log import AboveBuildLog
 
 # ngettext 在生产环境由启动脚本注入 builtins；这里取 builtins 上的那份，
 # 缺失（测试/未注入）时退回 gettext 的同名函数，保证模块可独立导入。
@@ -106,7 +107,7 @@ class PreviewPanelView(Gtk.Box):
     # 保住常驻控件的位置。
     _COLLAPSE_ORDER = (
         'diff_view_switch', 'diff_count_label', 'diff_refresh_button',
-        'detach_button', 'area_select_toggle',
+        'detach_button', 'area_select_toggle', 'search_button',
     )
     # 模式切换档位的图标盒（GTK 默认 symbolic 图标尺寸）；"有新改动"
     # 圆点按它定位到 Diff 图标的右上角。
@@ -119,7 +120,8 @@ class PreviewPanelView(Gtk.Box):
     # 的宽度已扣除它；写给面板/分栏的 size request 是外宽，需要加回。
     _TOOLBAR_HORIZONTAL_PADDING = 20
     _ACTIONABLE_OVERFLOW = frozenset((
-        'area_select_toggle', 'detach_button', 'diff_refresh_button'))
+        'search_button', 'area_select_toggle', 'detach_button',
+        'diff_refresh_button'))
 
     def __init__(self):
         Gtk.Box.__init__(self)
@@ -178,8 +180,8 @@ class PreviewPanelView(Gtk.Box):
         # 之后不会重新测量底板，新档位会带着选中底"悬"在胶囊底板之外。
         self.mode_switch = Adw.ToggleGroup()
         self.mode_switch.set_valign(Gtk.Align.CENTER)
-        # The active mode also shows its name, so it needs more room.
-        self.mode_switch.set_homogeneous(False)
+        # Icons only and all equally wide, like the tabs in the left sidebar.
+        self.mode_switch.set_homogeneous(True)
         self.mode_switch.set_can_shrink(False)
         self.mode_switch.add(Adw.Toggle(
             name='pdf', icon_name='view-paged-symbolic',
@@ -197,11 +199,6 @@ class PreviewPanelView(Gtk.Box):
         # Adw.Toggle 是 model，无障碍名落在 ToggleGroup 内部的按钮子件上。
         a11y.label_toggle_group(self.mode_switch)
         self.mode_switch.set_active(0)
-        # PDF and TikZ are names, not words to translate.
-        self._mode_names = {'pdf': 'PDF', 'snippet': 'TikZ', 'diff': _('Diff')}
-        # Only shown when there is room for it, see _fit_mode_name().
-        self._mode_name_shown = False
-        self._mode_name_widths = {}
 
         # 页码指示器（可输入跳转）— SpinButton + "of N" 标签，合在一个
         # 悬浮胶囊里，叠在内容区左下角（与右下角缩放胶囊左右对称）。
@@ -390,6 +387,12 @@ class PreviewPanelView(Gtk.Box):
         # 弹出为独立窗口：多显示器场景下把预览拖到另一块屏。图标 window-new-symbolic
         # 是 GNOME「新建/弹出窗口」惯用图标。popped_out 状态下此按钮由 presenter 隐藏
         # （独立窗口已 detached，收回走窗口关闭按钮）。
+        self.search_button = Gtk.Button(icon_name='edit-find-symbolic')
+        self.search_button.set_tooltip_text(_('Search in PDF'))
+        self.search_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [_('Search in PDF')])
+        self.search_button.add_css_class('flat')
+
         self.detach_button = Gtk.Button(icon_name='window-new-symbolic')
         self.detach_button.set_tooltip_text(_('Detach Preview to Separate Window'))
         self.detach_button.update_property(
@@ -469,7 +472,6 @@ class PreviewPanelView(Gtk.Box):
                 if isinstance(widget, Gtk.ToggleButton):
                     widget.connect('notify::active',
                                    self._on_button_state_changed)
-        self.mode_switch.connect('notify::active', self._on_mode_changed)
         self.mode_switch.connect('notify::visible',
                                  self._on_core_item_visibility_changed)
         self.diff_accept_button.connect(
@@ -525,7 +527,8 @@ class PreviewPanelView(Gtk.Box):
             self.mode_switch_overlay, self.diff_view_switch,
             self.diff_refresh_button,
             self.center_spacer, self.stale_label, self.diff_count_label,
-            self.area_select_toggle, self.detach_button, self.more_button,
+            self.search_button, self.area_select_toggle, self.detach_button,
+            self.more_button,
         ):
             self.toolbar.append(widget)
 
@@ -610,7 +613,12 @@ class PreviewPanelView(Gtk.Box):
         # 才不会被裁成半个 pill。
         self.stack_overlay = Gtk.Overlay()
         self.stack_overlay.set_vexpand(True)
-        self.stack_overlay.set_child(self.stack_inset)
+        # The build log opens here when it is set to the preview side. The page
+        # ends where the log begins, so that its end can still be reached.
+        self.build_log_host = Adw.BottomSheet()
+        self.build_log_host.set_vexpand(True)
+        self.stack_overlay.set_child(
+            AboveBuildLog(self.build_log_host, self.stack_inset))
         self.stack_overlay.add_overlay(self.zoom_controls)
         self.stack_overlay.add_overlay(self.diff_nav_group)
         # 页码胶囊与右下缩放胶囊对称，贴内容区左下角。放在同一 overlay 层，
@@ -633,9 +641,6 @@ class PreviewPanelView(Gtk.Box):
         self.target_bar_placeholder.set_valign(Gtk.Align.END)
         self.stack_overlay.add_overlay(self.target_bar_placeholder)
 
-        # The build log opens here when it is set to the preview side.
-        self.build_log_host = Adw.BottomSheet()
-        self.build_log_host.set_vexpand(True)
         self.build_log_host.set_content(self.stack_overlay)
 
         # 面板级 ToastOverlay 包住整个内容区（含缩放/页码胶囊所在的
@@ -683,7 +688,6 @@ class PreviewPanelView(Gtk.Box):
             self._sync_page_indicator_visibility()
             self._collapsed = set()
             self._last_content_width = 0
-            self._set_mode_name_shown(True)
         else:
             self.request_reflow()
 
@@ -1038,7 +1042,6 @@ class PreviewPanelView(Gtk.Box):
             return
         self._last_reflow_width = content_width
         self._last_content_width = content_width
-        self._fit_mode_name(content_width)
         collapsed = set(self._collapsed)
         for _pass in range(len(self._COLLAPSE_ORDER) + 1):
             self._refresh_width_cache()
@@ -1050,56 +1053,6 @@ class PreviewPanelView(Gtk.Box):
         # show 过某个本应收起的按钮。
         self._apply_collapsed(collapsed)
         self._apply_floating_fit(content_width)
-
-    def _on_mode_changed(self, group, parameter):
-        self._update_mode_labels()
-        self._last_reflow_width = None
-        # Right away, so that a longer name never shows where it does not fit.
-        if self._reflow_enabled and self._last_content_width > 1:
-            self.reflow_for_width(self._last_content_width)
-        else:
-            self.request_reflow()
-
-    def _set_mode_name_shown(self, shown):
-        if shown != self._mode_name_shown:
-            self._mode_name_shown = shown
-            self._update_mode_labels()
-
-    def _update_mode_labels(self):
-        active = self.mode_switch.get_active_name()
-        for index in range(self.mode_switch.get_n_toggles()):
-            toggle = self.mode_switch.get_toggle(index)
-            name = toggle.get_name()
-            shown = self._mode_name_shown and name == active
-            toggle.set_label(self._mode_names[name] if shown else None)
-        a11y.label_toggle_group(self.mode_switch)
-        self.diff_badge.queue_draw()
-
-    def _get_mode_name_width(self):
-        '''How much wider the name of the active mode makes the switcher.'''
-        key = (self.mode_switch.get_active_name(), _scaled_px(100))
-        if key not in self._mode_name_widths:
-            shown = self._mode_name_shown
-            self._set_mode_name_shown(True)
-            width = self._measure_natural(self.mode_switch)
-            self._set_mode_name_shown(False)
-            self._mode_name_widths[key] = (
-                width - self._measure_natural(self.mode_switch))
-            self._set_mode_name_shown(shown)
-        return self._mode_name_widths[key]
-
-    def _fit_mode_name(self, content_width):
-        '''Show the name of the active mode only when every button still fits.'''
-        if not self.mode_switch.get_visible():
-            return
-        self._refresh_width_cache()
-        required = self._required_width(set())
-        if not self._mode_name_shown:
-            # Some extra room, so that it does not flicker at the limit.
-            required += (self._get_mode_name_width()
-                         + _scaled_px(self._REFLOW_HYSTERESIS))
-        self._set_mode_name_shown(
-            required <= content_width - _scaled_px(self._REFLOW_SAFETY_MARGIN))
 
     def _measure_floating_widths(self):
         '''量出缩放胶囊与页码胶囊的完整 / 紧凑（无 of N）宽度。
@@ -1196,11 +1149,13 @@ class PreviewPanelView(Gtk.Box):
     def _create_overflow_item(self, name, widget):
         '''为收起的按钮建立等价菜单项，点击仍走原按钮的控制器。'''
         labels = {
+            'search_button': _('Search in PDF'),
             'area_select_toggle': _('Select an Area for AI Annotation'),
             'detach_button': _('Detach Preview to Separate Window'),
             'diff_refresh_button': _('Refresh Diff'),
         }
         action_names = {
+            'search_button': 'search',
             'area_select_toggle': 'area-select',
             'detach_button': 'detach',
             'diff_refresh_button': 'diff-refresh',
@@ -1250,9 +1205,6 @@ class PreviewPanelView(Gtk.Box):
         padding 加回，因此这里与 do_allocate 一样只算子件排列区。
         可收起项按「全部收进 More 菜单」计算，避免当前模式和计数让阈值跳动。'''
         width = self._required_width(set(self._reflow_widgets()))
-        if self._mode_name_shown and self.mode_switch.get_visible():
-            # The name is hidden first when it gets narrow.
-            width -= self._get_mode_name_width()
         return width + _scaled_px(self._TOOLBAR_HORIZONTAL_PADDING)
 
     def zoom_capsule_minimum_width(self):
@@ -1402,7 +1354,6 @@ class PreviewPanelView(Gtk.Box):
         颜色交给 CSS（深浅主题自适应）；DrawingArea 铺满整组，位置取
         Diff 档图标的实际分配（见 _diff_icon_corner）。
         """
-        # The toggles differ in width, so ask where the icon really is.
         corner = self._diff_icon_corner()
         if corner is None:
             return

@@ -65,6 +65,13 @@ class AboveBuildLog(Adw.Bin):
                      'bottom-bar-height'):
             sheet.connect('notify::' + name, self._update)
 
+    def get_hidden_height(self):
+        '''How much height the log takes from the child right now.'''
+        child = self.get_child()
+        if child is None:
+            return 0
+        return max(self.get_height() - child.get_height(), 0)
+
     def _update(self, sheet, parameter):
         if sheet.get_open():
             inset = sheet.get_sheet_height()

@@ -1867,6 +1867,7 @@ class PreviewPanelPresenter(object):
                            self.view.zoom_in_button, self.view.page_spin):
                 widget.set_visible(False)
             self._set_tool_item_visible(self.view.paging_of_label, False)
+            self._set_tool_item_visible(self.view.search_button, False)
             self.view.stale_label.set_text('')
             self._set_tool_item_visible(
                 self.view.detach_button,
@@ -1884,6 +1885,8 @@ class PreviewPanelPresenter(object):
         self._set_tool_item_visible(
             self.view.magnifier_toggle, not hide_for_mode)
         self._sync_area_tool(doc_preview, has_pdf, hide_for_mode)
+        self._set_tool_item_visible(self.view.search_button, not snippet_mode)
+        self.view.search_button.set_sensitive(has_pdf)
         self.view.zoom_out_button.set_visible(True)
         self.view.fit_width_button.set_visible(not snippet_mode)
         self.view.zoom_level_button.set_visible(not snippet_mode)

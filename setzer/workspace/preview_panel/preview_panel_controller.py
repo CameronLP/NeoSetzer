@@ -40,6 +40,7 @@ class PreviewPanelController(object):
         self.view.area_select_toggle.connect('toggled', self.on_area_select_toggle_toggled)
         # 弹出为独立窗口。guard 在 workspace.pop_out_preview 内（已弹出 / 无文档时 no-op）。
         # 收回方式：关闭独立窗口（close-request → workspace.pop_in_preview）。
+        self.view.search_button.connect('clicked', self.on_search_button_clicked)
         self.view.detach_button.connect('clicked', self.on_detach_button_clicked)
         # 全窗口预览演示（编辑器整列收起）。presenter 程序化同步 active 时
         # 打 _setzer_syncing 标，避免回写成一次用户切换。
@@ -76,6 +77,9 @@ class PreviewPanelController(object):
             settings.set_value('preferences', 'use_magnifier', False)
             return True
         return False
+
+    def on_search_button_clicked(self, button):
+        self.workspace.actions.preview_search_pdf()
 
     def on_detach_button_clicked(self, button):
         self.workspace.pop_out_preview()
