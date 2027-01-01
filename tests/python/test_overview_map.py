@@ -3,11 +3,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The overview map only exists while its setting is on."""
 
+import builtins
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
 import setzer.document.overview_map.overview_map as overview_map
+
+builtins._ = getattr(builtins, '_', lambda text: text)
 
 
 class FakeSettings:
@@ -152,7 +155,7 @@ class ScrollDragTest(unittest.TestCase):
             get_lower=lambda: 0, get_upper=lambda: content,
             get_page_size=lambda: self.PAGE, set_value=value.append)
         view = SimpleNamespace(
-            map=SimpleNamespace(get_height=lambda: self.MAP_HEIGHT),
+            get_height=lambda: self.MAP_HEIGHT,
             _source_view=SimpleNamespace(get_vadjustment=lambda: adjustment),
             _get_slider_area=lambda: (0, slider), _scroll_drag_moved=False)
         start = grab * slider
@@ -176,6 +179,77 @@ class ScrollDragTest(unittest.TestCase):
         self.assertIsNone(self.drag(0.5, 900, 200))
         self.assertIsNone(self.drag(0.5, 40000, 200, 3))
 
+
+
+class ScaledMapTest(unittest.TestCase):
+    '''The map is laid out at the size of the editor and drawn smaller.'''
+
+    def setUp(self):
+        import gi
+        gi.require_version('Gtk', '4.0')
+        gi.require_version('GtkSource', '5')
+        from gi.repository import GLib, Gtk, GtkSource
+        if not Gtk.init_check():
+            self.skipTest('needs a display')
+        from setzer.app.font_manager import FontManager
+        from setzer.document.overview_map.overview_map_viewgtk import (
+            OverviewMapView)
+        self.GLib, self.Gtk = GLib, Gtk
+        for name, value in (('font_string', 'monospace 12'), ('_font_desc', None)):
+            patcher = patch.object(FontManager, name, value, create=True)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        get_font_desc = patch.object(
+            FontManager, 'get_font_desc', lambda: SimpleNamespace(
+                get_size=lambda: 12 * 1024))
+        get_font_desc.start()
+        self.addCleanup(get_font_desc.stop)
+        buffer = GtkSource.Buffer()
+        buffer.set_text('\n'.join('line %d' % i for i in range(400)))
+        self.source_view = GtkSource.View(buffer=buffer, hexpand=True)
+        # The map follows the adjustments of the scrolled window.
+        scrolled_window = Gtk.ScrolledWindow(
+            child=self.source_view, hexpand=True)
+        self.view = OverviewMapView(self.source_view)
+        self.addCleanup(self.view.shutdown)
+        box = Gtk.Box()
+        box.append(scrolled_window)
+        box.append(self.view)
+        window = Gtk.Window(default_width=700, default_height=500, child=box)
+        self.addCleanup(window.destroy)
+        self.view.set_font_size(1.5)
+        window.present()
+        self.pump()
+
+    def pump(self):
+        loop = self.GLib.MainLoop()
+        self.GLib.timeout_add(200, loop.quit)
+        loop.run()
+
+    def test_size_follows_the_scale(self):
+        self.assertEqual(self.view.scaled_map.scale, 1.5 / 12)
+        width = self.view.get_width()
+        self.assertAlmostEqual(self.view.map.get_width() / 8, width, delta=1)
+        self.view.set_font_size(3.0)
+        self.pump()
+        self.assertAlmostEqual(self.view.get_width(), width * 2, delta=8)
+
+    def test_slider_and_click_use_sizes_on_the_screen(self):
+        height = self.view.get_height()
+        top, slider = self.view._get_slider_area()
+        self.assertEqual(top, 0)
+        self.assertLess(slider, height / 2)
+        self.view._jump_to(height * 0.5)
+        # Scrolling is animated.
+        self.pump()
+        self.pump()
+        visible = self.source_view.get_visible_rect()
+        middle = self.source_view.get_line_at_y(
+            visible.y + visible.height // 2)[0].get_line()
+        self.assertGreater(middle, 20)
+        top, slider = self.view._get_slider_area()
+        self.assertGreater(top, 0)
+        self.assertLessEqual(top + slider, height + 1)
 
 
 class OverviewMapMenuTest(unittest.TestCase):

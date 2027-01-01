@@ -38,6 +38,7 @@ import setzer.document.document_presenter as document_presenter
 import setzer.document.document_viewgtk as document_view
 import setzer.document.search.search as search
 import setzer.document.gutter.gutter as gutter
+import setzer.document.hanging_indent.hanging_indent as hanging_indent
 import setzer.document.overview_map.overview_map as overview_map
 import setzer.document.sticky_scroll.sticky_scroll as sticky_scroll
 import setzer.document.statusbar.statusbar as statusbar
@@ -307,6 +308,7 @@ class Document(Observable):
             self.sticky_scroll = sticky_scroll.StickyScroll(self)
             self.multicursor = multicursor.MultiCursor(self)
             self.same_word_highlight = same_word_highlight.SameWordHighlight(self)
+            self.hanging_indent = hanging_indent.HangingIndent(self)
             self.overview_map = overview_map.OverviewMap(self)
             self._editor_features_ready = True
 
@@ -447,6 +449,13 @@ class Document(Observable):
         if sticky is not None:
             try:
                 sticky.shutdown()
+            except Exception:
+                pass
+
+        hanging = getattr(self, 'hanging_indent', None)
+        if hanging is not None:
+            try:
+                hanging.shutdown()
             except Exception:
                 pass
 

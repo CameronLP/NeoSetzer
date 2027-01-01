@@ -614,6 +614,12 @@ False——可"栈位对上了"并不等于"内容等于磁盘"：未命名文�
 `GtkSource.Buffer`：复现"保存后施加标签 → 撤销回原文 → 标志不灭"、`get_char_count()`
 与全文长度在 emoji / `\\r` / 制表符下同口径、CRLF 与重做往返、未命名与基线作废后补脏）。
 
+### 4.15 悬挂缩进用 TextTag.indent，共享 buffer 的视图都会受影响
+
+自动换行的续行缩进（`hanging_indent.py`）靠行首字符上的 tag：`indent` 为负值时 GTK 缩进首行以外的各行。`indent` 是**像素**且属于 buffer，共用 buffer 的 `GtkSource.Map` 会按原像素值缩进极小的字。因此代码缩略图按编辑器字号布局、再用 `Gsk.Transform` 整体缩小（`ScaledMap`）：坐标换算要乘/除 `scale`，不应随之缩小的长度（描边、边距）要除以 `scale`。
+
+`TextIter.get_char()` 在文末返回空字符串，而 `'' in ' \t'` 为 True：逐字符循环用元组判断，否则死循环。
+
 ## 5 事件与动画
 
 ### 5.1 手势与修饰键

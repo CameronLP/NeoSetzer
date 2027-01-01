@@ -18,8 +18,9 @@
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('GtkSource', '5')
-from gi.repository import Gdk, GLib, Gtk, GtkSource
+from gi.repository import Gdk, GLib, Gsk, Gtk, GtkSource, Pango
 
+from setzer.app.font_manager import FontManager
 from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers import a11y
 from setzer.widgets.split_resize_handle import (
@@ -38,6 +39,49 @@ DELETED_MARK_SIZE = 5
 SCROLL_DRAG_THRESHOLD = 5
 
 
+class ScaledMap(Gtk.Widget):
+    '''The map at the size of the editor, drawn smaller.
+
+    The map shares the tags of the editor. Their indents are in pixels and
+    would be far too wide for a tiny font.
+    '''
+
+    def __init__(self, child):
+        Gtk.Widget.__init__(self)
+        self.scale = 1.0
+        self.child = child
+        child.set_parent(self)
+        self.set_overflow(Gtk.Overflow.HIDDEN)
+
+    def set_scale(self, scale):
+        self.scale = scale
+        self.queue_resize()
+
+    def do_measure(self, orientation, for_size):
+        if orientation == Gtk.Orientation.VERTICAL:
+            # As high as the editor.
+            return 0, 0, -1, -1
+        minimum, natural = self.child.measure(orientation, -1)[:2]
+        return (round(minimum * self.scale), round(natural * self.scale),
+                -1, -1)
+
+    def do_size_allocate(self, width, height, baseline):
+        # Not smaller than the map asks for, rounding can take a pixel.
+        minimum = self.child.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        self.child.allocate(
+            max(minimum, round(width / self.scale)),
+            max(1, round(height / self.scale)), -1,
+            Gsk.Transform.new().scale(self.scale, self.scale))
+
+    def do_snapshot(self, snapshot):
+        self.snapshot_child(self.child, snapshot)
+
+    def remove_child(self):
+        if self.child is not None:
+            self.child.unparent()
+            self.child = None
+
+
 class OverviewMapView(Gtk.Overlay):
     '''The map, with a transparent drag handle on its inner edge.'''
 
@@ -53,6 +97,7 @@ class OverviewMapView(Gtk.Overlay):
         self.get_marks = None
         self.get_mark_color = None
         self._font_size = 0
+        self._scale_state = None
 
         self.map = GtkSource.Map()
         self.map.set_view(source_view)
@@ -60,14 +105,16 @@ class OverviewMapView(Gtk.Overlay):
         # Taken over from the editor. The editor font is set in CSS for
         # textview.monospace and would replace the tiny font of the map.
         self.map.set_monospace(False)
-        # The font-desc property only knows whole points.
+        # Sizes that belong to the scale, see _update_scale().
         self._font_provider = Gtk.CssProvider()
         self.map.get_style_context().add_provider(
             self._font_provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
-        self.set_child(self.map)
+        # A provider only reaches the widget it was added to.
+        self._get_slider().get_style_context().add_provider(
+            self._font_provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        self.scaled_map = ScaledMap(self.map)
+        self.set_child(self.scaled_map)
 
-        # Keep the text clear of the marks.
-        self.map.set_left_margin(UIZoomManager.scale_px(MARK_WIDTH + 2))
         self.marks = Gtk.DrawingArea()
         self.marks.set_halign(Gtk.Align.START)
         self.marks.set_can_target(False)
@@ -81,6 +128,10 @@ class OverviewMapView(Gtk.Overlay):
         self._buffer = source_view.get_buffer()
         self._buffer_handler = self._buffer.connect_after(
             'changed', self.queue_draw_marks)
+
+        # Changes with the font of the editor.
+        self._font_handler = source_view.get_vadjustment().connect(
+            'changed', self._update_scale)
 
         self.handle = OverviewMapResizeHandle(self)
         self.add_overlay(self.handle)
@@ -105,6 +156,9 @@ class OverviewMapView(Gtk.Overlay):
         if self._buffer_handler is not None:
             self._buffer.disconnect(self._buffer_handler)
             self._buffer_handler = None
+        if self._font_handler is not None:
+            self._source_view.get_vadjustment().disconnect(self._font_handler)
+            self._font_handler = None
 
     # --- Scrolling with the map ---
 
@@ -115,11 +169,11 @@ class OverviewMapView(Gtk.Overlay):
         return child
 
     def _get_slider_area(self):
-        '''(top, height) of the shaded area, in the map.'''
+        '''(top, height) of the shaded area on the screen.'''
         slider = self._get_slider()
         if slider is None:
             return None
-        found, bounds = slider.compute_bounds(self.map)
+        found, bounds = slider.compute_bounds(self)
         if not found or bounds.get_height() <= 0:
             return None
         return bounds.get_y(), bounds.get_height()
@@ -147,7 +201,7 @@ class OverviewMapView(Gtk.Overlay):
     def _jump_to(self, y):
         '''Show the text at this height of the map, like GtkSourceMap.'''
         _x, buffer_y = self.map.window_to_buffer_coords(
-            Gtk.TextWindowType.WIDGET, 0, int(y))
+            Gtk.TextWindowType.WIDGET, 0, int(y / self.scaled_map.scale))
         _found, text_iter = self.map.get_iter_at_location(0, buffer_y)
         self._source_view.scroll_to_iter(text_iter, 0, True, 1.0, 0.5)
 
@@ -169,7 +223,7 @@ class OverviewMapView(Gtk.Overlay):
             return
         # A short file does not fill the map; its slider stops earlier.
         height = area[1]
-        travel = min(self.map.get_height(), height * content / page) - height
+        travel = min(self.get_height(), height * content / page) - height
         if travel <= 0:
             return
         position = (start_y + offset_y - self._slider_grab) / travel
@@ -193,7 +247,8 @@ class OverviewMapView(Gtk.Overlay):
         _x, top = self.map.window_to_buffer_coords(
             Gtk.TextWindowType.WIDGET, 0, 0)
         first = self.map.get_line_at_y(top)[0].get_line() + 1
-        last = self.map.get_line_at_y(top + height)[0].get_line() + 1
+        scale = self.scaled_map.scale
+        last = self.map.get_line_at_y(top + round(height / scale))[0].get_line() + 1
         mark_width = UIZoomManager.scale_px(MARK_WIDTH)
         right_to_left = area.get_direction() == Gtk.TextDirection.RTL
         if right_to_left:
@@ -211,15 +266,16 @@ class OverviewMapView(Gtk.Overlay):
                 if line_height <= 0:
                     # Folded
                     continue
+                y, line_height = (y - top) * scale, line_height * scale
                 Gdk.cairo_set_source_rgba(ctx, self.get_mark_color(kind))
                 if kind == 'deleted':
                     size = UIZoomManager.scale_px(DELETED_MARK_SIZE)
-                    ctx.move_to(0, y - top - size / 2)
-                    ctx.line_to(size, y - top)
-                    ctx.line_to(0, y - top + size / 2)
+                    ctx.move_to(0, y - size / 2)
+                    ctx.line_to(size, y)
+                    ctx.line_to(0, y + size / 2)
                     ctx.close_path()
                 else:
-                    ctx.rectangle(0, y - top, mark_width,
+                    ctx.rectangle(0, y, mark_width,
                                   max(MINIMUM_MARK_HEIGHT, line_height))
                 ctx.fill()
 
@@ -235,8 +291,25 @@ class OverviewMapView(Gtk.Overlay):
         if font_size == self._font_size:
             return
         self._font_size = font_size
+        self._update_scale()
+
+    def _update_scale(self, *args):
+        editor_size = FontManager.get_font_desc().get_size() / Pango.SCALE
+        scale = self._font_size / editor_size
+        if scale <= 0 or (scale, editor_size) == self._scale_state:
+            return
+        self._scale_state = (scale, editor_size)
+        # Lengths that should not get smaller with the text.
         self._font_provider.load_from_string(
-            'textview {{ font-size: {:.3f}pt; }}'.format(font_size))
+            'textview {{ font-size: {:.3f}pt; }}'
+            'slider {{ box-shadow: inset 0 0 0 {:.3f}px'
+            ' alpha(@accent_color, 0.5); }}'.format(editor_size, 1 / scale))
+        # Keep the text clear of the marks.
+        self.map.set_left_margin(
+            round(UIZoomManager.scale_px(MARK_WIDTH + 2) / scale))
+        self.map.set_right_margin(round(UIZoomManager.scale_px(2) / scale))
+        self.scaled_map.set_scale(scale)
+        self.queue_draw_marks()
 
 
 class OverviewMapResizeHandle(Gtk.Box):
@@ -304,7 +377,7 @@ class OverviewMapResizeHandle(Gtk.Box):
         if pointer_x is None:
             gesture.set_state(Gtk.EventSequenceState.DENIED)
             return
-        self._start = (pointer_x, self._view.map.get_width(),
+        self._start = (pointer_x, self._view.scaled_map.get_width(),
                        self._view.get_font_size())
         self._moved = False
         gesture.set_state(Gtk.EventSequenceState.CLAIMED)
@@ -356,7 +429,7 @@ class OverviewMapResizeHandle(Gtk.Box):
         step = UIZoomManager.scale_px(
             KEYBOARD_FINE_STEP
             if state & Gdk.ModifierType.SHIFT_MASK else KEYBOARD_STEP)
-        width = self._view.map.get_width()
+        width = self._view.scaled_map.get_width()
         self._view.on_resize(
             width + self._outwards(step if keyval == Gdk.KEY_Right else -step),
             width, self._view.get_font_size())
