@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 02:45+0100\n"
+"POT-Creation-Date: 2027-01-01 02:50+0100\n"
 "PO-Revision-Date: 2026-09-26 22:17+0800\n"
 "Last-Translator: NeoSetzer French translation contributors\n"
 "Language-Team: French <https://github.com/Sam-Fic/NeoSetzer>\n"
@@ -556,7 +556,7 @@ msgstr "Nouvelle session (dans le dossier du document actif)"
 #: setzer/ai_fix/agent_terminal_tabs.py:348
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:366
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:368
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1121
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1110
 msgid "Open in a Separate Window"
 msgstr "Ouvrir dans une fenêtre séparée"
 
@@ -2037,7 +2037,7 @@ msgstr "Édition"
 #: setzer/dialogs/project_search_replace.py:373
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:191
 #: setzer/workspace/build_log/build_log_controller.py:370
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1412
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1432
 #: setzer/workspace/sidebar/ai_page/ai_page.py:553
 #: setzer/workspace/sidebar/document_structure_page/todos.py:78
 msgid "Undo"
@@ -2402,7 +2402,7 @@ msgstr "Afficher/masquer l’aperçu PDF"
 #: setzer/document/preview/context_menu/context_menu.py:256
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:360
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:362
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1119
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1108
 msgid "Search in PDF"
 msgstr "Rechercher dans le PDF"
 
@@ -2437,7 +2437,7 @@ msgstr "Vue Diff"
 #: setzer/command_palette/catalog.py:198
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:152
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1953
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1973
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:349
 msgid "Fullscreen PDF Preview"
 msgstr "Aperçu PDF en plein écran"
@@ -2460,7 +2460,7 @@ msgstr ""
 #: setzer/document/preview/context_menu/context_menu.py:236
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:374
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:376
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1122
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1111
 msgid "Refresh Diff"
 msgstr "Actualiser le Diff"
 
@@ -9692,7 +9692,7 @@ msgid "Close Search"
 msgstr "Fermer la recherche"
 
 #: setzer/document/preview/context_menu/context_menu.py:531
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1800
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1820
 #, python-brace-format
 msgid "of {total}"
 msgstr "sur {total}"
@@ -9861,7 +9861,7 @@ msgstr ""
 "{uri}"
 
 #: setzer/document/preview/preview_presenter.py:349
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:675
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:695
 msgid "Failed to typeset the diff; the document may have errors"
 msgstr "Échec de la mise en page du diff ; le document contient peut-être des erreurs"
 
@@ -9922,7 +9922,7 @@ msgid "Building…"
 msgstr "Compilation en cours…"
 
 #: setzer/document/preview/preview_viewgtk.py:1010
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:523
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:512
 msgid "No Preview Available"
 msgstr "Aucun aperçu disponible"
 
@@ -10090,8 +10090,8 @@ msgstr "Mot entier"
 #: setzer/document/search/search_viewgtk.py:234
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:218
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:219
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:480
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:481
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:469
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:470
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:743
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:744
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
@@ -11778,7 +11778,7 @@ msgid "Editor and PDF"
 msgstr ""
 
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:215
-#: setzer/workspace/preview_panel/mode_menu.py:56
+#: setzer/workspace/preview_panel/mode_switch.py:74
 msgid "PDF"
 msgstr ""
 
@@ -11862,171 +11862,172 @@ msgstr ""
 msgid "Show the PDF"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_menu.py:57
-msgid "TikZ Snippet"
-msgstr ""
-
-#: setzer/workspace/preview_panel/mode_menu.py:58
-msgid "Review Changes"
-msgstr ""
-
-#: setzer/workspace/preview_panel/mode_menu.py:92
+#: setzer/workspace/preview_panel/mode_switch.py:53
+#: setzer/workspace/preview_panel/mode_switch.py:115
 #: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:172
 msgid "Change View"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_menu.py:94
-msgid "New changes to review"
+#: setzer/workspace/preview_panel/mode_switch.py:56
+msgid "Review"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_menu.py:103
+#: setzer/workspace/preview_panel/mode_switch.py:74
+msgid "TikZ Snippet"
+msgstr ""
+
+#: setzer/workspace/preview_panel/mode_switch.py:100
+msgid "Review Changes"
+msgstr ""
+
+#: setzer/workspace/preview_panel/mode_switch.py:102
 msgid "Review Changes (New)"
 msgstr ""
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:198
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:200
 msgid "Refresh the diff to update its colors"
 msgstr "Actualisez le Diff pour changer ses couleurs"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:690
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:710
 msgid "Click Refresh to typeset the diff"
 msgstr "Cliquez sur « Actualiser » pour mettre en page le diff"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:777
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:797
 #, python-brace-format
 msgid "the last commit ({sha})"
 msgstr "le dernier commit ({sha})"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:778
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:798
 msgid "the last commit"
 msgstr "le dernier commit"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:780
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:800
 msgid "a snapshot you took"
 msgstr "un instantané que vous avez créé"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:782
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:802
 msgid "the document before the AI task"
 msgstr "le document avant la tâche IA"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:783
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:803
 msgid "an earlier snapshot"
 msgstr "un instantané antérieur"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:842
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:862
 msgid "Typeset diffs need PhiTeX 1.0.3 or newer"
 msgstr "Les diffs mis en page nécessitent PhiTeX 1.0.3 ou ultérieur."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:843
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:863
 msgid "Typeset diffs need latexdiff (install it with TeX Live or MiKTeX)"
 msgstr "Les diffs mis en page nécessitent latexdiff (installez-le avec TeX Live ou MiKTeX)"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:845
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:865
 msgid "No LaTeX compiler is available for typeset diffs"
 msgstr "Aucun compilateur LaTeX n’est disponible pour les diffs mis en page"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1043
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1063
 msgid "The source differs from the baseline, but the typeset PDF is unchanged"
 msgstr "La source diffère de la base, mais le PDF mis en page est inchangé"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1047
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1067
 msgid "No changes since the baseline"
 msgstr "Aucune modification depuis la base."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1050
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1070
 msgid "Set a baseline first"
 msgstr "Définissez d’abord une base."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1053
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1383
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1073
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1403
 msgid "The typeset diff needs a running PhiTeX build"
 msgstr "Le diff mis en page nécessite une compilation PhiTeX en cours."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1057
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1389
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1077
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1409
 msgid "The typeset diff needs latexdiff and a working LaTeX compiler"
 msgstr "Le diff mis en page nécessite latexdiff et un compilateur LaTeX fonctionnel"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1064
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1084
 msgid "Diff works on LaTeX documents only"
 msgstr "Le Diff ne fonctionne qu’avec les documents LaTeX."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1065
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1085
 msgid "Save the document before taking a baseline"
 msgstr "Enregistrez le document avant de définir une base."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1066
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1086
 msgid "This document has no build chain yet"
 msgstr "Ce document n’a pas encore de chaîne de compilation."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1067
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1087
 msgid "Could not take a baseline snapshot here"
 msgstr "Impossible de créer ici un instantané de base."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1068
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1088
 msgid "This folder is not a Git repository"
 msgstr "Ce dossier n’est pas un dépôt Git."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1235
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1255
 msgid "Accept Others ({})"
 msgstr "Accepter les autres ({})"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1237
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1257
 msgid "Accept all pending changes except those marked as undecided"
 msgstr "Accepter toutes les modifications en attente, sauf celles marquées comme non tranchées"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1239
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1339
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1259
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1327
 msgid "Accept All"
 msgstr "Tout accepter"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1240
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1260
 msgid "Accept all pending changes"
 msgstr "Accepter toutes les modifications en attente"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1384
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1404
 msgid "Could not build the accepted-state preview: a pending change could not be located"
 msgstr "Impossible de générer l’aperçu de l’état accepté : une modification en attente n’a pas pu être localisée."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1392
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1412
 msgid "Could not build the accepted-state preview"
 msgstr "Impossible de générer l’aperçu de l’état accepté."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1409
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1429
 msgid "Accepted {} change"
 msgid_plural "Accepted {} changes"
 msgstr[0] "{} modification acceptée"
 msgstr[1] "{} modifications acceptées"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1437
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1457
 msgid "Showing accepted changes — click one to restore it"
 msgstr "Affichage des modifications acceptées — cliquez sur l'une d'elles pour la restaurer"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1440
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1460
 msgid "This file is not in the last commit, so all of it shows as added"
 msgstr "Ce fichier n’est pas dans le dernier commit, il apparaît donc entièrement comme ajouté."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1443
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1463
 msgid "Comparing the working tree with the last commit"
 msgstr "Comparaison de l’arbre de travail avec le dernier commit."
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1696
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1716
 msgid "Maximum zoom level reached"
 msgstr "Niveau de zoom maximal atteint"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1698
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1718
 msgid "Minimum zoom level reached"
 msgstr "Niveau de zoom minimal atteint"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1782
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1802
 msgid "Build failed — showing the previous PDF"
 msgstr "Compilation échouée — affichage du PDF précédent"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1808
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1809
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1828
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1829
 msgid "No Preview"
 msgstr "Aucun aperçu"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1952
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1972
 msgid "Exit Fullscreen PDF Preview"
 msgstr "Quitter l’aperçu PDF en plein écran"
 
@@ -12058,7 +12059,7 @@ msgid "Magnifier: hold left mouse button on the PDF to zoom"
 msgstr "Loupe : maintenir le bouton gauche de la souris sur le PDF pour zoomer"
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:335
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1120
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1109
 msgid "Select an Area for AI Annotation"
 msgstr "Sélectionner une zone pour l’annotation IA"
 
@@ -12070,27 +12071,27 @@ msgstr "Accepter cette modification (cesser de la marquer)"
 msgid "Accept this change"
 msgstr "Accepter cette modification"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:529
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:518
 #: setzer/workspace/preview_panel/snippet_preview_view.py:116
 msgid "TikZ Snippet Preview"
 msgstr "Aperçu d’extraits TikZ"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:531
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:520
 #: setzer/workspace/preview_panel/snippet_preview_view.py:118
 #: setzer/workspace/preview_panel/snippet_preview_view.py:169
 #: setzer/workspace/preview_panel/snippet_preview_view.py:196
 msgid "Put the cursor inside a tikzpicture to preview it here"
 msgstr "Placez le curseur dans une tikzpicture pour l’afficher ici."
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:976
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:965
 msgid "Updating…"
 msgstr "Mise à jour…"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1313
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1301
 msgid "{} accepted"
 msgstr "{} acceptées"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1316
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1304
 msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] "{} modification"

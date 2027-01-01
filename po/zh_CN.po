@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 02:45+0100\n"
+"POT-Creation-Date: 2027-01-01 02:50+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -561,7 +561,7 @@ msgstr "新会话（在当前文档目录中）"
 #: setzer/ai_fix/agent_terminal_tabs.py:348
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:366
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:368
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1121
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1110
 msgid "Open in a Separate Window"
 msgstr "在独立窗口中打开"
 
@@ -2042,7 +2042,7 @@ msgstr "编辑"
 #: setzer/dialogs/project_search_replace.py:373
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:191
 #: setzer/workspace/build_log/build_log_controller.py:370
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1412
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1432
 #: setzer/workspace/sidebar/ai_page/ai_page.py:553
 #: setzer/workspace/sidebar/document_structure_page/todos.py:78
 msgid "Undo"
@@ -2407,7 +2407,7 @@ msgstr "切换 PDF 预览"
 #: setzer/document/preview/context_menu/context_menu.py:256
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:360
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:362
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1119
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1108
 msgid "Search in PDF"
 msgstr "在 PDF 中搜索"
 
@@ -2442,7 +2442,7 @@ msgstr "Diff 视图"
 #: setzer/command_palette/catalog.py:198
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:320
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:152
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1953
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1973
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:349
 msgid "Fullscreen PDF Preview"
 msgstr "全屏 PDF 预览"
@@ -2465,7 +2465,7 @@ msgstr ""
 #: setzer/document/preview/context_menu/context_menu.py:236
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:374
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:376
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1122
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1111
 msgid "Refresh Diff"
 msgstr "刷新 Diff"
 
@@ -9686,7 +9686,7 @@ msgid "Close Search"
 msgstr "关闭搜索"
 
 #: setzer/document/preview/context_menu/context_menu.py:531
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1800
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1820
 #, python-brace-format
 msgid "of {total}"
 msgstr "/ {total}"
@@ -9855,7 +9855,7 @@ msgstr ""
 "{uri}"
 
 #: setzer/document/preview/preview_presenter.py:349
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:675
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:695
 msgid "Failed to typeset the diff; the document may have errors"
 msgstr "Diff 排版失败：文档可能有编译错误"
 
@@ -9916,7 +9916,7 @@ msgid "Building…"
 msgstr "正在构建…"
 
 #: setzer/document/preview/preview_viewgtk.py:1010
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:523
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:512
 msgid "No Preview Available"
 msgstr "无预览可用"
 
@@ -10082,8 +10082,8 @@ msgstr "全词匹配"
 #: setzer/document/search/search_viewgtk.py:234
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:218
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:219
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:480
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:481
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:469
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:470
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:743
 #: setzer/workspace/shortcutsbar/shortcutsbar_viewgtk.py:744
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:387
@@ -11762,7 +11762,7 @@ msgid "Editor and PDF"
 msgstr ""
 
 #: setzer/workspace/headerbar/headerbar_viewgtk.py:215
-#: setzer/workspace/preview_panel/mode_menu.py:56
+#: setzer/workspace/preview_panel/mode_switch.py:74
 msgid "PDF"
 msgstr ""
 
@@ -11845,170 +11845,171 @@ msgstr ""
 msgid "Show the PDF"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_menu.py:57
-msgid "TikZ Snippet"
-msgstr ""
-
-#: setzer/workspace/preview_panel/mode_menu.py:58
-msgid "Review Changes"
-msgstr ""
-
-#: setzer/workspace/preview_panel/mode_menu.py:92
+#: setzer/workspace/preview_panel/mode_switch.py:53
+#: setzer/workspace/preview_panel/mode_switch.py:115
 #: setzer/workspace/sidebar/document_structure_page/document_structure_page.py:172
 msgid "Change View"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_menu.py:94
-msgid "New changes to review"
+#: setzer/workspace/preview_panel/mode_switch.py:56
+msgid "Review"
 msgstr ""
 
-#: setzer/workspace/preview_panel/mode_menu.py:103
+#: setzer/workspace/preview_panel/mode_switch.py:74
+msgid "TikZ Snippet"
+msgstr ""
+
+#: setzer/workspace/preview_panel/mode_switch.py:100
+msgid "Review Changes"
+msgstr ""
+
+#: setzer/workspace/preview_panel/mode_switch.py:102
 msgid "Review Changes (New)"
 msgstr ""
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:198
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:200
 msgid "Refresh the diff to update its colors"
 msgstr "刷新 Diff 以更新配色"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:690
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:710
 msgid "Click Refresh to typeset the diff"
 msgstr "点击“刷新”以排版 Diff"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:777
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:797
 #, python-brace-format
 msgid "the last commit ({sha})"
 msgstr "上次提交（{sha}）"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:778
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:798
 msgid "the last commit"
 msgstr "上次提交"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:780
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:800
 msgid "a snapshot you took"
 msgstr "你取的快照"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:782
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:802
 msgid "the document before the AI task"
 msgstr "AI 任务前的文档"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:783
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:803
 msgid "an earlier snapshot"
 msgstr "更早的快照"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:842
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:862
 msgid "Typeset diffs need PhiTeX 1.0.3 or newer"
 msgstr "排版级 Diff 需要 PhiTeX 1.0.3 或更新版本"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:843
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:863
 msgid "Typeset diffs need latexdiff (install it with TeX Live or MiKTeX)"
 msgstr "排版级 Diff 需要 latexdiff（可通过 TeX Live 或 MiKTeX 安装）"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:845
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:865
 msgid "No LaTeX compiler is available for typeset diffs"
 msgstr "没有可用于排版级 Diff 的 LaTeX 编译器"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1043
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1063
 msgid "The source differs from the baseline, but the typeset PDF is unchanged"
 msgstr "源码与基线不同，但排版后的 PDF 未改变"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1047
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1067
 msgid "No changes since the baseline"
 msgstr "自基线以来没有改动"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1050
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1070
 msgid "Set a baseline first"
 msgstr "请先取一个基线"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1053
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1383
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1073
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1403
 msgid "The typeset diff needs a running PhiTeX build"
 msgstr "排版级 Diff 需要 PhiTeX 正在运行"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1057
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1389
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1077
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1409
 msgid "The typeset diff needs latexdiff and a working LaTeX compiler"
 msgstr "排版级 Diff 需要 latexdiff 和可用的 LaTeX 编译器"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1064
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1084
 msgid "Diff works on LaTeX documents only"
 msgstr "Diff 只适用于 LaTeX 文档"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1065
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1085
 msgid "Save the document before taking a baseline"
 msgstr "取基线前请先保存文档"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1066
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1086
 msgid "This document has no build chain yet"
 msgstr "这份文档还没有构建链"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1067
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1087
 msgid "Could not take a baseline snapshot here"
 msgstr "无法在此处创建基线快照"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1068
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1088
 msgid "This folder is not a Git repository"
 msgstr "这个文件夹不是 Git 仓库"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1235
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1255
 msgid "Accept Others ({})"
 msgstr "接受其余 {} 处"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1237
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1257
 msgid "Accept all pending changes except those marked as undecided"
 msgstr "接受所有待处理改动，标记为“未定”的除外"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1239
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1339
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1259
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1327
 msgid "Accept All"
 msgstr "全部接受"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1240
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1260
 msgid "Accept all pending changes"
 msgstr "接受所有待处理的改动"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1384
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1404
 msgid "Could not build the accepted-state preview: a pending change could not be located"
 msgstr "无法生成已接受状态预览：有一处待定改动无法定位"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1392
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1412
 msgid "Could not build the accepted-state preview"
 msgstr "无法生成已接受状态预览"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1409
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1429
 msgid "Accepted {} change"
 msgid_plural "Accepted {} changes"
 msgstr[0] "已接受 {} 处改动"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1437
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1457
 msgid "Showing accepted changes — click one to restore it"
 msgstr "正在显示已接受的改动——点击其中一处可恢复"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1440
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1460
 msgid "This file is not in the last commit, so all of it shows as added"
 msgstr "这个文件不在上次提交里，所以整篇都显示为新增"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1443
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1463
 msgid "Comparing the working tree with the last commit"
 msgstr "正在比较工作区与上次提交"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1696
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1716
 msgid "Maximum zoom level reached"
 msgstr "已达到最大缩放级别"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1698
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1718
 msgid "Minimum zoom level reached"
 msgstr "已达到最小缩放级别"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1782
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1802
 msgid "Build failed — showing the previous PDF"
 msgstr "构建失败——显示上一版 PDF"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1808
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1809
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1828
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1829
 msgid "No Preview"
 msgstr "无预览"
 
-#: setzer/workspace/preview_panel/preview_panel_presenter.py:1952
+#: setzer/workspace/preview_panel/preview_panel_presenter.py:1972
 msgid "Exit Fullscreen PDF Preview"
 msgstr "退出全屏 PDF 预览"
 
@@ -12040,7 +12041,7 @@ msgid "Magnifier: hold left mouse button on the PDF to zoom"
 msgstr "放大镜：按住左键在 PDF 上缩放"
 
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:335
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1120
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1109
 msgid "Select an Area for AI Annotation"
 msgstr "选择用于 AI 批注的区域"
 
@@ -12052,27 +12053,27 @@ msgstr "接受这处改动（不再标记）"
 msgid "Accept this change"
 msgstr "接受这处改动"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:529
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:518
 #: setzer/workspace/preview_panel/snippet_preview_view.py:116
 msgid "TikZ Snippet Preview"
 msgstr "TikZ 片段预览"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:531
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:520
 #: setzer/workspace/preview_panel/snippet_preview_view.py:118
 #: setzer/workspace/preview_panel/snippet_preview_view.py:169
 #: setzer/workspace/preview_panel/snippet_preview_view.py:196
 msgid "Put the cursor inside a tikzpicture to preview it here"
 msgstr "把光标移入 tikzpicture 内即可在此预览"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:976
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:965
 msgid "Updating…"
 msgstr "正在更新…"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1313
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1301
 msgid "{} accepted"
 msgstr "已接受 {} 处"
 
-#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1316
+#: setzer/workspace/preview_panel/preview_panel_viewgtk.py:1304
 msgid "{} change"
 msgid_plural "{} changes"
 msgstr[0] "{} 处改动"
