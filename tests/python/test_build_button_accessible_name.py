@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'setzer/document/build_widget/build_widget_viewgtk.py'
 WIDGET = ROOT / 'setzer/document/build_widget/build_widget.py'
 
-BUILD_LABEL = 'Save and Build .pdf-file From Document'
+BUILD_LABEL = 'Save and Build PDF'
 STOP_LABEL = 'Stop Building'
 
 

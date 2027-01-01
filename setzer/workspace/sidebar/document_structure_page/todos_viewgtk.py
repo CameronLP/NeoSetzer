@@ -78,10 +78,12 @@ class TodosSectionView(sidebar_list_view.SidebarListView):
             document = todo[2]
             key = id(document)
             if key not in self._sections:
-                self.add_section(key, document.get_displayname())
+                self.add_section(
+                    key, os.path.basename(document.get_displayname()))
             item = self.make_item(
                 ' '.join(todo[0].split()),
-                subtitle=line_text(self.model.get_line(todo)))
+                subtitle=line_text(self.model.get_line(todo)),
+                tooltip=todo[0].strip() + '\n' + document.get_displayname())
             item.item_data = todo
             item.details_button = make_details_button(
                 lambda item=item: self._create_details(item.item_data))

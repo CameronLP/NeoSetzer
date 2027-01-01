@@ -254,6 +254,21 @@ class StatusBarNarrowCollapseTest(unittest.TestCase):
         self.assertEqual(self.view.get_width(), width_before,
                          '分配宽度未变（折叠只能来自 request_reflow）')
 
+    def test_larger_system_text_hides_fields_instead_of_cutting_them(self):
+        settings = Gtk.Settings.get_default()
+        dpi = settings.get_property('gtk-xft-dpi')
+        self.addCleanup(settings.set_property, 'gtk-xft-dpi', dpi)
+        self._set_width(900)
+        needed = sum(self.view._width_cache.values()) + 6 * self.view._INFO_SPACING
+        self._set_width(needed + 60)
+        self.assertEqual(len(self._visible_info_labels()), 7)
+        settings.set_property('gtk-xft-dpi', int(96 * 1024 * 1.5))
+        self.assertTrue(pump_until(
+            lambda: len(self._visible_info_labels()) < 7, limit=600))
+        pump(60)
+        for label in self._visible_info_labels():
+            self.assertFalse(label.get_layout().is_ellipsized())
+
     def test_every_ellipsized_field_keeps_full_text_in_tooltip(self):
         for name in FIELD_TEXTS:
             label = getattr(self.view, name)

@@ -356,7 +356,7 @@ class BuildWidget(Observable):
         if self.build_button_state[0] in ('building', 'stopping'):
             return
         engine = self._active_interpreter_display()
-        text = _('Save and Build .pdf-file From Document')
+        text = _('Save and Build PDF')
         if engine:
             text = text + '  ·  ' + engine
         # 显示当前项目生效的构建 profile 名（多发行物/arXiv/出版社/幻灯片等）。

@@ -62,10 +62,10 @@ class BuildWidgetView(Gtk.Box):
         # 前调用也不会 AttributeError。
         self._building_tooltip_base = _('Stop Building')
 
-        shortcut_tooltips.set_tooltip(self.build_button, _('Save and Build .pdf-file From Document'), 'save_and_build')
+        shortcut_tooltips.set_tooltip(self.build_button, _('Save and Build PDF'), 'save_and_build')
         self.build_button.update_property(
             [Gtk.AccessibleProperty.LABEL],
-            [_('Save and Build .pdf-file From Document')])
+            [_('Save and Build PDF')])
         self.build_button.add_css_class('suggested-action')
 
         self.clean_button = Gtk.Button()
@@ -96,7 +96,7 @@ class BuildWidgetView(Gtk.Box):
     def switch_to_idle(self):
         self.build_button.set_child(self.idle_icon)
         # 与构建态相同，经注册器同时更新 tooltip 和无障碍 LABEL。
-        shortcut_tooltips.set_tooltip(self.build_button, _('Save and Build .pdf-file From Document'), 'save_and_build')
+        shortcut_tooltips.set_tooltip(self.build_button, _('Save and Build PDF'), 'save_and_build')
         self.build_button.set_action_name('win.save-and-build')
         self.build_button.remove_css_class('destructive-action')
         self.build_button.add_css_class('suggested-action')

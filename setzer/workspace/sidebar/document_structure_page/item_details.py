@@ -66,8 +66,7 @@ def make_details_button(create_popover):
     '''Button at the end of a row. ``create_popover()`` runs on every click.'''
     button = Gtk.MenuButton(icon_name='info-outline-symbolic')
     button.add_css_class('flat')
-    # Only visible on the row in use, see style_gtk.css.
-    button.add_css_class('row-hover-button')
+    button.add_css_class('row-details-button')
     button.set_valign(Gtk.Align.CENTER)
     button.set_tooltip_text(_('Details'))
     a11y.label_widget(button, _('Details'))

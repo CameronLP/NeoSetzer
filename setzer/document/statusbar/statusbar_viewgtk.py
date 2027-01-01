@@ -96,6 +96,7 @@ class StatusBarView(Gtk.Box):
         self._width_cache = {}
         self._dirty_widths = set()
         self._hidden = set()
+        self._measured_font = None
         # Gtk.Box spacing 和折叠判定里的像素余量不随主题 CSS 缩放，需按
         # 有效 UI 倍率手动换算（实例属性覆盖类常量，保留原始设计值）。
         self._INFO_SPACING = UIZoomManager.scale_px(self._INFO_SPACING)
@@ -262,6 +263,18 @@ class StatusBarView(Gtk.Box):
                     self._width_cache[label] = self._measure_natural(label)
                     self._dirty_widths.discard(label)
 
+    def _forget_widths_of_old_font(self):
+        '''系统字体或字号变了：缓存宽度（含隐藏字段）全部过期，先放回再重测。'''
+        settings = Gtk.Settings.get_default()
+        font = (settings.get_property('gtk-font-name'),
+                settings.get_property('gtk-xft-dpi')) if settings else None
+        if font == self._measured_font:
+            return
+        self._measured_font = font
+        self._width_cache.clear()
+        self._last_reflow_width = None
+        self._apply_hidden(set())
+
     def _info_total(self, hidden):
         '''给定隐藏集合时，左侧字段组所需的宽度（含字段间距）。'''
         widths = [self._width_cache.get(label, 0) for label in self._info_labels
@@ -331,6 +344,7 @@ class StatusBarView(Gtk.Box):
         迭代到不动点：刚放回的字段这一轮还没进缓存（上一帧不可见，量到 0），
         应用可见性后重测一次才知道它其实放不下，需要再收回去。正常一帧内
         1~2 轮收敛。'''
+        self._forget_widths_of_old_font()
         if allocated_width == self._last_reflow_width:
             return
         for _pass in range(len(self._collapsible) + 1):
