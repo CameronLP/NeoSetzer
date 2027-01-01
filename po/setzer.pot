@@ -9,7 +9,7 @@ msgstr ""
 "#-#-#-#-#  sources.pot (NeoSetzer 94)  #-#-#-#-#\n"
 "Project-Id-Version: NeoSetzer 94\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:06+0100\n"
+"POT-Creation-Date: 2027-01-01 21:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -14085,19 +14085,19 @@ msgstr ""
 msgid "Documents you open will appear here for quick access"
 msgstr ""
 
-#: setzer/workspace/workspace_presenter.py:1315
+#: setzer/workspace/workspace_presenter.py:1316
 msgid "Pinned tabs cannot be closed. Unpin the tab first."
 msgstr ""
 
-#: setzer/workspace/workspace_presenter.py:1320
+#: setzer/workspace/workspace_presenter.py:1321
 msgid "Unpin and Close"
 msgstr ""
 
-#: setzer/workspace/workspace_presenter.py:1518
+#: setzer/workspace/workspace_presenter.py:1519
 msgid "File unavailable"
 msgstr ""
 
-#: setzer/workspace/workspace_presenter.py:1521
+#: setzer/workspace/workspace_presenter.py:1522
 msgid "Unsaved changes"
 msgstr ""
 

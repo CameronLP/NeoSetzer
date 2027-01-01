@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:06+0100\n"
+"POT-Creation-Date: 2027-01-01 21:12+0100\n"
 "PO-Revision-Date: 2023-06-28 06:49+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/setzer/application/es/>\n"
@@ -13676,19 +13676,19 @@ msgstr "No se pudo abrir el espacio de trabajo: {name}"
 msgid "Could not save workspace state: {error}"
 msgstr "No se pudo guardar el estado del área de trabajo: {error}"
 
-#: setzer/workspace/workspace_presenter.py:1315
+#: setzer/workspace/workspace_presenter.py:1316
 msgid "Pinned tabs cannot be closed. Unpin the tab first."
 msgstr "No se pueden cerrar las pestañas fijadas. Desfija la pestaña primero."
 
-#: setzer/workspace/workspace_presenter.py:1320
+#: setzer/workspace/workspace_presenter.py:1321
 msgid "Unpin and Close"
 msgstr "Desfijar y cerrar"
 
-#: setzer/workspace/workspace_presenter.py:1518
+#: setzer/workspace/workspace_presenter.py:1519
 msgid "File unavailable"
 msgstr "Archivo no disponible"
 
-#: setzer/workspace/workspace_presenter.py:1521
+#: setzer/workspace/workspace_presenter.py:1522
 msgid "Unsaved changes"
 msgstr "Cambios no guardados"
 
