@@ -66,6 +66,8 @@ class PreviewPanelPresenter(object):
         self._connected_is_typst = False
         # 片段模式下正被跟踪的 TikzPreview（同时最多一个文档起编译器）。
         self._tracked_tikz = None
+        # 活动文档的 parser：据此判断文档里有没有 tikzpicture。
+        self._watched_parser = None
         # 'pdf'（整篇）| 'snippet'（片段图）。会话级状态，不落设置文件。
         self.mode = 'pdf'
         self._syncing_mode_switch = False
@@ -251,10 +253,28 @@ class PreviewPanelPresenter(object):
         # 最后一个文档关闭后没有 new_active_document(None)。重跑目标解析，
         # 走空状态分支断开 _connected_preview、Git repo 和 Diff 临时状态。
         if self.workspace.get_active_document() is None:
+            self._watch_tikz(None)
             self.set_preview_document()
 
     def on_new_active_document(self, workspace, document):
+        self._watch_tikz(document)
         self.set_preview_document()
+
+    def _watch_tikz(self, document):
+        '''片段图跟随正在编辑的文件，所以看的是活动文档而不是 root。'''
+        if self._watched_parser is not None:
+            self._watched_parser.disconnect(
+                'finished_parsing', self._sync_has_tikz)
+        self._watched_parser = None
+        if document is not None and document.is_latex_document():
+            self._watched_parser = document.parser
+            self._watched_parser.connect('finished_parsing', self._sync_has_tikz)
+        self._sync_has_tikz(self._watched_parser)
+
+    def _sync_has_tikz(self, parser):
+        blocks = parser.symbols.get('blocks', ()) if parser is not None else ()
+        self.view.mode_switch.set_has_tikz(any(
+            len(block) > 4 and block[4] == 'tikzpicture' for block in blocks))
 
     def on_root_state_change(self, workspace, root_state):
         self.set_preview_document()

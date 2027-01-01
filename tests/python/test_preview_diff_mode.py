@@ -73,7 +73,7 @@ def load_methods(relative_path, class_name, method_names, namespace):
 
 
 class FakeModeSwitch:
-    '''ModeMenu / Adw.ToggleGroup 的最小替身：按 name 增删与激活。'''
+    '''ModeSwitch / Adw.ToggleGroup 的最小替身：按 name 增删与激活。'''
 
     def __init__(self, names=('pdf', 'snippet')):
         self.names = list(names)
@@ -747,11 +747,11 @@ class RealToggleGroupTest(unittest.TestCase):
         view = PreviewPanelView()
         view.set_diff_toggle_visible(False)
         group = view.mode_switch
-        # 菜单项仍在，只是置灰。
-        self.assertEqual(group.get_menu_model().get_n_items(), 3)
-        self.assertFalse(group.get_diff_enabled())
+        # 按钮仍在，只是置灰。
+        self.assertTrue(group.review_button.get_visible())
+        self.assertFalse(group.review_button.get_sensitive())
         view.set_diff_toggle_visible(True)
-        self.assertTrue(group.get_diff_enabled())
+        self.assertTrue(group.review_button.get_sensitive())
 
 
 class PreviewDiffSaveScopeTest(unittest.TestCase):

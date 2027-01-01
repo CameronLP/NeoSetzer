@@ -29,7 +29,7 @@ from setzer.helpers import a11y
 from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.popovers.popover_manager import PopoverManager
 from setzer.workspace.preview_panel.controls_fader import ControlsFader
-from setzer.workspace.preview_panel.mode_menu import ModeMenu
+from setzer.workspace.preview_panel.mode_switch import ModeSwitch
 from setzer.workspace.build_log.above_build_log import AboveBuildLog
 
 # ngettext 在生产环境由启动脚本注入 builtins；这里取 builtins 上的那份，
@@ -164,10 +164,10 @@ class PreviewPanelView(Gtk.Box):
         self._menu_action_group = None
         self._more_button_width = 0
 
-        # 预览内容模式（整篇 PDF / TikZ 片段图 / 审阅改动）：写着当前模式名的
-        # 菜单按钮，见 mode_menu.py。三种模式都是「当前文档的投影」；帮助与
-        # 当前文档无关，是独立参考资料窗口（help_window.py），不该出现在这里。
-        self.mode_switch = ModeMenu()
+        # 预览内容模式：PDF / TikZ 片段图的菜单，加上独立的 Review 按钮，见
+        # mode_switch.py。三种模式都是「当前文档的投影」；帮助与当前文档
+        # 无关，是独立参考资料窗口（help_window.py），不该出现在这里。
+        self.mode_switch = ModeSwitch()
 
         # 页码指示器（可输入跳转）— SpinButton + "of N" 标签，合在一个
         # 悬浮胶囊里，叠在内容区左下角（与右下角缩放胶囊左右对称）。
@@ -443,9 +443,11 @@ class PreviewPanelView(Gtk.Box):
                                    self._on_button_state_changed)
         self.mode_switch.connect('notify::visible',
                                  self._on_core_item_visibility_changed)
-        # 模式名长短不同，换模式后工具栏要重新收敛。
+        # 模式名长短不同、菜单也会隐去，之后工具栏要重新收敛。
         self.mode_switch.connect('mode-changed',
                                  self._on_core_item_visibility_changed)
+        self.mode_switch.menu_button.connect(
+            'notify::visible', self._on_core_item_visibility_changed)
         self.diff_accept_button.connect(
             'clicked', lambda button: self._on_diff_accept_current
             and self._on_diff_accept_current())
@@ -457,19 +459,6 @@ class PreviewPanelView(Gtk.Box):
         # 分段控件在窗口控制组之前；窗口控制组由 MainWindow 接到其后，
         # 仅在主窗口内嵌右栏展开时可见。
         #
-        # Overlay 在按钮右上角叠一个「有新改动」的小圆点。圆点纯装饰，语义由
-        # 菜单项文字与无障碍名承载（见 ModeMenu.set_unread）。
-        self.mode_switch_overlay = Gtk.Overlay()
-        self.mode_switch_overlay.set_valign(Gtk.Align.CENTER)
-        self.mode_switch_overlay.set_child(self.mode_switch)
-        self.diff_badge = Gtk.Box()
-        self.diff_badge.set_halign(Gtk.Align.END)
-        self.diff_badge.set_valign(Gtk.Align.START)
-        self.diff_badge.set_can_target(False)
-        self.diff_badge.add_css_class('diff-unread-badge')
-        self.diff_badge.set_visible(False)
-        self.mode_switch_overlay.add_overlay(self.diff_badge)
-
         # 窄宽收纳入口：被收起的按钮/状态在这里仍可操作。默认在首次 reflow
         # 确认没有溢出项后隐藏。
         self.more_button = Gtk.MenuButton()
@@ -491,7 +480,7 @@ class PreviewPanelView(Gtk.Box):
         # 首次分配前 more_button 保持可见，让 _refresh_width_cache 量到真实
         # 宽度；宽窗的第一次 do_allocate 会在绘制前把它收起，不会闪一帧。
         for widget in (
-            self.mode_switch_overlay, self.diff_view_switch,
+            self.mode_switch, self.diff_view_switch,
             self.diff_refresh_button,
             self.center_spacer, self.stale_label, self.diff_count_label,
             self.search_button, self.area_select_toggle, self.detach_button,
@@ -1268,13 +1257,12 @@ class PreviewPanelView(Gtk.Box):
         self.page_indicator.set_margin_bottom(margin)
 
     def set_diff_toggle_visible(self, enabled):
-        '''启用/禁用审阅模式。非 LaTeX / 没有预览工具链时菜单项置灰而不是
+        '''启用/禁用审阅模式。非 LaTeX / 没有预览工具链时按钮置灰而不是
         消失，让「这份文档不支持」在界面上可见。'''
-        self.mode_switch.set_diff_enabled(bool(enabled))
+        self.mode_switch.set_review_enabled(bool(enabled))
 
     def set_diff_unread(self, unread):
         """显示/隐藏「有新改动」圆点。只表达事实，不承担计数。"""
-        self.diff_badge.set_visible(bool(unread))
         self.mode_switch.set_unread(bool(unread))
 
     def set_diff_refreshing(self, refreshing):

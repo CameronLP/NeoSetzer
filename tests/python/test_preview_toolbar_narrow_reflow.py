@@ -126,7 +126,7 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         self.assertLessEqual(self._allocation_right(self.controls),
                              content_width)
         self.assertTrue(self.controls.get_visible())
-        self.assertTrue(self.panel.mode_switch_overlay.get_visible())
+        self.assertTrue(self.panel.mode_switch.get_visible())
         self.assertTrue(self.panel.page_spin.get_visible())
         self.assertTrue(self.panel.more_button.get_visible())
         self.assertFalse(self.panel.detach_button.get_visible())
@@ -215,7 +215,7 @@ class PreviewToolbarNarrowReflowTest(unittest.TestCase):
         that no tool of the PDF is next to the editor's search button.'''
         children = self.panel._toolbar_children()
         self.assertEqual(children, [
-            self.panel.mode_switch_overlay,
+            self.panel.mode_switch,
             self.panel.diff_view_switch, self.panel.diff_refresh_button,
             self.panel.center_spacer, self.panel.stale_label,
             self.panel.diff_count_label, self.panel.search_button,

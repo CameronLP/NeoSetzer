@@ -149,7 +149,7 @@ class PanelReparentTest(unittest.TestCase):
         panel.paging_of_label = paging_label
         panel.stale_label = stale_label
         panel.diff_count_label = diff_count_label
-        panel.mode_switch_overlay = mode_switch
+        panel.mode_switch = mode_switch
         panel.area_select_toggle = area_button
         panel.more_button = more_button
         original_children = [

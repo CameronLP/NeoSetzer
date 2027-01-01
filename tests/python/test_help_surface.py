@@ -61,7 +61,7 @@ class PreviewSidebarHoldsOnlyPreview(unittest.TestCase):
         self.assertNotIn('help_back_button', self.view)
 
     def test_help_is_not_a_mode_of_the_preview(self):
-        menu = source('setzer/workspace/preview_panel/mode_menu.py')
+        menu = source('setzer/workspace/preview_panel/mode_switch.py')
         self.assertIn("MODES = ('pdf', 'snippet', 'diff')", menu)
 
     def test_help_panel_is_a_bare_view(self):
