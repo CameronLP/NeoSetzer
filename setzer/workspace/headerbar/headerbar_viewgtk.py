@@ -61,6 +61,8 @@ class HeaderBar(object):
         # 右侧只留视图切换与主菜单。
         self.build_wrapper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
         self.build_wrapper.add_css_class('header-build-group')
+        # Not one group with the sidebar button: a wider gap between them.
+        self.build_wrapper.set_margin_start(UIZoomManager.scale_px(6))
 
         # sidebar toggles — 合并为单一按钮控制侧栏显隐
         self.sidebar_toggle = Gtk.ToggleButton()
@@ -112,8 +114,8 @@ class HeaderBar(object):
         # 整个移除（见 set_split_available）。交换两列在主菜单的 View 里。
         self.view_switch = Adw.ToggleGroup()
         self.view_switch.set_valign(Gtk.Align.CENTER)
-        self.view_switch.set_homogeneous(True)
         self._split_available = None
+        self.view_names_shown = False
         # 程序化同步时压掉 notify::active-name 的回写。
         self.syncing_view_switch = False
         self.set_split_available(True)
@@ -140,7 +142,7 @@ class HeaderBar(object):
         # 文件名右侧的下箭头，暗示该按钮可点击（展开已打开文档列表）
         self.center_down_arrow = Gtk.Image(icon_name='pan-down-symbolic')
         self.center_down_arrow.add_css_class('dimmed')
-        self.center_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.center_box = Gtk.Box(spacing=UIZoomManager.scale_px(6))
         self.center_box.append(self.document_title)
         self.center_box.append(self.center_down_arrow)
 
@@ -169,6 +171,7 @@ class HeaderBar(object):
         self._document_title_text = ''
         self._document_subtitle_text = ''
         self._document_title_compact = False
+        self._path_hidden = False
         self._title_relayout_id = None
         self._title_settings = None
         self._title_settings_handler_ids = []
@@ -197,24 +200,39 @@ class HeaderBar(object):
         if available == self._split_available:
             return
         self._split_available = available
+        self._build_view_switch()
+
+    def set_view_names_shown(self, shown):
+        '''Names beside the icons, if the window is wide enough for them.'''
+        if shown == self.view_names_shown:
+            return
+        self.view_names_shown = shown
+        self._build_view_switch()
+
+    def _build_view_switch(self):
         # Adw.Toggle has no visible property and add() only appends, so the
         # group is built again.
         self.syncing_view_switch = True
         try:
             active = self.view_switch.get_active_name()
             self.view_switch.remove_all()
-            self.view_switch.add(Adw.Toggle(
-                name='editor', icon_name='view-editor-symbolic',
-                tooltip=_('Editor')))
-            if available:
-                self.view_switch.add(Adw.Toggle(
-                    name='split', icon_name='view-split-symbolic',
-                    tooltip=_('Editor and PDF')))
-            self.view_switch.add(Adw.Toggle(
-                name='pdf', icon_name='view-pdf-symbolic',
-                tooltip=_('PDF')))
+            # Icons are all the same width, names are not.
+            self.view_switch.set_homogeneous(not self.view_names_shown)
+            for name, icon_name, label, tooltip in (
+                    ('editor', 'view-editor-symbolic', _('Editor'), _('Editor')),
+                    ('split', 'view-split-symbolic', _('Split'), _('Editor and PDF')),
+                    ('pdf', 'view-pdf-symbolic', _('PDF'), _('PDF'))):
+                if name == 'split' and not self._split_available:
+                    continue
+                toggle = Adw.Toggle(name=name, tooltip=tooltip)
+                if self.view_names_shown:
+                    toggle.set_child(Adw.ButtonContent(
+                        icon_name=icon_name, label=label))
+                else:
+                    toggle.set_icon_name(icon_name)
+                self.view_switch.add(toggle)
             a11y.label_toggle_group(self.view_switch)
-            if active == 'split' and not available:
+            if active == 'split' and not self._split_available:
                 active = 'editor'
             self.view_switch.set_active_name(active or 'editor')
         finally:
@@ -248,6 +266,13 @@ class HeaderBar(object):
         else:
             self.document_title.set_subtitle(self._document_subtitle_text)
         self._schedule_title_relayout()
+
+    def set_path_hidden(self, hidden):
+        '''A narrow window only shows the file name. The path is in the tooltip.'''
+        if hidden == self._path_hidden:
+            return
+        self._path_hidden = hidden
+        self._evaluate_document_title()
 
     def _install_title_metrics_listeners(self):
         '''系统字体/DPI 或显示器缩放变化后重新评估双行标题。
@@ -291,6 +316,11 @@ class HeaderBar(object):
                 self._document_title_compact = False
                 self.document_title.set_subtitle('')
             self.document_title.set_tooltip_text(self._document_title_text or None)
+            return False
+
+        if self._path_hidden:
+            self._document_title_compact = True
+            self.document_title.set_subtitle('')
             return False
 
         # 先恢复双行，测量的是实际要显示的内容，而不是上一次折叠后的单行。

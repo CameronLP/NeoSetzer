@@ -322,6 +322,7 @@ class ViewSwitchTest(unittest.TestCase):
         self.bar = HeaderBar.__new__(HeaderBar)
         self.bar.view_switch = Adw.ToggleGroup()
         self.bar._split_available = None
+        self.bar.view_names_shown = False
         self.bar.syncing_view_switch = False
         self.bar.set_split_available(True)
         self.requests = []
@@ -355,6 +356,45 @@ class ViewSwitchTest(unittest.TestCase):
         self.assertEqual(self.bar.view_switch.get_active_name(), 'editor')
         self.bar.set_split_available(True)
         self.assertEqual(self.names(), ['editor', 'split', 'pdf'])
+
+    def test_names_in_a_wide_window(self):
+        self.bar.set_work_area_view('split')
+        self.bar.set_view_names_shown(True)
+        switch = self.bar.view_switch
+        self.assertEqual(
+            [switch.get_toggle(index).get_child().get_label()
+             for index in range(switch.get_n_toggles())],
+            ['Editor', 'Split', 'PDF'])
+        self.assertEqual(switch.get_active_name(), 'split')
+        self.bar.set_view_names_shown(False)
+        self.assertEqual(switch.get_toggle(0).get_icon_name(),
+                         'view-editor-symbolic')
+        self.assertEqual(switch.get_active_name(), 'split')
+        self.assertEqual(self.requests, [])
+
+    def test_names_and_path_follow_the_window_width(self):
+        from setzer.workspace.workspace_viewgtk import MainWindow
+        state = SimpleNamespace(width=1400, collapsed=False)
+        window = SimpleNamespace(
+            get_width=lambda: state.width,
+            preview_split=SimpleNamespace(
+                get_collapsed=lambda: state.collapsed),
+            headerbar=self.bar)
+        hidden = []
+        self.bar.set_path_hidden = hidden.append
+
+        def shown(width, collapsed=False):
+            state.width, state.collapsed = width, collapsed
+            MainWindow._update_headerbar_labels(window)
+            return self.bar.view_names_shown
+
+        self.assertTrue(shown(1400))
+        # It does not jump back and forth at the limit.
+        self.assertTrue(shown(1240))
+        self.assertFalse(shown(1200))
+        self.assertFalse(shown(1240))
+        self.assertFalse(shown(600, collapsed=True))
+        self.assertEqual(hidden, [False, False, False, False, True])
 
     def test_only_the_user_asks_for_a_change(self):
         self.bar.set_work_area_view('pdf')

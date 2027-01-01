@@ -212,6 +212,7 @@ def make_title_view(measured_height):
     view._document_title_text = ''
     view._document_subtitle_text = ''
     view._document_title_compact = False
+    view._path_hidden = False
     view._title_relayout_id = None
     view.document_title = FakeWindowTitle()
     view._schedule_title_relayout = lambda *args: None

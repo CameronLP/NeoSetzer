@@ -280,6 +280,15 @@ textview gutter {
     background: transparent;
 }
 
+/* A title with an arrow is one button, so no wide gap between the two. */
+.header-document-title .title,
+.header-document-title .subtitle,
+.sidebar-title-button .title,
+.sidebar-title-button .subtitle {
+    padding-left: 0;
+    padding-right: 0;
+}
+
 /* Buttons are bold, but this is a title with a subtitle. */
 .sidebar-title-button .subtitle {
     font-weight: normal;
