@@ -52,7 +52,7 @@ class StructureSectionView(structure_widget.StructureWidget):
         doc = self.model.data_provider.document
         acc = []
         self._collect_signature(self.model.nodes, 0, acc)
-        signature = (id(doc), tuple(acc), tuple(sorted(self.model.collapsed)))
+        signature = (id(doc), tuple(acc), frozenset(self.model.collapsed))
         if not self.populate_if_changed(signature):
             self._move_rows_to_new_nodes()
             return
@@ -78,7 +78,7 @@ class StructureSectionView(structure_widget.StructureWidget):
     def _collect_signature(self, nodes, level, acc):
         for node in nodes:
             item = node['item']
-            acc.append((level, item[2], item[3],
+            acc.append((level, item[2], item[3], node.get('filename'),
                         node['offset'] in self.model.collapsed))
             self._collect_signature(node['children'], level + 1, acc)
 
@@ -184,7 +184,8 @@ class StructureSectionView(structure_widget.StructureWidget):
         row._title_text = text
         self._capture_row_labels(row, text)
         # 标题可能被容器宽度截断（ellipsize），hover 时给出完整文本。
-        row.set_tooltip_text(text)
+        filename = node.get('filename')
+        row.set_tooltip_text('\n'.join(filter(None, (text, filename))))
         # 无障碍：outline 行本质是文档结构的树形项，设为 tree-item 角色
         # 并暴露层级，使屏幕阅读器能朗读「level N」而非仅标题文本。
         role = getattr(Gtk.AccessibleRole, 'TREE_ITEM', None)

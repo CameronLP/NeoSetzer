@@ -160,8 +160,10 @@ class ParserLaTeX(Observable):
         self._appendix_regex = ServiceLocator.get_regex_object(_APPENDIX_REGEX_PATTERN)
         self._document_class_regex = ServiceLocator.get_regex_object(_DOCUMENT_CLASS_REGEX_PATTERN)
 
-        self.document.source_buffer.connect('insert-text', self.on_insert_text)
-        self.document.source_buffer.connect('delete-range', self.on_text_deleted)
+        # None: only for parse_structure() of a file that is not open.
+        if document is not None:
+            self.document.source_buffer.connect('insert-text', self.on_insert_text)
+            self.document.source_buffer.connect('delete-range', self.on_text_deleted)
 
     def _is_loading_from_disk(self):
         '''程序化读盘（打开文件 / 会话恢复 / 懒加载）期间为 True。'''
@@ -313,6 +315,7 @@ class ParserLaTeX(Observable):
         document_class_match = self._document_class_regex.search(masked_text)
         document_class = document_class_match.group(1) if document_class_match else ''
         appendix_root = 'chapter' if document_class in _CHAPTER_DOCUMENT_CLASSES else 'section'
+        block_symbol_matches['appendix_root'] = appendix_root
         for match in self._appendix_regex.finditer(masked_text):
             if is_inside_section_title(match.start()):
                 continue
@@ -829,6 +832,26 @@ class ParserLaTeX(Observable):
                     symbols['references'].add(entry)
         return symbols
 
+    def parse_structure(self, text):
+        '''Headings, labels and includes of a file that is not open.'''
+        comments = list()
+        masked_text = self.mask_comments_and_verbatim(text, comments)
+        self.block_symbol_matches = self.parse_for_blocks(text, 0, 0, masked_text)
+        self._find_symbols(masked_text)
+        self.text_length = len(text)
+        self.number_of_lines = text.count('\n') + 1
+        self.parse_blocks()
+        self.parse_symbols()
+
+    def _find_symbols(self, masked_text):
+        self.other_symbols = [(match, match.start()) for match in self._other_symbols_regex.finditer(masked_text)]
+        self.two_arg_import_matches = [
+            (match, match.start()) for match in self._two_arg_import_regex.finditer(masked_text)
+        ]
+        self.project_dependency_matches = [
+            (match, match.start()) for match in self._project_dependencies_regex.finditer(masked_text)
+        ]
+
     def initial_parse(self, text):
         '''文档初次加载（set_text）后一次性全量解析。
 
@@ -849,13 +872,7 @@ class ParserLaTeX(Observable):
         self.comment_todos = self._parse_comment_todos(text, comments)
         # 当前解析流程在防抖后对全文重算；同时重建普通符号与项目配置依赖的
         # 匹配列表，保证初次打开与后续编辑具有一致的解析结果。
-        self.other_symbols = [(match, match.start()) for match in self._other_symbols_regex.finditer(masked_text)]
-        self.two_arg_import_matches = [
-            (match, match.start()) for match in self._two_arg_import_regex.finditer(masked_text)
-        ]
-        self.project_dependency_matches = [
-            (match, match.start()) for match in self._project_dependencies_regex.finditer(masked_text)
-        ]
+        self._find_symbols(masked_text)
         self.text_length = len(text)
         self.number_of_lines = text.count('\n') + 1
         self.symbols['math_regions'] = find_math_regions(text)

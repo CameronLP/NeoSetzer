@@ -322,6 +322,19 @@ textview gutter {
     margin-right: 0;
 }
 
+/* The project folder in the Files page: same rows as in the other lists. */
+.navigation-sidebar.folder-tree {
+    padding-top: 0;
+}
+.navigation-sidebar.folder-tree > row {
+    margin-left: var(--setzer-spacing-edge);
+    margin-right: var(--setzer-spacing-edge);
+}
+.folder-tree .folder-tree-row {
+    border-spacing: 8px;
+    min-height: 32px;
+}
+
 /*
  * 符号网格：每个符号都是内部 Gtk.Button 外再包一层 Gtk.FlowBoxChild。
  * Libadwaita 默认会给 FlowBoxChild 自身绘制悬停/激活/选中背景，与内部按钮

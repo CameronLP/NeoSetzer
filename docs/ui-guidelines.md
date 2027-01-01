@@ -529,6 +529,8 @@ accelerator 字符串对大小写和 keysym 名敏感，写错不报错、只是
 **行规格**
 
 - 结构页三列表用 `Adw.Sidebar`（官方行规格）；文件树手写但统一走 `.sidebar-tree` / `.navigation-sidebar` 样式：行高 36px、row 本体 padding 0（覆写官方 0 8px）、行内盒 14px padding 不动。
+- 大纲（Document Structure）显示整个项目而非单个文件：`document/project_outline.py` 从主文档起沿 `\input` 等逐层展开，按 PDF 中的顺序合并标题并统一编号；未打开的文件从磁盘读取，点击时才打开。编辑子文件时仍显示整份大纲并高亮当前章节。没有标题的文件保留一行淡化的文件名；标题所在文件写在 tooltip 里。
+- Files 页默认显示项目文件夹的目录树（`folder_tree_viewgtk.py`：`Gtk.ListView` + `Gtk.TreeExpander`，`.navigation-sidebar.folder-tree`，行高与其它列表一致）：单击打开文件或展开文件夹，文本文件进编辑器，其它类型交给系统应用；主文档带「Main Document」字样，已打开的文件带圆点。标题旁筛选菜单可切到「Used in Document」列表，编译产物默认隐藏。标题副标题显示文件夹名或当前筛选。
 - 普通列表行密度用 `.compact-rows`（先例：git 历史列表、build log 的 boxed-list + compact-rows 范式）。
 
 **空状态**

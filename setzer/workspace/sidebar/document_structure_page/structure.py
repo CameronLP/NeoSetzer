@@ -16,6 +16,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>
 
+import os.path
+
 import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
@@ -24,6 +26,7 @@ from setzer.app.ui_zoom import UIZoomManager
 
 import setzer.workspace.sidebar.document_structure_page.structure_viewgtk as structure_section_view
 from setzer.document.parser.structure_numbering import format_structure_title
+from setzer.document.project_outline import OutlineFile, ProjectOutline
 
 
 class StructureSection(object):
@@ -33,7 +36,8 @@ class StructureSection(object):
         self.data_provider.connect('data_updated', self.update_items)
         self.data_provider.connect('cursor_position_changed', self.on_cursor_position_changed)
         self.data_provider.connect('document_changed', self.on_document_changed)
-        # 跟踪当前文档，用于在切换时保存旧文档的折叠状态
+        # The document that keeps which sections are collapsed: the main
+        # document, also while a chapter of it is edited.
         self._current_document = None
 
         # frame 是 Beamer 中可导航的叶节点：置于既有章节层级之后，既能
@@ -72,6 +76,7 @@ class StructureSection(object):
 
         self.view = structure_section_view.StructureSectionView(self)
 
+        self.outline = ProjectOutline(data_provider.workspace, self.levels)
         self.nodes = list()
         self.nodes_in_line = list()
         # 子树折叠状态：以节节点稳定偏移（block[0]）为 key，记录已折叠（收起
@@ -100,6 +105,8 @@ class StructureSection(object):
 
     def on_active_document_changed(self, workspace, document=None):
         self._sync_scroll_subscription()
+        # Another file of the same project: the sections stay.
+        self._highlight_active_document()
 
     def _sync_scroll_subscription(self):
         '''把滚动监听挂到当前活跃文档的编辑器视口上。'''
@@ -107,9 +114,14 @@ class StructureSection(object):
         if document is self._scroll_document:
             return
         self._disconnect_scroll_subscription()
+        if self._scroll_document is not None:
+            self._scroll_document.disconnect(
+                'cursor_position_changed', self.on_active_cursor_changed)
         self._scroll_document = document
         if document is None:
             return
+        # The data provider only follows the cursor of the main document.
+        document.connect('cursor_position_changed', self.on_active_cursor_changed)
         view = getattr(document, 'view', None)
         scrolled = getattr(view, 'scrolled_window', None)
         if scrolled is None:
@@ -166,20 +178,27 @@ class StructureSection(object):
         document = item[0]
         line_number = item[1]
         # 只看 PDF 时跳到 PDF 里的这一节，不离开 PDF 视图、不动光标；
-        # 文件行（document 为 None）是「打开文件」，仍回到正文。
-        if (document is not None
+        # 文件行是「打开文件」，仍回到正文。
+        # The section can also be in a file that is not open.
+        source = document if document is not None else node.get('closed_file')
+        is_file = node.get('block') is not None and node['block'][4] == 'file'
+        if (source is not None and not is_file
                 and self.data_provider.workspace.show_line_in_pdf(
-                    document, line_number)):
-            self.highlight_current_section(line_number, document)
+                    source, line_number)):
+            self.highlight_current_section(line_number, source)
             return
         if document is None:
-            filename = item[3]
+            filename = node.get('filename') or item[3]
             document = self.data_provider.workspace.open_document_by_filename(filename)
         # open_document_by_filename 可能返回 None（文件不存在/无法打开），
         # 此时不能继续 set_active_document/place_cursor，否则 AttributeError。
         if document is None:
             return
         self.data_provider.workspace.set_active_document(document)
+        if is_file:
+            document.reveal_cursor(mode='onscreen')
+            document.view.source_view.grab_focus()
+            return
         document.reveal_line(line_number, mode='top', grab_focus=True)
 
     def register_row(self, row, node):
@@ -192,23 +211,23 @@ class StructureSection(object):
         self._row_map[(id(node['item'][0]), node['offset'])] = row
 
     def on_document_changed(self, data_provider, new_document=None):
-        """文档切换时，保存旧文档的折叠状态并加载新文档的。
+        """The sections of the new document come with the next update_items().
 
         Observable 在 add_change_code 的 parameter 为 None 时只回调 self，
         因此文档关到空时这里只会收到 data_provider 一个实参。
         """
-        # 保存旧文档的折叠状态
-        if self._current_document is not None:
-            self._current_document.collapsed_sections = set(self.collapsed)
-        # 加载新文档的折叠状态
-        if new_document is not None:
-            self.collapsed = set(new_document.collapsed_sections)
-        else:
-            self.collapsed = set()
-        self._current_document = new_document
         # 最后文档关闭不发 new_active_document(None)；在这里同步断开旧
         # editor adjustment，避免滚动信号和 _scroll_document 继续持有它。
         self._sync_scroll_subscription()
+
+    def _set_current_document(self, document):
+        if document is self._current_document:
+            return
+        if self._current_document is not None:
+            self._current_document.collapsed_sections = set(self.collapsed)
+        self.collapsed = (set(document.collapsed_sections)
+                          if document is not None else set())
+        self._current_document = document
 
     def toggle_node(self, offset):
         '''折叠/展开某个有子节点的节。offset 为节点稳定偏移（block[0]）。
@@ -223,8 +242,8 @@ class StructureSection(object):
             self.collapsed.add(offset)
 
         # 同步到文档对象的 collapsed_sections，以便持久化
-        if self.data_provider.document is not None:
-            self.data_provider.document.collapsed_sections = set(self.collapsed)
+        if self._current_document is not None:
+            self._current_document.collapsed_sections = set(self.collapsed)
 
         # 行将被重建，旧 row 失效：清空高亮缓存，避免向已销毁行 remove/add css。
         self._current_highlight_row = None
@@ -235,11 +254,18 @@ class StructureSection(object):
 
         self.view.populate()
 
-        if self.data_provider.document is not None:
-            self.on_cursor_position_changed(self.data_provider, self.data_provider.document)
+        self._highlight_active_document()
+
+    def on_active_cursor_changed(self, document):
+        self.on_cursor_position_changed(self.data_provider, document)
+
+    def _highlight_active_document(self):
+        self.on_cursor_position_changed(
+            self.data_provider, self.data_provider.workspace.active_document)
 
     def on_cursor_position_changed(self, data_provider, document):
-        if document is None:
+        if (document is None
+                or document is not self.data_provider.workspace.active_document):
             return
         line_number = document.source_buffer.get_iter_at_offset(
             document.source_buffer.get_property('cursor-position')).get_line()
@@ -256,7 +282,7 @@ class StructureSection(object):
         target_node = None
         next_line = float('inf')
         for node in self.nodes_in_line:
-            node_doc = node['item'][0]
+            node_doc = node['item'][0] or node.get('closed_file')
             node_line = node['item'][1]
             if node_doc is document and node_line <= line_number:
                 target_node = node
@@ -291,62 +317,28 @@ class StructureSection(object):
             self._last_highlight_line = None
             self._next_highlight_line = None
 
-    def _append_include_blocks(self, inc, blocks):
-        '''将一个 include 的 blocks 追加到 blocks 列表。
-
-        include 有两种情况：
-        - ``inc['document']`` 非 None：include 的文档已打开，从其 parser
-          取 blocks 并追加。每个 block 追加 document 引用到 block[6]
-          （长度 < 7 时 append，幂等防重复追加）。
-        - ``inc['document']`` 为 None：include 文件未打开（找不到/未加载），
-          创建 file_block 占位。用 inc['offset'] 作为 block[0] 保证唯一性
-          （原代码 block[0]=0 导致多个 file_block 在 sections dict 中互相覆盖）。
-        '''
-        if inc['document'] is not None:
-            for block_included in inc['document'].parser.symbols['blocks']:
-                # block 固定 6 个元素，document 引用统一放在索引 6（最后一位）。
-                # 少数 block（如 preamble）长度 < 6，先把缺失的中间槽位补齐到 6，
-                # 再在 6 处写入 document，绝不能覆盖 block[5]（标题文本）。
-                if len(block_included) < 6:
-                    block_included.extend([None] * (6 - len(block_included)))
-                if len(block_included) < 7:
-                    block_included.append(inc['document'])
-                blocks.append(block_included)
-        else:
-            file_block = [inc['offset'], 0, 0, 0, 'file', inc['filename'], inc['document']]
-            blocks.append(file_block)
-
-    def _collect_structure_sections(self, blocks):
-        '''把 parser blocks 过滤成按出现顺序、以 offset 为键的结构节点。'''
-        sections = dict()
-        last_line = -1
-        for block in blocks:
-            is_file = block[4] == 'file'
-            # 同一行可能产生重复标题，普通标题仍沿用相邻行去重。未打开的
-            # include 占位 block 行号都是 0，若对 file 也套用该规则，第一个
-            # 之后的连续 include 会被全部丢弃。
-            if (block[1] is not None and block[4] in self.levels
-                    and (is_file or block[2] != last_line)):
-                # 用 offset 标识节点，重解析后仍然稳定。
-                sections[block[0]] = {
-                    'document': block[6],
-                    'offset_start': block[0],
-                    'starting_line': block[2],
-                    'block': block,
-                }
-                last_line = block[2]
-        return sections
+    def _get_outline(self):
+        '''The entries of the whole project and the document they belong to.'''
+        document = self.data_provider.document
+        main = self.data_provider.get_files_main()
+        if document is None:
+            # Only e.g. the .bib is open.
+            return self.outline.get_entries(None, main['filename'])[0], None
+        filename = document.get_filename()
+        if main['document'] is not document and main['filename'] is not None:
+            entries, files = self.outline.get_entries(main['document'], main['filename'])
+            if filename is not None and os.path.abspath(filename) in files:
+                return entries, main['document'] or document
+        # Not a part of the main file.
+        return self.outline.get_entries(document, filename)[0], document
 
     #@timer
     def update_items(self, *params):
-        # 确保 _current_document 与 data_provider.document 同步
-        # 这处理了在 data_updated 信号之前发生的文档切换
-        if self._current_document is not self.data_provider.document:
-            self.on_document_changed(self.data_provider, self.data_provider.document)
-
-        if self.data_provider.document is None:
+        if (self.data_provider.document is None
+                and self.data_provider.get_files_main()['filename'] is None):
             # 隐藏的 Structure 列表也必须释放 nodes/row map 中的 Document
             # 引用；无文档状态页本身不会销毁这些行和模型。
+            self._set_current_document(None)
             self.nodes = list()
             self.nodes_in_line = list()
             self._row_map.clear()
@@ -358,60 +350,18 @@ class StructureSection(object):
             self.view.set_empty_state_visible(True)
             return
 
-        # 用游标 include_idx 推进而非 del(includes[0])：后者每次删除需把
-        # 剩余元素整体前移，N 个 include 的合并复杂度退化为 O(N²)。
-        includes = self.data_provider.get_includes()
-        include_idx = 0
-        include_count = len(includes)
-        blocks = list()
-        for block in self.data_provider.document.parser.symbols['blocks']:
-            # 处理 offset 在当前 block 之前的 include（按文档顺序交错合并）。
-            while include_idx < include_count and includes[include_idx]['offset'] < block[0]:
-                self._append_include_blocks(includes[include_idx], blocks)
-                include_idx += 1
-            # block 固定 6 个元素，document 引用统一放在索引 6（最后一位）。
-            # 少数 block（如 preamble）长度 < 6，先把缺失的中间槽位补齐到 6，
-            # 再在 6 处写入 document，绝不能覆盖 block[5]（标题文本）。
-            if len(block) < 6:
-                block.extend([None] * (6 - len(block)))
-            if len(block) < 7:
-                block.append(self.data_provider.document)
-            blocks.append(block)
-
-        # 处理所有 block 之后的尾部 include（报告曾误判为死代码，实则必要：
-        # 没有 block 的 offset 大于这些 include 时，上面的内层 while 不会处理它们）。
-        while include_idx < include_count:
-            self._append_include_blocks(includes[include_idx], blocks)
-            include_idx += 1
-
-        sections = self._collect_structure_sections(blocks)
+        entries, document = self._get_outline()
+        self._set_current_document(document)
 
         nodes = list()
         nodes_in_line = list()
         # 动态生成 predecessor 字典：levels 有 N 个层级就初始化 N 个 None，
         # 避免硬编码 8 个后新增层级时遗漏更新。
         predecessor = {i: None for i in range(len(self.levels))}
-        for section in sections.values():
-            section_type = section['block'][4]
-            level = self.levels[section_type]
-            document = section['document']
-            metadata = (document.parser.symbols.get('block_metadata', {})
-                        if document is not None else {})
-            number = metadata.get(section['offset_start'], {}).get('number')
-            # 保留本地修复：block[5] 可能为 None（如 preamble），需加保护避免崩溃。
-            title = ' '.join((section['block'][5] or '').splitlines())
-            node = {
-                'item': [
-                    document,
-                    section['starting_line'],
-                    self.icon_map.get(section_type, 'text-x-generic-symbolic'),
-                    format_structure_title(title, number),
-                ],
-                'children': list(),
-                'offset': section['offset_start'],
-                'block': section['block'],
-            }
-            if predecessor[level] == None:
+        for entry in entries:
+            node = self._make_node(entry)
+            level = self.levels[entry.block[4]]
+            if predecessor[level] is None:
                 nodes.append(node)
             else:
                 predecessor[level]['children'].append(node)
@@ -437,8 +387,29 @@ class StructureSection(object):
         self._next_highlight_line = None
         self.view.populate()
         self._refresh_row_item_data()
-        if self.data_provider.document is not None:
-            self.on_cursor_position_changed(self.data_provider, self.data_provider.document)
+        self._highlight_active_document()
+
+    def _make_node(self, entry):
+        kind = entry.block[4]
+        closed_file = (entry.source if isinstance(entry.source, OutlineFile)
+                       else None)
+        document = entry.source if closed_file is None else None
+        title = ' '.join((entry.block[5] or '').splitlines())
+        return {
+            # The document is None if the file is not open.
+            'item': [
+                document,
+                entry.block[2],
+                self.icon_map.get(kind, 'text-x-generic-symbolic'),
+                format_structure_title(title, entry.number),
+            ],
+            'children': list(),
+            'offset': entry.key,
+            'block': entry.block,
+            'filename': entry.filename,
+            # A row for a file opens it, also in the PDF view.
+            'closed_file': closed_file if kind != 'file' else None,
+        }
 
     def _refresh_row_item_data(self):
         '''把重建后的最新节点同步回现存行。
@@ -457,8 +428,15 @@ class StructureSection(object):
     def _get_document_for_node(self, node):
         document = node['item'][0]
         if document is None:
-            filename = node['item'][3]
+            filename = node.get('filename') or node['item'][3]
             document = self.data_provider.workspace.open_document_by_filename(filename)
+            block = node.get('block')
+            if (document is not None and block is not None
+                    and block[4] in self.latex_section_types
+                    and not self._section_at_offset_matches(
+                        document.source_buffer, block[0], block[4], block[5])):
+                # The file was changed since the outline was made.
+                return None
         return document
 
     def _copy_to_clipboard(self, text):
@@ -469,13 +447,14 @@ class StructureSection(object):
         block = node.get('block', None)
         if block is None:
             return None
-        document = self._get_document_for_node(node)
-        if document is None:
+        # Do not open the file for this, it is asked for each context menu.
+        source = node['item'][0] or node.get('closed_file')
+        if source is None:
             return None
         # Labels are stored as [label_name, offset]
-        labels = document.parser.symbols.get('labels_with_offset', [])
+        labels = source.parser.symbols.get('labels_with_offset', [])
         start_offset = block[0]
-        end_offset = block[1] if block[1] is not None else document.source_buffer.get_end_iter().get_offset()
+        end_offset = block[1] if block[1] is not None else source.parser.text_length
         for label_name, label_offset in labels:
             if start_offset <= label_offset < end_offset:
                 return label_name

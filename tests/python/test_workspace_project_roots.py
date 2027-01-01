@@ -14,6 +14,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from setzer.workspace import document_capabilities
 from setzer.document.magic_comments import (
     parse_magic_comments, resolve_root_filename,
 )
@@ -43,7 +44,8 @@ METHODS = (
     'get_root_or_active_typst_document', 'get_root_or_active_buildable_document',
     '_root_filenames_for_save', '_root_document_filenames',
     '_typst_root_document_filenames', '_session_root_filenames',
-    '_open_build_root_if_needed',
+    '_open_build_root_if_needed', 'get_project_main_file',
+    'remember_project_main_file', 'get_project_folder',
 )
 
 
@@ -60,6 +62,7 @@ def load_methods():
         raise AssertionError('Missing Workspace methods: %r' % sorted(missing))
     namespace = {
         'os': os,
+        'document_capabilities': document_capabilities,
         'ProjectBuildConfiguration': SimpleNamespace(discover=lambda filename: None),
         'MAX_MAGIC_COMMENT_LINES': 50,
         'parse_magic_comments': parse_magic_comments,
@@ -122,6 +125,7 @@ class WorkspaceHarness:
         self.set_build_log = Mock()
         self.update_preview_visibility = Mock()
         self.distribute_build_diagnostics = Mock()
+        self._get_open_project_main = lambda document: None
         for name in METHODS:
             value = namespace[name]
             if isinstance(value, staticmethod):
@@ -417,6 +421,49 @@ class ProjectRootTest(unittest.TestCase):
 
         self.assertIs(result, root)
         self.assertEqual(activated, [root, current])
+
+    def test_chosen_main_file_is_kept_until_it_is_unset_or_gone(self):
+        folder = str(self.base / 'a')
+        self.ws.remember_project_main_file(folder, self.a.filename)
+        self.assertIsNone(self.ws.get_project_main_file(folder))
+        self.ws.register_project_directory(folder)
+        self.ws.remember_project_main_file(folder, self.a.filename)
+        self.assertEqual(self.ws.get_project_main_file(folder),
+                         os.path.realpath(self.a.filename))
+
+        # Set as Root changes it, Unset Root Document forgets it.
+        self.ws.switch(self.a_child)
+        self.ws.set_one_document_root(self.a_child)
+        self.assertEqual(self.ws.get_project_main_file(folder),
+                         os.path.realpath(self.a_child.filename))
+        self.ws.unset_root_document()
+        self.assertIsNone(self.ws.get_project_main_file(folder))
+
+        self.ws.remember_project_main_file(folder, self.a.filename)
+        os.remove(self.a.filename)
+        self.assertIsNone(self.ws.get_project_main_file(folder))
+
+    def test_chosen_main_file_is_restored_with_its_folder(self):
+        folder = os.path.realpath(self.base / 'a')
+        self.ws._restore_project_directories({
+            'project_directories': [folder],
+            'project_main_files': {folder: self.a.filename,
+                                   '/other': '/other/main.tex'}})
+        self.assertEqual(self.ws.project_main_files, {folder: self.a.filename})
+        self.ws.unregister_project_directory(folder)
+        self.assertEqual(self.ws.project_main_files, {})
+
+    def test_project_folder_of_a_file(self):
+        chapters = str(self.base / 'a/chapters')
+        self.assertEqual(
+            self.ws.get_project_folder(self.a_child.filename), chapters)
+        self.ws.register_project_directory(str(self.base / 'a'))
+        self.assertEqual(
+            self.ws.get_project_folder(self.a_child.filename), str(self.base / 'a'))
+        link = self.base / 'link'
+        link.symlink_to(self.base / 'a')
+        self.assertEqual(
+            self.ws.get_project_folder(str(link / 'chapters/one.tex')), str(link))
 
     def test_unnamed_root_matches_itself_before_it_is_saved(self):
         untitled = FakeDocument(None)

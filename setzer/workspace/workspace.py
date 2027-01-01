@@ -113,6 +113,8 @@ class Workspace(Observable):
         # 用户通过 Open a Folder 显式打开的目录是更强的工程边界；仅靠
         # main.tex 所在目录无法覆盖主文档位于 src/、章节位于 chapters/ 的布局。
         self.project_directories = list()
+        # {project folder: main file}, for folders with several main files.
+        self.project_main_files = dict()
         self._project_folder_cache = dict()
         self._project_main_cache = None
         # Typst 的显式主文档与 LaTeX root 分开保存：两种项目可以同时打开，
@@ -1404,6 +1406,12 @@ class Workspace(Observable):
             directory = self._canonical_filename(value)
             if directory is not None and directory not in directories:
                 directories.append(directory)
+        main_files = data.get('project_main_files')
+        if isinstance(main_files, dict):
+            self.project_main_files = {
+                **getattr(self, 'project_main_files', {}),
+                **{folder: filename for folder, filename in main_files.items()
+                   if folder in directories and isinstance(filename, str)}}
         self._project_folder_cache = {}
         self._project_main_cache = None
 
@@ -2007,6 +2015,7 @@ class Workspace(Observable):
             'open_documents': open_documents,
             'untitled_documents': untitled_documents,
             'project_directories': list(getattr(self, 'project_directories', ())),
+            'project_main_files': dict(getattr(self, 'project_main_files', {})),
             'recently_opened_documents': recent_documents,
             'pinned_recent_documents': pinned_recent_documents,
             'recent_help_searches': getattr(self, 'help_panel', None) and self.help_panel.search_results_blank
@@ -2085,6 +2094,7 @@ class Workspace(Observable):
         data = {
             'open_documents': open_documents,
             'project_directories': list(getattr(self, 'project_directories', ())),
+            'project_main_files': dict(getattr(self, 'project_main_files', {})),
         }
         if self.active_document is not None:
             data['active_document_filename'] = self.active_document.get_filename()
@@ -2151,6 +2161,7 @@ class Workspace(Observable):
         if canonical is None or canonical not in directories:
             return
         directories.remove(canonical)
+        getattr(self, 'project_main_files', {}).pop(canonical, None)
         self._project_directories_changed()
 
     def clear_project_directories(self):
@@ -2159,7 +2170,28 @@ class Workspace(Observable):
         if not directories:
             return
         directories.clear()
+        getattr(self, 'project_main_files', {}).clear()
         self._project_directories_changed()
+
+    def get_project_main_file(self, directory):
+        '''The main file chosen for a project folder, None without a choice.'''
+        filename = getattr(self, 'project_main_files', {}).get(
+            self._canonical_filename(directory))
+        if filename is None or not os.path.isfile(filename):
+            return None
+        return filename
+
+    def remember_project_main_file(self, directory, filename):
+        '''Keep the choice, so it is not asked for each time.'''
+        directory = self._canonical_filename(directory)
+        if directory not in self._project_directories_list():
+            return
+        main_files = getattr(self, 'project_main_files', None)
+        if main_files is None:
+            main_files = self.project_main_files = dict()
+        main_files[directory] = self._canonical_filename(filename)
+        self._project_main_cache = None
+        self.schedule_persistence()
 
     def _project_directories_list(self):
         directories = getattr(self, 'project_directories', None)
@@ -2229,6 +2261,21 @@ class Workspace(Observable):
         folder = max(candidates, key=len) if candidates else None
         cache[filename] = folder
         return folder
+
+    def get_project_folder(self, filename):
+        '''Project folder of a file: the opened one, or the one it is in.'''
+        dirname = os.path.dirname(os.path.abspath(filename))
+        folder = self._project_configuration_folder(
+            document_capabilities.ClosedMainDocument(filename))
+        if folder is None:
+            return dirname
+        # Same spelling as the filename if the path goes through a link.
+        parent = dirname
+        while self._canonical_filename(parent) != folder:
+            if parent == os.path.dirname(parent):
+                return folder
+            parent = os.path.dirname(parent)
+        return parent
 
     def _root_scope_key(self, root_document):
         '''同一构建配置/工程目录只保留一个显式 Root。'''
@@ -2414,6 +2461,10 @@ class Workspace(Observable):
             self._remember_root_document(root_document, typst=False)
         else:
             return
+        filename = self._canonical_filename(root_document.get_filename())
+        folder = self._explicit_project_directory(filename)
+        if folder is not None:
+            self.remember_project_main_file(folder, filename)
         self._apply_active_root_states()
         self.update_preview_visibility()
         self.add_change_code('root_state_change', 'one_document')
@@ -2442,6 +2493,12 @@ class Workspace(Observable):
             for key, value in list(roots.items()):
                 if value is root:
                     del roots[key]
+            filename = self._canonical_filename(root.get_filename())
+            main_files = getattr(self, 'project_main_files', {})
+            for folder, main_file in list(main_files.items()):
+                if main_file == filename:
+                    del main_files[folder]
+                    self._project_main_cache = None
         if self.active_document is None:
             if typst:
                 self.typst_root_document = None
@@ -2567,6 +2624,9 @@ class Workspace(Observable):
         filename = document.get_filename()
         if filename is None or getattr(document, '_content_pending', False):
             return None
+        main_document = self._get_open_project_main(document)
+        if main_document is not None:
+            return main_document
         candidates = [
             candidate for candidate in getattr(self, 'open_latex_documents', ())
             if candidate is not document
@@ -2593,6 +2653,24 @@ class Workspace(Observable):
                       if any(rank(candidate)[:2])
                       and self._has_documentclass(candidate)]
         return max(candidates, key=rank) if candidates else None
+
+    def _get_open_project_main(self, document):
+        '''Open main document of the project folder document is in, or None.
+
+        Unlike other main documents it does not need a PDF: it was found
+        through the folder, so its first build also belongs to it.'''
+        if self._resolve_preview_root_filename(document) is not None:
+            return None
+        main_filename = self._canonical_filename(
+            self.get_fragment_main_filename(document))
+        if main_filename is None:
+            return None
+        for candidate in self.open_latex_documents:
+            if (getattr(candidate, 'preview', None) is not None
+                    and self._canonical_filename(
+                        candidate.get_filename()) == main_filename):
+                return candidate
+        return None
 
     def _get_companion_latex_document(self, document, attached_only=True):
         '''活跃文档是 .bib 等非构建文件时，侧栏/预览/构建沿用的 LaTeX 文档。
@@ -2687,7 +2765,7 @@ class Workspace(Observable):
 
         Only project folders (Open a Folder / build.json) are looked at. With
         several main documents, one that includes the document is preferred,
-        then the last used one.'''
+        then the chosen one, then the last used one.'''
         folder = self._project_configuration_folder(document)
         if folder is None:
             return None
@@ -2719,8 +2797,13 @@ class Workspace(Observable):
             self._canonical_filename(item['filename']): item['date']
             for item in self.recently_opened_documents.values()}
         # Stable: without a date the most likely one stays first.
-        candidates = sorted(candidates, reverse=True, key=lambda path:
-                            recent.get(self._canonical_filename(path), 0))
+        chosen = self.get_project_main_file(folder)
+
+        def rank(path):
+            filename = self._canonical_filename(path)
+            return (filename == chosen, recent.get(filename, 0))
+
+        candidates = sorted(candidates, reverse=True, key=rank)
         for candidate in candidates:
             files = ProjectFileResolver(candidate, folder).collect().files
             if own_filename in map(self._canonical_filename, files):
@@ -2968,9 +3051,24 @@ class Workspace(Observable):
 
         magic = parse_magic_comments(active_document.get_all_text())
         root_filename = resolve_root_filename(active_document.get_filename(), magic.root)
+        if root_filename is None and document is active_document:
+            # A chapter cannot be built alone. Build the main file of its
+            # project folder, also when that is closed.
+            root_filename = self._get_build_main_filename(active_document)
         if root_filename is None:
             return document
         return self._open_build_root_if_needed(root_filename, active_document)
+
+    def _get_build_main_filename(self, document):
+        main_filename = self.get_fragment_main_filename(document)
+        if main_filename is None or not main_filename.endswith('.tex'):
+            return None
+        canonical = self._canonical_filename(main_filename)
+        for candidate in self.open_latex_documents:
+            # The folder may have been opened through a link.
+            if self._canonical_filename(candidate.get_filename()) == canonical:
+                return candidate.get_filename()
+        return main_filename
 
     def update_preview_visibility(self, document=None):
         # 唯一预览目标（显式 root / magic root / 活跃文档）决定所有已打开
@@ -3750,7 +3848,7 @@ class Workspace(Observable):
     def show_line_in_pdf(self, document, line_number):
         '''In the PDF view, go to a line (from 0) of the source in the PDF.
 
-        Returns False if the editor is visible or the PDF cannot follow; the
+        document can also be an OutlineFile, a file that is not open. Returns False if the editor is visible or the PDF cannot follow; the
         caller then goes to the line in the text.
         '''
         if not self.main_window.is_pdf_view():
@@ -3762,8 +3860,9 @@ class Workspace(Observable):
         if preview is None or build_system is None or not filename:
             return False
 
+        is_open = hasattr(document, 'source_buffer')
         if getattr(preview, 'can_forward_sync_diff', lambda: False)():
-            return bool(preview.forward_sync_diff(
+            return is_open and bool(preview.forward_sync_diff(
                 document, cursor_line=line_number + 1))
         if not build_system.can_forward_sync():
             return False
@@ -3771,13 +3870,16 @@ class Workspace(Observable):
         presenter = self.main_window.preview_panel.presenter
         if presenter.get_mode() != 'pdf':
             presenter.set_mode('pdf')
-        buffer = document.source_buffer
-        start = buffer.get_iter_at_line(line_number)[1]
-        end = start.copy()
-        if not end.ends_line():
-            end.forward_to_line_end()
-        build_system.forward_sync_to_line(
-            filename, line_number + 1, buffer.get_text(start, end, False))
+        if is_open:
+            buffer = document.source_buffer
+            start = buffer.get_iter_at_line(line_number)[1]
+            end = start.copy()
+            if not end.ends_line():
+                end.forward_to_line_end()
+            line_text = buffer.get_text(start, end, False)
+        else:
+            line_text = document.get_line_text(line_number)
+        build_system.forward_sync_to_line(filename, line_number + 1, line_text)
         return True
 
     def reveal_editor(self):

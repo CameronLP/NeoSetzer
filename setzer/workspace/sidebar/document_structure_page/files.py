@@ -18,8 +18,11 @@
 
 import gi
 gi.require_version('Gtk', '4.0')
+from gi.repository import GLib
 
-
+from setzer.app.service_locator import ServiceLocator
+from setzer.helpers import uri_launcher
+from setzer.project.folder_listing import is_text_file
 import setzer.workspace.sidebar.document_structure_page.files_viewgtk as files_section_view
 from setzer.dialogs.dialog_locator import DialogLocator
 from setzer.helpers.toast import show as show_toast
@@ -35,6 +38,10 @@ class FilesSection(object):
         # data_updated 负责，这里只挪选中。
         data_provider.workspace.connect('new_active_document', self.on_new_active_document)
 
+        settings = ServiceLocator.get_settings()
+        self.only_used = settings.get_value('window_state', 'files_only_used')
+        self.build_files = settings.get_value('window_state', 'files_show_build_files')
+
         self.view = files_section_view.FilesSectionView(self)
 
         self.includes = list()
@@ -45,6 +52,41 @@ class FilesSection(object):
         if filename is None or not filename.endswith('.tex'):
             return None
         return filename
+
+    def get_folder(self):
+        '''The project folder of the main file or else of the open file.'''
+        workspace = self.data_provider.workspace
+        filename = self.data_provider.get_files_main()['filename']
+        if filename is None:
+            document = workspace.get_active_document()
+            filename = document.get_filename() if document is not None else None
+        if filename is None:
+            return None
+        return workspace.get_project_folder(filename)
+
+    def set_only_used(self, only_used):
+        ServiceLocator.get_settings().set_value(
+            'window_state', 'files_only_used', only_used)
+        self.only_used = only_used
+        self.view.update_tree()
+
+    def set_build_files(self, build_files):
+        ServiceLocator.get_settings().set_value(
+            'window_state', 'files_show_build_files', build_files)
+        self.build_files = build_files
+        self.view.update_tree()
+
+    def on_file_activated(self, filename):
+        '''A file of the folder: what is not text opens in its own app.'''
+        workspace = self.data_provider.workspace
+        if workspace.get_document_by_filename(filename) is None and not is_text_file(filename):
+            if not uri_launcher.open_uri(GLib.filename_to_uri(filename), self.view):
+                show_toast(_('Could not open the file'))
+            return
+        document = workspace.open_document_by_filename(filename, notify_on_failure=True)
+        if document is not None:
+            document.reveal_cursor(mode='onscreen')
+            document.view.source_view.grab_focus()
 
     def new_file(self, *arguments):
         filename = self.get_main_filename()
@@ -106,6 +148,8 @@ class FilesSection(object):
             self.includes = list()
             self.view._ctx_item = None
             self.view.clear_items()
+            self.view.update_tree()
             return
         self.includes = self.data_provider.get_includes()
         self.view.populate()
+        self.view.update_tree()

@@ -11,7 +11,7 @@ import gi
 gi.require_version('Gdk', '4.0')
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+from gi.repository import Adw, GLib, Gdk, Gio, Gtk
 
 builtins.__dict__.setdefault('_', lambda text: text)
 builtins.__dict__.setdefault('ngettext', lambda one, many, n: one if n == 1 else many)
@@ -26,6 +26,13 @@ def labels(group):
 
 def minimum(widget):
     return widget.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+
+
+def files_view():
+    view = Gtk.Box()
+    view.filter_menu, view.filter_actions = Gio.Menu(), Gio.SimpleActionGroup()
+    view.filter_text = ''
+    return view
 
 
 @unittest.skipUnless(gtk_ready, 'needs a display')
@@ -108,7 +115,7 @@ class SidebarTabNamesTest(unittest.TestCase):
 
     def test_tabs_are_below_the_title(self):
         from setzer.workspace.sidebar.files_page_viewgtk import FilesPage
-        for page in (self.page.DocumentStructurePage(), FilesPage(Gtk.Box())):
+        for page in (self.page.DocumentStructurePage(), FilesPage(files_view())):
             title_row = page.get_first_child()
             self.assertTrue(page.toolbar.is_ancestor(title_row))
             self.assertTrue(
@@ -120,7 +127,7 @@ class SidebarTabNamesTest(unittest.TestCase):
         from setzer.workspace.workspace_viewgtk import MainWindow
         sidebar = self.sidebar.Sidebar()
         pages = {'document_structure': self.make_page(),
-                 'files': FilesPage(Gtk.Box())}
+                 'files': FilesPage(files_view())}
         for name, page in pages.items():
             sidebar.add_named(page, name)
         slot = Gtk.Box()
@@ -160,7 +167,7 @@ class SidebarTabNamesTest(unittest.TestCase):
     def test_width_of_the_tabs_counts_for_the_sidebar(self):
         from setzer.workspace.sidebar.files_page_viewgtk import FilesPage
         sidebar = self.sidebar.Sidebar()
-        page = FilesPage(Gtk.Box())
+        page = FilesPage(files_view())
         sidebar.add_named(page, 'files')
         sidebar.set_visible_child_name('files')
         window = Gtk.Window(child=sidebar)

@@ -110,6 +110,10 @@ _METHODS = _workspace_methods(
     'get_preview_target_document',
     '_resolve_preview_root_filename',
     'update_preview_visibility',
+    '_get_open_project_main',
+    '_get_build_main_filename',
+    '_open_build_root_if_needed',
+    'get_project_main_file',
 )
 
 
@@ -302,6 +306,63 @@ class BibliographyActiveTest(_ProjectFixture):
         self.ws.active_document = self.root
         self.assertIsNone(
             self.ws.get_root_or_active_latex_document(self.bib))
+
+
+class BuildFromChapterTest(_ProjectFixture):
+    '''A chapter without a magic comment builds the main file of its folder.'''
+
+    def setUp(self):
+        super().setUp()
+        self.ws.project_folder = str(self.project)
+        self.ws._attach_latex_toolchain = mock.Mock()
+        self.ws.set_active_document = mock.Mock()
+        self.ws.open_document_by_filename = mock.Mock(return_value=self.root)
+        self.chapter = FakeDocument(
+            str(self.project / 'chapters' / 'two.tex'), '\\section{Two}\n')
+        self.ws.open_latex_documents = [self.chapter]
+        self.ws.active_document = self.chapter
+
+    def test_closed_main_file_is_opened_and_the_chapter_stays_active(self):
+        self.assertIs(self.ws.get_magic_root_or_active_latex_document(), self.root)
+        self.ws.open_document_by_filename.assert_called_once_with(
+            str(self.project / 'main.tex'))
+        self.ws.set_active_document.assert_called_once_with(self.chapter)
+
+    def test_open_main_file_is_the_target_before_its_first_build(self):
+        self.ws.open_latex_documents.append(self.root)
+        self.assertIs(self.ws.get_magic_root_or_active_latex_document(), self.root)
+        self.assertIs(self.ws.get_preview_target_document(), self.root)
+        self.ws.open_document_by_filename.assert_not_called()
+
+    def test_without_a_project_folder_the_file_is_built_alone(self):
+        self.ws.project_folder = None
+        self.assertIs(self.ws.get_magic_root_or_active_latex_document(), self.chapter)
+
+    def test_document_with_its_own_class_is_built_alone(self):
+        self.chapter.source_buffer.set_text('\\documentclass{letter}\n', -1)
+        self.assertIs(self.ws.get_magic_root_or_active_latex_document(), self.chapter)
+
+    def test_magic_comment_goes_first(self):
+        other = self.project / 'other.tex'
+        other.write_text('\\documentclass{article}\n', encoding='utf-8')
+        self.chapter.source_buffer.set_text('% !TEX root = ../other.tex\n', -1)
+        self.ws.get_magic_root_or_active_latex_document()
+        self.ws.open_document_by_filename.assert_called_once_with(str(other))
+
+    def test_chosen_main_file_is_used_if_none_includes_the_chapter(self):
+        thesis = self.project / 'thesis.tex'
+        thesis.write_text('\\documentclass{book}\n', encoding='utf-8')
+        folder = self.ws._canonical_filename(str(self.project))
+        self.ws.project_main_files = {folder: self.ws._canonical_filename(str(thesis))}
+        self.assertEqual(
+            self.ws.get_fragment_main_filename(self.chapter), str(thesis))
+        # But a file that includes the chapter is right also when not chosen.
+        (self.project / 'main.tex').write_text(
+            '\\documentclass{article}\n\\input{chapters/two}\n', encoding='utf-8')
+        (self.project / 'chapters' / 'two.tex').write_text('x', encoding='utf-8')
+        self.ws._project_main_cache = None
+        self.assertEqual(self.ws.get_fragment_main_filename(self.chapter),
+                         str(self.project / 'main.tex'))
 
 
 class OnlyBibliographyOpenTest(_ProjectFixture):

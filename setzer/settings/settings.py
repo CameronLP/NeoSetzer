@@ -347,6 +347,8 @@ class Settings(Observable):
         self.defaults['window_state']['build_log_height_fraction'] = 0
         # todos 侧栏：是否显示所有文档的 todos。True=全部文档, False=仅当前文档。
         self.defaults['window_state']['todos_show_all_documents'] = False
+        self.defaults['window_state']['files_only_used'] = False
+        self.defaults['window_state']['files_show_build_files'] = False
         # 'author', 'year', 'title' or 'file'
         self.defaults['window_state']['bibliography_sort'] = 'author'
         self.defaults['window_state']['preview_paned_position'] = -1

@@ -9,7 +9,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Gtk
 
-from setzer.helpers import animation_prefs
+from setzer.helpers import a11y, animation_prefs
 from setzer.widgets.search_entry.search_entry import SearchEntry
 from setzer.workspace.sidebar.sidebar_viewgtk import build_panel_switch_group
 from setzer.workspace.sidebar.sidebar_viewgtk import (
@@ -34,6 +34,13 @@ class FilesPage(Gtk.Box):
         self.search_button.update_property(
             [Gtk.AccessibleProperty.LABEL], [_('Search Files')])
         self.toolbar = build_title_row('files', self.search_button)
+        self.filter_button = Gtk.MenuButton(
+            icon_name='filter-symbolic', menu_model=files_view.filter_menu)
+        self.filter_button.add_css_class('flat')
+        self.filter_button.set_tooltip_text(_('Filter'))
+        a11y.label_widget(self.filter_button, _('Filter'))
+        self.filter_button.insert_action_group('filter', files_view.filter_actions)
+        self.toolbar.end_box.append(self.filter_button)
         self.append(build_drag_area(self.toolbar))
 
         self.switch_group = build_panel_switch_group()
@@ -51,12 +58,18 @@ class FilesPage(Gtk.Box):
         self.search_revealer.set_child(search_box)
         self.append(self.search_revealer)
 
+        files_view.on_filter_changed = self._sync_title
+        self._sync_title()
         files_view.set_vexpand(True)
         self.append(files_view)
 
         self.search_button.connect('toggled', self.on_search_button_toggled)
         self.search_entry.connect('stop-search', self.on_search_stopped)
         self.search_entry.connect('changed', self.on_search_changed)
+
+    def _sync_title(self):
+        # The folder, or that not all files are shown.
+        self.toolbar.title.set_subtitle(self.files_view.filter_text)
 
     def on_search_button_toggled(self, button):
         active = button.get_active()

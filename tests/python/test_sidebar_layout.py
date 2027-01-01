@@ -18,7 +18,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Gdk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, Gtk
+from gi.repository import Adw, Gdk, Gio, Gtk
 
 gtk_ready = Gtk.init_check() and Gdk.Display.get_default() is not None
 
@@ -49,7 +49,10 @@ class SidebarLayoutTest(unittest.TestCase):
                 self.queries.append(query)
 
         view = FilesView()
+        view.filter_menu, view.filter_actions = Gio.Menu(), Gio.SimpleActionGroup()
+        view.filter_text = 'paper'
         page = FilesPage(view)
+        self.assertEqual(page.toolbar.title.get_subtitle(), 'paper')
         page.search_button.set_active(True)
         self.assertTrue(page.search_revealer.get_reveal_child())
         page.search_entry.set_text('intro')

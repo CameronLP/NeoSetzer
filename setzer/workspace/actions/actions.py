@@ -1043,6 +1043,10 @@ Start writing here.
             self._open_folder_candidate(
                 candidates[0], directory, replace_document)
             return
+        chosen = self.workspace.get_project_main_file(directory)
+        if chosen is not None:
+            self._open_folder_candidate(chosen, directory, replace_document)
+            return
         self._choose_folder_main_document(
             candidates, directory, replace_document)
 
@@ -1087,6 +1091,8 @@ Start writing here.
             if 0 <= selected < len(candidates):
                 self._open_folder_candidate(
                     candidates[selected], directory, replace_document)
+                self.workspace.remember_project_main_file(
+                    directory, candidates[selected])
 
         dialog.connect('response', on_response)
         dialog.present(self.main_window)

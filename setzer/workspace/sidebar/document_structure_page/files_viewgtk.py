@@ -26,6 +26,7 @@ import os.path
 import setzer.helpers.path as path_helpers
 from setzer.helpers import uri_launcher
 import setzer.workspace.sidebar.document_structure_page.sidebar_list_viewgtk as sidebar_list_view
+from setzer.workspace.sidebar.document_structure_page.folder_tree_viewgtk import FolderTree
 from setzer.app.service_locator import ServiceLocator
 
 
@@ -61,9 +62,73 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
         # 且取到的模型在发信号前已快照。因此这里常驻挂一份静态模型，条目
         # 可见性由 setup-menu 里启停 action + hidden-when="action-disabled"
         # 控制（不能像旧实现那样在 setup-menu 里换模型）。
-        self.sidebar.set_menu_model(self._build_menu_model())
+        self.menu_model = self._build_menu_model()
+        self.sidebar.set_menu_model(self.menu_model)
 
         self._register_context_actions()
+
+        # The project folder, or the list of the files the document uses.
+        self.tree = FolderTree(self.model.on_file_activated, self._on_tree_menu)
+        self.tree.set_vexpand(True)
+        self.append(self.tree)
+        self._add_filter_menu()
+        self._sync_view()
+
+    def _add_filter_menu(self):
+        self.filter_menu = Gio.Menu()
+        files_section = Gio.Menu()
+        files_section.append(_('All Files'), 'filter.files::all')
+        files_section.append(_('Used in Document'), 'filter.files::used')
+        self.filter_menu.append_section(None, files_section)
+        build_section = Gio.Menu()
+        build_section.append(_('Show Build Files'), 'filter.build-files')
+        self.filter_menu.append_section(None, build_section)
+
+        self.add_filter_action(
+            'files', 'used' if self.model.only_used else 'all',
+            lambda name: self.model.set_only_used(name == 'used'))
+        self.build_files_action = Gio.SimpleAction.new_stateful(
+            'build-files', None, GLib.Variant.new_boolean(self.model.build_files))
+        self.build_files_action.connect('change-state', self._on_build_files_changed)
+        self.filter_actions.add_action(self.build_files_action)
+
+    def _on_build_files_changed(self, action, state):
+        action.set_state(state)
+        self.model.set_build_files(state.get_boolean())
+
+    def _sync_view(self):
+        folder = self.tree.folder
+        show_tree = folder is not None and not self.model.only_used
+        self.tree.set_visible(show_tree)
+        self.sidebar.set_visible(not show_tree)
+        self.build_files_action.set_enabled(show_tree)
+        self.set_filter_text(
+            os.path.basename(folder) if show_tree
+            else _('Used in Document') if self.model.only_used else '')
+
+    def update_tree(self):
+        self.tree.set_folder(self.model.get_folder(), self.model.build_files)
+        self._sync_view()
+        self._sync_tree_files()
+
+    def _sync_tree_files(self):
+        workspace = self.model.data_provider.workspace
+        active_document = workspace.get_active_document()
+        self.tree.set_files(
+            self.model.data_provider.get_files_main()['filename'],
+            filter(None, (document.get_filename()
+                          for document in workspace.get_all_documents())),
+            active_document.get_filename() if active_document is not None else None)
+
+    def filter_items(self, query):
+        self.tree.set_query(query or '')
+        return sidebar_list_view.SidebarListView.filter_items(self, query)
+
+    def _on_tree_menu(self, filename):
+        self._register_context_actions()
+        self._ctx_item = ('file', {'filename': filename, 'document': None})
+        self._update_ctx_actions()
+        return self.menu_model
 
     def populate(self):
         # 签名 = 主文档文件名与打开状态 + 各 include/bib 文件名与打开状态。
@@ -143,6 +208,7 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
         '''选中项跟随当前活跃文档所在行，与 Document Structure 的光标跟随
         语义一致（structure.py 把光标所在节设为选中）。迁移自原 .accent
         css 方案——Adw.Sidebar 的 selected 即选中状态，程序化对齐。'''
+        self._sync_tree_files()
         workspace = self.model.data_provider.workspace
         active_document = workspace.get_active_document()
         active_filename = active_document.get_filename() if active_document is not None else None
@@ -313,7 +379,10 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
         set_enabled('file-ctx-open-terminal', filename is not None)
         set_enabled('file-ctx-save-as', document is not None)
         set_enabled('file-ctx-close', document is not None)
-        set_enabled('file-ctx-set-root', self._ctx_item is not None and not is_root)
+        # None: the main document before it is saved.
+        can_be_root = self._ctx_item is not None and (
+            filename is None or filename.endswith(('.tex', '.typ')))
+        set_enabled('file-ctx-set-root', can_be_root and not is_root)
         set_enabled('file-ctx-unset-root', is_root)
 
     def _copy_path_to_clipboard(self, filename):
@@ -347,7 +416,7 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
         '''
         if filename is None:
             return
-        folder = os.path.dirname(filename)
+        folder = filename if os.path.isdir(filename) else os.path.dirname(filename)
         if not folder:
             return
 
@@ -367,7 +436,7 @@ class FilesSectionView(sidebar_list_view.SidebarListView):
     def _open_containing_folder(self, filename):
         if filename is None:
             return
-        folder = os.path.dirname(filename)
+        folder = filename if os.path.isdir(filename) else os.path.dirname(filename)
         if not folder:
             return
         try:
