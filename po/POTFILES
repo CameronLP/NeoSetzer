@@ -1,4 +1,4 @@
-# generated on fr. 01. jan. 01:21:41 +0000 2027
+# generated on fr. 01. jan. 01:38:39 +0000 2027
 
 ./data/io.github.sam_fic.NeoSetzer.metainfo.xml.in
 ./data/io.github.sam_fic.NeoSetzer.desktop
@@ -483,6 +483,7 @@
 ./setzer/workspace/pdf_preview_window/pdf_preview_window.py
 ./setzer/workspace/preview_panel/controls_fader.py
 ./setzer/workspace/preview_panel/__init__.py
+./setzer/workspace/preview_panel/mode_menu.py
 ./setzer/workspace/preview_panel/preview_panel_controller.py
 ./setzer/workspace/preview_panel/preview_panel_presenter.py
 ./setzer/workspace/preview_panel/preview_panel.py
