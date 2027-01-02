@@ -151,11 +151,15 @@ def _get_icon_name(item):
 def _get_detail_text(item):
     '''提取补全项的右侧详情列文本（复刻 gnome-builder 的 details 列）。
 
+    Commands that the document defines show the file they are from.
     目前来源为 dotlabels 参数名：\\dfrac{•}{•} + "num###den###" →
     "num, den"。无参数名（如 \\section、\\ref{sec:intro}）返回空串。
     '''
     if item.get('is_snippet'):
         return item.get('description', '')
+    if item.get('source'):
+        # The file that defines the command.
+        return item['source']
     dotlabels = [d for d in item['dotlabels'].split('###') if d]
     return ', '.join(dotlabels)
 

@@ -115,8 +115,9 @@ class SearchBarNarrowReflowTest(unittest.TestCase):
             self.bar._entry_comfort_width - 20)
 
     def test_narrow_width_keeps_entry_wide_enough(self):
-        self._set_width(420)
+        self._set_width(460)
         self._assert_entry_usable()
+        self.assertTrue(self.bar.project_toggle.get_visible())
         self.assertTrue(self.bar.case_toggle.get_visible())
         self.assertFalse(self.bar.regex_toggle.get_visible())
         self.assertFalse(self.bar.word_toggle.get_visible())
@@ -127,7 +128,8 @@ class SearchBarNarrowReflowTest(unittest.TestCase):
     def test_narrowest_inline_keeps_entry_usable(self):
         self._set_width(360)
         self._assert_entry_usable()
-        for toggle in (self.bar.case_toggle, self.bar.regex_toggle,
+        for toggle in (self.bar.project_toggle,
+                       self.bar.case_toggle, self.bar.regex_toggle,
                        self.bar.word_toggle):
             self.assertFalse(toggle.get_visible())
         self.assertFalse(self.bar.prev_button.get_visible())
@@ -155,7 +157,7 @@ class SearchBarNarrowReflowTest(unittest.TestCase):
                             % (width, previous, current))
             previous = current
         self.assertEqual(self.bar._collapsed, {
-            'case_toggle', 'regex_toggle', 'word_toggle',
+            'project_toggle', 'case_toggle', 'regex_toggle', 'word_toggle',
             'prev_button', 'next_button'})
 
     def test_width_floor_still_keeps_entry_comfortable(self):
@@ -163,7 +165,7 @@ class SearchBarNarrowReflowTest(unittest.TestCase):
         self.assertTrue(pump_until(lambda: self.bar.get_width() >= 200))
         pump(80)
         self.assertEqual(self.bar._collapsed, {
-            'case_toggle', 'regex_toggle', 'word_toggle',
+            'project_toggle', 'case_toggle', 'regex_toggle', 'word_toggle',
             'prev_button', 'next_button'})
         self._assert_entry_usable()
         minimum = self.bar.find_row.measure(
@@ -181,6 +183,7 @@ class SearchBarNarrowReflowTest(unittest.TestCase):
 
     def test_menu_match_actions_mirror_and_drive_toggles(self):
         for action, toggle in (
+                (self.bar.project_action, self.bar.project_toggle),
                 (self.bar.case_action, self.bar.case_toggle),
                 (self.bar.regex_action, self.bar.regex_toggle),
                 (self.bar.word_action, self.bar.word_toggle)):

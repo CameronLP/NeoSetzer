@@ -28,6 +28,7 @@ from setzer.helpers.observable import Observable
 from setzer.dialogs.dialog_locator import DialogLocator
 from setzer.app.color_manager import ColorManager
 from setzer.app.service_locator import ServiceLocator
+from setzer.document.search.project_search_controller import ProjectSearchController
 
 
 class Search(Observable):
@@ -37,6 +38,9 @@ class Search(Observable):
     # 绑定某个文档的一次性选区，跨标签恢复只会指向无关文本。
     MATCH_OPTION_KEYS = ('search_match_case', 'search_regex',
                          'search_whole_word', 'search_preserve_case')
+
+    # Searches in all files of the project while its button is on.
+    project = None
 
     def __init__(self, document, document_view):
         Observable.__init__(self)
@@ -157,6 +161,11 @@ class Search(Observable):
         replace_popup.connect('item-selected', self._on_replace_history_selected)
         replace_popup.connect('item-deleted', self._on_replace_history_deleted)
         replace_popup.connect('show', self._on_replace_history_show)
+
+        self.project = ProjectSearchController(self)
+
+    def _searches_project(self):
+        return self.project is not None and self.project.is_active
 
     # --- Selection scope ---
 
@@ -673,6 +682,8 @@ class Search(Observable):
                 return
         else:
             self._release_scope(keep_as_pending=True)
+        if self._search_in_selection and self._searches_project():
+            self.project.stop()
         self._pending_match_no = None
         self._scope_resume_offset = None
         self.on_search_entry_changed(self.view.entry)
@@ -754,6 +765,10 @@ class Search(Observable):
         replacement = self.view.replace_entry.get_text()
         if replacement:
             self._add_replace_history(replacement)
+
+        if self._searches_project() and self.document.get_filename() is not None:
+            self.project.open_replace_dialog()
+            return
 
         if self._search_in_selection:
             # 选区模式：GtkSource.SearchContext 没有选区范围的 replace_all。
@@ -947,6 +962,10 @@ class Search(Observable):
             if search_text:
                 self._add_find_history(search_text)
 
+        if self._searches_project():
+            self.project.go_to_neighbour(forward=True)
+            return
+
         buffer = self.search_context.get_buffer()
         if self._search_in_selection:
             self._search_next_in_scope(buffer)
@@ -978,6 +997,10 @@ class Search(Observable):
             search_text = self.view.entry.get_text()
             if search_text:
                 self._add_find_history(search_text)
+
+        if self._searches_project():
+            self.project.go_to_neighbour(forward=False)
+            return
 
         buffer = self.search_context.get_buffer()
         if self._search_in_selection:
@@ -1154,7 +1177,7 @@ class Search(Observable):
         # 整篇文档，不能拿来覆盖作用域计数。空搜索框也不应被迟到的 0
         # 回调写成「No matches」。
         if (self.search_bar_mode is None or self._search_in_selection
-                or not self.view.entry.get_text()):
+                or self._searches_project() or not self.view.entry.get_text()):
             return
         total = search_context.get_occurrences_count()
         if total == -1:
@@ -1167,6 +1190,10 @@ class Search(Observable):
             self.set_match_counter(match_no, total)
 
     def on_search_entry_changed(self, entry, preserve_scope_position=False):
+        if self._searches_project():
+            self._pending_match_no = None
+            self.project.on_query_changed()
+            return
         search_view = self.view
         self.search_settings.set_search_text(entry.get_text())
         self._pending_match_no = None
@@ -1302,12 +1329,15 @@ class Search(Observable):
     *** actions: search bar
     '''
 
-    def hide_search_bar(self):
+    def hide_search_bar(self, grab_focus=True):
         # 不再调用 on_search_next_match(None, True)：那是 Esc 关闭搜索时的意外
         # 副作用，会把光标跳到下一个匹配。用户只想关闭搜索栏，应保持光标不动。
         # 退出搜索后也不保留任何命中高亮：不能只依赖 entry 的 changed 信号
         # （输入框本来为空时不会再发信号），末尾还要显式关闭 context 高亮。
-        self.document_view.source_view.grab_focus()
+        if grab_focus:
+            self.document_view.source_view.grab_focus()
+        if self.project is not None:
+            self.project.stop()
         self.view.set_search_mode(False)
         self.view.replace_revealer.set_reveal_child(False)
         # handler_block 避免 set_state(False) 触发 on_selection_state_changed
@@ -1349,6 +1379,8 @@ class Search(Observable):
     def shutdown(self):
         '''文档关闭时断开 buffer 信号并取消待执行的 idle / 超时回调。'''
         self._cancel_scope_refresh()
+        if self.project is not None:
+            self.project.shutdown()
         if self._search_view_hide_timeout_id is not None:
             GLib.source_remove(self._search_view_hide_timeout_id)
             self._search_view_hide_timeout_id = None
@@ -1399,7 +1431,7 @@ class Search(Observable):
         return False
 
     def set_mode_search(self, seed_from_selection=True, apply_auto_scope=True,
-                        reseed_if_open=False):
+                        reseed_if_open=False, grab_focus=True):
         was_closed = self.search_bar_mode is None
         self._seed_search_from_selection = seed_from_selection and (
             was_closed or reseed_if_open)
@@ -1418,7 +1450,8 @@ class Search(Observable):
             self.view.set_replace_all_scope(False)
             if apply_auto_scope:
                 self._apply_auto_scope()
-        GLib.idle_add(self.search_entry_grab_focus, None)
+        if grab_focus:
+            GLib.idle_add(self.search_entry_grab_focus, None)
         self.search_bar_mode = 'search'
         self.update_selection_toggle_sensitivity()
         self.update_replace_button()
@@ -1428,7 +1461,8 @@ class Search(Observable):
         self.view.replace_mode_button.handler_unblock(self._replace_mode_handler)
         self.add_change_code('mode_changed')
 
-    def set_mode_replace(self, seed_from_selection=True, reseed_if_open=False):
+    def set_mode_replace(self, seed_from_selection=True, apply_auto_scope=True,
+                         reseed_if_open=False, grab_focus=True):
         was_closed = self.search_bar_mode is None
         self._seed_search_from_selection = seed_from_selection and (
             was_closed or reseed_if_open)
@@ -1443,8 +1477,10 @@ class Search(Observable):
             self._clear_scope_match_highlights()
             self.search_context.set_highlight(True)
             self.view.set_replace_all_scope(False)
-            self._apply_auto_scope()
-        GLib.idle_add(self.search_entry_grab_focus, None)
+            if apply_auto_scope:
+                self._apply_auto_scope()
+        if grab_focus:
+            GLib.idle_add(self.search_entry_grab_focus, None)
         self.search_bar_mode = 'replace'
         self.update_selection_toggle_sensitivity()
         self.update_replace_button()

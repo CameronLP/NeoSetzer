@@ -274,6 +274,7 @@ foreach t : [
   ['test_project_build_configuration_dialog', 'test_project_build_configuration_dialog.py'],
   ['test_hanging_indent', 'test_hanging_indent.py'],
   ['test_loading_page', 'test_loading_page.py'],
+  ['test_project_commands', 'test_project_commands.py'],
   ['test_project_outline', 'test_project_outline.py'],
   ['test_project_manifests', 'test_project_manifests.py'],
   ['test_project_file_dependencies', 'test_project_file_dependencies.py'],

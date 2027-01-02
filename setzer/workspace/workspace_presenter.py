@@ -439,7 +439,10 @@ class WorkspacePresenter(object):
             return False
         active_document = self.workspace.get_active_document()
         if active_document is not None:
-            active_document.view.source_view.grab_focus()
+            search = getattr(active_document, 'search', None)
+            project_search = getattr(search, 'project', None)
+            if project_search is None or not project_search.take_focus():
+                active_document.view.source_view.grab_focus()
         return False
 
     def on_root_state_change(self, workspace, state):

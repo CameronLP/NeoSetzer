@@ -29,7 +29,8 @@ class ProjectSearchReplaceDialog:
         self._undo_filenames = ()
         self._build_view()
 
-    def present(self, document, initial_query=None, regex=False):
+    def present(self, document, initial_query=None, regex=False,
+                replacement=None, case_sensitive=None, whole_word=None):
         if document is None or document.get_filename() is None:
             self._show_toast(_('Save a LaTeX document before searching its project'))
             return
@@ -45,6 +46,12 @@ class ProjectSearchReplaceDialog:
         if initial_query is not None:
             self.search_entry.set_text(initial_query)
             self.regex.set_active(bool(regex))
+        if replacement is not None:
+            self.replace_entry.set_text(replacement)
+        if case_sensitive is not None:
+            self.case_sensitive.set_active(case_sensitive)
+        if whole_word is not None:
+            self.whole_word.set_active(whole_word)
         self.dialog.present(self.main_window)
         if initial_query is not None:
             # 「查找全部引用」这类只读查询：直接跑一次预览，用户打开即有结果。

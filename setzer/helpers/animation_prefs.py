@@ -296,7 +296,7 @@ def _force_no_transition():
 
 
 @contextmanager
-def no_transition():
+def no_transition(always=False):
     '''在 with 体内临时关闭工具包级动画（仅减弱动画偏好开启时生效）。
 
     给没有 transition 属性的 libadwaita 控件用（Adw.*SplitView 的滑入滑出）。
@@ -306,10 +306,12 @@ def no_transition():
     set_show_sidebar 这一次同步调用；with 退出即恢复，此刻尚无其它动画因
     这次翻转而启动。
 
+    always: also without the preference, if an animation would be wrong.
+
     翻转期间置 _suppress_system_notify：这次变化是我们自己造成的，不能再
     当系统设置变化触发 _recompute_reduced()。
     '''
-    if not is_reduced():
+    if not always and not is_reduced():
         yield
         return
     with _force_no_transition():

@@ -608,7 +608,8 @@ class AutocompleteSnippetRevisionTest(unittest.TestCase):
             data_revision=0,
             get_items=Mock(return_value=[self.latex_item]),
             get_environment_items=Mock(return_value=[{'command': '\\begin{example}'}]))
-        namespace = {'LaTeXDB': self.latex_db, 'SnippetStoreError': SnippetStoreError}
+        namespace = {'LaTeXDB': self.latex_db, 'SnippetStoreError': SnippetStoreError,
+                     'merge_items': lambda word, own, items, top_item: items}
         exec(self.update_code, namespace)
         self.update_suggestions = namespace['update_suggestions']
         cursor = SimpleNamespace(get_line=lambda: 0, get_line_offset=lambda: 2, get_offset=lambda: 2)
@@ -622,6 +623,7 @@ class AutocompleteSnippetRevisionTest(unittest.TestCase):
             current_word_offset=0, current_word=None, last_tabbed_item=None, context=None,
             snippet_store=self.store, _last_suggestions_key=None,
             _manual_completion=False, snippet_completion_mode='automatic',
+            _get_project_items=list,
             _get_preamble_end=lambda: None, items=[], widget=SimpleNamespace(queue_draw=Mock()),
             deactivate=Mock())
 

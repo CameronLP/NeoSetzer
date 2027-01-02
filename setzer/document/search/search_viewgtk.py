@@ -24,6 +24,7 @@ from setzer.app.ui_zoom import UIZoomManager
 from setzer.helpers import animation_prefs
 from setzer.keyboard_shortcuts import shortcut_tooltips
 from setzer.widgets.search_entry.search_entry import SearchEntry
+from setzer.document.search.project_results_viewgtk import ProjectResultsView
 from setzer.document.search.search_history_popup import SearchHistoryPopup
 
 
@@ -79,10 +80,11 @@ class SearchBar(Gtk.SearchBar):
         ('word_toggle',),
         ('regex_toggle',),
         ('case_toggle',),
+        ('project_toggle',),
         ('prev_button', 'next_button'),
     )
     _COLLAPSE_ORDER = ('word_toggle', 'regex_toggle', 'case_toggle',
-                       'prev_button', 'next_button')
+                       'project_toggle', 'prev_button', 'next_button')
 
     def __init__(self):
         Gtk.SearchBar.__init__(self)
@@ -186,6 +188,14 @@ class SearchBar(Gtk.SearchBar):
         options_box.set_valign(Gtk.Align.CENTER)
         self.options_box = options_box
 
+        self.project_toggle = Gtk.ToggleButton(icon_name='folder-symbolic')
+        self.project_toggle.add_css_class('flat')
+        self.project_toggle.add_css_class('search-toggle')
+        self.project_toggle.set_tooltip_text(_('Search in All Project Files'))
+        self.project_toggle.update_property(
+            [Gtk.AccessibleProperty.LABEL], [_('Search in All Project Files')])
+        options_box.append(self.project_toggle)
+
         self.case_toggle = Gtk.ToggleButton()
         self.case_toggle.set_child(Gtk.Image(icon_name='uppercase-symbolic'))
         self.case_toggle.set_can_focus(True)
@@ -268,6 +278,10 @@ class SearchBar(Gtk.SearchBar):
                 'notify::sensitive',
                 self._on_nav_button_sensitive_changed, action)
 
+        # Above the entry, which stays where it is when results appear.
+        self.results_view = ProjectResultsView()
+        self.results_view.set_visible(False)
+        content.append(self.results_view)
         content.append(self.find_row)
 
         # --- replace row (revealed only in replace mode) ---
@@ -382,6 +396,10 @@ class SearchBar(Gtk.SearchBar):
         self.replace_all_button.set_label(
             _('Replace Selection') if scoped else _('Replace All'))
 
+    def set_replace_all_opens_dialog(self, opens_dialog):
+        self.replace_all_button.set_label(
+            _('Replace All…') if opens_dialog else _('Replace All'))
+
     def _init_more_menu(self):
         '''构建 ⋮ 按钮的 Gio.Menu 与 action 组。
 
@@ -429,7 +447,11 @@ class SearchBar(Gtk.SearchBar):
         self.word_action = Gio.SimpleAction.new_stateful(
             'word', None,
             GLib.Variant.new_boolean(self.word_toggle.get_active()))
-        for action, toggle in ((self.case_action, self.case_toggle),
+        self.project_action = Gio.SimpleAction.new_stateful(
+            'project', None,
+            GLib.Variant.new_boolean(self.project_toggle.get_active()))
+        for action, toggle in ((self.project_action, self.project_toggle),
+                               (self.case_action, self.case_toggle),
                                (self.regex_action, self.regex_toggle),
                                (self.word_action, self.word_toggle)):
             self.search_actions.add_action(action)
@@ -463,6 +485,8 @@ class SearchBar(Gtk.SearchBar):
             _('Preserve Case'), 'preserve-case', 'keyboard-caps-lock-wide-symbolic'))
         section_options.append_item(make_item(
             _('Search in Selection'), 'selection', 'edit-select-all-symbolic'))
+        section_options.append_item(make_item(
+            _('Search in All Project Files'), 'project', 'folder-symbolic'))
 
         section_navigation = Gio.Menu()
         section_navigation.append_item(make_item(
@@ -515,7 +539,8 @@ class SearchBar(Gtk.SearchBar):
         '''
         return (self.replace_mode_button, self.entry_overlay,
                 self.options_box, self.prev_button, self.next_button,
-                self.close_button, self.case_toggle, self.regex_toggle,
+                self.close_button, self.project_toggle,
+                self.case_toggle, self.regex_toggle,
                 self.word_toggle, self.more_button)
 
     def _refresh_width_cache(self):
@@ -558,7 +583,8 @@ class SearchBar(Gtk.SearchBar):
 
     def _options_width(self, collapsed):
         widths = []
-        for name, widget in (('case_toggle', self.case_toggle),
+        for name, widget in (('project_toggle', self.project_toggle),
+                             ('case_toggle', self.case_toggle),
                              ('regex_toggle', self.regex_toggle),
                              ('word_toggle', self.word_toggle)):
             if name not in collapsed:

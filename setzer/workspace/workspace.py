@@ -2262,6 +2262,10 @@ class Workspace(Observable):
         cache[filename] = folder
         return folder
 
+    def get_opened_project_folder(self, document):
+        '''The project folder the document is in, or None without one.'''
+        return self._project_configuration_folder(document)
+
     def get_project_folder(self, filename):
         '''Project folder of a file: the opened one, or the one it is in.'''
         dirname = os.path.dirname(os.path.abspath(filename))

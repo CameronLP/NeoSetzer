@@ -1212,6 +1212,26 @@ toolbarview > * > * > * {
     box-shadow: none;
 }
 
+/* The results in all project files (project_results_viewgtk.py). */
+.project-search-results {
+    border-top: 1px solid alpha(currentColor, 0.15);
+    padding-top: 6px;
+}
+.project-search-results > listview {
+    background: none;
+}
+.project-search-results row {
+    padding: 0;
+    border-radius: 6px;
+}
+.project-search-row {
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+.project-search-row.current {
+    background: alpha(@accent_bg_color, 0.2);
+}
+
 /*
  * 搜索/替换历史弹窗（search_history_popup.py）：
  * 列表使用 Adw.PreferencesGroup 的 boxed-list 卡片（设置页同款），外观由

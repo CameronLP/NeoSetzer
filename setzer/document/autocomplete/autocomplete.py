@@ -30,6 +30,7 @@ from setzer.document.autocomplete.environment_templates import (
     match_environment_tail, normalize_environment_name,
     parse_environment_command)
 from setzer.app.service_locator import ServiceLocator
+from setzer.document.autocomplete.project_commands import ProjectCommands, merge_items
 from setzer.document.snippet_session import session_covers
 from setzer.document.update_matching_blocks.begin_end_match import is_in_line_comment
 from setzer.snippets.user_snippets import SnippetStoreError, UserSnippetStore
@@ -122,6 +123,10 @@ class Autocomplete(object):
 
     # Set while the key list opened by _open_key_list is showing.
     _inserted_closing_brace = False
+    # Finds the commands of the document. They are only read again when the
+    # popup opens, not for every letter.
+    project_commands = None
+    _project_items = None
 
     def __init__(self, document):
         self.document = document
@@ -144,6 +149,9 @@ class Autocomplete(object):
         self.db_error = False
         self.snippet_store = UserSnippetStore(ServiceLocator.get_config_folder())
         self.snippet_completion_mode = self._get_snippet_completion_mode()
+
+        if ServiceLocator.workspace is not None:
+            self.project_commands = ProjectCommands(ServiceLocator.workspace)
 
         # suggestions 缓存键 + idle 去抖。
         # 1) 缓存：update_suggestions 在 is_active 时由 on_document_change +
@@ -429,6 +437,7 @@ class Autocomplete(object):
         # update_suggestions（is_active=False 时虽会早退，但残留 id 会阻止
         # 下次激活期间新的 idle 调度，导致补全列表不刷新）。
         self._last_suggestions_key = None
+        self._project_items = None
         if self._update_suggestions_idle_id is not None:
             GLib.Source.remove(self._update_suggestions_idle_id)
             self._update_suggestions_idle_id = None
@@ -479,6 +488,9 @@ class Autocomplete(object):
             else:
                 latex_items = LaTeXDB.get_items(
                     self.current_word, self.last_tabbed_item, onlymath=(self.context == 'math'))
+                latex_items = merge_items(
+                    self.current_word, self._get_project_items(), latex_items,
+                    self.last_tabbed_item)
                 # User snippets share the normal command completion context.  They
                 # intentionally precede static commands so a user-defined trigger
                 # remains discoverable even when it overlaps a LaTeX command name.
@@ -511,6 +523,14 @@ class Autocomplete(object):
                 self.deactivate()
                 return
         self.widget.queue_draw()
+
+    def _get_project_items(self):
+        if self._project_items is None:
+            self._project_items = (
+                self.project_commands.get_items(
+                    self.document, self.current_word_offset)
+                if self.project_commands is not None else [])
+        return self._project_items
 
     def _get_preamble_end(self):
         '''返回 preamble 区块结束偏移（\begin{document} 之前）；无则返回 None。
