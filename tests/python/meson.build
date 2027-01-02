@@ -265,6 +265,7 @@ foreach t : [
   ['test_preview_raster_limits', 'test_preview_raster_limits.py'],
   ['test_preview_selection_ink', 'test_preview_selection_ink.py'],
   ['test_preview_selection_overlay', 'test_preview_selection_overlay.py'],
+  ['test_preview_text_drag', 'test_preview_text_drag.py'],
   ['test_preview_target_document', 'test_preview_target_document.py'],
   ['test_preview_tab_names', 'test_preview_tab_names.py'],
   ['test_preview_toolbar_narrow_reflow', 'test_preview_toolbar_narrow_reflow.py'],

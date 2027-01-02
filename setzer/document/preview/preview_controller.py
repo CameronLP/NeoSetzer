@@ -129,6 +129,8 @@ class PreviewController(object):
         self._magnifier_last_update_pos = None
         # 文字选区按帧合并：一帧内到达多个 motion 时只保留最后一个画布点，
         # 避免高刷新率鼠标在同一帧重复做 Poppler Region / 字形精修。
+        # Set on press: this click takes away selected text, nothing more.
+        self._click_clears_selection = False
         self._selection_tick_id = None
         self._selection_pending_pos = None
         self._selection_pending_selection = None
@@ -1610,6 +1612,10 @@ class PreviewController(object):
                 if self.preview.use_magnifier:
                     self._begin_magnifier(x_offset, y_offset)
                 else:
+                    # A click next to selected text only takes the selection
+                    # away, as everywhere else. It does not select an element.
+                    self._click_clears_selection = bool(
+                        self.preview.text_selection_rects)
                     self.preview.begin_text_selection(x_offset, y_offset)
                     # 拖选开始即把键盘焦点收到预览滚动区：复制 / 剪切的快捷键
                     # 控制器挂在 source_view 上，焦点留在编辑器时 Ctrl+C 到不了
@@ -1686,7 +1692,8 @@ class PreviewController(object):
                 self.preview.finish_text_selection()
             else:
                 self.preview.clear_text_selection()
-                self.preview.snap_block_at(head[0], head[1])
+                if not self._click_clears_selection:
+                    self.preview.snap_block_at(head[0], head[1])
             if was_selecting:
                 # 拖动中跳过了悬停检测；松开后立即恢复链接/默认光标。
                 self.update_cursor()

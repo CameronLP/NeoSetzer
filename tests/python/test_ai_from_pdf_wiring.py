@@ -50,8 +50,9 @@ try:
     from gi.repository import Gtk, GLib, Gdk
 
     from setzer.ai_fix import pdf_annotation_mapper
+    from setzer.document.preview import annotation_geometry
 except (ImportError, ValueError) as error:  # 缺 PyGObject / GTK typelib
-    Gtk = GLib = Gdk = pdf_annotation_mapper = None
+    Gtk = GLib = Gdk = pdf_annotation_mapper = annotation_geometry = None
     _IMPORT_ERROR = error
 
 
@@ -72,6 +73,7 @@ def _load_method(name, enabled=True):
     # 不会带过来：这里按「AI agent 已启用」喂桩，专注测映射/选区接线。
     ns = {'_': lambda s: s, 'GLib': GLib, 'os': os, 'math': math,
           'Gtk': Gtk, 'Gdk': Gdk,
+          'annotation_geometry': annotation_geometry,
           'is_ai_agent_enabled': lambda settings: enabled}
     exec(compile(ast.Module(body=[fn], type_ignores=[]), SRC, 'exec'), ns)
     return ns[name]

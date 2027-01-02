@@ -681,6 +681,9 @@ class Preview(Observable):
         # 新一轮普通文字操作取代旧的 AI 区域 payload，但不清空文字选区
         # 自身之外的任何普通选择状态。
         self.clear_area_selection()
+        # The click before this one may still be looking up its paragraph in
+        # the background. Without this it lands on top of the new selection.
+        self._block_request_id += 1
         self.text_selection = {'anchor': (doc_x, doc_y), 'head': (doc_x, doc_y)}
         self.text_selection_dragging = True
         self.text_selection_text = None
@@ -721,6 +724,7 @@ class Preview(Observable):
 
     def clear_text_selection(self):
         '''清除选择与高亮（Esc、新 PDF / 布局变化时调用）。块选择一并清。'''
+        self._block_request_id += 1
         if (self.text_selection is None and not self.text_selection_regions
                 and self.block_selection is None):
             return
@@ -1197,10 +1201,13 @@ class Preview(Observable):
         输出区域在 device 空间（points × scale）。get_text_layout 输出
         同为 top-down points。链接 API 的 y-up 约定与此不同，勿混用。
 
-        画布 → 页面局部：先对每页显示盒（margin..margin+page_width ×
-        page_top..page_top+page_heights[i]）求交，得到显示坐标的两个角，
-        再逆旋转到未旋转 css 空间、除以 scale_factor 得 points。rotation
-        均为 90° 的倍数，轴对齐矩形逆旋转后仍轴对齐，取角点 min/max 即可。
+        The rectangle is not a box: poppler reads (x1, y1) as the start and
+        (x2, y2) as the end of running text. The two points must therefore
+        stay as they are. Taking min/max of x and y separately turns a drag
+        from the end of one line to the start of the next into nearly two
+        full lines. They are only put in order from top to bottom. On the
+        first page the text runs to the end of the page, on the last one
+        from its start, and pages in between are selected as a whole.
 
         regions 存的是经 _refine_selection_region 精修的浮点字形框
         （points，绘制时 presenter 乘 scale_factor）；rects 保留 poppler
@@ -1218,7 +1225,8 @@ class Preview(Observable):
         ax, ay = self.text_selection['anchor']
         hx, hy = self.text_selection['head']
         x_min, x_max = min(ax, hx), max(ax, hx)
-        y_min, y_max = min(ay, hy), max(ay, hy)
+        (start_x, y_min), (end_x, y_max) = sorted(
+            ((ax, ay), (hx, hy)), key=lambda point: point[1])
         if x_max - x_min < 2 and y_max - y_min < 2:
             # 原地点击（无拖动）：无选择内容。
             page_cache = getattr(self, '_text_selection_page_cache', None)
@@ -1244,22 +1252,27 @@ class Preview(Observable):
             page_w = layout.get_page_width(page)
             if page_top is None or page_h is None or page_w is None:
                 continue
-            iy_min = max(y_min, page_top)
-            iy_max = min(y_max, page_top + page_h)
-            if iy_max - iy_min < 1:
+            # A level or an upright drag has no area, but does select text.
+            if y_max < page_top or y_min > page_top + page_h:
                 continue
-            ix_min = max(x_min, margin)
-            ix_max = min(x_max, margin + page_w)
-            if ix_max - ix_min < 1:
+            if x_max < margin or x_min > margin + page_w:
                 continue
-            corners = ((ix_min - margin, iy_min - page_top),
-                       (ix_max - margin, iy_max - page_top))
-            points = [self._displayed_to_unrotated(dx, dy, layout, page)
-                      for dx, dy in corners]
-            xs = [p[0] for p in points]
-            ys = [p[1] for p in points]
-            rect_x1, rect_y1 = min(xs), min(ys)
-            rect_x2, rect_y2 = max(xs), max(ys)
+            if y_min >= page_top:
+                start = self._displayed_to_unrotated(
+                    min(max(start_x - margin, 0), page_w),
+                    y_min - page_top, layout, page)
+            else:
+                start = (0.0, 0.0)
+            if y_max <= page_top + page_h:
+                end = self._displayed_to_unrotated(
+                    min(max(end_x - margin, 0), page_w),
+                    y_max - page_top, layout, page)
+            else:
+                end = tuple(self.page_sizes[page])
+            if start[1] > end[1]:
+                start, end = end, start
+            rect_x1, rect_y1 = start
+            rect_x2, rect_y2 = end
             rect_key = (rect_x1, rect_y1, rect_x2, rect_y2)
             cached = page_cache.get(page)
             if cached is not None and cached[0] == rect_key:

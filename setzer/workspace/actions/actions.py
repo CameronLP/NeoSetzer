@@ -23,6 +23,7 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import GLib, Gio, Gtk, Gdk, Adw
 
+from setzer.document.preview import annotation_geometry
 from setzer.document.bibtex.entry_store import BibTeXEntryStore
 from setzer.document.bibtex.sort_entries import sort_entries
 from setzer.ai_fix.availability import is_ai_agent_enabled
@@ -3090,10 +3091,7 @@ Start writing here.
             page = min(rects)
             selected = [rects[key] for key in rects if key == page]
             try:
-                rect = (min(item.x1 for item in selected),
-                        min(item.y1 for item in selected),
-                        max(item.x2 for item in selected),
-                        max(item.y2 for item in selected))
+                rect = annotation_geometry.text_selection_bounds(selected)
             except AttributeError:
                 return None
         if not isinstance(page, int) or page < 0:
@@ -3148,10 +3146,7 @@ Start writing here.
                 return None
             page = min(rects)
             selected = [rects[key] for key in rects if key == page]
-            rect = (min(rect.x1 for rect in selected),
-                    min(rect.y1 for rect in selected),
-                    max(rect.x2 for rect in selected),
-                    max(rect.y2 for rect in selected))
+            rect = annotation_geometry.text_selection_bounds(selected)
         if (not isinstance(page, int) or page < 0
                 or not isinstance(rect, (tuple, list)) or len(rect) != 4):
             return None

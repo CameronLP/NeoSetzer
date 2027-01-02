@@ -120,6 +120,18 @@ def original_point_to_page_local(point, page_size, rotation, scale):
             displayed_cy + dx * sine + dy * cosine)
 
 
+def text_selection_bounds(rects):
+    """Box around the start and end points of a text selection (PDF points).
+
+    The rectangles of a text selection hold two points in reading order, so
+    x1 can be right of x2, and a level drag has no height."""
+    x1 = min(min(rect.x1, rect.x2) for rect in rects)
+    y1 = min(min(rect.y1, rect.y2) for rect in rects)
+    x2 = max(max(rect.x1, rect.x2) for rect in rects)
+    y2 = max(max(rect.y1, rect.y2) for rect in rects)
+    return (x1, y1, max(x2, x1 + 1.0), max(y2, y1 + 1.0))
+
+
 def page_local_to_original_point(point, page_size, rotation, scale):
     """未旋转 page-local 画布 CSS 坐标 → 未旋转 PDF points（y-down）。
 
