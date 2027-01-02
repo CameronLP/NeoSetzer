@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: setzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:54+0100\n"
+"POT-Creation-Date: 2027-01-02 15:39+0100\n"
 "PO-Revision-Date: 2023-06-28 14:11+0000\n"
 "Last-Translator: Óscar Fernández Díaz <oscfdezdz@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/setzer/application/de/>\n"
@@ -501,12 +501,12 @@ msgstr "Agent-Werkzeug gewechselt"
 #: setzer/dialogs/save_document/save_document.py:386
 #: setzer/dialogs/workspace_missing_documents/workspace_missing_documents.py:96
 #: setzer/document/preview/diff_change_dialog.py:81
-#: setzer/document/preview/preview_controller.py:1970
+#: setzer/document/preview/preview_controller.py:1977
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:177
-#: setzer/workspace/actions/actions.py:836
-#: setzer/workspace/actions/actions.py:937
-#: setzer/workspace/actions/actions.py:1081
-#: setzer/workspace/actions/actions.py:1234
+#: setzer/workspace/actions/actions.py:837
+#: setzer/workspace/actions/actions.py:938
+#: setzer/workspace/actions/actions.py:1082
+#: setzer/workspace/actions/actions.py:1235
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:112
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:208
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:233
@@ -605,7 +605,7 @@ msgstr "Der Agent-Prozess wird beendet und das Gespräch geht verloren."
 #: setzer/dialogs/document_wizard/document_wizard.py:350
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:599
 #: setzer/dialogs/preferences/pages/page_snippets.py:164
-#: setzer/workspace/actions/actions.py:867
+#: setzer/workspace/actions/actions.py:868
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:485
 msgid "Close"
 msgstr "Schließen"
@@ -629,9 +629,9 @@ msgid "No active document"
 msgstr "Kein aktives Dokument"
 
 #: setzer/ai_fix/annotation_sender.py:136
-#: setzer/workspace/actions/actions.py:2605
-#: setzer/workspace/actions/actions.py:2938
-#: setzer/workspace/actions/actions.py:3309
+#: setzer/workspace/actions/actions.py:2606
+#: setzer/workspace/actions/actions.py:2939
+#: setzer/workspace/actions/actions.py:3304
 msgid "Select some text first"
 msgstr "Bitte zuerst Text auswählen"
 
@@ -1250,8 +1250,8 @@ msgstr "Alle"
 #: setzer/collab/session.py:1671
 #: setzer/dialogs/open_document/open_document.py:46
 #: setzer/dialogs/preferences/pages/page_appearance.py:1807
-#: setzer/document/preview/preview_controller.py:1971
-#: setzer/workspace/actions/actions.py:1082
+#: setzer/document/preview/preview_controller.py:1978
+#: setzer/workspace/actions/actions.py:1083
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:268
 #: setzer/workspace/sidebar/document_structure_page/folder_tree_viewgtk.py:327
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:155
@@ -1897,7 +1897,7 @@ msgstr "Dokument öffnen"
 #: setzer/dialogs/preferences/pages/page_snippets.py:694
 #: setzer/dialogs/project_build_configuration_viewgtk.py:166
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:100
-#: setzer/workspace/actions/actions.py:938
+#: setzer/workspace/actions/actions.py:939
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:398
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:211
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:472
@@ -2039,7 +2039,7 @@ msgstr "Bearbeiten"
 
 #: setzer/command_palette/catalog.py:134
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:331
-#: setzer/dialogs/project_search_replace.py:373
+#: setzer/dialogs/project_search_replace.py:380
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:191
 #: setzer/workspace/build_log/build_log_controller.py:385
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1438
@@ -2081,7 +2081,7 @@ msgstr "Alles auswählen"
 #: setzer/command_palette/catalog.py:141
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:116
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:304
-#: setzer/dialogs/project_search_replace.py:93
+#: setzer/dialogs/project_search_replace.py:100
 msgid "Find"
 msgstr "Suchen"
 
@@ -2093,7 +2093,7 @@ msgid "Find and Replace"
 msgstr "Suchen und Ersetzen"
 
 #: setzer/command_palette/catalog.py:143
-#: setzer/dialogs/project_search_replace.py:74
+#: setzer/dialogs/project_search_replace.py:81
 msgid "Search and Replace in Project"
 msgstr "Im Projekt suchen und ersetzen"
 
@@ -2895,7 +2895,7 @@ msgid "Entries"
 msgstr "Einträge"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:421
-#: setzer/workspace/actions/actions.py:1235
+#: setzer/workspace/actions/actions.py:1236
 msgid "Clear"
 msgstr "Leeren"
 
@@ -3171,7 +3171,7 @@ msgid "Format"
 msgstr "Formatieren"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1648
-#: setzer/workspace/actions/actions.py:2498
+#: setzer/workspace/actions/actions.py:2499
 msgid "The bibliography already uses the canonical entry style"
 msgstr "Die Bibliographie verwendet bereits den kanonischen Eintragsstil"
 
@@ -3514,8 +3514,8 @@ msgstr "Der Kommentar „% !TEX program = {engine}“ dieses Dokuments überschr
 #: setzer/dialogs/insert_table/insert_table_viewgtk.py:94
 #: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:26
 #: setzer/dialogs/preamble_assistant.py:204
-#: setzer/dialogs/project_search_replace.py:75
-#: setzer/dialogs/project_search_replace.py:316
+#: setzer/dialogs/project_search_replace.py:82
+#: setzer/dialogs/project_search_replace.py:323
 #: setzer/dialogs/save_session/save_session.py:59
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:601
 msgid "_Cancel"
@@ -3607,7 +3607,7 @@ msgid "CR (classic Mac)"
 msgstr "CR (klassisches Mac)"
 
 #: setzer/dialogs/document_wizard/document_wizard.py:285
-#: setzer/workspace/actions/actions.py:930
+#: setzer/workspace/actions/actions.py:931
 msgid "Save as Template"
 msgstr "Als Vorlage speichern"
 
@@ -8007,7 +8007,7 @@ msgid "Right Sidebar"
 msgstr "Rechte Seitenleiste"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:314
-#: setzer/workspace/actions/actions.py:1463
+#: setzer/workspace/actions/actions.py:1464
 msgid "Save and Build"
 msgstr "Speichern und erstellen"
 
@@ -8782,162 +8782,162 @@ msgstr "Profil löschen?"
 msgid "The profile «{}» will be removed"
 msgstr "Das Profil „{}“ wird entfernt."
 
-#: setzer/dialogs/project_search_replace.py:34
+#: setzer/dialogs/project_search_replace.py:35
 msgid "Save a LaTeX document before searching its project"
 msgstr "Speichern Sie ein LaTeX-Dokument, bevor Sie sein Projekt durchsuchen."
 
-#: setzer/dialogs/project_search_replace.py:79
-#: setzer/dialogs/project_search_replace.py:317
+#: setzer/dialogs/project_search_replace.py:86
+#: setzer/dialogs/project_search_replace.py:324
 msgid "_Apply Replacements"
 msgstr "Ersetzungen _anwenden"
 
-#: setzer/dialogs/project_search_replace.py:86
-#: setzer/dialogs/project_search_replace.py:88
+#: setzer/dialogs/project_search_replace.py:93
+#: setzer/dialogs/project_search_replace.py:95
 msgid "Preview Replacements"
 msgstr "Ersetzungen vorab anzeigen"
 
-#: setzer/dialogs/project_search_replace.py:107
+#: setzer/dialogs/project_search_replace.py:114
 msgid "Replace with"
 msgstr "Ersetzen durch"
 
-#: setzer/dialogs/project_search_replace.py:112
-#: setzer/document/search/search_viewgtk.py:195
-#: setzer/document/search/search_viewgtk.py:197
-#: setzer/document/search/search_viewgtk.py:457
+#: setzer/dialogs/project_search_replace.py:119
+#: setzer/document/search/search_viewgtk.py:205
+#: setzer/document/search/search_viewgtk.py:207
+#: setzer/document/search/search_viewgtk.py:479
 msgid "Match Case"
 msgstr "Groß-/Kleinschreibung beachten"
 
-#: setzer/dialogs/project_search_replace.py:114
+#: setzer/dialogs/project_search_replace.py:121
 msgid "Match Whole Word"
 msgstr "Ganzes Wort"
 
-#: setzer/dialogs/project_search_replace.py:116
+#: setzer/dialogs/project_search_replace.py:123
 msgid "Regular Expression"
 msgstr "Regulärer Ausdruck"
 
-#: setzer/dialogs/project_search_replace.py:191
-#: setzer/dialogs/project_search_replace.py:240
+#: setzer/dialogs/project_search_replace.py:198
+#: setzer/dialogs/project_search_replace.py:247
 msgid "Enter text to find."
 msgstr "Geben Sie den zu suchenden Text ein."
 
-#: setzer/dialogs/project_search_replace.py:194
-#: setzer/dialogs/project_search_replace.py:297
-#: setzer/dialogs/project_search_replace.py:334
+#: setzer/dialogs/project_search_replace.py:201
+#: setzer/dialogs/project_search_replace.py:304
+#: setzer/dialogs/project_search_replace.py:341
 msgid "The replacement plan is out of date. Preview again."
 msgstr "Der Ersetzungsplan ist veraltet. Erstellen Sie die Vorschau erneut."
 
-#: setzer/dialogs/project_search_replace.py:209
+#: setzer/dialogs/project_search_replace.py:216
 #, python-brace-format
 msgid "Invalid replacement: {error}"
 msgstr "Ungültige Ersetzung: {error}"
 
-#: setzer/dialogs/project_search_replace.py:225
+#: setzer/dialogs/project_search_replace.py:232
 #, python-brace-format
 msgid "Invalid regular expression: {error}"
 msgstr "Ungültiger regulärer Ausdruck: {error}"
 
-#: setzer/dialogs/project_search_replace.py:229
+#: setzer/dialogs/project_search_replace.py:236
 #, python-brace-format
 msgid "(at position {position})"
 msgstr "(an Position {position})"
 
-#: setzer/dialogs/project_search_replace.py:254
+#: setzer/dialogs/project_search_replace.py:261
 #, python-brace-format
 msgid "Search scope: {path}"
 msgstr "Suchbereich: {path}"
 
-#: setzer/dialogs/project_search_replace.py:256
+#: setzer/dialogs/project_search_replace.py:263
 #, python-brace-format
 msgid "Preview: {count} replacement(s) in {files} file(s)"
 msgstr "Vorschau: {count} Ersetzung(en) in {files} Datei(en)."
 
-#: setzer/dialogs/project_search_replace.py:266
+#: setzer/dialogs/project_search_replace.py:273
 msgid "Only the first 250 matches are shown"
 msgstr "Nur die ersten 250 Treffer werden angezeigt."
 
-#: setzer/dialogs/project_search_replace.py:271
+#: setzer/dialogs/project_search_replace.py:278
 msgid "Replacement is disabled because these open files have unsaved changes:"
 msgstr "Das Ersetzen ist deaktiviert, weil diese geöffneten Dateien ungespeicherte Änderungen haben:"
 
-#: setzer/dialogs/project_search_replace.py:276
+#: setzer/dialogs/project_search_replace.py:283
 msgid "Skipped files that are not UTF-8 text or exceed the size limit:"
 msgstr "Übersprungene Dateien, die kein UTF-8-Text sind oder das Größenlimit überschreiten:"
 
-#: setzer/dialogs/project_search_replace.py:288
+#: setzer/dialogs/project_search_replace.py:295
 msgid "too large"
 msgstr "zu groß"
 
-#: setzer/dialogs/project_search_replace.py:290
+#: setzer/dialogs/project_search_replace.py:297
 msgid "not UTF-8"
 msgstr "kein UTF-8"
 
-#: setzer/dialogs/project_search_replace.py:291
+#: setzer/dialogs/project_search_replace.py:298
 msgid "unreadable"
 msgstr "nicht lesbar"
 
-#: setzer/dialogs/project_search_replace.py:301
+#: setzer/dialogs/project_search_replace.py:308
 msgid "Only readable UTF-8 text files up to the size limit are scanned; other files are left unchanged."
 msgstr "Nur lesbare UTF-8-Textdateien bis zum Größenlimit werden durchsucht; andere Dateien bleiben unverändert"
 
-#: setzer/dialogs/project_search_replace.py:305
+#: setzer/dialogs/project_search_replace.py:312
 #, python-brace-format
 msgid "{count} file(s) were skipped (not readable UTF-8 text or too large) and will be left unchanged."
 msgstr "{count} Datei(en) wurden übersprungen (kein lesbarer UTF-8-Text oder zu groß); sie bleiben unverändert"
 
-#: setzer/dialogs/project_search_replace.py:309
+#: setzer/dialogs/project_search_replace.py:316
 msgid "Apply project-wide replacements?"
 msgstr "Ersetzungen projektweit anwenden?"
 
-#: setzer/dialogs/project_search_replace.py:310
+#: setzer/dialogs/project_search_replace.py:317
 #, python-brace-format
 msgid "Replace “{search}” with “{replacement}”. This writes {count} replacement(s) to {files} file(s)."
 msgstr "„{search}“ durch „{replacement}“ ersetzen. Dabei werden {count} Ersetzung(en) in {files} Datei(en) geschrieben."
 
-#: setzer/dialogs/project_search_replace.py:349
+#: setzer/dialogs/project_search_replace.py:356
 #, python-brace-format
 msgid "Applied replacements to {count} file(s)"
 msgstr "Ersetzungen auf {count} Datei(en) angewendet."
 
-#: setzer/dialogs/project_search_replace.py:390
+#: setzer/dialogs/project_search_replace.py:397
 msgid "Undo skipped: an affected open file has unsaved changes"
 msgstr "Rückgängig übersprungen: Eine betroffene geöffnete Datei hat ungespeicherte Änderungen"
 
-#: setzer/dialogs/project_search_replace.py:396
+#: setzer/dialogs/project_search_replace.py:403
 msgid "Undo failed: a project file changed after the replacement"
 msgstr "Rückgängig fehlgeschlagen: Eine Projektdatei wurde nach der Ersetzung geändert"
 
-#: setzer/dialogs/project_search_replace.py:401
+#: setzer/dialogs/project_search_replace.py:408
 #, python-brace-format
 msgid "Restored {restored} file(s); {failed} failed"
 msgstr "{restored} Datei(en) wiederhergestellt; {failed} fehlgeschlagen"
 
-#: setzer/dialogs/project_search_replace.py:404
+#: setzer/dialogs/project_search_replace.py:411
 #, python-brace-format
 msgid "Restored {count} file(s)"
 msgstr "{count} Datei(en) wiederhergestellt"
 
-#: setzer/dialogs/project_search_replace.py:410
+#: setzer/dialogs/project_search_replace.py:417
 #, python-brace-format
 msgid "Applied replacements to {applied} of {total} file(s)."
 msgstr "{applied} von {total} Datei(en) wurden ersetzt."
 
-#: setzer/dialogs/project_search_replace.py:415
+#: setzer/dialogs/project_search_replace.py:422
 msgid "Updated files:"
 msgstr "Aktualisierte Dateien:"
 
-#: setzer/dialogs/project_search_replace.py:419
+#: setzer/dialogs/project_search_replace.py:426
 msgid "These files could not be written:"
 msgstr "Diese Dateien konnten nicht geschrieben werden:"
 
-#: setzer/dialogs/project_search_replace.py:424
+#: setzer/dialogs/project_search_replace.py:431
 msgid "Only the failed files remain in the plan. Apply again to retry them."
 msgstr "Nur die fehlgeschlagenen Dateien bleiben im Plan. Wenden Sie ihn erneut an, um sie zu wiederholen."
 
-#: setzer/dialogs/project_search_replace.py:428
+#: setzer/dialogs/project_search_replace.py:435
 msgid "Choose Undo in the notification to restore the updated files."
 msgstr "Wählen Sie in der Benachrichtigung „Rückgängig“, um die aktualisierten Dateien wiederherzustellen."
 
-#: setzer/dialogs/project_search_replace.py:435
+#: setzer/dialogs/project_search_replace.py:442
 #, python-brace-format
 msgid "Applied {applied} file(s); {failed} failed"
 msgstr "{applied} Datei(en) ersetzt; {failed} fehlgeschlagen"
@@ -9295,7 +9295,7 @@ msgstr "Nur prüfen"
 msgid "Send to Agent"
 msgstr "An Agent senden"
 
-#: setzer/document/autocomplete/autocomplete_widget_viewgtk.py:357
+#: setzer/document/autocomplete/autocomplete_widget_viewgtk.py:361
 msgid "Label database unavailable (parse error)"
 msgstr "Label-Datenbank nicht verfügbar (Analysefehler)"
 
@@ -9452,8 +9452,8 @@ msgid "The bibliography changed outside NeoSetzer"
 msgstr "Die Bibliographie wurde außerhalb von NeoSetzer geändert"
 
 #: setzer/document/build_system/build_system.py:471
-#: setzer/document/preview/preview.py:3765
-#: setzer/workspace/actions/actions.py:2958
+#: setzer/document/preview/preview.py:3778
+#: setzer/workspace/actions/actions.py:2959
 msgid "Sync data is being updated in the background. Try again in a moment."
 msgstr "Sync-Daten werden im Hintergrund aktualisiert. Bitte versuchen Sie es gleich erneut."
 
@@ -9696,8 +9696,8 @@ msgstr "Nächster Treffer"
 
 #: setzer/document/preview/context_menu/context_menu.py:430
 #: setzer/document/preview/context_menu/context_menu.py:432
-#: setzer/document/search/search_viewgtk.py:257
-#: setzer/document/search/search_viewgtk.py:259
+#: setzer/document/search/search_viewgtk.py:267
+#: setzer/document/search/search_viewgtk.py:269
 msgid "Close Search"
 msgstr "Suche schließen"
 
@@ -9734,7 +9734,7 @@ msgid "Revert"
 msgstr "Zurücknehmen"
 
 #: setzer/document/preview/diff_change_dialog.py:106
-#: setzer/document/preview/preview_controller.py:1508
+#: setzer/document/preview/preview_controller.py:1510
 #: setzer/document/preview/preview_diff_badges.py:264
 msgid "Change {}"
 msgstr "Änderung {}"
@@ -9809,57 +9809,57 @@ msgstr "Gesetzt"
 msgid "No Typeset Crop Available"
 msgstr "Kein gesetzter Ausschnitt verfügbar"
 
-#: setzer/document/preview/preview.py:3842
+#: setzer/document/preview/preview.py:3855
 msgid "Could not map to the source: the SyncTeX query timed out. Try again."
 msgstr "Quelle nicht gefunden: Zeitüberschreitung der SyncTeX-Abfrage. Bitte erneut versuchen."
 
-#: setzer/document/preview/preview.py:3844
+#: setzer/document/preview/preview.py:3857
 msgid "Could not map to the source: the synctex tool was not found."
 msgstr "Quelle nicht gefunden: Das Programm synctex wurde nicht gefunden."
 
-#: setzer/document/preview/preview.py:3846
+#: setzer/document/preview/preview.py:3859
 msgid "Could not map to the source: backward sync is not available for this document type."
 msgstr "Quelle nicht gefunden: Für diesen Dokumenttyp ist keine Rückwärtssynchronisierung verfügbar."
 
-#: setzer/document/preview/preview.py:3848
+#: setzer/document/preview/preview.py:3861
 msgid "Could not map to the source. Rebuild the document with SyncTeX enabled."
 msgstr "Quelle nicht gefunden. Builden Sie das Dokument mit aktiviertem SyncTeX neu."
 
-#: setzer/document/preview/preview_controller.py:1362
+#: setzer/document/preview/preview_controller.py:1364
 msgid "Reverted in the file on disk. This one cannot be undone with Ctrl+Z because the file was not open."
 msgstr "In die Datei auf der Festplatte zurückgeschrieben. Diese Aktion lässt sich nicht mit Strg+Z rückgängig machen, da die Datei nicht geöffnet war."
 
-#: setzer/document/preview/preview_controller.py:1367
+#: setzer/document/preview/preview_controller.py:1369
 msgid "Could not locate this block in the current text — nothing was changed"
 msgstr "Dieser Block ließ sich im aktuellen Text nicht finden — nichts wurde geändert."
 
-#: setzer/document/preview/preview_controller.py:1368
+#: setzer/document/preview/preview_controller.py:1370
 msgid "The document is not editable right now"
 msgstr "Das Dokument ist derzeit nicht bearbeitbar."
 
-#: setzer/document/preview/preview_controller.py:1533
-#: setzer/document/preview/preview_controller.py:1918
+#: setzer/document/preview/preview_controller.py:1535
+#: setzer/document/preview/preview_controller.py:1925
 msgid "Hold Ctrl and Click to Open This Link"
 msgstr "Strg gedrückt halten und klicken, um diesen Link zu öffnen"
 
-#: setzer/document/preview/preview_controller.py:1535
+#: setzer/document/preview/preview_controller.py:1537
 #, python-brace-format
 msgid "Go to page {n}"
 msgstr "Zu Seite {n} springen"
 
-#: setzer/document/preview/preview_controller.py:1957
+#: setzer/document/preview/preview_controller.py:1964
 msgid "Could not open link"
 msgstr "Link konnte nicht geöffnet werden"
 
-#: setzer/document/preview/preview_controller.py:1962
+#: setzer/document/preview/preview_controller.py:1969
 msgid "Link blocked: this link type is unsafe"
 msgstr "Link blockiert: Dieser Linktyp ist unsicher"
 
-#: setzer/document/preview/preview_controller.py:1968
+#: setzer/document/preview/preview_controller.py:1975
 msgid "Open Local File From This PDF?"
 msgstr "Lokale Datei aus diesem PDF öffnen?"
 
-#: setzer/document/preview/preview_controller.py:1969
+#: setzer/document/preview/preview_controller.py:1976
 #, python-brace-format
 msgid ""
 "This link points to a file on your computer:\n"
@@ -10012,43 +10012,55 @@ msgstr "Vergleich mit: {}. Warte auf einen Build, der Änderungen erzeugt."
 msgid "A baseline is set. Waiting for a build to produce changes."
 msgstr "Eine Basislinie ist gesetzt. Warte auf einen Build, der Änderungen erzeugt."
 
-#: setzer/document/search/search.py:845
+#: setzer/document/search/project_results_viewgtk.py:52
+msgid "Results in Project Files"
+msgstr ""
+
+#: setzer/document/search/project_search_controller.py:186
+msgid "Reached the last result, continuing from the first"
+msgstr ""
+
+#: setzer/document/search/project_search_controller.py:188
+msgid "Reached the first result, continuing from the last"
+msgstr ""
+
+#: setzer/document/search/search.py:860
 msgid "Matches inside folded regions are neither counted nor replaced."
 msgstr "Treffer in zugeklappten Bereichen werden weder gezählt noch ersetzt."
 
-#: setzer/document/search/search.py:1118
+#: setzer/document/search/search.py:1141
 msgid "Reached the end of the document, continuing from the beginning"
 msgstr "Dokumentende erreicht; am Anfang fortsetzen"
 
-#: setzer/document/search/search.py:1119
+#: setzer/document/search/search.py:1142
 msgid "Reached the beginning of the document, continuing from the end"
 msgstr "Dokumentanfang erreicht; am Ende fortsetzen"
 
-#: setzer/document/search/search.py:1485 setzer/document/search/search.py:1534
-#: setzer/document/search/search_viewgtk.py:383
+#: setzer/document/search/search.py:1521 setzer/document/search/search.py:1570
+#: setzer/document/search/search_viewgtk.py:397
 msgid "Replace Selection"
 msgstr "Auswahl ersetzen"
 
-#: setzer/document/search/search.py:1486
+#: setzer/document/search/search.py:1522
 msgid "Replace All Results"
 msgstr "Alle Ergebnisse ersetzen"
 
-#: setzer/document/search/search.py:1501
+#: setzer/document/search/search.py:1537
 msgid "No Matches"
 msgstr "Keine Treffer"
 
-#: setzer/document/search/search.py:1512
+#: setzer/document/search/search.py:1548
 msgid "Searching…"
 msgstr "Suchen …"
 
-#: setzer/document/search/search.py:1525
+#: setzer/document/search/search.py:1561
 #, python-brace-format
 msgid "{total} match"
 msgid_plural "{total} matches"
 msgstr[0] "{total} Treffer"
 msgstr[1] "{total} Treffer"
 
-#: setzer/document/search/search.py:1537
+#: setzer/document/search/search.py:1573
 #, python-brace-format
 msgid "Replace all {amount} match"
 msgid_plural "Replace all {amount} matches"
@@ -10056,7 +10068,7 @@ msgstr[0] "Alle {amount} Treffer ersetzen"
 msgstr[1] "Alle {amount} Treffer ersetzen"
 
 #: setzer/document/search/search_history_popup.py:50
-#: setzer/document/search/search_viewgtk.py:475
+#: setzer/document/search/search_viewgtk.py:499
 msgid "Search History"
 msgstr "Suchverlauf"
 
@@ -10075,25 +10087,31 @@ msgstr "Kein Verlauf"
 msgid "Remove From History"
 msgstr "Aus Verlauf entfernen"
 
-#: setzer/document/search/search_viewgtk.py:147
 #: setzer/document/search/search_viewgtk.py:149
+#: setzer/document/search/search_viewgtk.py:151
 msgid "Search and Replace"
 msgstr "Suchen und Ersetzen"
 
-#: setzer/document/search/search_viewgtk.py:206
-#: setzer/document/search/search_viewgtk.py:208
-#: setzer/document/search/search_viewgtk.py:459
+#: setzer/document/search/search_viewgtk.py:194
+#: setzer/document/search/search_viewgtk.py:196
+#: setzer/document/search/search_viewgtk.py:489
+msgid "Search in All Project Files"
+msgstr ""
+
+#: setzer/document/search/search_viewgtk.py:216
+#: setzer/document/search/search_viewgtk.py:218
+#: setzer/document/search/search_viewgtk.py:481
 msgid "Use Regular Expressions"
 msgstr "Reguläre Ausdrücke verwenden"
 
-#: setzer/document/search/search_viewgtk.py:217
-#: setzer/document/search/search_viewgtk.py:219
-#: setzer/document/search/search_viewgtk.py:461
+#: setzer/document/search/search_viewgtk.py:227
+#: setzer/document/search/search_viewgtk.py:229
+#: setzer/document/search/search_viewgtk.py:483
 msgid "Match Entire Word"
 msgstr "Ganzes Wort suchen"
 
-#: setzer/document/search/search_viewgtk.py:232
-#: setzer/document/search/search_viewgtk.py:234
+#: setzer/document/search/search_viewgtk.py:242
+#: setzer/document/search/search_viewgtk.py:244
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:267
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:268
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:440
@@ -10104,42 +10122,47 @@ msgstr "Ganzes Wort suchen"
 msgid "More Options"
 msgstr "Weitere Optionen"
 
-#: setzer/document/search/search_viewgtk.py:242
-#: setzer/document/search/search_viewgtk.py:244
-#: setzer/document/search/search_viewgtk.py:469
+#: setzer/document/search/search_viewgtk.py:252
+#: setzer/document/search/search_viewgtk.py:254
+#: setzer/document/search/search_viewgtk.py:493
 msgid "Previous Result"
 msgstr "Vorheriges Ergebnis"
 
-#: setzer/document/search/search_viewgtk.py:249
-#: setzer/document/search/search_viewgtk.py:251
-#: setzer/document/search/search_viewgtk.py:471
+#: setzer/document/search/search_viewgtk.py:259
+#: setzer/document/search/search_viewgtk.py:261
+#: setzer/document/search/search_viewgtk.py:495
 msgid "Next Result"
 msgstr "Nächstes Ergebnis"
 
-#: setzer/document/search/search_viewgtk.py:286
+#: setzer/document/search/search_viewgtk.py:300
 msgid "Type replacement text…"
 msgstr "Ersetzungstext eingeben …"
 
-#: setzer/document/search/search_viewgtk.py:293
-#: setzer/document/search/search_viewgtk.py:295
+#: setzer/document/search/search_viewgtk.py:307
+#: setzer/document/search/search_viewgtk.py:309
 msgid "Replacement History"
 msgstr "Ersetzungsverlauf"
 
-#: setzer/document/search/search_viewgtk.py:301
+#: setzer/document/search/search_viewgtk.py:315
 #: setzer/workspace/sidebar/git/git_section.py:995
 msgid "Replace"
 msgstr "Ersetzen"
 
-#: setzer/document/search/search_viewgtk.py:306
-#: setzer/document/search/search_viewgtk.py:383
+#: setzer/document/search/search_viewgtk.py:320
+#: setzer/document/search/search_viewgtk.py:397
+#: setzer/document/search/search_viewgtk.py:401
 msgid "Replace All"
 msgstr "Alles ersetzen"
 
-#: setzer/document/search/search_viewgtk.py:463
+#: setzer/document/search/search_viewgtk.py:401
+msgid "Replace All…"
+msgstr ""
+
+#: setzer/document/search/search_viewgtk.py:485
 msgid "Preserve Case"
 msgstr "Groß-/Kleinschreibung beibehalten"
 
-#: setzer/document/search/search_viewgtk.py:465
+#: setzer/document/search/search_viewgtk.py:487
 msgid "Search in Selection"
 msgstr "In Auswahl suchen"
 
@@ -11397,125 +11420,125 @@ msgstr "Datei wählen"
 msgid "Sidebar width"
 msgstr "Breite der Seitenleiste"
 
-#: setzer/workspace/actions/actions.py:833
-#: setzer/workspace/actions/actions.py:884
+#: setzer/workspace/actions/actions.py:834
+#: setzer/workspace/actions/actions.py:885
 msgid "Create Document From Template"
 msgstr "Dokument aus Vorlage erstellen"
 
-#: setzer/workspace/actions/actions.py:834
+#: setzer/workspace/actions/actions.py:835
 msgid "Pick a template from your Templates folder, then choose where to save the new copy"
 msgstr "Wählen Sie eine Vorlage aus Ihrem Vorlagenordner und dann den Speicherort für die neue Kopie"
 
-#: setzer/workspace/actions/actions.py:837
+#: setzer/workspace/actions/actions.py:838
 msgid "Choose Location"
 msgstr "Speicherort wählen"
 
-#: setzer/workspace/actions/actions.py:862
+#: setzer/workspace/actions/actions.py:863
 msgid "No Templates Yet"
 msgstr "Noch keine Vorlagen"
 
-#: setzer/workspace/actions/actions.py:864
+#: setzer/workspace/actions/actions.py:865
 msgid "Templates are ordinary LaTeX files in “{}”. Add a .tex file there — or save one from this app — and it will show up here."
 msgstr "Vorlagen sind normale LaTeX-Dateien in „{}“. Legen Sie dort eine .tex-Datei ab – oder speichern Sie eine aus dieser Anwendung – und sie erscheint hier."
 
-#: setzer/workspace/actions/actions.py:868
+#: setzer/workspace/actions/actions.py:869
 msgid "Open Templates Folder"
 msgstr "Vorlagenordner öffnen"
 
-#: setzer/workspace/actions/actions.py:905
+#: setzer/workspace/actions/actions.py:906
 msgid "The selected destination is not a local file"
 msgstr "Das ausgewählte Ziel ist keine lokale Datei."
 
-#: setzer/workspace/actions/actions.py:931
+#: setzer/workspace/actions/actions.py:932
 msgid "The active document is saved as a .tex file in your Templates folder"
 msgstr "Das aktive Dokument wird als .tex-Datei in Ihrem Vorlagenordner gespeichert"
 
-#: setzer/workspace/actions/actions.py:953
+#: setzer/workspace/actions/actions.py:954
 msgid "Template saved to {}"
 msgstr "Vorlage gespeichert unter {}"
 
-#: setzer/workspace/actions/actions.py:1021
+#: setzer/workspace/actions/actions.py:1022
 msgid "Open a Folder"
 msgstr "Ordner öffnen"
 
-#: setzer/workspace/actions/actions.py:1036
+#: setzer/workspace/actions/actions.py:1037
 msgid "This folder is not a local directory"
 msgstr "Dieser Ordner ist kein lokales Verzeichnis."
 
-#: setzer/workspace/actions/actions.py:1040
+#: setzer/workspace/actions/actions.py:1041
 msgid "No LaTeX or Typst document was found in this folder"
 msgstr "In diesem Ordner wurde kein LaTeX- oder Typst-Dokument gefunden"
 
-#: setzer/workspace/actions/actions.py:1075
+#: setzer/workspace/actions/actions.py:1076
 msgid "Main document"
 msgstr "Hauptdokument"
 
-#: setzer/workspace/actions/actions.py:1077
+#: setzer/workspace/actions/actions.py:1078
 msgid "Choose the Main Document"
 msgstr "Hauptdokument wählen"
 
-#: setzer/workspace/actions/actions.py:1078
+#: setzer/workspace/actions/actions.py:1079
 msgid "This folder contains more than one main document. Choose the document to build and preview."
 msgstr "Dieser Ordner enthält mehr als ein Hauptdokument. Wählen Sie das Dokument zum Erstellen und Vorschauen."
 
-#: setzer/workspace/actions/actions.py:1232
+#: setzer/workspace/actions/actions.py:1233
 msgid "Clear Recent List?"
 msgstr "Liste der zuletzt geöffneten leeren?"
 
-#: setzer/workspace/actions/actions.py:1233
+#: setzer/workspace/actions/actions.py:1234
 msgid "This does not delete the files themselves"
 msgstr "Die Dateien selbst werden nicht gelöscht."
 
-#: setzer/workspace/actions/actions.py:1459
+#: setzer/workspace/actions/actions.py:1460
 msgid "Building the last saved version. Unsaved changes are not included."
 msgstr "Die zuletzt gespeicherte Version wird erstellt. Nicht gespeicherte Änderungen sind nicht enthalten."
 
-#: setzer/workspace/actions/actions.py:1487
+#: setzer/workspace/actions/actions.py:1488
 msgid "No PDF yet. Build the document first (F5)."
 msgstr "Noch kein PDF. Erstellen Sie zuerst das Dokument (F5)."
 
-#: setzer/workspace/actions/actions.py:2074
+#: setzer/workspace/actions/actions.py:2075
 #, python-brace-format
 msgid "Closed {closed}, {pinned} pinned tab kept"
 msgid_plural "Closed {closed}, {pinned} pinned tabs kept"
 msgstr[0] "{closed} geschlossen, {pinned} angehefteter Tab bleibt"
 msgstr[1] "{closed} geschlossen, {pinned} angeheftete Tabs bleiben"
 
-#: setzer/workspace/actions/actions.py:2079
+#: setzer/workspace/actions/actions.py:2080
 #, python-brace-format
 msgid "Closed {closed} tab"
 msgid_plural "Closed {closed} tabs"
 msgstr[0] "{closed} Tab geschlossen"
 msgstr[1] "{closed} Tabs geschlossen"
 
-#: setzer/workspace/actions/actions.py:2492
+#: setzer/workspace/actions/actions.py:2493
 msgid "The entries are already in this order"
 msgstr ""
 
-#: setzer/workspace/actions/actions.py:2989
+#: setzer/workspace/actions/actions.py:2990
 msgid "Select text or an image inside the page area"
 msgstr "Text oder Bild im Seitenbereich auswählen"
 
-#: setzer/workspace/actions/actions.py:2991
-#: setzer/workspace/actions/actions.py:2998
-#: setzer/workspace/actions/actions.py:3006
-#: setzer/workspace/actions/actions.py:3030
+#: setzer/workspace/actions/actions.py:2992
+#: setzer/workspace/actions/actions.py:2999
+#: setzer/workspace/actions/actions.py:3007
+#: setzer/workspace/actions/actions.py:3031
 msgid "Could not map the PDF selection to source. Build the document first."
 msgstr "Die PDF-Auswahl konnte nicht dem Quelltext zugeordnet werden. Bitte das Dokument zuerst erstellen."
 
-#: setzer/workspace/actions/actions.py:4268
+#: setzer/workspace/actions/actions.py:4263
 msgid "Could not find “{}” in the PDF"
 msgstr "„{}“ wurde im PDF nicht gefunden"
 
-#: setzer/workspace/actions/actions.py:4314
+#: setzer/workspace/actions/actions.py:4309
 msgid "Could not render “{}” as an image"
 msgstr "„{}“ konnte nicht als Bild gerendert werden"
 
-#: setzer/workspace/actions/actions.py:4320
+#: setzer/workspace/actions/actions.py:4315
 msgid "“{}” copied as an image"
 msgstr "„{}“ wurde als Bild kopiert"
 
-#: setzer/workspace/actions/actions.py:4322
+#: setzer/workspace/actions/actions.py:4317
 msgid "Could not copy “{}” as an image"
 msgstr "„{}“ konnte nicht als Bild kopiert werden"
 
@@ -13676,19 +13699,19 @@ msgstr "Arbeitsbereich konnte nicht geöffnet werden: {name}"
 msgid "Could not save workspace state: {error}"
 msgstr "Arbeitsbereichszustand konnte nicht gespeichert werden: {error}"
 
-#: setzer/workspace/workspace_presenter.py:1316
+#: setzer/workspace/workspace_presenter.py:1319
 msgid "Pinned tabs cannot be closed. Unpin the tab first."
 msgstr "Angeheftete Tabs können nicht geschlossen werden. Hefte den Tab zuerst los."
 
-#: setzer/workspace/workspace_presenter.py:1321
+#: setzer/workspace/workspace_presenter.py:1324
 msgid "Unpin and Close"
 msgstr "Losheften und schließen"
 
-#: setzer/workspace/workspace_presenter.py:1519
+#: setzer/workspace/workspace_presenter.py:1522
 msgid "File unavailable"
 msgstr "Datei nicht verfügbar"
 
-#: setzer/workspace/workspace_presenter.py:1522
+#: setzer/workspace/workspace_presenter.py:1525
 msgid "Unsaved changes"
 msgstr "Nicht gespeicherte Änderungen"
 

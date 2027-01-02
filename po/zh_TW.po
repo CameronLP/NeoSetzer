@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: NeoSetzer\n"
 "Report-Msgid-Bugs-To: https://github.com/Sam-Fic/NeoSetzer/issues\n"
-"POT-Creation-Date: 2027-01-01 21:54+0100\n"
+"POT-Creation-Date: 2027-01-02 15:39+0100\n"
 "PO-Revision-Date: 2026-07-27\n"
 "Last-Translator: NeoSetzer contributors\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -503,12 +503,12 @@ msgstr "Agent 工具已變更"
 #: setzer/dialogs/save_document/save_document.py:386
 #: setzer/dialogs/workspace_missing_documents/workspace_missing_documents.py:96
 #: setzer/document/preview/diff_change_dialog.py:81
-#: setzer/document/preview/preview_controller.py:1970
+#: setzer/document/preview/preview_controller.py:1977
 #: setzer/popovers/document_switcher/document_switcher_viewgtk.py:177
-#: setzer/workspace/actions/actions.py:836
-#: setzer/workspace/actions/actions.py:937
-#: setzer/workspace/actions/actions.py:1081
-#: setzer/workspace/actions/actions.py:1234
+#: setzer/workspace/actions/actions.py:837
+#: setzer/workspace/actions/actions.py:938
+#: setzer/workspace/actions/actions.py:1082
+#: setzer/workspace/actions/actions.py:1235
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:112
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:208
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:233
@@ -607,7 +607,7 @@ msgstr "Agent 程序將停止，對話內容將遺失"
 #: setzer/dialogs/document_wizard/document_wizard.py:350
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:599
 #: setzer/dialogs/preferences/pages/page_snippets.py:164
-#: setzer/workspace/actions/actions.py:867
+#: setzer/workspace/actions/actions.py:868
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:485
 msgid "Close"
 msgstr "關閉"
@@ -631,9 +631,9 @@ msgid "No active document"
 msgstr "沒有作用中的檔案"
 
 #: setzer/ai_fix/annotation_sender.py:136
-#: setzer/workspace/actions/actions.py:2605
-#: setzer/workspace/actions/actions.py:2938
-#: setzer/workspace/actions/actions.py:3309
+#: setzer/workspace/actions/actions.py:2606
+#: setzer/workspace/actions/actions.py:2939
+#: setzer/workspace/actions/actions.py:3304
 msgid "Select some text first"
 msgstr "請先選取文字"
 
@@ -1252,8 +1252,8 @@ msgstr "全部"
 #: setzer/collab/session.py:1671
 #: setzer/dialogs/open_document/open_document.py:46
 #: setzer/dialogs/preferences/pages/page_appearance.py:1807
-#: setzer/document/preview/preview_controller.py:1971
-#: setzer/workspace/actions/actions.py:1082
+#: setzer/document/preview/preview_controller.py:1978
+#: setzer/workspace/actions/actions.py:1083
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:268
 #: setzer/workspace/sidebar/document_structure_page/folder_tree_viewgtk.py:327
 #: setzer/workspace/welcome_screen/welcome_screen_viewgtk.py:155
@@ -1899,7 +1899,7 @@ msgstr "開啟文件"
 #: setzer/dialogs/preferences/pages/page_snippets.py:694
 #: setzer/dialogs/project_build_configuration_viewgtk.py:166
 #: setzer/popovers/hamburger_menu/hamburger_menu.py:100
-#: setzer/workspace/actions/actions.py:938
+#: setzer/workspace/actions/actions.py:939
 #: setzer/workspace/sidebar/collab_page/ai_panel.py:398
 #: setzer/workspace/sidebar/collab_page/comments_panel.py:211
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:472
@@ -2041,7 +2041,7 @@ msgstr "編輯"
 
 #: setzer/command_palette/catalog.py:134
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:331
-#: setzer/dialogs/project_search_replace.py:373
+#: setzer/dialogs/project_search_replace.py:380
 #: setzer/popovers/context_menu/context_menu_viewgtk.py:191
 #: setzer/workspace/build_log/build_log_controller.py:385
 #: setzer/workspace/preview_panel/preview_panel_presenter.py:1438
@@ -2083,7 +2083,7 @@ msgstr "全選"
 #: setzer/command_palette/catalog.py:141
 #: setzer/dialogs/keyboard_shortcuts/keyboard_shortcuts.py:116
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:304
-#: setzer/dialogs/project_search_replace.py:93
+#: setzer/dialogs/project_search_replace.py:100
 msgid "Find"
 msgstr "尋找"
 
@@ -2095,7 +2095,7 @@ msgid "Find and Replace"
 msgstr "尋找與取代"
 
 #: setzer/command_palette/catalog.py:143
-#: setzer/dialogs/project_search_replace.py:74
+#: setzer/dialogs/project_search_replace.py:81
 msgid "Search and Replace in Project"
 msgstr "在專案中搜尋與取代"
 
@@ -2894,7 +2894,7 @@ msgid "Entries"
 msgstr "條目"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:421
-#: setzer/workspace/actions/actions.py:1235
+#: setzer/workspace/actions/actions.py:1236
 msgid "Clear"
 msgstr "清除"
 
@@ -3170,7 +3170,7 @@ msgid "Format"
 msgstr "格式化"
 
 #: setzer/dialogs/bibliography_manager/bibliography_manager.py:1648
-#: setzer/workspace/actions/actions.py:2498
+#: setzer/workspace/actions/actions.py:2499
 msgid "The bibliography already uses the canonical entry style"
 msgstr "參考書目已經使用標準條目樣式"
 
@@ -3512,8 +3512,8 @@ msgstr "本文件的「% !TEX program = {engine}」註解會覆寫為它選擇�
 #: setzer/dialogs/insert_table/insert_table_viewgtk.py:94
 #: setzer/dialogs/new_project_file/new_project_file_viewgtk.py:26
 #: setzer/dialogs/preamble_assistant.py:204
-#: setzer/dialogs/project_search_replace.py:75
-#: setzer/dialogs/project_search_replace.py:316
+#: setzer/dialogs/project_search_replace.py:82
+#: setzer/dialogs/project_search_replace.py:323
 #: setzer/dialogs/save_session/save_session.py:59
 #: setzer/workspace/sidebar/collab_page/panel_helpers.py:601
 msgid "_Cancel"
@@ -3605,7 +3605,7 @@ msgid "CR (classic Mac)"
 msgstr "CR（經典 Mac）"
 
 #: setzer/dialogs/document_wizard/document_wizard.py:285
-#: setzer/workspace/actions/actions.py:930
+#: setzer/workspace/actions/actions.py:931
 msgid "Save as Template"
 msgstr "另存為範本"
 
@@ -8000,7 +8000,7 @@ msgid "Right Sidebar"
 msgstr "右側邊欄"
 
 #: setzer/dialogs/preferences/pages/page_shortcuts.py:314
-#: setzer/workspace/actions/actions.py:1463
+#: setzer/workspace/actions/actions.py:1464
 msgid "Save and Build"
 msgstr "儲存並建置"
 
@@ -8773,162 +8773,162 @@ msgstr "刪除設定檔？"
 msgid "The profile «{}» will be removed"
 msgstr "設定檔「{}」將被移除"
 
-#: setzer/dialogs/project_search_replace.py:34
+#: setzer/dialogs/project_search_replace.py:35
 msgid "Save a LaTeX document before searching its project"
 msgstr "搜尋專案前請先儲存 LaTeX 文件"
 
-#: setzer/dialogs/project_search_replace.py:79
-#: setzer/dialogs/project_search_replace.py:317
+#: setzer/dialogs/project_search_replace.py:86
+#: setzer/dialogs/project_search_replace.py:324
 msgid "_Apply Replacements"
 msgstr "套用替換(_A)"
 
-#: setzer/dialogs/project_search_replace.py:86
-#: setzer/dialogs/project_search_replace.py:88
+#: setzer/dialogs/project_search_replace.py:93
+#: setzer/dialogs/project_search_replace.py:95
 msgid "Preview Replacements"
 msgstr "預覽取代效果"
 
-#: setzer/dialogs/project_search_replace.py:107
+#: setzer/dialogs/project_search_replace.py:114
 msgid "Replace with"
 msgstr "替換為"
 
-#: setzer/dialogs/project_search_replace.py:112
-#: setzer/document/search/search_viewgtk.py:195
-#: setzer/document/search/search_viewgtk.py:197
-#: setzer/document/search/search_viewgtk.py:457
+#: setzer/dialogs/project_search_replace.py:119
+#: setzer/document/search/search_viewgtk.py:205
+#: setzer/document/search/search_viewgtk.py:207
+#: setzer/document/search/search_viewgtk.py:479
 msgid "Match Case"
 msgstr "區分大小寫"
 
-#: setzer/dialogs/project_search_replace.py:114
+#: setzer/dialogs/project_search_replace.py:121
 msgid "Match Whole Word"
 msgstr "全字符合"
 
-#: setzer/dialogs/project_search_replace.py:116
+#: setzer/dialogs/project_search_replace.py:123
 msgid "Regular Expression"
 msgstr "正規表示式"
 
-#: setzer/dialogs/project_search_replace.py:191
-#: setzer/dialogs/project_search_replace.py:240
+#: setzer/dialogs/project_search_replace.py:198
+#: setzer/dialogs/project_search_replace.py:247
 msgid "Enter text to find."
 msgstr "請輸入要尋找的文字。"
 
-#: setzer/dialogs/project_search_replace.py:194
-#: setzer/dialogs/project_search_replace.py:297
-#: setzer/dialogs/project_search_replace.py:334
+#: setzer/dialogs/project_search_replace.py:201
+#: setzer/dialogs/project_search_replace.py:304
+#: setzer/dialogs/project_search_replace.py:341
 msgid "The replacement plan is out of date. Preview again."
 msgstr "取代計畫已過期，請重新預覽。"
 
-#: setzer/dialogs/project_search_replace.py:209
+#: setzer/dialogs/project_search_replace.py:216
 #, python-brace-format
 msgid "Invalid replacement: {error}"
 msgstr "取代無效：{error}"
 
-#: setzer/dialogs/project_search_replace.py:225
+#: setzer/dialogs/project_search_replace.py:232
 #, python-brace-format
 msgid "Invalid regular expression: {error}"
 msgstr "規則表達式無效：{error}"
 
-#: setzer/dialogs/project_search_replace.py:229
+#: setzer/dialogs/project_search_replace.py:236
 #, python-brace-format
 msgid "(at position {position})"
 msgstr "（位置 {position}）"
 
-#: setzer/dialogs/project_search_replace.py:254
+#: setzer/dialogs/project_search_replace.py:261
 #, python-brace-format
 msgid "Search scope: {path}"
 msgstr "搜尋範圍：{path}"
 
-#: setzer/dialogs/project_search_replace.py:256
+#: setzer/dialogs/project_search_replace.py:263
 #, python-brace-format
 msgid "Preview: {count} replacement(s) in {files} file(s)"
 msgstr "預覽：{files} 個檔案共 {count} 處替換"
 
-#: setzer/dialogs/project_search_replace.py:266
+#: setzer/dialogs/project_search_replace.py:273
 msgid "Only the first 250 matches are shown"
 msgstr "僅顯示前 250 處符合"
 
-#: setzer/dialogs/project_search_replace.py:271
+#: setzer/dialogs/project_search_replace.py:278
 msgid "Replacement is disabled because these open files have unsaved changes:"
 msgstr "以下已開啟的檔案有未儲存的變更，替換已被停用："
 
-#: setzer/dialogs/project_search_replace.py:276
+#: setzer/dialogs/project_search_replace.py:283
 msgid "Skipped files that are not UTF-8 text or exceed the size limit:"
 msgstr "已跳過不是 UTF-8 文字或超出大小限制的檔案："
 
-#: setzer/dialogs/project_search_replace.py:288
+#: setzer/dialogs/project_search_replace.py:295
 msgid "too large"
 msgstr "檔案過大"
 
-#: setzer/dialogs/project_search_replace.py:290
+#: setzer/dialogs/project_search_replace.py:297
 msgid "not UTF-8"
 msgstr "非 UTF-8"
 
-#: setzer/dialogs/project_search_replace.py:291
+#: setzer/dialogs/project_search_replace.py:298
 msgid "unreadable"
 msgstr "無法讀取"
 
-#: setzer/dialogs/project_search_replace.py:301
+#: setzer/dialogs/project_search_replace.py:308
 msgid "Only readable UTF-8 text files up to the size limit are scanned; other files are left unchanged."
 msgstr "僅掃描未超出大小限制且可讀取的 UTF-8 文字檔案；其他檔案維持不變。"
 
-#: setzer/dialogs/project_search_replace.py:305
+#: setzer/dialogs/project_search_replace.py:312
 #, python-brace-format
 msgid "{count} file(s) were skipped (not readable UTF-8 text or too large) and will be left unchanged."
 msgstr "已跳過 {count} 個檔案（非可讀的 UTF-8 文字或超出大小限制），這些檔案將維持不變。"
 
-#: setzer/dialogs/project_search_replace.py:309
+#: setzer/dialogs/project_search_replace.py:316
 msgid "Apply project-wide replacements?"
 msgstr "在整個專案中套用替換？"
 
-#: setzer/dialogs/project_search_replace.py:310
+#: setzer/dialogs/project_search_replace.py:317
 #, python-brace-format
 msgid "Replace “{search}” with “{replacement}”. This writes {count} replacement(s) to {files} file(s)."
 msgstr "將「{search}」取代為「{replacement}」。這會將 {count} 處取代寫入 {files} 個檔案。"
 
-#: setzer/dialogs/project_search_replace.py:349
+#: setzer/dialogs/project_search_replace.py:356
 #, python-brace-format
 msgid "Applied replacements to {count} file(s)"
 msgstr "已對 {count} 個檔案套用替換"
 
-#: setzer/dialogs/project_search_replace.py:390
+#: setzer/dialogs/project_search_replace.py:397
 msgid "Undo skipped: an affected open file has unsaved changes"
 msgstr "已跳過復原：受影響的已開啟檔案有未儲存的變更"
 
-#: setzer/dialogs/project_search_replace.py:396
+#: setzer/dialogs/project_search_replace.py:403
 msgid "Undo failed: a project file changed after the replacement"
 msgstr "復原失敗：取代後專案檔案已產生變更"
 
-#: setzer/dialogs/project_search_replace.py:401
+#: setzer/dialogs/project_search_replace.py:408
 #, python-brace-format
 msgid "Restored {restored} file(s); {failed} failed"
 msgstr "已復原 {restored} 個檔案；{failed} 個失敗"
 
-#: setzer/dialogs/project_search_replace.py:404
+#: setzer/dialogs/project_search_replace.py:411
 #, python-brace-format
 msgid "Restored {count} file(s)"
 msgstr "已復原 {count} 個檔案"
 
-#: setzer/dialogs/project_search_replace.py:410
+#: setzer/dialogs/project_search_replace.py:417
 #, python-brace-format
 msgid "Applied replacements to {applied} of {total} file(s)."
 msgstr "已取代 {total} 個檔案中的 {applied} 個。"
 
-#: setzer/dialogs/project_search_replace.py:415
+#: setzer/dialogs/project_search_replace.py:422
 msgid "Updated files:"
 msgstr "已更新的檔案："
 
-#: setzer/dialogs/project_search_replace.py:419
+#: setzer/dialogs/project_search_replace.py:426
 msgid "These files could not be written:"
 msgstr "以下檔案無法寫入："
 
-#: setzer/dialogs/project_search_replace.py:424
+#: setzer/dialogs/project_search_replace.py:431
 msgid "Only the failed files remain in the plan. Apply again to retry them."
 msgstr "計畫中僅保留失敗的檔案。再次套用即可重試。"
 
-#: setzer/dialogs/project_search_replace.py:428
+#: setzer/dialogs/project_search_replace.py:435
 msgid "Choose Undo in the notification to restore the updated files."
 msgstr "請在通知中選擇「復原」以恢復已更新的檔案。"
 
-#: setzer/dialogs/project_search_replace.py:435
+#: setzer/dialogs/project_search_replace.py:442
 #, python-brace-format
 msgid "Applied {applied} file(s); {failed} failed"
 msgstr "已取代 {applied} 個檔案；{failed} 個失敗"
@@ -9283,7 +9283,7 @@ msgstr "僅檢查"
 msgid "Send to Agent"
 msgstr "傳送給代理"
 
-#: setzer/document/autocomplete/autocomplete_widget_viewgtk.py:357
+#: setzer/document/autocomplete/autocomplete_widget_viewgtk.py:361
 msgid "Label database unavailable (parse error)"
 msgstr "標籤資料庫無法使用（解析錯誤）"
 
@@ -9440,8 +9440,8 @@ msgid "The bibliography changed outside NeoSetzer"
 msgstr "參考文獻庫已在 NeoSetzer 外部變更"
 
 #: setzer/document/build_system/build_system.py:471
-#: setzer/document/preview/preview.py:3765
-#: setzer/workspace/actions/actions.py:2958
+#: setzer/document/preview/preview.py:3778
+#: setzer/workspace/actions/actions.py:2959
 msgid "Sync data is being updated in the background. Try again in a moment."
 msgstr "同步資料正在背景更新，請稍候再試。"
 
@@ -9683,8 +9683,8 @@ msgstr "下一個相符處"
 
 #: setzer/document/preview/context_menu/context_menu.py:430
 #: setzer/document/preview/context_menu/context_menu.py:432
-#: setzer/document/search/search_viewgtk.py:257
-#: setzer/document/search/search_viewgtk.py:259
+#: setzer/document/search/search_viewgtk.py:267
+#: setzer/document/search/search_viewgtk.py:269
 msgid "Close Search"
 msgstr "關閉搜尋"
 
@@ -9721,7 +9721,7 @@ msgid "Revert"
 msgstr "還原"
 
 #: setzer/document/preview/diff_change_dialog.py:106
-#: setzer/document/preview/preview_controller.py:1508
+#: setzer/document/preview/preview_controller.py:1510
 #: setzer/document/preview/preview_diff_badges.py:264
 msgid "Change {}"
 msgstr "變更 {}"
@@ -9796,57 +9796,57 @@ msgstr "排版效果"
 msgid "No Typeset Crop Available"
 msgstr "沒有可用的排版裁剪"
 
-#: setzer/document/preview/preview.py:3842
+#: setzer/document/preview/preview.py:3855
 msgid "Could not map to the source: the SyncTeX query timed out. Try again."
 msgstr "無法定位原始碼：SyncTeX 查詢逾時，請重試。"
 
-#: setzer/document/preview/preview.py:3844
+#: setzer/document/preview/preview.py:3857
 msgid "Could not map to the source: the synctex tool was not found."
 msgstr "無法定位原始碼：未找到 synctex 工具。"
 
-#: setzer/document/preview/preview.py:3846
+#: setzer/document/preview/preview.py:3859
 msgid "Could not map to the source: backward sync is not available for this document type."
 msgstr "無法定位原始碼：此類型的文件不支援反向同步。"
 
-#: setzer/document/preview/preview.py:3848
+#: setzer/document/preview/preview.py:3861
 msgid "Could not map to the source. Rebuild the document with SyncTeX enabled."
 msgstr "無法定位原始碼。請啟用 SyncTeX 後重新建置文件。"
 
-#: setzer/document/preview/preview_controller.py:1362
+#: setzer/document/preview/preview_controller.py:1364
 msgid "Reverted in the file on disk. This one cannot be undone with Ctrl+Z because the file was not open."
 msgstr "已寫回磁碟上的檔案。這次操作無法用 Ctrl+Z 復原，因為該檔案沒有在編輯器裡開啟。"
 
-#: setzer/document/preview/preview_controller.py:1367
+#: setzer/document/preview/preview_controller.py:1369
 msgid "Could not locate this block in the current text — nothing was changed"
 msgstr "在目前文字中找不到這個區塊——未做任何變更"
 
-#: setzer/document/preview/preview_controller.py:1368
+#: setzer/document/preview/preview_controller.py:1370
 msgid "The document is not editable right now"
 msgstr "文件目前無法編輯"
 
-#: setzer/document/preview/preview_controller.py:1533
-#: setzer/document/preview/preview_controller.py:1918
+#: setzer/document/preview/preview_controller.py:1535
+#: setzer/document/preview/preview_controller.py:1925
 msgid "Hold Ctrl and Click to Open This Link"
 msgstr "按住 Ctrl 並點擊以開啟此連結"
 
-#: setzer/document/preview/preview_controller.py:1535
+#: setzer/document/preview/preview_controller.py:1537
 #, python-brace-format
 msgid "Go to page {n}"
 msgstr "跳到第 {n} 頁"
 
-#: setzer/document/preview/preview_controller.py:1957
+#: setzer/document/preview/preview_controller.py:1964
 msgid "Could not open link"
 msgstr "無法開啟連結"
 
-#: setzer/document/preview/preview_controller.py:1962
+#: setzer/document/preview/preview_controller.py:1969
 msgid "Link blocked: this link type is unsafe"
 msgstr "連結已封鎖：此連結類型不安全"
 
-#: setzer/document/preview/preview_controller.py:1968
+#: setzer/document/preview/preview_controller.py:1975
 msgid "Open Local File From This PDF?"
 msgstr "從此 PDF 開啟本機檔案？"
 
-#: setzer/document/preview/preview_controller.py:1969
+#: setzer/document/preview/preview_controller.py:1976
 #, python-brace-format
 msgid ""
 "This link points to a file on your computer:\n"
@@ -9999,49 +9999,61 @@ msgstr "正在與{}比較。等待建置產生變更。"
 msgid "A baseline is set. Waiting for a build to produce changes."
 msgstr "已設定基準。等待建置產生變更。"
 
-#: setzer/document/search/search.py:845
+#: setzer/document/search/project_results_viewgtk.py:52
+msgid "Results in Project Files"
+msgstr ""
+
+#: setzer/document/search/project_search_controller.py:186
+msgid "Reached the last result, continuing from the first"
+msgstr ""
+
+#: setzer/document/search/project_search_controller.py:188
+msgid "Reached the first result, continuing from the last"
+msgstr ""
+
+#: setzer/document/search/search.py:860
 msgid "Matches inside folded regions are neither counted nor replaced."
 msgstr "摺習區域內的相符項不列入計算，也不會被取代。"
 
-#: setzer/document/search/search.py:1118
+#: setzer/document/search/search.py:1141
 msgid "Reached the end of the document, continuing from the beginning"
 msgstr "已到文件末尾，從頭繼續"
 
-#: setzer/document/search/search.py:1119
+#: setzer/document/search/search.py:1142
 msgid "Reached the beginning of the document, continuing from the end"
 msgstr "已到文件開頭，從末尾繼續"
 
-#: setzer/document/search/search.py:1485 setzer/document/search/search.py:1534
-#: setzer/document/search/search_viewgtk.py:383
+#: setzer/document/search/search.py:1521 setzer/document/search/search.py:1570
+#: setzer/document/search/search_viewgtk.py:397
 msgid "Replace Selection"
 msgstr "替換選取範圍"
 
-#: setzer/document/search/search.py:1486
+#: setzer/document/search/search.py:1522
 msgid "Replace All Results"
 msgstr "取代所有結果"
 
-#: setzer/document/search/search.py:1501
+#: setzer/document/search/search.py:1537
 msgid "No Matches"
 msgstr "沒有符合項"
 
-#: setzer/document/search/search.py:1512
+#: setzer/document/search/search.py:1548
 msgid "Searching…"
 msgstr "搜尋中…"
 
-#: setzer/document/search/search.py:1525
+#: setzer/document/search/search.py:1561
 #, python-brace-format
 msgid "{total} match"
 msgid_plural "{total} matches"
 msgstr[0] "{total} 處符合"
 
-#: setzer/document/search/search.py:1537
+#: setzer/document/search/search.py:1573
 #, python-brace-format
 msgid "Replace all {amount} match"
 msgid_plural "Replace all {amount} matches"
 msgstr[0] "取代全部 {amount} 處符合"
 
 #: setzer/document/search/search_history_popup.py:50
-#: setzer/document/search/search_viewgtk.py:475
+#: setzer/document/search/search_viewgtk.py:499
 msgid "Search History"
 msgstr "搜尋紀錄"
 
@@ -10060,25 +10072,31 @@ msgstr "沒有紀錄"
 msgid "Remove From History"
 msgstr "從紀錄移除"
 
-#: setzer/document/search/search_viewgtk.py:147
 #: setzer/document/search/search_viewgtk.py:149
+#: setzer/document/search/search_viewgtk.py:151
 msgid "Search and Replace"
 msgstr "搜尋與取代"
 
-#: setzer/document/search/search_viewgtk.py:206
-#: setzer/document/search/search_viewgtk.py:208
-#: setzer/document/search/search_viewgtk.py:459
+#: setzer/document/search/search_viewgtk.py:194
+#: setzer/document/search/search_viewgtk.py:196
+#: setzer/document/search/search_viewgtk.py:489
+msgid "Search in All Project Files"
+msgstr ""
+
+#: setzer/document/search/search_viewgtk.py:216
+#: setzer/document/search/search_viewgtk.py:218
+#: setzer/document/search/search_viewgtk.py:481
 msgid "Use Regular Expressions"
 msgstr "使用正規表示式"
 
-#: setzer/document/search/search_viewgtk.py:217
-#: setzer/document/search/search_viewgtk.py:219
-#: setzer/document/search/search_viewgtk.py:461
+#: setzer/document/search/search_viewgtk.py:227
+#: setzer/document/search/search_viewgtk.py:229
+#: setzer/document/search/search_viewgtk.py:483
 msgid "Match Entire Word"
 msgstr "符合整詞"
 
-#: setzer/document/search/search_viewgtk.py:232
-#: setzer/document/search/search_viewgtk.py:234
+#: setzer/document/search/search_viewgtk.py:242
+#: setzer/document/search/search_viewgtk.py:244
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:267
 #: setzer/workspace/build_log/build_log_panel_viewgtk.py:268
 #: setzer/workspace/preview_panel/preview_panel_viewgtk.py:440
@@ -10089,42 +10107,47 @@ msgstr "符合整詞"
 msgid "More Options"
 msgstr "更多選項"
 
-#: setzer/document/search/search_viewgtk.py:242
-#: setzer/document/search/search_viewgtk.py:244
-#: setzer/document/search/search_viewgtk.py:469
+#: setzer/document/search/search_viewgtk.py:252
+#: setzer/document/search/search_viewgtk.py:254
+#: setzer/document/search/search_viewgtk.py:493
 msgid "Previous Result"
 msgstr "上一個結果"
 
-#: setzer/document/search/search_viewgtk.py:249
-#: setzer/document/search/search_viewgtk.py:251
-#: setzer/document/search/search_viewgtk.py:471
+#: setzer/document/search/search_viewgtk.py:259
+#: setzer/document/search/search_viewgtk.py:261
+#: setzer/document/search/search_viewgtk.py:495
 msgid "Next Result"
 msgstr "下一個結果"
 
-#: setzer/document/search/search_viewgtk.py:286
+#: setzer/document/search/search_viewgtk.py:300
 msgid "Type replacement text…"
 msgstr "請輸入取代文字…"
 
-#: setzer/document/search/search_viewgtk.py:293
-#: setzer/document/search/search_viewgtk.py:295
+#: setzer/document/search/search_viewgtk.py:307
+#: setzer/document/search/search_viewgtk.py:309
 msgid "Replacement History"
 msgstr "取代紀錄"
 
-#: setzer/document/search/search_viewgtk.py:301
+#: setzer/document/search/search_viewgtk.py:315
 #: setzer/workspace/sidebar/git/git_section.py:995
 msgid "Replace"
 msgstr "取代"
 
-#: setzer/document/search/search_viewgtk.py:306
-#: setzer/document/search/search_viewgtk.py:383
+#: setzer/document/search/search_viewgtk.py:320
+#: setzer/document/search/search_viewgtk.py:397
+#: setzer/document/search/search_viewgtk.py:401
 msgid "Replace All"
 msgstr "全部取代"
 
-#: setzer/document/search/search_viewgtk.py:463
+#: setzer/document/search/search_viewgtk.py:401
+msgid "Replace All…"
+msgstr ""
+
+#: setzer/document/search/search_viewgtk.py:485
 msgid "Preserve Case"
 msgstr "保留大小寫"
 
-#: setzer/document/search/search_viewgtk.py:465
+#: setzer/document/search/search_viewgtk.py:487
 msgid "Search in Selection"
 msgstr "在選取範圍中搜尋"
 
@@ -11379,123 +11402,123 @@ msgstr "選擇檔案"
 msgid "Sidebar width"
 msgstr "側邊欄寬度"
 
-#: setzer/workspace/actions/actions.py:833
-#: setzer/workspace/actions/actions.py:884
+#: setzer/workspace/actions/actions.py:834
+#: setzer/workspace/actions/actions.py:885
 msgid "Create Document From Template"
 msgstr "從範本建立文件"
 
-#: setzer/workspace/actions/actions.py:834
+#: setzer/workspace/actions/actions.py:835
 msgid "Pick a template from your Templates folder, then choose where to save the new copy"
 msgstr "從「範本」資料夾選擇一個範本，再選擇新副本的儲存位置"
 
-#: setzer/workspace/actions/actions.py:837
+#: setzer/workspace/actions/actions.py:838
 msgid "Choose Location"
 msgstr "選擇位置"
 
-#: setzer/workspace/actions/actions.py:862
+#: setzer/workspace/actions/actions.py:863
 msgid "No Templates Yet"
 msgstr "尚無範本"
 
-#: setzer/workspace/actions/actions.py:864
+#: setzer/workspace/actions/actions.py:865
 msgid "Templates are ordinary LaTeX files in “{}”. Add a .tex file there — or save one from this app — and it will show up here."
 msgstr "範本就是位於「{}」的一般 LaTeX 檔案。在該處放入 .tex 檔案——或從本程式儲存一份——它就會顯示在這裡。"
 
-#: setzer/workspace/actions/actions.py:868
+#: setzer/workspace/actions/actions.py:869
 msgid "Open Templates Folder"
 msgstr "開啟範本資料夾"
 
-#: setzer/workspace/actions/actions.py:905
+#: setzer/workspace/actions/actions.py:906
 msgid "The selected destination is not a local file"
 msgstr "所選目標不是本機檔案"
 
-#: setzer/workspace/actions/actions.py:931
+#: setzer/workspace/actions/actions.py:932
 msgid "The active document is saved as a .tex file in your Templates folder"
 msgstr "使用中的文件將以 .tex 檔案儲存到「範本」資料夾"
 
-#: setzer/workspace/actions/actions.py:953
+#: setzer/workspace/actions/actions.py:954
 msgid "Template saved to {}"
 msgstr "範本已儲存至 {}"
 
-#: setzer/workspace/actions/actions.py:1021
+#: setzer/workspace/actions/actions.py:1022
 msgid "Open a Folder"
 msgstr "開啟資料夾"
 
-#: setzer/workspace/actions/actions.py:1036
+#: setzer/workspace/actions/actions.py:1037
 msgid "This folder is not a local directory"
 msgstr "該資料夾不是本機目錄"
 
-#: setzer/workspace/actions/actions.py:1040
+#: setzer/workspace/actions/actions.py:1041
 msgid "No LaTeX or Typst document was found in this folder"
 msgstr "此資料夾中找不到 LaTeX 或 Typst 文件"
 
-#: setzer/workspace/actions/actions.py:1075
+#: setzer/workspace/actions/actions.py:1076
 msgid "Main document"
 msgstr "主文件"
 
-#: setzer/workspace/actions/actions.py:1077
+#: setzer/workspace/actions/actions.py:1078
 msgid "Choose the Main Document"
 msgstr "選擇主文件"
 
-#: setzer/workspace/actions/actions.py:1078
+#: setzer/workspace/actions/actions.py:1079
 msgid "This folder contains more than one main document. Choose the document to build and preview."
 msgstr "此資料夾包含多個主文件。請選擇要建置和預覽的文件。"
 
-#: setzer/workspace/actions/actions.py:1232
+#: setzer/workspace/actions/actions.py:1233
 msgid "Clear Recent List?"
 msgstr "清除最近清單？"
 
-#: setzer/workspace/actions/actions.py:1233
+#: setzer/workspace/actions/actions.py:1234
 msgid "This does not delete the files themselves"
 msgstr "不會刪除檔案本身"
 
-#: setzer/workspace/actions/actions.py:1459
+#: setzer/workspace/actions/actions.py:1460
 msgid "Building the last saved version. Unsaved changes are not included."
 msgstr "正在建置上次儲存的版本，未包含尚未儲存的修改。"
 
-#: setzer/workspace/actions/actions.py:1487
+#: setzer/workspace/actions/actions.py:1488
 msgid "No PDF yet. Build the document first (F5)."
 msgstr "尚未有 PDF。請先建置文件（F5）。"
 
-#: setzer/workspace/actions/actions.py:2074
+#: setzer/workspace/actions/actions.py:2075
 #, python-brace-format
 msgid "Closed {closed}, {pinned} pinned tab kept"
 msgid_plural "Closed {closed}, {pinned} pinned tabs kept"
 msgstr[0] "已關閉 {closed} 個，保留 {pinned} 個固定分頁"
 
-#: setzer/workspace/actions/actions.py:2079
+#: setzer/workspace/actions/actions.py:2080
 #, python-brace-format
 msgid "Closed {closed} tab"
 msgid_plural "Closed {closed} tabs"
 msgstr[0] "已關閉 {closed} 個分頁"
 
-#: setzer/workspace/actions/actions.py:2492
+#: setzer/workspace/actions/actions.py:2493
 msgid "The entries are already in this order"
 msgstr ""
 
-#: setzer/workspace/actions/actions.py:2989
+#: setzer/workspace/actions/actions.py:2990
 msgid "Select text or an image inside the page area"
 msgstr "在頁面區域內選取文字或圖片"
 
-#: setzer/workspace/actions/actions.py:2991
-#: setzer/workspace/actions/actions.py:2998
-#: setzer/workspace/actions/actions.py:3006
-#: setzer/workspace/actions/actions.py:3030
+#: setzer/workspace/actions/actions.py:2992
+#: setzer/workspace/actions/actions.py:2999
+#: setzer/workspace/actions/actions.py:3007
+#: setzer/workspace/actions/actions.py:3031
 msgid "Could not map the PDF selection to source. Build the document first."
 msgstr "無法將 PDF 選取範圍對應到原始碼。請先建置文件。"
 
-#: setzer/workspace/actions/actions.py:4268
+#: setzer/workspace/actions/actions.py:4263
 msgid "Could not find “{}” in the PDF"
 msgstr "在 PDF 中找不到「{}」"
 
-#: setzer/workspace/actions/actions.py:4314
+#: setzer/workspace/actions/actions.py:4309
 msgid "Could not render “{}” as an image"
 msgstr "無法將「{}」算繪為圖片"
 
-#: setzer/workspace/actions/actions.py:4320
+#: setzer/workspace/actions/actions.py:4315
 msgid "“{}” copied as an image"
 msgstr "已將「{}」複製為圖片"
 
-#: setzer/workspace/actions/actions.py:4322
+#: setzer/workspace/actions/actions.py:4317
 msgid "Could not copy “{}” as an image"
 msgstr "無法將「{}」複製為圖片"
 
@@ -13649,19 +13672,19 @@ msgstr "無法開啟工作區：{name}"
 msgid "Could not save workspace state: {error}"
 msgstr "無法儲存工作區狀態：{error}"
 
-#: setzer/workspace/workspace_presenter.py:1316
+#: setzer/workspace/workspace_presenter.py:1319
 msgid "Pinned tabs cannot be closed. Unpin the tab first."
 msgstr "已釘選的分頁無法關閉。請先取消釘選。"
 
-#: setzer/workspace/workspace_presenter.py:1321
+#: setzer/workspace/workspace_presenter.py:1324
 msgid "Unpin and Close"
 msgstr "取消釘選並關閉"
 
-#: setzer/workspace/workspace_presenter.py:1519
+#: setzer/workspace/workspace_presenter.py:1522
 msgid "File unavailable"
 msgstr "檔案無法使用"
 
-#: setzer/workspace/workspace_presenter.py:1522
+#: setzer/workspace/workspace_presenter.py:1525
 msgid "Unsaved changes"
 msgstr "未儲存的變更"
 
